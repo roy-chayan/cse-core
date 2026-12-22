@@ -28,6 +28,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `algorithms/big-o.html`, `big-o.js` | The Big-O lesson and its visuals |
 | `algorithms/searching.html`, `searching.js` | The Searching lesson and its visuals |
 | `algorithms/simple-sorting.html`, `simple-sorting.js` | The Simple Sorting lesson and its visuals |
+| `algorithms/fast-sorting.html`, `fast-sorting.js` | The Fast Sorting lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

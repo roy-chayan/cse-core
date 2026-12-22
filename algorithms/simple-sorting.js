@@ -77,7 +77,7 @@ var SORTS = (function () {
 /* ---------- step by step ---------- */
 (function () {
   var DATA = [[42, 17, 68, 9, 51, 25, 38], [9, 17, 38, 25, 42, 51, 68], [68, 51, 42, 38, 25, 17, 9]];
-  var STEP_MS = 620, BASE = 196, bn = Lesson.bn, op = "bubble", data = DATA[0], frames, at, timer = null;
+  var STEP_MS = 620, BASE = 196, bn = Lesson.bn, op = "bubble", data = DATA[0];
   function $(id) { return document.getElementById(id); }
   var svg = $("arr"), bars = {};
 
@@ -88,8 +88,7 @@ var SORTS = (function () {
     }).join("");
     data.forEach(function (v, i) { bars[v] = svg.children[i]; });
   }
-  function draw() {
-    var f = frames[at];
+  var play = Lesson.stepper(STEP_MS, function (f) {
     f.list.forEach(function (v, i) {
       var c = bars[v].classList;
       bars[v].style.transform = "translate(" + (52 + i * 72) + "px," + (i === f.lift ? BASE - 18 : BASE) + "px)";
@@ -100,21 +99,11 @@ var SORTS = (function () {
     $("status").textContent = f.text;
     $("unit").textContent = op === "insertion" ? "তুলনা / সরানো" : "তুলনা / বদল";
     $("opcost").textContent = bn(f.compares) + " / " + bn(f.moves);
-    $("back").disabled = at === 0;
-    $("next").disabled = at === frames.length - 1;
-    $("go").textContent = timer ? "থামান" : at === frames.length - 1 ? "আবার" : "চালান";
-  }
-  function stop() { clearInterval(timer); timer = null; }
-  function move(d) {
-    at = Math.max(0, Math.min(frames.length - 1, at + d));
-    if (at === frames.length - 1) stop();
-    draw();
-  }
+  });
   function load() {
-    stop(); frames = SORTS[op](data); at = 0;
     document.querySelectorAll("#ops button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.op === op); });
     document.querySelectorAll("#presets button").forEach(function (b) { b.setAttribute("aria-pressed", DATA[b.dataset.v] === data); });
-    draw();
+    play(SORTS[op](data));
   }
   $("ops").addEventListener("click", function (e) {
     var b = e.target.closest("button");
@@ -124,15 +113,6 @@ var SORTS = (function () {
     var b = e.target.closest("button");
     if (b) { data = DATA[b.dataset.v]; load(); }
   });
-  $("go").addEventListener("click", function () {
-    if (timer) { stop(); return draw(); }
-    if (at === frames.length - 1) at = 0;
-    timer = setInterval(function () { move(1); }, STEP_MS);
-    move(1);
-  });
-  $("back").addEventListener("click", function () { stop(); move(-1); });
-  $("next").addEventListener("click", function () { stop(); move(1); });
-  $("reset").addEventListener("click", load);
   build(); load();
 })();
 

@@ -18,6 +18,35 @@ window.Lesson = {
       step();
       setTimeout(next, Lesson.calm ? 0 : ms);
     })();
+  },
+  // Plays frames made beforehand, with the buttons #go, #back, #next and #reset. Gives back a function that loads new frames.
+  stepper: function (ms, draw) {
+    var frames = [], at = 0, timer = null;
+    function $(id) { return document.getElementById(id); }
+    function show() {
+      var last = at === frames.length - 1;
+      draw(frames[at]);
+      $("back").disabled = at === 0;
+      $("next").disabled = last;
+      $("go").textContent = timer ? "থামান" : last ? "আবার" : "চালান";
+    }
+    function stop() { clearInterval(timer); timer = null; }
+    function move(d) {
+      at = Math.max(0, Math.min(frames.length - 1, at + d));
+      if (at === frames.length - 1) stop();
+      show();
+    }
+    function load(list) { stop(); frames = list; at = 0; show(); }
+    $("go").addEventListener("click", function () {
+      if (timer) { stop(); return show(); }
+      if (at === frames.length - 1) at = 0;
+      timer = setInterval(function () { move(1); }, ms);
+      move(1);
+    });
+    $("back").addEventListener("click", function () { stop(); move(-1); });
+    $("next").addEventListener("click", function () { stop(); move(1); });
+    $("reset").addEventListener("click", function () { load(frames); });
+    return load;
   }
 };
 

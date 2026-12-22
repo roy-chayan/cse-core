@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hash Table · CSE ভিত্তি</title>
+<meta name="description" content="Hash table কী, hash function, bucket, collision ও load factor, Python dict আর set। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Hash Table</h1>
+    <p>নাম বললেই জানা যায় data কোথায়, একে একে খুঁজতে হয় না। Python-এর <code>dict</code> আর <code>set</code> এভাবেই কাজ করে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#try">নিজে চালান</a>
+  <a href="#collision">Collision</a>
+  <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#python">Python-এ hash table</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>Array-তে index জানা থাকলে data পাওয়া যায় সঙ্গে সঙ্গে। কিন্তু বাস্তবে আমরা খুঁজি নাম দিয়ে: রাফি কত পেয়েছে, মিনার phone number কত। নাম তো index নয়।</p>
+  <p>Hash table নামকেই index বানিয়ে ফেলে। যা দিয়ে খুঁজি তাকে বলে <strong>key</strong>, যা পেতে চাই তাকে বলে <strong>value</strong>। আর key থেকে সংখ্যা বানানোর নিয়মটির নাম <strong>hash function</strong>। সেই সংখ্যা থেকে পাওয়া যায় ঘরের নম্বর, আর ঘরকে বলে <strong>bucket</strong>।</p>
+
+  <h3>নাম থেকে ঘরের নম্বর</h3>
+  <p>একটি সহজ hash function দেখি। প্রতিটি অক্ষরের একটি code আছে, যেমন a = 97। সব code যোগ করে bucket-এর সংখ্যা দিয়ে ভাগ করলে যে <strong>ভাগশেষ</strong> থাকে, সেটিই ঘরের নম্বর। এখানে bucket ৭টি, তাই উত্তর সব সময় 0 থেকে 6-এর মধ্যে। ইংরেজি ছোট হাতের অক্ষরে নিজের নাম লিখে দেখুন:</p>
+  <figure class="mem">
+    <label class="keyin">Key <input id="word" value="rafi" maxlength="8" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+    <div class="codes" id="codes" aria-hidden="true"></div>
+    <p class="sum" id="sum" aria-live="polite"></p>
+    <div class="boxes" id="boxes" aria-hidden="true"></div>
+  </figure>
+  <p>একই key দিলে প্রতিবার একই ঘর আসে, তাই রাখার সময় যে হিসাব, খোঁজার সময়ও সেই হিসাব। এবার <code>arif</code> লিখে দেখুন। অক্ষরগুলো একই, তাই ঘরও একই! এর সমাধান একটু পরেই আসছে।</p>
+</section>
+
+<section id="try">
+  <h2>নিজে চালান</h2>
+  <p>এখানে নামের সঙ্গে নম্বর রাখা আছে। Put দিয়ে নতুন নাম রাখুন, Get দিয়ে খুঁজুন। প্রথমে শুধু একটি bucket বেছে নেওয়া হয়, বাকিগুলো দেখতেই হয় না।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কাজ বেছে নিন">
+      <button type="button" data-op="put">Put</button>
+      <button type="button" data-op="get">Get</button>
+      <button type="button" data-op="remove">Delete</button>
+    </div>
+    <svg id="arr" viewBox="0 -12 536 350" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Key <input id="key" maxlength="5" value="arif" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <label id="f-value">Value <input id="value" inputmode="numeric" maxlength="2" value="64"></label>
+      <button class="go" type="submit">চালান</button>
+      <button class="reset" type="button" id="reset">আগের মতো করুন</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">এই কাজের খরচ <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="collision">
+  <h2>Collision: এক ঘরে দুজন</h2>
+  <p>দুটি আলাদা key একই bucket-এ পড়লে তাকে বলে <strong>collision</strong>। Key হতে পারে অসংখ্য, bucket অল্প কয়টি, তাই collision পুরোপুরি এড়ানো যায় না। সামলানোর উপায় মূলত দুটি:</p>
+  <ul>
+    <li><strong>Chaining:</strong> প্রতিটি bucket-এ একটি ছোট list থাকে, একই ঘরের সবাই সেখানে পরপর বসে। ওপরের visual-এ এটিই দেখলেন।</li>
+    <li><strong>Open addressing:</strong> ঘর ভরা থাকলে নির্দিষ্ট নিয়মে অন্য একটি ফাঁকা ঘর খোঁজা হয়। Python-এর <code>dict</code> এই পদ্ধতি ব্যবহার করে।</li>
+  </ul>
+  <p>তাই bucket-এ শুধু value রাখলে চলে না, key-ও রাখতে হয়। নইলে একই ঘরের <code>rafi</code> আর <code>tuli</code>-র মধ্যে কোনটি কার, বোঝার উপায় থাকত না।</p>
+
+  <h3>ভিড় বাড়লে ঘরও বাড়ে</h3>
+  <p>প্রতি bucket-এ গড়ে কতটি item আছে, তাকে বলে <strong>load factor</strong>। ৭টি bucket-এ ৪টি item থাকলে load factor 4 ÷ 7, মানে প্রায় 0.57। এটি বেশি বেড়ে গেলে chain লম্বা হয়, খোঁজাও ধীর হয়। তাই একটি সীমা পেরোলে table বড় করে সব item-এর ঘর নতুন করে হিসাব করা হয়। একে বলে <strong>rehashing</strong>।</p>
+  <p>ভালো hash function-এর কাজ key-গুলোকে সব bucket-এ সমানভাবে ছড়িয়ে দেওয়া। অক্ষরের code যোগ করার নিয়মটি বোঝার জন্য সহজ, কিন্তু বাস্তব কাজের জন্য দুর্বল। <code>rafi</code> আর <code>arif</code> তার প্রমাণ।</p>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">গড়ে</th><th scope="col">খারাপ হলে</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Key দিয়ে খোঁজা</th><td data-in="গড়ে">O(1)</td><td data-in="খারাপ হলে">O(n)</td><td>সবাই এক bucket-এ পড়লে একে একে দেখতে হয়।</td></tr>
+      <tr><th scope="row">নতুন item রাখা</th><td data-in="গড়ে">O(1)</td><td data-in="খারাপ হলে">O(n)</td><td>আগে দেখতে হয় key-টি আছে কি না।</td></tr>
+      <tr><th scope="row">Item মোছা</th><td data-in="গড়ে">O(1)</td><td data-in="খারাপ হলে">O(n)</td><td>আগে খুঁজে বের করতে হয়।</td></tr>
+      <tr><th scope="row">Value দিয়ে খোঁজা</th><td data-in="গড়ে">O(n)</td><td data-in="খারাপ হলে">O(n)</td><td>ঘরের হিসাব হয় key থেকে, value থেকে নয়।</td></tr>
+    </tbody>
+  </table>
+  <p>Hash function ভালো হলে আর load factor নিয়ন্ত্রণে থাকলে খারাপ অবস্থা প্রায় আসেই না। তাই সাধারণত বলা হয়, hash table-এ খোঁজা O(1)।</p>
+  <p>এই গতির দাম দিতে হয় অন্যভাবে। কিছু ঘর ফাঁকা রাখতে হয়, তাই memory বেশি লাগে। আর key-গুলো ছোট থেকে বড় ক্রমে সাজানো থাকে না। সাজানো data লাগলে tree ভালো।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ hash table</h2>
+  <p>Python-এর <code>dict</code>-ই hash table, আলাদা কিছু লাগে না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>marks = {"rafi": 82, "mina": 91}
+
+marks["tuli"] = 75       # রাখা
+marks["rafi"] = 85       # একই key, তাই value বদলাল
+print(marks["mina"])     # খোঁজা
+print("sami" in marks)   # key আছে কি না
+del marks["mina"]        # মোছা
+print(marks)</code></pre><pre class="out" aria-label="Output">91
+False
+{'rafi': 85, 'tuli': 75}</pre></div>
+  <h3>নিজে লিখলে</h3>
+  <p>Chaining দিয়ে ছোট একটি hash table। ওপরের visual-এর মতোই এতে ৭টি bucket:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class HashTable:
+    def __init__(self, size=7):
+        self.buckets = [[] for _ in range(size)]
+
+    def bucket(self, key):
+        index = sum(ord(ch) for ch in key) % len(self.buckets)
+        return self.buckets[index]
+
+    def put(self, key, value):
+        for pair in self.bucket(key):
+            if pair[0] == key:      # key আগেই আছে
+                pair[1] = value
+                return
+        self.bucket(key).append([key, value])
+
+    def get(self, key):
+        for k, value in self.bucket(key):
+            if k == key:
+                return value
+        return None
+
+table = HashTable()
+table.put("rafi", 82)
+table.put("arif", 64)       # একই bucket, collision
+print(table.get("arif"))
+print(table.get("sami"))
+print(table.buckets[5])</code></pre><pre class="out" aria-label="Output">64
+None
+[['rafi', 82], ['arif', 64]]</pre></div>
+  <h3>গোনার কাজে dict</h3>
+  <p>কোন জিনিস কতবার আছে, একবার ঘুরেই বের করা যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>text = "banana"
+count = {}
+for ch in text:
+    count[ch] = count.get(ch, 0) + 1
+print(count)</code></pre><pre class="out" aria-label="Output">{'b': 1, 'a': 3, 'n': 2}</pre></div>
+  <h3>শুধু key লাগলে set</h3>
+  <p><code>set</code>-ও hash table, তবে তাতে value থাকে না। একই জিনিস দুবার রাখা যায় না, আর কিছু আছে কি না দেখতে গড়ে O(1) লাগে। একই কাজে <code>list</code> নেয় O(n)।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>seen = set()
+for n in [42, 17, 42, 68, 17]:
+    if n in seen:
+        print(n, "আগেও এসেছে")
+    seen.add(n)</code></pre><pre class="out" aria-label="Output">42 আগেও এসেছে
+17 আগেও এসেছে</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>Key নেই, তবু সরাসরি চাওয়া</h3>
+  <p>Key না থাকলে <code>[]</code> দিয়ে চাইলে error আসে। না থাকার সম্ভাবনা থাকলে <code>get()</code> ব্যবহার করুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>marks = {"rafi": 82}
+print(marks["sami"])</code></pre><pre class="out" aria-label="Output">KeyError: 'sami'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>marks = {"rafi": 82}
+print(marks.get("sami", "পাওয়া যায়নি"))</code></pre><pre class="out" aria-label="Output">পাওয়া যায়নি</pre></div>
+  <h3>বদলানো যায় এমন জিনিসকে key করা</h3>
+  <p>Key বদলে গেলে তার hash-ও বদলে যেত, তখন পুরোনো ঘরে গিয়ে আর পাওয়া যেত না। তাই <code>list</code> key হতে পারে না, <code>tuple</code> পারে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>seats = {}
+seats[[2, 5]] = "rafi"</code></pre><pre class="out" aria-label="Output">TypeError: unhashable type: 'list'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>seats = {}
+seats[(2, 5)] = "rafi"
+print(seats)</code></pre><pre class="out" aria-label="Output">{(2, 5): 'rafi'}</pre></div>
+  <h3>Loop চলতে চলতে key মোছা</h3>
+  <p>ঘোরার মাঝখানে dict-এর মাপ বদলালে Python থামিয়ে দেয়। আগে key-গুলোর একটি আলাদা list নিয়ে তার ওপর ঘুরুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>marks = {"rafi": 82, "tuli": 30, "mina": 91}
+for name in marks:
+    if marks[name] &lt; 33:
+        del marks[name]</code></pre><pre class="out" aria-label="Output">RuntimeError: dictionary changed size during iteration</pre></div><div class="code good"><pre class="py" tabindex="0"><code>marks = {"rafi": 82, "tuli": 30, "mina": 91}
+for name in list(marks):
+    if marks[name] &lt; 33:
+        del marks[name]
+print(marks)</code></pre><pre class="out" aria-label="Output">{'rafi': 82, 'mina': 91}</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Hash function key থেকে সংখ্যা বানায়, সেখান থেকে আসে bucket-এর নম্বর।</li>
+    <li>রাখা, খোঁজা আর মোছা গড়ে O(1)।</li>
+    <li>দুটি key এক ঘরে পড়লে collision হয়। Chaining বা open addressing দিয়ে তা সামলানো হয়।</li>
+    <li>Python-এ <code>dict</code> আর <code>set</code> দুটিই hash table। Key হতে হবে এমন, যা বদলায় না।</li>
+  </ul>
+  <p><strong>কখন hash table নেবেন:</strong> যখন নাম বা id ধরে দ্রুত খুঁজতে হয়, কিছু আগে এসেছে কি না দেখতে হয়, কিংবা গুনতে হয়।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Tree</strong>। সেখানে data সাজানোও থাকে, আবার দ্রুত খোঁজাও যায়।</p>
+    <a href="tree.html">Tree পড়ুন</a>
+    <a class="also" href="queue.html">Queue আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="hash-table.js"></script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tree · CSE ভিত্তি</title>
+<meta name="description" content="Tree কী, root, leaf ও height, Binary Search Tree, traversal, balanced tree, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Tree</h1>
+    <p>এতক্ষণ data ছিল সারিতে, এবার শাখায় শাখায়। ঠিকভাবে সাজালে ১০ লাখ item-এর মধ্যেও একটি খুঁজে পাওয়া যায় মাত্র ২০ ধাপের মতো দেখে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#try">Binary Search Tree</a>
+  <a href="#walk">Tree ঘুরে দেখা</a>
+  <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#python">Python-এ tree</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>Computer-এর folder-এর কথা ভাবুন। একটি folder-এর ভেতরে আরও folder, তার ভেতরে file। ওপরে একটিই শুরু, নিচে ক্রমে শাখা ছড়িয়েছে। এটিই <strong>tree</strong>, শুধু আসল গাছের উল্টো: গোড়া ওপরে, পাতা নিচে।</p>
+  <p>যেকোনো ঘরে চাপুন, দেখুন তার সঙ্গে কার কী সম্পর্ক:</p>
+  <figure class="mem">
+    <svg class="lite" id="family" viewBox="0 0 536 222" role="group" aria-label="Folder-এর tree"></svg>
+    <p class="verdict" id="role" aria-live="polite"></p>
+  </figure>
+  <ul>
+    <li><strong>Root:</strong> সবার ওপরের node। এর কোনো parent নেই।</li>
+    <li><strong>Parent ও child:</strong> ওপরের node-টি parent, তার ঠিক নিচে যুক্ত node-গুলো child। Root ছাড়া প্রত্যেকের parent ঠিক একটি।</li>
+    <li><strong>Leaf:</strong> যার কোনো child নেই।</li>
+    <li><strong>Depth:</strong> root থেকে কত ধাপ নিচে। Root-এর depth 0।</li>
+    <li><strong>Height:</strong> root থেকে সবচেয়ে দূরের leaf পর্যন্ত কত ধাপ।</li>
+    <li><strong>Subtree:</strong> যেকোনো node আর তার নিচের সবকিছু মিলে নিজেই একটি ছোট tree।</li>
+  </ul>
+  <p>শেষ কথাটি সবচেয়ে কাজের। প্রতিটি অংশ যেহেতু নিজেই একটি tree, তাই tree-র বেশির ভাগ code লেখা হয় <strong>recursion</strong> দিয়ে।</p>
+</section>
+
+<section id="try">
+  <h2>Binary Search Tree</h2>
+  <p>যে tree-তে প্রতি node-এর child সর্বোচ্চ দুটি, তাকে বলে <strong>binary tree</strong>। এর সঙ্গে একটি নিয়ম যোগ করলে হয় <strong>Binary Search Tree</strong> বা BST:</p>
+  <p><strong>বাঁয়ের subtree-তে সব ছোট, ডানের subtree-তে সব বড়।</strong></p>
+  <p>তাই খোঁজার সময় প্রতি ধাপে শুধু একটি প্রশ্ন, বাঁয়ে নাকি ডানে? অন্য দিকটি পুরো বাদ পড়ে যায়।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কাজ বেছে নিন">
+      <button type="button" data-op="insert">Insert</button>
+      <button type="button" data-op="search">Search</button>
+      <button type="button" data-op="remove">Delete</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 -12 536 328" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Value <input id="value" inputmode="numeric" maxlength="2" value="33"></label>
+      <button class="go" type="submit">চালান</button>
+    </form>
+    <div class="presets" role="group" aria-label="Tree বেছে নিন">
+      <button type="button" id="even">Balanced tree</button>
+      <button type="button" id="lean">একদিকে হেলা tree</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">এই tree-র height <b id="opcost"></b></p>
+    </div>
+  </div>
+
+  <h3>একই data, কিন্তু tree হেলে গেছে</h3>
+  <p>“একদিকে হেলা tree” নিয়ে 80 খুঁজে দেখুন, তারপর balanced tree-তে একই কাজ করুন। দুটিতে একই সাতটি সংখ্যা, কিন্তু ঢোকানোর ক্রম আলাদা। ছোট থেকে বড় ক্রমে ঢোকালে প্রত্যেকে আগেরটির ডানে বসে, আর tree হয়ে যায় linked list-এর মতো একটি লম্বা সারি।</p>
+  <p>এ কারণে বাস্তবে ব্যবহার হয় <strong>self-balancing tree</strong>, যেমন AVL tree বা Red-Black tree। Insert বা delete-এর পর এরা দরকারমতো নিজেকে গুছিয়ে নেয়, তাই বেশি হেলে পড়ে না।</p>
+
+  <h3>Delete কেন একটু কঠিন</h3>
+  <ul>
+    <li><strong>Child নেই:</strong> সরাসরি বাদ দিন।</li>
+    <li><strong>একটি child:</strong> child-টি উঠে এসে তার জায়গা নেয়।</li>
+    <li><strong>দুটি child:</strong> ডানের subtree-র <strong>সবচেয়ে ছোট</strong> node-টি এনে বসান। সেটি বাঁয়ের সবার চেয়ে বড়, আবার ডানের বাকি সবার চেয়ে ছোট, তাই নিয়ম ভাঙে না। Balanced tree-তে 42 delete করে দেখুন।</li>
+  </ul>
+</section>
+
+<section id="walk">
+  <h2>Tree ঘুরে দেখা</h2>
+  <p>সারিতে একদিক থেকে গেলেই সব দেখা হয়ে যায়। Tree-তে শাখা আছে, তাই ঘোরার ক্রমও কয়েক রকম। একে বলে <strong>traversal</strong>।</p>
+  <figure class="mem">
+    <div class="picks words" id="orders" role="group" aria-label="ঘোরার ক্রম বেছে নিন"></div>
+    <p class="verdict" id="rule"></p>
+    <svg class="lite" id="walker" viewBox="0 0 536 240" aria-hidden="true"></svg>
+    <p class="walkout" id="walked" aria-live="polite"></p>
+    <button class="step" type="button" id="next"></button>
+  </figure>
+  <ul>
+    <li><strong>Inorder:</strong> BST-তে ছোট থেকে বড় ক্রমে সব value পাওয়া যায়।</li>
+    <li><strong>Preorder:</strong> parent আগে আসে, তাই tree-র copy বানাতে সুবিধা।</li>
+    <li><strong>Postorder:</strong> child-দের কাজ আগে শেষ হয়। Folder মোছা বা folder-এর মোট মাপ বের করার মতো কাজে লাগে।</li>
+    <li><strong>Level order:</strong> ওপর থেকে নিচে, এক তলা করে। এতে লাগে queue, যা আগের একটি lesson-এ পড়েছেন।</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <p>BST-তে খরচ ঠিক করে height। Balanced হলে height প্রায় log n, পুরো হেলে গেলে প্রায় n।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">Balanced</th><th scope="col">একদিকে হেলা</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Search</th><td data-in="Balanced">O(log n)</td><td data-in="একদিকে হেলা">O(n)</td><td>প্রতি ধাপে এক তলা করে নামতে হয়।</td></tr>
+      <tr><th scope="row">Insert</th><td data-in="Balanced">O(log n)</td><td data-in="একদিকে হেলা">O(n)</td><td>আগে সঠিক জায়গা খুঁজতে হয়।</td></tr>
+      <tr><th scope="row">Delete</th><td data-in="Balanced">O(log n)</td><td data-in="একদিকে হেলা">O(n)</td><td>খোঁজা, তারপর দরকার হলে বদলি আনা।</td></tr>
+      <tr><th scope="row">সবচেয়ে ছোট বা বড়</th><td data-in="Balanced">O(log n)</td><td data-in="একদিকে হেলা">O(n)</td><td>শুধু বাঁয়ে বা শুধু ডানে নামলেই হয়।</td></tr>
+      <tr><th scope="row">সব sorted ক্রমে দেখা</th><td data-in="Balanced">O(n)</td><td data-in="একদিকে হেলা">O(n)</td><td>Inorder-এ প্রতিটি node একবার করে দেখা হয়।</td></tr>
+    </tbody>
+  </table>
+  <p>Hash table তো গড়ে O(1)-এই খুঁজে দেয়, তাহলে tree কেন? কারণ hash table-এ ক্রম নেই। “50 থেকে 70-এর মধ্যে কারা আছে” বা “এর ঠিক পরের বড় সংখ্যা কোনটি”, এমন প্রশ্নের উত্তর balanced BST দ্রুত দিতে পারে। Database-এর index-ও সাধারণত এক ধরনের tree, যার নাম B-tree।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ tree</h2>
+  <p>Linked list-এর node-এ ছিল একটি <code>next</code>, এখানে দুটি: <code>left</code> আর <code>right</code>। দেখুন, <code>insert()</code> আর <code>inorder()</code> দুটিই নিজেকে নিজে ডাকে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(node, value):
+    if node is None:              # ফাঁকা জায়গা পাওয়া গেছে
+        return Node(value)
+    if value &lt; node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.value] + inorder(node.right)
+
+root = None
+for value in [42, 17, 68, 9, 25, 51, 80]:
+    root = insert(root, value)
+
+print(inorder(root))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 51, 68, 80]</pre></div>
+  <p>একই value দুবার দিলে এই code দ্বিতীয়টি রাখে না। এই পাতার বাকি প্রতিটি code-এ ধরে নেওয়া হয়েছে যে ওপরের অংশটুকু আগে চালানো আছে। চালাতে চাইলে আগে সেটি copy করুন।</p>
+
+  <h3>Search</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def search(node, value):
+    while node and node.value != value:
+        if value &lt; node.value:
+            node = node.left
+        else:
+            node = node.right
+    return node is not None
+
+print(search(root, 51))
+print(search(root, 50))</code></pre><pre class="out" aria-label="Output">True
+False</pre></div>
+  <h3>Delete</h3>
+  <p>ওপরে বলা তিনটি অবস্থা এখানে শেষ তিনটি শাখায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def delete(node, value):
+    if node is None:
+        return None
+    if value &lt; node.value:
+        node.left = delete(node.left, value)
+    elif value > node.value:
+        node.right = delete(node.right, value)
+    elif node.left is None:         # child নেই, বা শুধু ডানে আছে
+        return node.right
+    elif node.right is None:        # শুধু বাঁয়ে আছে
+        return node.left
+    else:                           # দুটি child
+        small = node.right
+        while small.left:
+            small = small.left
+        node.value = small.value
+        node.right = delete(node.right, small.value)
+    return node
+
+root = delete(root, 42)
+print(root.value)
+print(inorder(root))</code></pre><pre class="out" aria-label="Output">51
+[9, 17, 25, 51, 68, 80]</pre></div>
+  <h3>Level order</h3>
+  <p>Queue থেকে একজনকে বের করি, তার child-দের পেছনে দাঁড় করাই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([root])
+while queue:
+    node = queue.popleft()
+    print(node.value, end=" ")
+    if node.left:
+        queue.append(node.left)
+    if node.right:
+        queue.append(node.right)</code></pre><pre class="out" aria-label="Output">42 17 68 9 25 51 80</pre></div>
+  <p>Python-এর সঙ্গে তৈরি কোনো BST আসে না। Sorted list-এ দ্রুত খুঁজতে আছে <code>bisect</code>। আর বারবার সবচেয়ে ছোটটি দরকার হলে আছে <code>heapq</code>, যা <strong>heap</strong> নামের আরেক ধরনের binary tree-র ওপর চলে।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>insert() থেকে node ফেরত না দেওয়া</h3>
+  <p>শেষের <code>return node</code> বাদ পড়লে function ফেরত দেয় <code>None</code>। তখন root-ও <code>None</code> হয়ে যায়, আর আগের সব data হারায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value &lt; node.value:
+        node.left = insert(node.left, value)
+    else:
+        node.right = insert(node.right, value)
+
+root = None
+for value in [42, 17, 9]:
+    root = insert(root, value)
+print(inorder(root))        # 42 আর 17 নেই</code></pre><pre class="out" aria-label="Output">[9]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value &lt; node.value:
+        node.left = insert(node.left, value)
+    else:
+        node.right = insert(node.right, value)
+    return node
+
+root = None
+for value in [42, 17, 9]:
+    root = insert(root, value)
+print(inorder(root))</code></pre><pre class="out" aria-label="Output">[9, 17, 42]</pre></div>
+  <h3>ফাঁকা node-এ থামতে ভুলে যাওয়া</h3>
+  <p>Recursion-এ আগে লিখুন কোথায় থামবে। Tree-তে সেটি সাধারণত <code>None</code>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def count(node):
+    return 1 + count(node.left) + count(node.right)
+
+print(count(root))</code></pre><pre class="out" aria-label="Output">AttributeError: 'NoneType' object has no attribute 'left'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def count(node):
+    if node is None:
+        return 0
+    return 1 + count(node.left) + count(node.right)
+
+print(count(root))</code></pre><pre class="out" aria-label="Output">7</pre></div>
+  <h3>শুধু child দেখে BST ধরে নেওয়া</h3>
+  <p>নিয়মটি পুরো subtree-র জন্য, শুধু ঠিক নিচের child-এর জন্য নয়। নিচের tree-তে 50 আছে 42-এর বাঁয়ে, তাই এটি BST নয়। কিন্তু শুধু child মেলালে তা ধরা পড়ে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def is_bst(node):
+    if node is None:
+        return True
+    if node.left and node.left.value >= node.value:
+        return False
+    if node.right and node.right.value &lt;= node.value:
+        return False
+    return is_bst(node.left) and is_bst(node.right)
+
+root = Node(42)
+root.left = Node(17)
+root.left.right = Node(50)    # 17-এর চেয়ে বড়, কিন্তু 42-এর বাঁয়ে
+print(is_bst(root))</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def is_bst(node):
+    values = inorder(node)
+    for i in range(1, len(values)):
+        if values[i - 1] >= values[i]:
+            return False
+    return True
+
+root = Node(42)
+root.left = Node(17)
+root.left.right = Node(50)
+print(is_bst(root))           # inorder: 17, 50, 42</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Tree শুরু হয় root থেকে। Root ছাড়া প্রতিটি node-এর parent ঠিক একটি।</li>
+    <li>BST-তে বাঁয়ে সব ছোট, ডানে সব বড়। তাই প্রতি ধাপে একটি দিক বাদ যায়।</li>
+    <li>Balanced হলে search, insert, delete সবই O(log n)। একদিকে হেলে গেলে O(n)।</li>
+    <li>BST-তে inorder ঘুরলে value আসে ছোট থেকে বড় ক্রমে।</li>
+  </ul>
+  <p><strong>কখন tree নেবেন:</strong> যখন data নিজেই শাখা-প্রশাখায় সাজানো, অথবা দ্রুত খোঁজার সঙ্গে sorted ক্রমও দরকার। শুধু key ধরে খুঁজতে হলে hash table-ই যথেষ্ট।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Graph</strong>। সেখানে root বলে কিছু নেই, যে কেউ যে কারও সঙ্গে যুক্ত হতে পারে।</p>
+    <a href="graph.html">Graph পড়ুন</a>
+    <a class="also" href="hash-table.html">Hash Table আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="tree.js"></script>
+</body>
+</html>

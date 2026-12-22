@@ -26,7 +26,7 @@ window.Lesson = {
 document.querySelectorAll(".code").forEach(function (box) {
   var code = box.querySelector(".py code"), source = code.textContent;
   code.innerHTML = code.innerHTML.replace(
-    /(#.*$)|("[^"\n]*")|\b(class|def|for|in|is|if|else|while|return|import|from|not|and|or|None|True|False)\b/gm,
+    /(#.*$)|("[^"\n]*")|\b(class|def|for|in|is|if|elif|else|while|return|raise|del|import|from|not|and|or|None|True|False)\b/gm,
     function (all, comment, string) {
       return '<span class="' + (comment ? "c" : string ? "s" : "k") + '">' + all + "</span>";
     });

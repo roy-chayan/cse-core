@@ -353,3 +353,22 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
 .maze .way{background:var(--amber);color:var(--amber-ink)}
 .maze .end{box-shadow:inset 0 0 0 2px var(--draw)}
 @media (max-width:640px){#arr .weight text,#arr .far{font-size:23px}.maze i{font-size:12px}#goals{gap:6px}#goals span{margin:0}#goals button{padding:7px 11px}}
+
+/* ---------- process ---------- */
+#arr .place{fill:var(--blue-deep);stroke:var(--blue-line);stroke-width:1.5}
+#arr .left{text-anchor:start}
+.presets button:disabled{opacity:.4;cursor:default;background:none}
+.spaces{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:600px}
+.spaces h4{margin:0 0 8px;font-size:18px;font-weight:600}
+.spaces button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 10px;width:100%;min-height:54px;margin-top:-2px;padding:6px 14px;border:2px solid var(--draw);text-align:left}
+.spaces button b{font-weight:600}
+.spaces small{color:var(--ink-2);font:14px/1.6 var(--mono)}
+.spaces button:hover{background:var(--band)}
+.spaces .free{height:34px;border:2px solid var(--draw);border-width:0 2px;background:repeating-linear-gradient(135deg,transparent 0 7px,var(--band) 7px 14px)}
+.spaces .twin{background:color-mix(in srgb,var(--draw) 20%,var(--page))}
+.spaces [aria-pressed="true"]{background:var(--amber)!important;color:var(--amber-ink)}
+.spaces [aria-pressed="true"] small{color:inherit}
+.spaces+.picks{margin-top:18px}
+#events+.controls{margin:-8px 0 12px}
+#events+.controls .reset{padding:0 4px}
+@media (max-width:640px){.spaces{gap:12px}.spaces button{padding:6px 10px}}

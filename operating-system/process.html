@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Process · CSE ভিত্তি</title>
+<meta name="description" content="Process কী, তার অবস্থাগুলো, context switch, আলাদা memory আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Process</h1>
+    <p>Browser, গান, chat, সব একসঙ্গে চলছে। অথচ একটি CPU core এক মুহূর্তে চালায় মাত্র একটি কাজ। এই ভেলকির শুরু process দিয়ে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">আপনিই operating system</a>
+  <a href="#switch">Context switch</a>
+  <a href="#memory">যার যার memory</a>
+  <a href="#cost">কত সময় লাগে</a>
+  <a href="#python">Python-এ process</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>রেসিপি আর রান্না এক জিনিস নয়। রেসিপি বইয়ে পড়ে থাকে, রান্না হলো সেটি ধরে কাজ চলা: চুলা জ্বলছে, পেঁয়াজ অর্ধেক কাটা, এখন তিন নম্বর ধাপ।</p>
+  <p><strong>Program</strong> হলো রেসিপি, disk-এ রাখা একটি file। <strong>Process</strong> হলো রান্না, মানে চলন্ত program। একই রেসিপিতে যেমন দুই চুলায় দুটি রান্না হয়, একই program দুবার খুললে হয় দুটি আলাদা process।</p>
+  <p>প্রতিটি process-এর নিজের থাকে:</p>
+  <ul>
+    <li>একটি নম্বর, <strong>PID</strong>, যা দিয়ে operating system (OS) তাকে চেনে</li>
+    <li>নিজের memory, যেখানে অন্য কেউ হাত দিতে পারে না</li>
+    <li>এখন কোন ধাপে আছে তার হিসাব, আর খোলা file-গুলোর তালিকা</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>আপনিই operating system</h2>
+  <p>CPU একটি, কাজ চায় অনেকে। নিচের বোতামগুলো চেপে ঘটনা ঘটান, আর দেখুন process কোথা থেকে কোথায় যায়। যে বোতাম এখন সম্ভব নয়, সেটি ঝাপসা থাকবে।</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 292" aria-hidden="true"></svg>
+    <div class="presets" id="events" role="group" aria-label="কী ঘটল">
+      <button type="button" data-e="time">সময় শেষ</button>
+      <button type="button" data-e="ask">I/O চাইল</button>
+      <button type="button" data-e="came">I/O শেষ</button>
+      <button type="button" data-e="exit">কাজ শেষ</button>
+      <button type="button" data-e="born">নতুন process</button>
+    </div>
+    <div class="controls"><button class="reset" type="button" id="reset">শুরু থেকে</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Context switch <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>I/O মানে input/output: disk থেকে পড়া, network-এর উত্তর, keyboard-এর অপেক্ষা। Process-এর অবস্থাগুলোর নাম:</p>
+  <ul>
+    <li><strong>New:</strong> সবে তৈরি হচ্ছে।</li>
+    <li><strong>Ready:</strong> চলতে প্রস্তুত, শুধু CPU খালি হওয়ার অপেক্ষা।</li>
+    <li><strong>Running:</strong> এই মুহূর্তে CPU-তে।</li>
+    <li><strong>Waiting:</strong> I/O-র অপেক্ষায়। CPU দিলেও এখন কাজে লাগত না।</li>
+    <li><strong>Terminated:</strong> কাজ শেষ, memory ফেরত।</li>
+  </ul>
+  <p>খেয়াল করুন, Waiting থেকে কেউ সোজা CPU-তে যায় না। আগে Ready-তে গিয়ে সারিতে দাঁড়ায়। কে আগে CPU পাবে, সেটি ঠিক করা <strong>scheduler</strong>-এর কাজ, পরের একটি lesson-এ দেখব।</p>
+</section>
+
+<section id="switch">
+  <h2>Context switch</h2>
+  <p>A-কে থামিয়ে B-কে চালাতে হলে A ঠিক কোথায় ছিল তা মনে রাখতে হয়, নইলে ফিরে এসে শুরু থেকে করতে হবে। বই পড়ার মাঝে উঠে গেলে যেমন bookmark রাখেন।</p>
+  <p>OS প্রতিটি process-এর জন্য রাখে একটি <strong>PCB</strong> (process control block)। তাতে থাকে PID, অবস্থা, পরের instruction কোনটি (program counter), CPU register-এর মান, memory-র হিসাব আর খোলা file। বদলের সময় হয় তিনটি কাজ:</p>
+  <ul>
+    <li>A-এর register আর program counter তার PCB-তে লিখে রাখা</li>
+    <li>B-এর PCB থেকে সেগুলো CPU-তে তুলে আনা</li>
+    <li>B যেখানে থেমেছিল, ঠিক সেখান থেকে চালানো</li>
+  </ul>
+  <p>এটি সেকেন্ডে শত শত, এমনকি হাজারবার হয়। তাই আমাদের মনে হয় সব একসঙ্গে চলছে। কিন্তু বদলের সময়টুকুতে কারও কাজই এগোয় না, তাই অকারণে বেশি বদল মানে সময় নষ্ট।</p>
+</section>
+
+<section id="memory">
+  <h2>যার যার memory</h2>
+  <p>একই program দুবার চালানো হলো, process A আর B। দুজনেরই memory চার ভাগে সাজানো। যেকোনো ভাগে চাপ দিন, তারপর একজনের <code>count</code> বদলে অন্যজনেরটি দেখুন।</p>
+  <figure class="mem">
+    <div class="spaces" id="spaces"></div>
+    <div class="picks words" id="adds">
+      <button type="button" data-p="0">A-তে count + 1</button>
+      <button type="button" data-p="1">B-তে count + 1</button>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>দুজনের address হুবহু এক, তবু data আলাদা। কারণ process যে address দেখে তা আসল RAM-এর address নয়, OS আর CPU মিলে সেটি বদলে নেয়। কীভাবে, তা দেখব Paging lesson-এ। এই দেয়ালের জন্যই একটি program crash করলে অন্যগুলো চলতে থাকে।</p>
+  <p>তাহলে দুই process কথা বলে কীভাবে? OS-এর দেওয়া পথে: pipe, socket, বা দুজনের জন্য খোলা shared memory। একসঙ্গে এর নাম <strong>IPC</strong> (inter-process communication)।</p>
+</section>
+
+<section id="cost">
+  <h2>কত সময় লাগে</h2>
+  <p>মোটামুটি হিসাব, computer ভেদে বদলায়। 1 ms = 1,000 µs = 10,00,000 ns।</p>
+  <table>
+    <thead><tr><th scope="col">কাজ</th><th scope="col">সময়</th><th scope="col">মানে কী</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Function call</th><td>কয়েক ns</td><td>নিজের process-এর ভেতরেই, OS জানেও না।</td></tr>
+      <tr><th scope="row">System call</th><td>প্রায় 100 ns</td><td>OS-কে কিছু করতে বলা, যেমন file খোলা।</td></tr>
+      <tr><th scope="row">Context switch</th><td>কয়েক µs</td><td>এক process থেকে আরেকটিতে যাওয়া।</td></tr>
+      <tr><th scope="row">নতুন process</th><td>0.1 থেকে কয়েক ms</td><td>PCB, memory, সব নতুন করে সাজাতে হয়।</td></tr>
+      <tr><th scope="row">SSD থেকে পড়া</th><td>প্রায় 0.1 ms</td><td>এই সময়ে CPU কয়েক লাখ instruction চালাতে পারে।</td></tr>
+      <tr><th scope="row">Hard disk থেকে পড়া</th><td>প্রায় 10 ms</td><td>CPU-র কাছে এটি অনন্তকাল।</td></tr>
+    </tbody>
+  </table>
+  <p>শেষ দুই সারির জন্যই Waiting অবস্থাটি আছে। Disk-এর জন্য CPU-কে বসিয়ে রাখার চেয়ে context switch করে অন্য কাউকে চালানো অনেক সস্তা।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ process</h2>
+  <h3>নতুন process চালানো</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import os
+from multiprocessing import Process
+
+def work(parent_pid):
+    print("আলাদা process:", os.getpid() != parent_pid)
+
+if __name__ == "__main__":
+    p = Process(target=work, args=(os.getpid(),))
+    p.start()                       # OS নতুন process বানায়
+    p.join()                        # শেষ হওয়া পর্যন্ত অপেক্ষা
+    print("exit code:", p.exitcode)</code></pre><pre class="out" aria-label="Output">আলাদা process: True
+exit code: 0</pre></div>
+  <p>Exit code 0 মানে সব ঠিকঠাক, অন্য কিছু মানে সমস্যা। <code>if __name__ == "__main__"</code> লাইনটি দরকার, কারণ Windows আর macOS-এ নতুন process আপনার file-টি আবার পড়ে। লাইনটি না থাকলে সেও নতুন process বানাতে শুরু করবে।</p>
+
+  <h3>উত্তর ফেরত আনা</h3>
+  <p>Memory আলাদা, তাই <code>return</code> দিয়ে উত্তর আসে না। <code>Queue</code> দুই process-এর মাঝে data পাঠায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from multiprocessing import Process, Queue
+
+def sum_of_squares(numbers, box):
+    box.put(sum(n * n for n in numbers))
+
+if __name__ == "__main__":
+    box = Queue()
+    p = Process(target=sum_of_squares, args=([1, 2, 3], box))
+    p.start()
+    print(box.get())                # উত্তর না আসা পর্যন্ত অপেক্ষা
+    p.join()</code></pre><pre class="out" aria-label="Output">14</pre></div>
+  <h3>কাজ ভাগ করে দেওয়া</h3>
+  <p>অনেক হিসাব থাকলে <code>Pool</code> কয়েকটি process-এ ভাগ করে দেয়। CPU-তে একাধিক core থাকলে সেগুলো সত্যিই একসঙ্গে চলে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from multiprocessing import Pool
+
+def cube(n):
+    return n ** 3
+
+if __name__ == "__main__":
+    with Pool(2) as pool:
+        print(pool.map(cube, [1, 2, 3, 4, 5]))</code></pre><pre class="out" aria-label="Output">[1, 8, 27, 64, 125]</pre></div>
+  <h3>অন্য program চালানো</h3>
+  <p>Process হতে পারে যেকোনো program, শুধু Python function নয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import subprocess, sys
+
+result = subprocess.run([sys.executable, "-c", "print(6 * 7)"],
+                        capture_output=True, text=True)
+print(result.stdout.strip(), result.returncode)</code></pre><pre class="out" aria-label="Output">42 0</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>ভাবা যে variable দুজনেই দেখে</h3>
+  <p>Child process-এর <code>count</code> তার নিজের। সেটি বদলালে parent-এর কিছু হয় না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from multiprocessing import Process
+
+count = 0
+
+def add():
+    global count
+    count += 1
+
+if __name__ == "__main__":
+    p = Process(target=add)
+    p.start()
+    p.join()
+    print(count)                    # এখনো 0</code></pre><pre class="out" aria-label="Output">0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from multiprocessing import Process, Value
+
+def add(count):
+    with count.get_lock():          # একবারে একজনই বদলাবে
+        count.value += 1
+
+if __name__ == "__main__":
+    count = Value("i", 0)           # দুজনের জন্য খোলা memory
+    p = Process(target=add, args=(count,))
+    p.start()
+    p.join()
+    print(count.value)</code></pre><pre class="out" aria-label="Output">1</pre></div>
+  <h3>Function না দিয়ে function চালিয়ে ফেলা</h3>
+  <p><code>target=work(...)</code> লিখলে কাজটি আগেই parent process-এ হয়ে যায়। নতুন process শুরু হয় কোনো কাজ ছাড়া।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+from multiprocessing import Process
+
+def work(parent_pid):
+    print("আলাদা process:", os.getpid() != parent_pid)
+
+if __name__ == "__main__":
+    p = Process(target=work(os.getpid()))
+    p.start()
+    p.join()</code></pre><pre class="out" aria-label="Output">আলাদা process: False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os
+from multiprocessing import Process
+
+def work(parent_pid):
+    print("আলাদা process:", os.getpid() != parent_pid)
+
+if __name__ == "__main__":
+    p = Process(target=work, args=(os.getpid(),))
+    p.start()
+    p.join()</code></pre><pre class="out" aria-label="Output">আলাদা process: True</pre></div>
+  <h3>join না করে ফল পড়া</h3>
+  <p><code>start()</code> শুধু শুরু করায়, শেষ হওয়ার অপেক্ষা করে না। তাই পড়ার সময় কাজ হয়তো হয়ইনি।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import time
+from multiprocessing import Process, Value
+
+def slow(total):
+    time.sleep(0.3)
+    total.value = 42
+
+if __name__ == "__main__":
+    total = Value("i", 0)
+    p = Process(target=slow, args=(total,))
+    p.start()
+    print(total.value)</code></pre><pre class="out" aria-label="Output">0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import time
+from multiprocessing import Process, Value
+
+def slow(total):
+    time.sleep(0.3)
+    total.value = 42
+
+if __name__ == "__main__":
+    total = Value("i", 0)
+    p = Process(target=slow, args=(total,))
+    p.start()
+    p.join()
+    print(total.value)</code></pre><pre class="out" aria-label="Output">42</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Program হলো disk-এর file, process হলো তার চলন্ত রূপ।</li>
+    <li>Process ঘোরে Ready, Running আর Waiting-এর মধ্যে। Waiting থেকে ফিরতে হয় Ready হয়ে।</li>
+    <li>Context switch মানে একজনের অবস্থা PCB-তে রেখে আরেকজনেরটি তুলে আনা।</li>
+    <li>প্রতিটি process-এর memory আলাদা। Data দিতে-নিতে লাগে IPC।</li>
+  </ul>
+  <p><strong>কখন আলাদা process:</strong> যখন কাজগুলো একে অন্যের থেকে নিরাপদ রাখতে চান, অথবা ভারী হিসাব কয়েকটি core-এ ভাগ করতে চান।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Thread</strong> (আসছে)। একই process-এর ভেতরে একাধিক কাজ, যারা memory ভাগ করে নেয়।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="../data-structures/queue.html">Queue আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="process.js"></script>
+</body>
+</html>

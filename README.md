@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **First subject:** Data Structures (complete). Algorithms is next.
+- **Subjects so far:** Data Structures and Algorithms (complete), Operating System (in progress).
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -32,6 +32,8 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `algorithms/greedy.html`, `greedy.js` | The Greedy lesson and its visuals |
 | `algorithms/dynamic-programming.html`, `dynamic-programming.js` | The Dynamic Programming lesson and its visuals |
 | `algorithms/shortest-path.html`, `shortest-path.js` | The Shortest Path lesson and its visuals |
+| `operating-system/index.html` | List of Operating System lessons |
+| `operating-system/process.html`, `process.js` | The Process lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

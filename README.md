@@ -1,0 +1,27 @@
+# CSE ভিত্তি (cse-core)
+
+The core concepts of Computer Science and Engineering, for CSE students.
+This is for understanding, not for any exam: no question bank, no marks.
+
+- **Language:** Bangla explanations with English technical terms
+- **Code examples:** Python
+- **First subject:** Data Structures. It becomes the model for the others.
+
+A static site with no build step. Open `index.html` in a browser to see it.
+
+| File | What it does |
+|---|---|
+| `index.html` | Home page |
+| `subjects.js` | The list of subjects, in learning order |
+| `app.js` | Draws the subject tiles |
+| `theme.js` | Light/dark button, used by every page |
+| `lesson.css`, `lesson.js` | Look of lesson pages; Python colouring, copy button and helpers for the visuals |
+| `data-structures/index.html` | List of Data Structures lessons |
+| `data-structures/array.html`, `array.js` | The Array lesson and its visuals |
+| `data-structures/linked-list.html`, `linked-list.js` | The Linked List lesson and its visuals |
+| `hero.js` | The moving data structures at the top |
+| `icon.svg` | Browser tab icon |
+| `style.css` | Styles for every page |
+
+If this is published on the same GitHub Pages address as the other sites, they share
+browser storage, so start every localStorage and cache name with `csecore-`.

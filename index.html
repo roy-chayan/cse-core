@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CSE ভিত্তি · Core concepts of CSE</title>
+<meta name="description" content="Data Structures, Algorithms, Operating System, Networking: CSE-র মূল বিষয়গুলো সহজ বাংলায়, Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="style.css">
+<!-- Runs before the page draws, so a saved light/dark choice doesn't flash. -->
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="#subjects-h">বিষয়</a>
+      <a href="#lesson-h">Lesson</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap hero">
+    <div class="pitch">
+      <h1><span>একই data,</span> <span>ভিন্ন গঠন,</span> <span>ভিন্ন গতি</span></h1>
+      <p>CSE-র মূল ধারণাগুলো মুখস্থ নয়, চোখে দেখে বুঝুন। সহজ বাংলায় ব্যাখ্যা, সঙ্গে English technical term আর Python code।</p>
+      <a class="cta" href="#subjects-h">বিষয়গুলো দেখুন</a>
+    </div>
+
+    <section class="stage" aria-label="Data structure নিয়ে পরীক্ষা">
+      <div class="tabs" id="tabs" role="group" aria-label="গঠন বেছে নিন"></div>
+      <svg id="viz" viewBox="0 0 520 430" role="group" aria-label="সাতটি সংখ্যা"></svg>
+      <div class="readout">
+        <p id="status" aria-live="polite"></p>
+        <p class="cost">খোঁজার খরচ <b id="cost"></b></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<section class="wrap block" aria-labelledby="subjects-h">
+  <div class="head">
+    <h2 id="subjects-h">আটটি বিষয়, এক ভিত্তি</h2>
+    <p>একটি বিষয় পরেরটির পথ তৈরি করে। আমরা শুরু করছি Data Structures দিয়ে, বাকিগুলো একে একে আসবে।</p>
+  </div>
+  <ol class="wall" id="subjects"></ol>
+</section>
+
+<section class="band" aria-labelledby="lesson-h">
+  <div class="wrap lesson">
+    <div>
+      <h2 id="lesson-h">প্রতিটি lesson-এ যা থাকবে</h2>
+      <dl>
+        <div><dt>সহজ ব্যাখ্যা</dt><dd>আগে বাস্তব উদাহরণ, তারপর technical সংজ্ঞা।</dd></div>
+        <div><dt>নিজে চালানোর visual</dt><dd>চাপ দিন, বদলান, প্রতিটি ধাপ চোখে দেখুন।</dd></div>
+        <div><dt>Python code</dt><dd>ছোট, পরিষ্কার, নিজে চালিয়ে দেখার মতো।</dd></div>
+        <div><dt>সাধারণ ভুল</dt><dd>যেখানে বেশির ভাগ ছাত্রছাত্রী আটকে যায়।</dd></div>
+      </dl>
+    </div>
+    <figure>
+      <pre tabindex="0" aria-label="Python code"><code><i>def</i> <b>search</b>(node, target):
+    <i>while</i> node:
+        <i>if</i> target == node.value:
+            <i>return</i> node
+        <i>if</i> target &lt; node.value:
+            node = node.left
+        <i>else</i>:
+            node = node.right
+    <i>return</i> <i>None</i></code></pre>
+      <figcaption>ওপরের Search Tree-তে সংখ্যা খোঁজার code এটাই। প্রতি ধাপে গাছের একটি দিক বাদ পড়ে যায়।</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+
+<script src="subjects.js"></script>
+<script src="app.js"></script>
+<script src="theme.js"></script>
+<script src="hero.js"></script>
+</body>
+</html>

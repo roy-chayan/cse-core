@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Array · CSE ভিত্তি</title>
+<meta name="description" content="Array কী, memory-তে কীভাবে থাকে, কোন কাজে কত খরচ, আর Python list-এর সঙ্গে পার্থক্য। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Array</h1>
+    <p>একই রকম অনেকগুলো data পাশাপাশি ঘরে রাখা, আর প্রতিটি ঘরের একটি নম্বর। এই সরল ধারণার ওপরই দাঁড়িয়ে আছে Stack, Heap, Hash Table-সহ আরও অনেক কিছু।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#try">নিজে চালান</a>
+  <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#python">Python-এ array</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>সিনেমা হলের একটি সারির কথা ভাবুন। সিটগুলো পাশাপাশি, মাঝে ফাঁক নেই, আর প্রতিটির নম্বর আছে। টিকিটে নম্বর লেখা থাকলে প্রথম সিট থেকে গুনতে হয় না, সোজা নিজের সিটে চলে যাওয়া যায়।</p>
+  <p>Array ঠিক তেমনই। এটি memory-তে <strong>পাশাপাশি</strong> (contiguous) রাখা কতগুলো ঘর। প্রতিটি ঘরের মাপ সমান, আর ঘরের নম্বরকে বলে <strong>index</strong>, যা শুরু হয় 0 থেকে।</p>
+
+  <h3>Computer এত দ্রুত ঘর খুঁজে পায় কীভাবে?</h3>
+  <p>খোঁজে না, হিসাব করে। ধরুন array শুরু হয়েছে memory-র 1000 নম্বর address থেকে, আর প্রতিটি ঘর 4 byte-এর। যেকোনো ঘরে চাপুন:</p>
+  <figure class="mem">
+    <div class="cells" id="cells"></div>
+    <p class="formula" id="formula" aria-live="polite"></p>
+    <figcaption>address = শুরু + index × প্রতি ঘরের মাপ</figcaption>
+  </figure>
+  <p>একটি গুণ আর একটি যোগ, ব্যস। Array-তে দশটি ঘর থাকুক বা দশ লাখ, হিসাব একই। তাই index দিয়ে পড়ার খরচ <b class="o">O(1)</b>।</p>
+  <p>Index কেন 0 থেকে শুরু, তার উত্তরও এখানে। Index আসলে বলে <em>শুরু থেকে কত ঘর দূরে</em>। প্রথম ঘরটি শুরুতেই, তাই তার দূরত্ব 0।</p>
+</section>
+
+<section id="try">
+  <h2>নিজে চালান</h2>
+  <p>এই array-তে মোট ৮টি ঘর, ৫টি ভরা। শুরুর দিকে insert বা delete করে দেখুন, তারপর একদম শেষে। পার্থক্যটা খেয়াল করুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কাজ বেছে নিন">
+      <button type="button" data-op="read">Read</button>
+      <button type="button" data-op="insert">Insert</button>
+      <button type="button" data-op="delete">Delete</button>
+      <button type="button" data-op="search">Search</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 160" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label id="f-index">Index <input id="index" inputmode="numeric" maxlength="2" value="1"></label>
+      <label id="f-value">Value <input id="value" inputmode="numeric" maxlength="2" value="33"></label>
+      <button class="go" type="submit">চালান</button>
+      <button class="reset" type="button" id="reset">আগের মতো করুন</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">এই কাজের খরচ <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <p>এখানে n মানে array-তে কতগুলো item আছে।</p>
+  <table>
+    <thead><tr><th scope="col">কাজ</th><th scope="col">খরচ</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Index দিয়ে পড়া বা বদলানো</th><td>O(1)</td><td>Address সরাসরি হিসাব করা যায়।</td></tr>
+      <tr><th scope="row">Value খোঁজা</th><td>O(n)</td><td>কোন ঘরে আছে জানা নেই, তাই একে একে দেখতে হয়।</td></tr>
+      <tr><th scope="row">শেষে insert</th><td>O(1)</td><td>ফাঁকা ঘর থাকলে কাউকে সরাতে হয় না।</td></tr>
+      <tr><th scope="row">শুরুতে বা মাঝে insert</th><td>O(n)</td><td>জায়গা করতে পরের সবাইকে এক ঘর ডানে সরাতে হয়।</td></tr>
+      <tr><th scope="row">শেষ থেকে delete</th><td>O(1)</td><td>পরে কেউ নেই, তাই সরানোরও কিছু নেই।</td></tr>
+      <tr><th scope="row">শুরু বা মাঝ থেকে delete</th><td>O(n)</td><td>ফাঁক ভরতে পরের সবাইকে এক ঘর বামে সরাতে হয়।</td></tr>
+    </tbody>
+  </table>
+  <p>Array যদি <strong>sorted</strong> হয়, তাহলে binary search দিয়ে O(log n)-এই value খোঁজা যায়। সেটি Algorithms অংশে আসবে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ array</h2>
+  <p>Python-এ দৈনন্দিন কাজে array-র জায়গায় <code>list</code> ব্যবহার করা হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>nums = [42, 17, 68, 9, 25]
+
+print(nums[2])       # index দিয়ে পড়া, O(1)
+nums[2] = 70         # বদলানো, O(1)
+nums.append(51)      # শেষে যোগ, O(1)
+nums.insert(0, 33)   # শুরুতে যোগ, O(n)
+nums.pop()           # শেষেরটি বাদ, O(1)
+print(nums)
+print(9 in nums)     # একে একে খোঁজা, O(n)</code></pre><pre class="out" aria-label="Output">68
+[33, 42, 17, 70, 9, 25]
+True</pre></div>
+  <h3>ভেতরে কী ঘটে</h3>
+  <p><code>insert()</code> এক লাইনের কাজ মনে হলেও ভেতরে সবাইকে সরাতে হয়। নিজে লিখলে সেটা স্পষ্ট দেখা যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def insert_at(arr, size, index, value):
+    # শেষ থেকে শুরু করে এক ঘর করে ডানে সরাই
+    for i in range(size, index, -1):
+        arr[i] = arr[i - 1]
+    arr[index] = value
+
+arr = [42, 17, 68, 9, 25, None, None, None]
+insert_at(arr, 5, 1, 33)
+print(arr)</code></pre><pre class="out" aria-label="Output">[42, 33, 17, 68, 9, 25, None, None]</pre></div>
+  <p>সরানো কেন শেষ থেকে শুরু হয়? শুরু থেকে সরালে প্রথম item-টি পাশের item-কে মুছে দিত, আর একই value বারবার copy হতো।</p>
+
+  <h3>list আর আসল array এক নয়</h3>
+  <p>Classic array-র মাপ আগে থেকে ঠিক করা, আর সব item এক ধরনের। Python-এর <code>list</code> একটি <strong>dynamic array</strong>। এর পার্থক্য দুটি:</p>
+  <ul>
+    <li><strong>নিজে বড় হয়।</strong> জায়গা ফুরালে বড় জায়গা নিয়ে সব copy করে। কিছু বাড়তি ঘরও রেখে দেয়, তাই copy কমই লাগে। এ জন্য <code>append()</code>-এর খরচ গড়ে O(1), একে বলে <em>amortized</em> O(1)।</li>
+    <li><strong>ভিন্ন ধরনের data রাখতে পারে।</strong> ঘরগুলোতে আসল data থাকে না, থাকে data-র ঠিকানা (reference)। সব ঠিকানার মাপ সমান, তাই index-এর হিসাব ঠিকই কাজ করে।</li>
+  </ul>
+  <p>এক ধরনের অনেক সংখ্যা কম memory-তে রাখতে চাইলে আছে <code>array</code> module:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from array import array
+
+marks = array("i", [42, 17, 68])   # "i" মানে integer
+marks.append(9)
+print(marks[3])
+marks.append("নয়")                 # অন্য type নেবে না</code></pre><pre class="out" aria-label="Output">9
+TypeError: 'str' object cannot be interpreted as an integer</pre></div>
+  <p>বড় হিসাব-নিকাশে সাধারণত NumPy-র array ব্যবহার করা হয়।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>শেষ index ভুল ধরা</h3>
+  <p>৩টি item থাকলে শেষ index 2, 3 নয়। এক ঘর বেশি গেলেই error। একে বলে <em>off-by-one</em> ভুল।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums) + 1):
+    print(nums[i])</code></pre><pre class="out" aria-label="Output">42
+17
+68
+IndexError: list index out of range</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums)):
+    print(nums[i])</code></pre><pre class="out" aria-label="Output">42
+17
+68</pre></div>
+  <h3>Loop চলতে চলতে item মোছা</h3>
+  <p>একটি item মুছলে পরের সবাই বামে সরে আসে, কিন্তু loop এগিয়ে যায়। ফলে একটি item না দেখেই বাদ পড়ে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [1, 2, 2, 3]
+for n in nums:
+    if n == 2:
+        nums.remove(n)
+print(nums)          # একটি 2 রয়ে গেল</code></pre><pre class="out" aria-label="Output">[1, 2, 3]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [1, 2, 2, 3]
+nums = [n for n in nums if n != 2]
+print(nums)</code></pre><pre class="out" aria-label="Output">[1, 3]</pre></div>
+  <h3>একই সারি বারবার ব্যবহার করা</h3>
+  <p><code>[[0] * 3] * 2</code> দুটি আলাদা সারি বানায় না, একই সারির ঠিকানা দুবার রাখে। তাই একটি বদলালে দুটিই বদলায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>grid = [[0] * 3] * 2
+grid[0][0] = 7
+print(grid)</code></pre><pre class="out" aria-label="Output">[[7, 0, 0], [7, 0, 0]]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>grid = [[0] * 3 for _ in range(2)]
+grid[0][0] = 7
+print(grid)</code></pre><pre class="out" aria-label="Output">[[7, 0, 0], [0, 0, 0]]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Array মানে পাশাপাশি রাখা সমান মাপের ঘর, index শুরু 0 থেকে।</li>
+    <li>Index জানা থাকলে পড়া ও বদলানো O(1), কারণ address হিসাব করে বের করা যায়।</li>
+    <li>শুরুতে বা মাঝে insert ও delete O(n), কারণ অন্যদের সরাতে হয়।</li>
+    <li>Python-এর <code>list</code> একটি dynamic array, জায়গা ফুরালে নিজেই বড় হয়।</li>
+  </ul>
+  <p><strong>কখন array নেবেন:</strong> যখন index ধরে ঘন ঘন পড়বেন এবং নতুন item মূলত শেষে যোগ হবে। শুরুতে বারবার যোগ বা বাদ দিতে হলে অন্য গঠন ভালো।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Linked List</strong>। সেখানে শুরুতে insert করতে কাউকে সরাতেই হয় না।</p>
+    <a href="linked-list.html">Linked List পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="array.js"></script>
+</body>
+</html>

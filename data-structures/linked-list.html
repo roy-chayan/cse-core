@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Linked List · CSE ভিত্তি</title>
+<meta name="description" content="Linked list কী, node আর next কীভাবে কাজ করে, array-র সঙ্গে তুলনা, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Linked List</h1>
+    <p>Data পাশাপাশি রাখার দরকার নেই, যদি প্রতিটি জানে পরেরটি কোথায়। Array-তে যেখানে সবাইকে সরাতে হয়, এখানে শুধু দুটি link বদলালেই চলে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#try">নিজে চালান</a>
+  <a href="#cost">Array-র সঙ্গে তুলনা</a>
+  <a href="#python">Python-এ linked list</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>গুপ্তধন খোঁজার খেলা ভাবুন। প্রথম চিরকুটে লেখা থাকে দ্বিতীয়টি কোথায়, দ্বিতীয়টিতে লেখা তৃতীয়টির জায়গা। চিরকুটগুলো বাড়ির যেখানে খুশি থাকতে পারে, শুধু প্রথমটি হাতে থাকলেই সবগুলো পাওয়া যায়।</p>
+  <p>Linked list-ও তাই। প্রতিটি অংশকে বলে <strong>node</strong>। একটি node-এ থাকে দুটি জিনিস: নিজের <strong>value</strong>, আর পরের node-এর ঠিকানা, যার নাম <strong>next</strong>। প্রথম node-এর ঠিকানা রাখা থাকে <strong>head</strong>-এ। শেষ node-এর next হয় <code>None</code>, মানে এরপর আর কিছু নেই।</p>
+
+  <h3>Memory-তে node ছড়িয়ে থাকে</h3>
+  <p>নিচে memory-র একটি অংশ। Node-গুলো পাশাপাশি নেই, তবু ক্রম হারায়নি। Head থেকে শুরু করে next ধরে এগিয়ে দেখুন:</p>
+  <figure class="mem">
+    <div class="heap" id="heap"></div>
+    <p class="trail" id="trail" aria-live="polite"></p>
+    <button class="step" type="button" id="hop"></button>
+  </figure>
+  <p>Array-তে index থেকে address হিসাব করা যেত, কারণ ঘরগুলো পাশাপাশি। এখানে সেই সুযোগ নেই। তৃতীয় node কোথায়, সেটা জানে শুধু দ্বিতীয় node। তাই index ধরে পৌঁছাতে head থেকে একে একে হাঁটতে হয়, খরচ <b class="o">O(n)</b>।</p>
+</section>
+
+<section id="try">
+  <h2>নিজে চালান</h2>
+  <p>প্রথমে index 0-তে insert করুন, তারপর index 3-এ। খেয়াল করুন, সময় যায় জায়গায় পৌঁছাতে। Node বসানোর কাজটা সব সময় একই রকম ছোট।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কাজ বেছে নিন">
+      <button type="button" data-op="read">Read</button>
+      <button type="button" data-op="insert">Insert</button>
+      <button type="button" data-op="delete">Delete</button>
+      <button type="button" data-op="search">Search</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 200" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label id="f-index">Index <input id="index" inputmode="numeric" maxlength="2" value="0"></label>
+      <label id="f-value">Value <input id="value" inputmode="numeric" maxlength="2" value="33"></label>
+      <button class="go" type="submit">চালান</button>
+      <button class="reset" type="button" id="reset">আগের মতো করুন</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">এই কাজের খরচ <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>Array-র সঙ্গে তুলনা</h2>
+  <p>কোনোটিই সব কাজে সেরা নয়। একটির যেখানে সুবিধা, অন্যটির সেখানেই অসুবিধা।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">Array</th><th scope="col">Linked List</th><th scope="col">Linked list-এ কেন এমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Index দিয়ে পড়া</th><td data-in="Array">O(1)</td><td data-in="Linked List">O(n)</td><td>Head থেকে হেঁটে যেতে হয়।</td></tr>
+      <tr><th scope="row">Value খোঁজা</th><td data-in="Array">O(n)</td><td data-in="Linked List">O(n)</td><td>দুটিতেই একে একে দেখতে হয়।</td></tr>
+      <tr><th scope="row">শুরুতে insert বা delete</th><td data-in="Array">O(n)</td><td data-in="Linked List">O(1)</td><td>শুধু head বদলালেই হয়।</td></tr>
+      <tr><th scope="row">মাঝে insert বা delete</th><td data-in="Array">O(n)</td><td data-in="Linked List">O(n)</td><td>Link বদলানো O(1), কিন্তু জায়গায় পৌঁছানো O(n)।</td></tr>
+      <tr><th scope="row">শেষে insert</th><td data-in="Array">O(1)</td><td data-in="Linked List">O(n)</td><td>শেষ node খুঁজতে হয়। তার ঠিকানা tail-এ রাখলে O(1)।</td></tr>
+      <tr><th scope="row">শেষ থেকে delete</th><td data-in="Array">O(1)</td><td data-in="Linked List">O(n)</td><td>আগের node-টি খুঁজে তার next-কে None করতে হয়।</td></tr>
+    </tbody>
+  </table>
+  <p>মাঝের insert দুটিতেই O(n), তবে কারণ আলাদা। Array-তে সময় যায় item সরাতে, linked list-এ জায়গা খুঁজতে। যে node-এর পরে বসাবেন সেটি আগে থেকেই হাতে থাকলে linked list-এ খরচ মাত্র O(1)।</p>
+  <p>আরও দুটি বিষয় মনে রাখুন। প্রতিটি node-এ next রাখতে বাড়তি memory লাগে। আর ছড়িয়ে থাকা node পড়তে CPU cache তেমন সাহায্য করতে পারে না। তাই শুধু একে একে পড়ার কাজেও বাস্তবে array সাধারণত দ্রুত।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ linked list</h2>
+  <p>একটি ছোট class দিয়েই node বানানো যায়। <code>show()</code> head থেকে শুরু করে next ধরে শেষ পর্যন্ত হাঁটে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def show(head):
+    node = head
+    while node:
+        print(node.value, end=" → ")
+        node = node.next
+    print("None")
+
+head = Node(42, Node(17, Node(68)))
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 17 → 68 → None</pre></div>
+  <p>এই পাতার বাকি সব code-এ ওপরের <code>Node</code> আর <code>show()</code> ব্যবহার করা হয়েছে। চালাতে চাইলে আগে এটুকু copy করে নিন।</p>
+
+  <h3>শুরুতে insert</h3>
+  <p>নতুন node-এর next হবে পুরোনো head, তারপর নতুন node-টিই হবে head। List যত বড়ই হোক, কাজ এটুকুই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>head = Node(42, Node(17, Node(68)))
+head = Node(33, head)
+show(head)</code></pre><pre class="out" aria-label="Output">33 → 42 → 17 → 68 → None</pre></div>
+  <h3>মাঝে insert</h3>
+  <p>আগে ঠিক আগের node-টিতে পৌঁছাই, তারপর দুটি link বসাই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def insert_at(head, index, value):
+    if index == 0:
+        return Node(value, head)
+    prev = head
+    for _ in range(index - 1):
+        prev = prev.next
+    prev.next = Node(value, prev.next)
+    return head
+
+head = Node(42, Node(17, Node(68)))
+head = insert_at(head, 2, 33)
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 17 → 33 → 68 → None</pre></div>
+  <h3>Delete</h3>
+  <p>Node মুছতে আগের node-এর next-কে এক ধাপ ডিঙিয়ে দিলেই হয়। তখন মাঝের node-এর ঠিকানা আর list-এর কারও কাছে থাকে না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def delete_at(head, index):
+    if index == 0:
+        return head.next
+    prev = head
+    for _ in range(index - 1):
+        prev = prev.next
+    prev.next = prev.next.next
+    return head
+
+head = Node(42, Node(17, Node(68)))
+head = delete_at(head, 1)
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 68 → None</pre></div>
+  <h3>আরও দুই ধরন</h3>
+  <ul>
+    <li><strong>Doubly linked list:</strong> প্রতিটি node-এ next-এর সঙ্গে <strong>prev</strong>-ও থাকে, তাই দুই দিকেই হাঁটা যায়। Memory একটু বেশি লাগে।</li>
+    <li><strong>Circular linked list:</strong> শেষ node-এর next আবার প্রথম node-কে দেখায়। পালা করে বারবার ঘোরার কাজে লাগে।</li>
+  </ul>
+  <p>বাস্তব কাজে নিজে linked list লেখার দরকার কমই হয়। দুই প্রান্তে দ্রুত যোগ-বাদের জন্য Python-এ আছে <code>deque</code>, যা ভেতরে এক ধরনের doubly linked list ব্যবহার করে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+line = deque([42, 17, 68])
+line.appendleft(33)   # শুরুতে যোগ, O(1)
+line.pop()            # শেষেরটি বাদ, O(1)
+print(line)</code></pre><pre class="out" aria-label="Output">deque([33, 42, 17])</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>Link ভুল ক্রমে বদলানো</h3>
+  <p><code>prev.next</code> আগে বদলে ফেললে list-এর বাকি অংশের ঠিকানা হারিয়ে যায়। নতুন node তখন নিজেকেই দেখাতে থাকে, আর list কখনো শেষ হয় না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>prev = Node(42, Node(17))
+new = Node(33)
+prev.next = new
+new.next = prev.next    # prev.next এখন new নিজেই
+print(new.next is new)</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>prev = Node(42, Node(17))
+new = Node(33)
+new.next = prev.next    # আগে বাকি অংশ ধরে রাখি
+prev.next = new
+show(prev)</code></pre><pre class="out" aria-label="Output">42 → 33 → 17 → None</pre></div>
+  <h3>হাঁটতে গিয়ে head হারানো</h3>
+  <p>Head-কেই এগিয়ে নিলে শুরুর ঠিকানা আর থাকে না। হাঁটার জন্য আলাদা variable নিন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>head = Node(42, Node(17))
+while head:
+    head = head.next
+show(head)              # পুরো list হারিয়ে গেছে</code></pre><pre class="out" aria-label="Output">None</pre></div><div class="code good"><pre class="py" tabindex="0"><code>head = Node(42, Node(17))
+node = head
+while node:
+    node = node.next
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 17 → None</pre></div>
+  <h3>ফাঁকা list-এর কথা ভুলে যাওয়া</h3>
+  <p>List ফাঁকা হলে head নিজেই <code>None</code>। তার কোনো next নেই, তাই আগে দেখে নিতে হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>head = None
+last = head
+while last.next:
+    last = last.next</code></pre><pre class="out" aria-label="Output">AttributeError: 'NoneType' object has no attribute 'next'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>head = None
+last = head
+while last and last.next:
+    last = last.next
+print(last)</code></pre><pre class="out" aria-label="Output">None</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Linked list হলো node-এর শিকল। প্রতিটি node-এ থাকে value আর পরের node-এর ঠিকানা।</li>
+    <li>শুরুতে insert ও delete O(1), কারণ কাউকে সরাতে হয় না।</li>
+    <li>Index দিয়ে পড়া O(n), কারণ head থেকে হেঁটে যেতে হয়।</li>
+    <li>নতুন node বসাতে আগে নতুনটির next ঠিক করুন, তারপর আগেরটির।</li>
+  </ul>
+  <p><strong>কখন linked list নেবেন:</strong> যখন শুরুতে বারবার যোগ বা বাদ দিতে হয়, আর index ধরে পড়ার দরকার তেমন নেই। অন্য বেশির ভাগ কাজে array-ই ভালো।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Stack</strong> (আসছে)। Array বা linked list, দুটি দিয়েই সেটি বানানো যায়।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="array.html">Array আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="linked-list.js"></script>
+</body>
+</html>

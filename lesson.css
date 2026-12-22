@@ -319,3 +319,21 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
 .mem .keyin{margin-top:16px}
 .mem .keyin input{width:84px;text-align:center}
 @media (max-width:640px){#arr .slotbar text{font-size:26px}.pay>div{grid-template-columns:1fr;gap:4px}}
+
+/* ---------- dynamic programming ---------- */
+#arr .link.dim{opacity:.25}
+.play .lane{margin-bottom:6px;color:var(--on-blue-2)}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:400px;margin-bottom:20px;text-align:center}
+.slots small{display:block;color:var(--on-blue-2);font:14px/1.7 var(--mono)}
+.slots b{display:grid;place-items:center;height:40px;border:2px solid var(--blue-line);border-radius:6px;font:600 18px var(--mono)}
+.slots .now b{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.cells.thirteen{grid-template-columns:repeat(13,1fr);max-width:640px}
+.cells.thirteen b{height:50px}
+.cells button:disabled{cursor:default}
+.cells.thirteen button:enabled{position:relative;z-index:1}
+.cells button:disabled b{border-color:var(--line);background:none}
+.cells .seen b{background:color-mix(in srgb,var(--draw) 20%,var(--page))}
+.options{display:grid;gap:4px;align-content:start;min-height:104px;margin-top:18px;font:500 17px/1.8 var(--mono),var(--sans);color:var(--ink-2)}
+.options .least{color:var(--ink);font-weight:600}
+.guess.after-cells{margin-top:14px}
+@media (max-width:640px){.cells.thirteen{grid-template-columns:repeat(7,1fr);row-gap:6px}}

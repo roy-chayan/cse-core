@@ -30,6 +30,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `algorithms/simple-sorting.html`, `simple-sorting.js` | The Simple Sorting lesson and its visuals |
 | `algorithms/fast-sorting.html`, `fast-sorting.js` | The Fast Sorting lesson and its visuals |
 | `algorithms/greedy.html`, `greedy.js` | The Greedy lesson and its visuals |
+| `algorithms/dynamic-programming.html`, `dynamic-programming.js` | The Dynamic Programming lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Synchronization · CSE ভিত্তি</title>
+<meta name="description" content="Race condition, critical section, lock আর semaphore, producer-consumer, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Synchronization</h1>
+    <p>দুই thread একই balance-এ টাকা যোগ করল। দুজনের code-ই ঠিক, তবু একজনের টাকা উধাও। দোষ কার? কে কখন চলল, তার।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">ভুলটি নিজে ঘটান</a>
+  <a href="#lock">Lock</a>
+  <a href="#buffer">জায়গা সীমিত হলে</a>
+  <a href="#cost">কোন হাতিয়ার কখন</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি joint account-এ আছে 100 টাকা। দুজন দুই জায়গা থেকে একই মুহূর্তে জমা দিচ্ছেন, একজন 50, একজন 30। হওয়ার কথা 180।</p>
+  <p>কিন্তু <code>balance = balance + 50</code> দেখতে এক লাইন হলেও computer-এর কাছে তিনটি ধাপ:</p>
+  <ul>
+    <li><strong>পড়া:</strong> balance কত, নিজের কাছে তুলে আনা</li>
+    <li><strong>যোগ:</strong> নিজের কপিতে 50 যোগ করা</li>
+    <li><strong>লেখা:</strong> ফলটি balance-এ ফেরত রাখা</li>
+  </ul>
+  <p><a href="cpu-scheduling.html">Scheduler</a> যেকোনো দুই ধাপের মাঝখানে thread বদলে দিতে পারে। তখন ফল নির্ভর করে কে কখন চলল তার ওপর। এর নাম <strong>race condition</strong>।</p>
+</section>
+
+<section id="run">
+  <h2>ভুলটি নিজে ঘটান</h2>
+  <p>এবার আপনি scheduler। কোন thread পরের ধাপটি চালাবে, আপনি ঠিক করুন। এমনভাবে চালান যেন টাকা হারিয়ে যায়। তারপর “Lock সহ” বেছে আবার চেষ্টা করুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Lock থাকবে কি না">
+      <button type="button" data-op="bare">Lock ছাড়া</button>
+      <button type="button" data-op="lock">Lock সহ</button>
+    </div>
+    <div class="vault" id="vault"><span>সবার</span><b id="balance"></b></div>
+    <div class="duo" id="duo"></div>
+    <div class="controls" id="turns">
+      <button class="go" type="button" data-t="0">Thread 1<small></small></button>
+      <button class="go" type="button" data-t="1">Thread 2<small></small></button>
+    </div>
+    <div class="presets" id="autos" role="group" aria-label="নিজে নিজে চালান">
+      <button type="button" data-v="serial">একে একে</button>
+      <button type="button" data-v="mixed">মাঝখানে বদল</button>
+      <button type="button" data-v="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">হওয়ার কথা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>দুই thread-এর তিনটি করে ধাপ মোট ২০ রকম ক্রমে চলতে পারে। তার মধ্যে ঠিক উত্তর আসে মাত্র ২টিতে: যখন একজন পুরো শেষ করে, তারপর আরেকজন শুরু করে।</p>
+  <p>বাস্তবে scheduler ঠিক ওই মাঝখানে খুব কমই থামায়। তাই এমন ভুল হাজারবারে একবার দেখা দেয়, আর আপনি খুঁজতে গেলে হাওয়া। এজন্যই race condition এত ভয়ংকর।</p>
+</section>
+
+<section id="lock">
+  <h2>Lock</h2>
+  <p>Code-এর যে অংশে সবার data পড়া আর বদলানো হয়, তার নাম <strong>critical section</strong>। সমাধান হলো, সেখানে একবারে একজনই ঢুকবে, যেমন একটিমাত্র চাবির ঘর। যার হাতে চাবি সে ভেতরে, বাকিরা দরজায়। এই চাবিটিই <strong>lock</strong>, বা <strong>mutex</strong>।</p>
+  <p>ভালো সমাধানে তিনটি জিনিস থাকতে হয়:</p>
+  <ul>
+    <li><strong>Mutual exclusion:</strong> একসঙ্গে দুজন ভেতরে নয়।</li>
+    <li><strong>Progress:</strong> ভেতরে কেউ না থাকলে, যে ঢুকতে চায় সে আটকে থাকবে না।</li>
+    <li><strong>Bounded waiting:</strong> কাউকে অনন্তকাল দাঁড় করিয়ে রাখা যাবে না।</li>
+  </ul>
+  <p>কিন্তু lock নেওয়াও তো একটি কাজ। দুজন একসঙ্গে নিতে গেলে? সেজন্য CPU-তে বিশেষ instruction আছে, যেমন compare-and-swap, যা দেখা আর বদলানো <strong>এক ধাপে</strong> করে। মাঝখানে কেউ ঢুকতে পারে না। এমন কাজকে বলে <strong>atomic</strong>।</p>
+</section>
+
+<section id="buffer">
+  <h2>জায়গা সীমিত হলে</h2>
+  <p>একজন বানায়, আরেকজন নেয়, মাঝে মাত্র চারটি ঘর। ভরা থাকলে producer-কে থামতে হবে, খালি থাকলে consumer-কে। পরপর একজনকেই চালিয়ে দেখুন কী হয়।</p>
+  <figure class="mem">
+    <div class="boxes" id="boxes" aria-hidden="true"></div>
+    <div class="belt"><span>খালি ঘর <b id="free"></b></span><span>ভরা ঘর <b id="full"></b></span></div>
+    <div class="guess after-cells">
+      <button class="step" type="button" id="make">Producer রাখুক</button>
+      <button class="step" type="button" id="take">Consumer নিক</button>
+      <button class="plain" type="button" id="clear">আবার শুরু</button>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>“খালি ঘর” আর “ভরা ঘর” গোনার এই counter দুটির নাম <strong>semaphore</strong>। নেওয়ার সময় এক কমে, ছাড়ার সময় এক বাড়ে, আর শূন্য থাকলে যে নিতে আসে সে ঘুমিয়ে পড়ে। কেউ ছাড়লে OS তাকে জাগায়। এই সমস্যাটির নাম <strong>producer-consumer</strong>।</p>
+</section>
+
+<section id="cost">
+  <h2>কোন হাতিয়ার কখন</h2>
+  <table>
+    <thead><tr><th scope="col">নাম</th><th scope="col">ভেতরে কয়জন</th><th scope="col">কখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Lock (mutex)</th><td>1</td><td>একই data বদলাতে হলে। যে নেয়, তাকেই ছাড়তে হয়।</td></tr>
+      <tr><th scope="row">Semaphore</th><td>n পর্যন্ত</td><td>একই রকম জিনিস কয়েকটি থাকলে, যেমন database-এর 5টি connection।</td></tr>
+      <tr><th scope="row">Condition variable</th><td>1</td><td>কোনো কিছু সত্য হওয়া পর্যন্ত ঘুমিয়ে থাকতে, যেমন “সারিতে কিছু এলে”।</td></tr>
+      <tr><th scope="row">Spinlock</th><td>1</td><td>অপেক্ষা খুব ছোট হলে। ঘুমায় না, বারবার চেষ্টা করে, তাই CPU খরচ হয়।</td></tr>
+    </tbody>
+  </table>
+  <p>Lock-এর নিজের খরচ সামান্য, কিন্তু এর ভেতরে সবাই একে একে চলে। দশটি thread-এর সব কাজ যদি lock-এর ভেতরে হয়, তাহলে thread একটি থাকা আর দশটি থাকা সমান। তাই <strong>lock-এর ভেতরে রাখুন শুধু ততটুকু, যতটুকু না হলেই নয়।</strong></p>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>Lock</h3>
+  <p><code>with lock:</code> ঢোকার সময় lock নেয়, বের হওয়ার সময় নিজেই ছাড়ে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+
+balance = 0
+lock = threading.Lock()
+
+def deposit(times):
+    global balance
+    for _ in range(times):
+        with lock:
+            balance += 1
+
+team = [threading.Thread(target=deposit, args=(50000,)) for _ in range(4)]
+for t in team: t.start()
+for t in team: t.join()
+print(balance)</code></pre><pre class="out" aria-label="Output">200000</pre></div>
+  <p>Python-এর <a href="thread.html">GIL</a> থাকলেও lock লাগে। GIL দেখে একবারে একটি thread চলছে কি না, কিন্তু <code>+=</code>-এর মাঝখানে বদল হওয়া ঠেকানোর কথা দেয় না।</p>
+
+  <h3>Semaphore</h3>
+  <p>ছয়জন এসেছে, কিন্তু একসঙ্গে দুজনের বেশি নয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading, time
+
+seats = threading.Semaphore(2)
+lock = threading.Lock()
+inside = most = 0
+
+def visit():
+    global inside, most
+    with seats:                         # জায়গা না থাকলে এখানে অপেক্ষা
+        with lock:
+            inside += 1
+            most = max(most, inside)
+        time.sleep(0.05)
+        with lock:
+            inside -= 1
+
+team = [threading.Thread(target=visit) for _ in range(6)]
+for t in team: t.start()
+for t in team: t.join()
+print("একসঙ্গে সর্বোচ্চ:", most)</code></pre><pre class="out" aria-label="Output">একসঙ্গে সর্বোচ্চ: 2</pre></div>
+  <h3>Producer-consumer</h3>
+  <p><code>Queue</code>-এর ভেতরেই lock আর অপেক্ষার ব্যবস্থা আছে। <code>maxsize</code> দিলে ভরা অবস্থায় <code>put()</code> নিজেই থেমে থাকে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+from queue import Queue
+
+box = Queue(maxsize=2)
+got = []
+
+def producer():
+    for n in range(1, 6):
+        box.put(n)                      # ভরা থাকলে অপেক্ষা
+    box.put(None)                       # আর আসবে না
+
+def consumer():
+    while (n := box.get()) is not None: # খালি থাকলে অপেক্ষা
+        got.append(n)
+
+team = [threading.Thread(target=producer), threading.Thread(target=consumer)]
+for t in team: t.start()
+for t in team: t.join()
+print(got)</code></pre><pre class="out" aria-label="Output">[1, 2, 3, 4, 5]</pre></div>
+  <p>নিজে lock সাজানোর আগে দেখুন <code>Queue</code> দিয়ে হয় কি না। Data ভাগ না করে হাতবদল করলে ভুলের সুযোগ অনেক কমে।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>যাচাইটি lock-এর বাইরে রাখা</h3>
+  <p>দুজনই দেখল 100 টাকা আছে, দুজনই তুলল 80। Lock আছে, কিন্তু শুধু বিয়োগটুকুতে। <code>sleep()</code> শুধু ভুলটিকে নিশ্চিত করতে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading, time
+
+balance = 100
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+    if balance >= amount:               # যাচাই বাইরে
+        time.sleep(0.05)
+        with lock:
+            balance -= amount
+
+team = [threading.Thread(target=withdraw, args=(80,)) for _ in range(2)]
+for t in team: t.start()
+for t in team: t.join()
+print(balance)</code></pre><pre class="out" aria-label="Output">-60</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+balance = 100
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+    with lock:                          # যাচাই আর বিয়োগ একসঙ্গে
+        if balance >= amount:
+            time.sleep(0.05)
+            balance -= amount
+
+team = [threading.Thread(target=withdraw, args=(80,)) for _ in range(2)]
+for t in team: t.start()
+for t in team: t.join()
+print(balance)</code></pre><pre class="out" aria-label="Output">20</pre></div>
+  <h3>প্রত্যেকের আলাদা lock</h3>
+  <p>Function-এর ভেতরে lock বানালে প্রতিটি thread নিজের একটি চাবি পায়। সবার চাবি আলাদা হলে দরজা কারও জন্যই বন্ধ নয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+
+def add():
+    global count
+    lock = threading.Lock()             # প্রতিবার নতুন
+    with lock:
+        old = count
+        time.sleep(0.05)
+        count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(4)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+lock = threading.Lock()                 # সবার জন্য একটিই
+
+def add():
+    global count
+    with lock:
+        old = count
+        time.sleep(0.05)
+        count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(4)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">4</pre></div>
+  <h3>Lock নিয়ে না ছাড়া</h3>
+  <p>মাঝখানে error হলে <code>release()</code> পর্যন্ত আর পৌঁছায় না। এরপর যে আসবে, সে চিরকাল দাঁড়িয়ে থাকবে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+try:
+    lock.acquire()
+    result = 10 / 0
+    lock.release()
+except ZeroDivisionError:
+    pass
+print("এখনো আটকানো:", lock.locked())</code></pre><pre class="out" aria-label="Output">এখনো আটকানো: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+try:
+    with lock:                          # error হলেও ছাড়ে
+        result = 10 / 0
+except ZeroDivisionError:
+    pass
+print("এখনো আটকানো:", lock.locked())</code></pre><pre class="out" aria-label="Output">এখনো আটকানো: False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Race condition মানে ফল নির্ভর করছে কে কখন চলল তার ওপর।</li>
+    <li>পড়া, হিসাব আর লেখা, এই পুরোটাই critical section। একসঙ্গে রাখুন।</li>
+    <li>Lock-এ ঢোকে একজন, semaphore-এ n জন।</li>
+    <li>একই data-র জন্য সবাই একই lock ব্যবহার করবে, আর <code>with</code> দিয়ে।</li>
+  </ul>
+  <p><strong>কখন লাগে:</strong> যখন কয়েকটি thread বা process একই data ব্যবহার করে, আর অন্তত একজন সেটি বদলায়। সবাই শুধু পড়লে লাগে না।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Deadlock</strong> (আসছে)। একটি lock-এ সমস্যা মেটে, দুটিতে কখনো নতুন সমস্যা শুরু হয়: দুজনই অপেক্ষায়, কেউ এগোয় না।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="cpu-scheduling.html">CPU Scheduling আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="synchronization.js"></script>
+</body>
+</html>

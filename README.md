@@ -36,6 +36,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `operating-system/process.html`, `process.js` | The Process lesson and its visuals |
 | `operating-system/thread.html`, `thread.js` | The Thread lesson and its visuals |
 | `operating-system/cpu-scheduling.html`, `cpu-scheduling.js` | The CPU Scheduling lesson and its visuals |
+| `operating-system/synchronization.html`, `synchronization.js` | The Synchronization lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

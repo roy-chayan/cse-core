@@ -98,6 +98,7 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
   .code .py{padding-top:48px}
   .bad::before,.good::before{padding-left:16px}
   .play{padding:16px 14px}
+  #form .reset{padding:0 4px}
   #arr text{font-size:23px}
   #arr .item text{font-size:27px}
   thead{position:absolute;left:-9999px}
@@ -156,3 +157,14 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
 .pile em{margin-right:8px;color:var(--ink-2);font-weight:500}
 .pile span{border:2px solid var(--draw)}
 .verdict{min-height:3.4em;margin-top:12px}
+
+/* ---------- queue ---------- */
+.turns{display:grid;gap:12px}
+.turns>div{display:grid;grid-template-columns:64px 1fr;align-items:center;min-height:52px}
+.turns .name{color:var(--ink-2)}
+.jobs{display:flex;flex-wrap:wrap;gap:6px;color:var(--ink-2)}
+.jobs span{display:flex;align-items:center;gap:8px;height:46px;padding:0 12px;border:2px solid var(--draw);border-radius:6px;color:var(--ink);font:600 20px var(--mono)}
+.jobs small{font:15px var(--sans);color:var(--ink-2)}
+.jobs .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.jobs .now small{color:inherit}
+.jobs b{font:600 20px var(--mono);color:var(--ink)}

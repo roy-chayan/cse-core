@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Queue · CSE ভিত্তি</title>
+<meta name="description" content="Queue কী, FIFO নিয়ম, enqueue ও dequeue, circular queue, round robin, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Queue</h1>
+    <p>যে আগে আসে, সে আগে যায়। টিকিটের লাইন থেকে শুরু করে printer আর CPU, যেখানে অপেক্ষা আছে সেখানেই queue।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#try">নিজে চালান</a>
+  <a href="#use">CPU-র পালা</a>
+  <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#python">Python-এ queue</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>টিকিট কাউন্টারের লাইন ভাবুন। নতুন কেউ এলে দাঁড়ান সবার পেছনে, আর টিকিট পান সবার সামনের জন। মাঝখানে ঢোকার নিয়ম নেই।</p>
+  <p>Queue-ও তাই। ঢোকা হয় এক প্রান্ত দিয়ে, যার নাম <strong>rear</strong>। বের হওয়া হয় অন্য প্রান্ত দিয়ে, যার নাম <strong>front</strong>। যে আগে ঢোকে সে-ই আগে বের হয়, এই নিয়মকে বলে <strong>FIFO</strong> (First In, First Out)।</p>
+  <ul>
+    <li><strong>enqueue:</strong> rear-এ নতুন item যোগ করা</li>
+    <li><strong>dequeue:</strong> front-এর item বের করা</li>
+    <li><strong>peek:</strong> front-এ কী আছে দেখা, কিন্তু বের না করা</li>
+  </ul>
+  <p>Stack-এর সঙ্গে পার্থক্য এক জায়গায়। Stack-এ ঢোকা আর বের হওয়া একই প্রান্তে, queue-তে দুই আলাদা প্রান্তে। তাই stack ক্রম উল্টে দেয়, queue ক্রম ঠিক রাখে।</p>
+</section>
+
+<section id="try">
+  <h2>নিজে চালান</h2>
+  <p>নিচের queue একটি ৬ ঘরের array-তে রাখা। কয়েকবার dequeue আর enqueue করুন, আর দেখুন rear শেষ ঘরে পৌঁছানোর পর কোথায় যায়।</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 252" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Value <input id="value" inputmode="numeric" maxlength="2" value="25"></label>
+      <button class="go" type="submit">Enqueue</button>
+      <button class="go" type="button" id="dequeue">Dequeue</button>
+      <button class="go" type="button" id="peek">Peek</button>
+      <button class="reset" type="button" id="reset">আগের মতো করুন</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">এই কাজের খরচ <b id="opcost"></b></p>
+    </div>
+  </div>
+
+  <h3>শেষ ঘরের পর আবার প্রথম ঘর</h3>
+  <p>সামনের জন বের হলে আমরা বাকিদের সরাই না, শুধু front এক ঘর এগোয়। এতে dequeue হয় O(1), কিন্তু শুরুর ঘরগুলো ফাঁকা পড়ে থাকে।</p>
+  <p>সেই ফাঁকা ঘর আবার কাজে লাগাতে rear শেষ ঘর পেরিয়ে ফিরে আসে index 0-তে, যেন array-র দুই মাথা জোড়া লাগানো। একে বলে <strong>circular queue</strong>। হিসাবটা করে ভাগশেষ (<code>%</code>):</p>
+  <p><code>(5 + 1) % 6 = 0</code></p>
+</section>
+
+<section id="use">
+  <h2>CPU-র পালা</h2>
+  <p>একটি CPU core এক মুহূর্তে একটি process-ই চালায়। তবু অনেক app একসঙ্গে চলছে মনে হয়, কারণ সবাই অল্প অল্প করে পালা পায়। এর একটি সহজ পদ্ধতি <strong>round robin</strong>: front-এর process একটু সময় চলে, কাজ বাকি থাকলে আবার rear-এ গিয়ে দাঁড়ায়।</p>
+  <figure class="mem">
+    <div class="turns">
+      <div><p class="name">CPU</p><div class="jobs" id="cpu"></div></div>
+      <div><p class="name">Queue</p><div class="jobs" id="line"></div></div>
+      <div><p class="name">ক্রম</p><div class="jobs"><b id="log"></b></div></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="next"></button>
+  </figure>
+  <p>কেউ একা CPU দখল করে রাখতে পারে না, আবার কেউ বাদও পড়ে না। Operating System অংশে scheduling নিয়ে আরও বিস্তারিত থাকবে।</p>
+
+  <h3>আর কোথায় queue আছে</h3>
+  <ul>
+    <li><strong>Printer:</strong> আগে পাঠানো file আগে ছাপা হয়।</li>
+    <li><strong>Keyboard:</strong> যে ক্রমে key চাপেন, সেই ক্রমেই লেখা আসে।</li>
+    <li><strong>Breadth-First Search (BFS):</strong> graph-এ কাছের node আগে দেখতে queue লাগে। Graph lesson-এ এটি আসবে।</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <table>
+    <thead><tr><th scope="col">কাজ</th><th scope="col">খরচ</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">enqueue</th><td>O(1)</td><td>Rear কোথায় জানা, সরাসরি সেখানে বসে।</td></tr>
+      <tr><th scope="row">dequeue</th><td>O(1)</td><td>শুধু front এগোয়, কাউকে সরাতে হয় না।</td></tr>
+      <tr><th scope="row">peek</th><td>O(1)</td><td>Front কোথায় তা সব সময় জানা।</td></tr>
+      <tr><th scope="row">Value খোঁজা</th><td>O(n)</td><td>একে একে দেখতে হয়।</td></tr>
+    </tbody>
+  </table>
+  <p>এই O(1) এমনি আসে না, ভেতরে ঠিকভাবে বানাতে হয়:</p>
+  <ul>
+    <li><strong>Circular array দিয়ে:</strong> front আর item-এর সংখ্যা মনে রাখলেই চলে। ঘর ভরে গেলে বড় array লাগে।</li>
+    <li><strong>Linked list দিয়ে:</strong> head-কে front আর tail-কে rear ধরুন। Tail-এর ঠিকানা মনে রাখতে হবে, নইলে enqueue হয়ে যাবে O(n)।</li>
+    <li><strong>সাধারণ array-র শুরু থেকে বের করলে:</strong> প্রতিবার সবাইকে এক ঘর সরাতে হয়, dequeue হয়ে যায় O(n)।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ queue</h2>
+  <p>Queue-এর জন্য ব্যবহার করুন <code>deque</code>। এর দুই প্রান্তেই যোগ-বাদ O(1):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque()
+queue.append(42)        # enqueue
+queue.append(17)
+queue.append(68)
+
+print(queue[0])         # peek, শুধু দেখা
+print(queue.popleft())  # dequeue, বের করা
+print(queue)</code></pre><pre class="out" aria-label="Output">42
+42
+deque([17, 68])</pre></div>
+  <h3>Circular queue নিজে লিখলে</h3>
+  <p>ওপরের ৬ ঘরের visual-টি এই code-এর মতোই চলে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class CircularQueue:
+    def __init__(self, capacity):
+        self.data = [None] * capacity
+        self.front = 0
+        self.size = 0
+
+    def enqueue(self, value):
+        if self.size == len(self.data):
+            raise OverflowError("Queue ভরা")
+        spot = (self.front + self.size) % len(self.data)
+        self.data[spot] = value
+        self.size += 1
+
+    def dequeue(self):
+        if self.size == 0:
+            raise IndexError("Queue ফাঁকা")
+        value = self.data[self.front]
+        self.data[self.front] = None
+        self.front = (self.front + 1) % len(self.data)
+        self.size -= 1
+        return value
+
+q = CircularQueue(3)
+q.enqueue(42)
+q.enqueue(17)
+q.enqueue(68)
+print(q.dequeue())
+q.enqueue(25)       # বসবে index 0-তে
+print(q.data)</code></pre><pre class="out" aria-label="Output">42
+[25, 17, 68]</pre></div>
+  <h3>Round robin-এর code</h3>
+  <p>CPU-র visual-এ যা দেখলেন, <code>deque</code> দিয়ে তা কয়েক লাইনেই হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([("A", 3), ("B", 1), ("C", 2)])   # নাম, কত একক কাজ
+order = []
+while queue:
+    name, left = queue.popleft()
+    order.append(name)                          # এক একক চলল
+    if left > 1:
+        queue.append((name, left - 1))
+print(" ".join(order))</code></pre><pre class="out" aria-label="Output">A B C A C A</pre></div>
+  <h3>কাছাকাছি আরও দুটি গঠন</h3>
+  <ul>
+    <li><strong>Deque</strong> (double-ended queue): দুই প্রান্ত দিয়েই ঢোকা ও বের হওয়া যায়।</li>
+    <li><strong>Priority queue:</strong> কে আগে এসেছে তা নয়, কার গুরুত্ব বেশি তা দেখে বের করে। হাসপাতালের জরুরি বিভাগের মতো। Python-এ এর জন্য আছে <code>heapq</code>।</li>
+  </ul>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>list.pop(0) দিয়ে queue চালানো</h3>
+  <p>উত্তর ঠিকই আসে, তাই ভুলটা চোখে পড়ে না। কিন্তু প্রতিবার বাকি সবাইকে সরাতে হয়, ফলে data বাড়লে program ধীর হয়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>queue = [42, 17, 68]
+print(queue.pop(0))       # O(n)</code></pre><pre class="out" aria-label="Output">42</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([42, 17, 68])
+print(queue.popleft())    # O(1)</code></pre><pre class="out" aria-label="Output">42</pre></div>
+  <h3>popleft()-এর জায়গায় pop()</h3>
+  <p><code>pop()</code> বের করে শেষেরটি। তখন queue চুপচাপ stack হয়ে যায়, কোনো error-ও আসে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([42, 17, 68])
+print(queue.pop())</code></pre><pre class="out" aria-label="Output">68</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([42, 17, 68])
+print(queue.popleft())</code></pre><pre class="out" aria-label="Output">42</pre></div>
+  <h3>ফাঁকা queue থেকে বের করা</h3>
+  <p>বের করার আগে দেখে নিন কেউ আছে কি না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque()
+queue.popleft()</code></pre><pre class="out" aria-label="Output">IndexError: pop from an empty deque</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque()
+while queue:
+    print(queue.popleft())
+print("আর কেউ নেই")</code></pre><pre class="out" aria-label="Output">আর কেউ নেই</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Queue চলে FIFO নিয়মে: আগে যে ঢোকে, আগে সে বের হয়।</li>
+    <li>ঢোকে rear দিয়ে, বের হয় front দিয়ে। ঠিকভাবে বানালে দুটিই O(1)।</li>
+    <li>Circular queue-তে শেষ ঘরের পর আবার প্রথম ঘর আসে, তাই ফাঁকা জায়গা নষ্ট হয় না।</li>
+    <li>Python-এ <code>deque</code> নিন: <code>append()</code> দিয়ে enqueue, <code>popleft()</code> দিয়ে dequeue।</li>
+  </ul>
+  <p><strong>কখন queue নেবেন:</strong> যখন কাজ জমে থাকে আর আসার ক্রমেই তা সারতে হয়। শেষেরটি আগে দরকার হলে নিন stack।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Hash Table</strong> (আসছে)। সেখানে সারি ধরে খুঁজতে হয় না, key থেকেই জানা যায় data কোথায়।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="stack.html">Stack আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="queue.js"></script>
+</body>
+</html>

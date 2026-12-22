@@ -20,6 +20,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `data-structures/array.html`, `array.js` | The Array lesson and its visuals |
 | `data-structures/linked-list.html`, `linked-list.js` | The Linked List lesson and its visuals |
 | `data-structures/stack.html`, `stack.js` | The Stack lesson and its visuals |
+| `data-structures/queue.html`, `queue.js` | The Queue lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

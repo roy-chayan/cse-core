@@ -34,6 +34,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `algorithms/shortest-path.html`, `shortest-path.js` | The Shortest Path lesson and its visuals |
 | `operating-system/index.html` | List of Operating System lessons |
 | `operating-system/process.html`, `process.js` | The Process lesson and its visuals |
+| `operating-system/thread.html`, `thread.js` | The Thread lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thread · CSE ভিত্তি</title>
+<meta name="description" content="Thread কী, process-এর সঙ্গে পার্থক্য, GIL, কখন thread লাভ দেয়, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Thread</h1>
+    <p>এক process, কিন্তু ভেতরে একসঙ্গে কয়েকটি কাজ: একজন ছবি নামাচ্ছে, একজন আপনার scroll সামলাচ্ছে। সবাই একই memory-তে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Thread কখন লাভ দেয়</a>
+  <a href="#gil">Python আর GIL</a>
+  <a href="#memory">কোনটি সবার, কোনটি নিজের</a>
+  <a href="#cost">Process নাকি thread</a>
+  <a href="#python">Python-এ thread</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>আগের lesson-এ process ছিল একটি রান্না। এবার একই রান্নাঘরে তিনজন রাঁধুনি। ফ্রিজ, মসলা, চুলা সবার। কিন্তু কে কোন ধাপে আছে, হাতে কী, তা যার যার নিজের।</p>
+  <p>এই রাঁধুনিরা হলো <strong>thread</strong>। একটি process-এ অন্তত একটি thread থাকেই, নাম main thread। চাইলে আরও বানানো যায়।</p>
+  <ul>
+    <li><strong>সবার:</strong> code, global variable, heap, খোলা file</li>
+    <li><strong>নিজের:</strong> stack, মানে নিজের local variable, আর CPU register ও program counter</li>
+  </ul>
+  <p>দুটি শব্দ প্রায়ই গুলিয়ে যায়। <strong>Concurrency</strong> মানে একসঙ্গে কয়েকটি কাজ <em>সামলানো</em>: একজন রাঁধুনি ভাত চড়িয়ে ফাঁকে সালাদ কাটেন। <strong>Parallelism</strong> মানে একই মুহূর্তে সত্যিই কয়েকটি কাজ <em>চলা</em>: দুজন রাঁধুনি, দুই চুলা।</p>
+</section>
+
+<section id="run">
+  <h2>Thread কখন লাভ দেয়</h2>
+  <p>তিনটি কাজ আছে। কাজের ধরন বদলান, তারপর কীভাবে চালাবেন তা বেছে দেখুন কত সময় লাগে। Download-এ বেশিরভাগ সময় যায় network-এর অপেক্ষায়, আর হিসাবে CPU-কে টানা খাটতে হয়।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কাজের ধরন">
+      <button type="button" data-op="io">Download</button>
+      <button type="button" data-op="cpu">হিসাব</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 186" aria-hidden="true"></svg>
+    <p class="legend"><span><i></i>CPU-তে</span><span><i class="wait"></i>Network-এর অপেক্ষা</span><span><i class="birth"></i>Process শুরু হচ্ছে</span></p>
+    <div class="presets" id="modes" role="group" aria-label="কীভাবে চালাবেন">
+      <button type="button" data-v="one">১টি thread</button>
+      <button type="button" data-v="threads">৩টি thread</button>
+      <button type="button" data-v="processes">৩টি process</button>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">সময় <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Download-এ thread দারুণ: একজন অপেক্ষায় থাকলে আরেকজন CPU নেয়। কিন্তু হিসাবে Python-এর তিনটি thread-ও একটির সমান সময় নেয়। কেন, তা পরের অংশে।</p>
+  <p>এই ছবিতে ধরা হয়েছে CPU-তে অন্তত তিনটি core আছে, আর thread বদলানোর ছোট খরচটি বাদ রাখা হয়েছে।</p>
+</section>
+
+<section id="gil">
+  <h2>Python আর GIL</h2>
+  <p>আমরা যে Python সাধারণত ব্যবহার করি (CPython), তাতে একটি তালা আছে: <strong>GIL</strong> (global interpreter lock)। এক মুহূর্তে মাত্র একটি thread Python code চালাতে পারে, core যতই থাকুক।</p>
+  <ul>
+    <li><strong>অপেক্ষার সময়</strong> thread তালা ছেড়ে দেয়। তাই download, file পড়া, database-এর উত্তর, এসবে thread কাজে লাগে।</li>
+    <li><strong>টানা হিসাবে</strong> তালা হাতবদল হয় শুধু, কাজ এগোয় একজনেরই। সেখানে নিন <a href="process.html">process</a>, প্রত্যেকের আলাদা তালা।</li>
+    <li>NumPy-এর মতো কিছু library ভারী হিসাবের সময় তালা ছেড়ে দেয়, তাই সেখানে thread-এও লাভ হতে পারে।</li>
+  </ul>
+  <p>এটি Python-এর এই রূপের বৈশিষ্ট্য, thread-এর নয়। Java, C++ বা Go-তে thread হিসাবের কাজেও কয়েকটি core একসঙ্গে ব্যবহার করে। Python 3.13 থেকে GIL ছাড়া একটি আলাদা সংস্করণও পাওয়া যায়।</p>
+</section>
+
+<section id="memory">
+  <h2>কোনটি সবার, কোনটি নিজের</h2>
+  <p>তিনটি thread একই function চালাচ্ছে। <code>x</code> একটি local variable, আর <code>items</code> একটি list, যা তিনজনই পায়। দুটিই বদলে দেখুন।</p>
+  <figure class="mem">
+    <div class="team">
+      <h4>একটি process</h4>
+      <div class="own" id="own"></div>
+      <div class="shared" id="shared"><span>Heap, সবার</span> <b id="items"></b></div>
+    </div>
+    <div class="guess"><button class="plain" type="button" id="clear">আবার শুরু</button></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Process-এর মতো queue বা pipe লাগে না, data সরাসরি ভাগ হয়। এটিই thread-এর সুবিধা, আবার এটিই বিপদ: দুজন একসঙ্গে একই জিনিস বদলালে হিসাব নষ্ট হতে পারে।</p>
+</section>
+
+<section id="cost">
+  <h2>Process নাকি thread</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">বিষয়</th><th scope="col">Process</th><th scope="col">Thread</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Memory</th><td data-in="Process">আলাদা</td><td data-in="Thread">একই</td><td>Thread থাকে process-এর ভেতরে।</td></tr>
+      <tr><th scope="row">বানানো</th><td data-in="Process">ধীর</td><td data-in="Thread">দ্রুত</td><td>Thread-এর জন্য শুধু নতুন stack আর register-এর জায়গা লাগে।</td></tr>
+      <tr><th scope="row">বদলানো</th><td data-in="Process">বেশি খরচ</td><td data-in="Thread">কম খরচ</td><td>একই process-এর thread হলে memory-র হিসাব বদলাতে হয় না।</td></tr>
+      <tr><th scope="row">Data দেওয়া</th><td data-in="Process">IPC দিয়ে</td><td data-in="Thread">সরাসরি</td><td>কিন্তু সরাসরি বলে সাবধানও থাকতে হয়।</td></tr>
+      <tr><th scope="row">Crash করলে</th><td data-in="Process">একা মরে</td><td data-in="Thread">সবাই মরে</td><td>একটি thread memory নষ্ট করলে পুরো process বন্ধ হয়ে যায়।</td></tr>
+    </tbody>
+  </table>
+  <p>Browser দুটিই ব্যবহার করে: tab-গুলো সাধারণত আলাদা process-এ, যাতে একটি মরলে অন্যগুলো বাঁচে। আবার প্রতিটি process-এর ভেতরে অনেক thread, যাতে page নামার সময়ও scroll চলে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ thread</h2>
+  <h3>একে একে, আর একসঙ্গে</h3>
+  <p><code>sleep()</code> এখানে network-এর অপেক্ষার অভিনয় করছে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading, time
+
+def download(name):
+    time.sleep(0.2)                 # অপেক্ষা, CPU লাগে না
+
+files = ["a.jpg", "b.jpg", "c.jpg"]
+
+start = time.time()
+for name in files:
+    download(name)
+print("একে একে:", round(time.time() - start, 1))
+
+start = time.time()
+threads = [threading.Thread(target=download, args=(name,)) for name in files]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()                        # সবার শেষ হওয়ার অপেক্ষা
+print("একসঙ্গে:", round(time.time() - start, 1))</code></pre><pre class="out" aria-label="Output">একে একে: 0.6
+একসঙ্গে: 0.2</pre></div>
+  <h3>সহজ পথ: ThreadPoolExecutor</h3>
+  <p>নিজে thread গোনার দরকার নেই। কয়জন কাজ করবে বলে দিন, উত্তর আসে কাজের ক্রমেই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from concurrent.futures import ThreadPoolExecutor
+import time
+
+def size_of(name):
+    time.sleep(0.1)
+    return name, len(name) * 100
+
+with ThreadPoolExecutor(max_workers=3) as pool:
+    for name, size in pool.map(size_of, ["a.jpg", "photo.jpg", "me.png"]):
+        print(name, size)</code></pre><pre class="out" aria-label="Output">a.jpg 500
+photo.jpg 900
+me.png 600</pre></div>
+  <h3>কাজের সারি</h3>
+  <p><code>queue.Queue</code> নিজেই নিরাপদ, একই কাজ দুজন পায় না। <code>None</code> মানে আর কাজ নেই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+from queue import Queue
+
+jobs, results = Queue(), Queue()
+
+def worker():
+    while (n := jobs.get()) is not None:
+        results.put(n * n)
+
+team = [threading.Thread(target=worker) for _ in range(3)]
+for t in team:
+    t.start()
+for n in range(1, 6):
+    jobs.put(n)
+for _ in team:
+    jobs.put(None)                  # প্রত্যেকের জন্য একটি
+for t in team:
+    t.join()
+print(sorted(results.get() for _ in range(5)))</code></pre><pre class="out" aria-label="Output">[1, 4, 9, 16, 25]</pre></div>
+  <p>শেষে <code>sorted()</code> কেন? কে আগে শেষ করবে তা ঠিক করে OS, তাই উত্তরের ক্রম প্রতিবার আলাদা হতে পারে।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>start()-এর জায়গায় run()</h3>
+  <p><code>run()</code> সাধারণ function call, নতুন thread হয় না। কাজ ঠিকই হয়, তাই ভুলটি ধরা পড়ে শুধু ধীরগতি দেখে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+def work():
+    print("main thread:", threading.current_thread() is threading.main_thread())
+
+t = threading.Thread(target=work)
+t.run()</code></pre><pre class="out" aria-label="Output">main thread: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+def work():
+    print("main thread:", threading.current_thread() is threading.main_thread())
+
+t = threading.Thread(target=work)
+t.start()
+t.join()</code></pre><pre class="out" aria-label="Output">main thread: False</pre></div>
+  <h3>Thread-এর ভেতরের error না দেখা</h3>
+  <p>একটি thread-এ error হলে screen-এ তার বার্তা আসে, কিন্তু main thread থামে না, কিছু জানেও না। <code>ThreadPoolExecutor</code>-এর <code>result()</code> error-টি আপনার হাতে তুলে দেয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+def divide(a, b):
+    return a / b
+
+t = threading.Thread(target=divide, args=(10, 0))
+t.start()
+t.join()
+print("সব ঠিকঠাক!")                  # আসলে নয়</code></pre><pre class="out" aria-label="Output">সব ঠিকঠাক!</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from concurrent.futures import ThreadPoolExecutor
+
+def divide(a, b):
+    return a / b
+
+with ThreadPoolExecutor() as pool:
+    job = pool.submit(divide, 10, 0)
+    try:
+        print(job.result())
+    except ZeroDivisionError:
+        print("শূন্য দিয়ে ভাগ!")</code></pre><pre class="out" aria-label="Output">শূন্য দিয়ে ভাগ!</pre></div>
+  <h3>একই variable সবাই মিলে বদলানো</h3>
+  <p>পাঁচজনই পড়ল 0, একটু পরে পাঁচজনই লিখল 1। চারটি যোগ হারিয়ে গেল। <code>sleep()</code> শুধু ভুলটিকে নিশ্চিত করতে, এটি ছাড়াও মাঝে মাঝে হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+
+def add():
+    global count
+    old = count
+    time.sleep(0.05)                # ঠিক এই ফাঁকে অন্যরা ঢোকে
+    count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(5)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+lock = threading.Lock()
+
+def add():
+    global count
+    with lock:                      # একবারে একজনই ভেতরে
+        old = count
+        time.sleep(0.05)
+        count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(5)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">5</pre></div>
+  <p>এর নাম <strong>race condition</strong>। এটি নিয়েই আলাদা একটি lesson আছে সামনে, Synchronization।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Thread হলো process-এর ভেতরের একটি কাজের ধারা। Heap আর global সবার, stack যার যার।</li>
+    <li>Thread বানানো আর বদলানো process-এর চেয়ে সস্তা।</li>
+    <li>অপেক্ষার কাজে thread সময় বাঁচায়। Python-এ টানা হিসাবে বাঁচায় না, কারণ GIL।</li>
+    <li>একই data কয়েকজন বদলালে lock লাগে।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> Network, file বা database-এর অপেক্ষা থাকলে thread। Python-এ ভারী হিসাব হলে process।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>CPU Scheduling</strong> (আসছে)। এত process আর thread, CPU কম। কে আগে পাবে, আর কতক্ষণের জন্য?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="process.html">Process আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="thread.js"></script>
+</body>
+</html>

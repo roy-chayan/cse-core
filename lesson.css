@@ -203,3 +203,22 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
 .presets{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:16px}
 .presets button{padding:7px 14px;border:1px solid var(--blue-line);border-radius:8px;color:#fff;font-size:16px}
 .presets button:hover{background:var(--blue-deep)}
+
+/* ---------- graph ---------- */
+.forms{display:grid;gap:20px 40px;margin-top:8px}
+.forms h4{margin:0 0 6px;font-size:18px;font-weight:600}
+.adj{font:500 17px/1.8 var(--mono)}
+.matrix{display:grid;grid-template-columns:repeat(6,34px);font:500 17px/34px var(--mono);text-align:center;color:var(--ink-2)}
+.matrix b{font-weight:600;color:var(--ink)}
+.matrix .on{background:var(--draw);color:var(--page);font-weight:600}
+#arr .item{cursor:pointer;outline:0}
+#arr .item.wait rect{fill:#DCE4FF;stroke:var(--amber);stroke-width:4}
+#arr .item:focus-visible rect{stroke:#fff;stroke-width:6}
+.lanes{display:grid;gap:8px;margin-bottom:18px}
+.lanes div{display:grid;grid-template-columns:64px 1fr;align-items:center;min-height:38px;color:var(--on-blue-2)}
+.lanes p{display:flex;flex-wrap:wrap;gap:6px;font:600 18px var(--mono);color:#fff}
+.lanes p span{display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--blue-line);border-radius:6px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.controls button{height:46px;padding:0 20px;border-radius:9px}
+@media (min-width:700px){.forms{grid-template-columns:1fr 1fr;max-width:600px}}
+.prose li a{color:var(--draw);text-underline-offset:4px}

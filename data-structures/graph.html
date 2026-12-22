@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Graph · CSE ভিত্তি</title>
+<meta name="description" content="Graph কী, node ও edge, adjacency list ও matrix, BFS ও DFS, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Graph</h1>
+    <p>কে কার সঙ্গে যুক্ত, সেটাই graph। শহর আর রাস্তা, বন্ধু আর বন্ধুত্ব, web page আর link, সবই এক কাঠামোয় ধরা যায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#draw">নিজে আঁকুন</a>
+  <a href="#walk">BFS আর DFS</a>
+  <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#python">Python-এ graph</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+  <a href="#choose">কোনটি কখন</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>Facebook-এর বন্ধুদের কথা ভাবুন। প্রত্যেকে একটি বিন্দু, আর দুজন বন্ধু হলে তাদের মাঝে একটি দাগ। এখানে কেউ সবার ওপরে নেই, শুরু বা শেষও নেই। এটিই <strong>graph</strong>।</p>
+  <p>বিন্দুকে বলে <strong>node</strong> বা <strong>vertex</strong>, আর দাগকে বলে <strong>edge</strong>। আরও কয়েকটি শব্দ জানা দরকার:</p>
+  <ul>
+    <li><strong>Neighbor:</strong> যে node-এর সঙ্গে সরাসরি edge আছে।</li>
+    <li><strong>Degree:</strong> একটি node-এ কতটি edge যুক্ত।</li>
+    <li><strong>Path:</strong> edge ধরে এক node থেকে আরেক node-এ যাওয়ার পথ।</li>
+    <li><strong>Cycle:</strong> যে পথ ঘুরে আবার শুরুতে ফিরে আসে।</li>
+    <li><strong>Directed graph:</strong> edge-এর দিক আছে। আপনি কাউকে follow করলেই সে আপনাকে follow করে না।</li>
+    <li><strong>Undirected graph:</strong> edge দুদিকেই সমান, যেমন বন্ধুত্ব।</li>
+    <li><strong>Weighted graph:</strong> edge-এর একটি মান আছে, যেমন রাস্তার দৈর্ঘ্য।</li>
+  </ul>
+  <p>আগের lesson-এর tree-ও আসলে এক ধরনের graph। তবে তাতে cycle নেই, আর প্রতি দুই node-এর মাঝে পথ ঠিক একটি।</p>
+</section>
+
+<section id="draw">
+  <h2>নিজে আঁকুন</h2>
+  <p>পরপর দুটি node-এ চাপলে তাদের মাঝে edge তৈরি হবে। আবার একইভাবে চাপলে edge মুছে যাবে। ছবি বদলালে নিচের দুটি রূপও কীভাবে বদলায়, খেয়াল করুন।</p>
+  <figure class="mem">
+    <div class="picks words" id="kind" role="group" aria-label="Graph-এর ধরন">
+      <button type="button">Undirected</button>
+      <button type="button">Directed</button>
+    </div>
+    <svg class="lite" id="sketch" viewBox="0 -14 536 284" role="group" aria-label="পাঁচটি node-এর graph"></svg>
+    <p class="verdict" id="note" aria-live="polite"></p>
+    <div class="forms">
+      <div><h4>Adjacency list</h4><div class="adj" id="list"></div></div>
+      <div><h4>Adjacency matrix</h4><div class="matrix" id="matrix" aria-hidden="true"></div></div>
+    </div>
+  </figure>
+  <ul>
+    <li><strong>Adjacency list:</strong> প্রতিটি node-এর পাশে তার neighbor-দের নাম। যতটুকু edge, ততটুকু জায়গা।</li>
+    <li><strong>Adjacency matrix:</strong> প্রতি জোড়া node-এর জন্য একটি ঘর। Edge থাকলে 1, না থাকলে 0। Undirected graph-এ matrix-টি কোনাকুনি দুপাশে হুবহু এক।</li>
+  </ul>
+</section>
+
+<section id="walk">
+  <h2>BFS আর DFS</h2>
+  <p>Graph-এর সব node ঘুরে দেখার প্রধান উপায় দুটি:</p>
+  <ul>
+    <li><strong>Breadth-First Search (BFS):</strong> আগে সব কাছের neighbor, তারপর তাদের neighbor। পানিতে ঢেউ যেমন ছড়ায়। এতে লাগে <strong>queue</strong>।</li>
+    <li><strong>Depth-First Search (DFS):</strong> এক পথ ধরে যত দূর সম্ভব এগোয়, পথ ফুরালে এক ধাপ ফিরে অন্য পথ ধরে। গোলকধাঁধায় আমরা যেমন করি। এতে লাগে <strong>stack</strong>।</li>
+  </ul>
+  <p>একই graph-এ দুটিই চালিয়ে ক্রম মিলিয়ে দেখুন। অন্য কোনো node থেকে শুরু করতে চাইলে সেটিতে চাপুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="পদ্ধতি বেছে নিন">
+      <button type="button" data-op="bfs">BFS</button>
+      <button type="button" data-op="dfs">DFS</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 0 536 290" role="group" aria-label="সাতটি node-এর graph"></svg>
+    <div class="lanes">
+      <div><span id="lane"></span><p id="held"></p></div>
+      <div><span>ক্রম</span><p id="order"></p></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="next"></button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">দেখা হয়েছে <b id="opcost"></b></p>
+    </div>
+  </div>
+
+  <h3>BFS কেন সবচেয়ে ছোট পথ দেয়</h3>
+  <p>BFS আগে দেখে ১ ধাপ দূরের সবাইকে, তারপর ২ ধাপ দূরের, তারপর ৩। তাই কোনো node-এ প্রথমবার যে পথে পৌঁছায়, তার চেয়ে কম edge-এর পথ আর নেই। DFS-এ এই নিশ্চয়তা নেই।</p>
+  <p>তবে edge-এর weight থাকলে, যেমন রাস্তার দৈর্ঘ্য, কম edge মানেই কম দূরত্ব নয়। তখন লাগে <strong>Dijkstra</strong>-র মতো algorithm। সেটি Algorithms অংশে আসবে।</p>
+
+  <h3>কোথায় graph আছে</h3>
+  <ul>
+    <li><strong>Map:</strong> মোড় হলো node, রাস্তা হলো weighted edge।</li>
+    <li><strong>Computer network:</strong> router আর তাদের মাঝের সংযোগ।</li>
+    <li><strong>Course-এর ক্রম:</strong> কোন course-এর আগে কোনটি পড়তে হবে, এটি একটি directed graph।</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <p>এখানে V মানে node-এর সংখ্যা, আর E মানে edge-এর সংখ্যা।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">List</th><th scope="col">Matrix</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Memory</th><td data-in="List">O(V + E)</td><td data-in="Matrix">O(V²)</td><td>Matrix সব জোড়ার জন্যই ঘর রাখে, edge থাকুক বা না থাকুক।</td></tr>
+      <tr><th scope="row">দুটি node যুক্ত কি না</th><td data-in="List">O(degree)</td><td data-in="Matrix">O(1)</td><td>Matrix-এ সরাসরি ঘর দেখা যায়, list-এ neighbor-দের মধ্যে খুঁজতে হয়।</td></tr>
+      <tr><th scope="row">সব neighbor দেখা</th><td data-in="List">O(degree)</td><td data-in="Matrix">O(V)</td><td>Matrix-এ পুরো সারি পড়তে হয়।</td></tr>
+      <tr><th scope="row">Edge যোগ করা</th><td data-in="List">O(1)</td><td data-in="Matrix">O(1)</td><td>List-এর শেষে বসে, matrix-এ একটি ঘর বদলায়।</td></tr>
+      <tr><th scope="row">BFS বা DFS</th><td data-in="List">O(V + E)</td><td data-in="Matrix">O(V²)</td><td>প্রতিটি node-এর সব neighbor একবার করে দেখতে হয়।</td></tr>
+    </tbody>
+  </table>
+  <p>বাস্তবের বেশির ভাগ graph-এ সম্ভাব্য edge-এর অল্প অংশই থাকে। Facebook-এ কোটি কোটি মানুষ, কিন্তু একজনের বন্ধু বড়জোর কয়েক হাজার। এমন graph-কে বলে <strong>sparse</strong>, আর তাতে adjacency list-ই ভালো। প্রায় সবাই সবার সঙ্গে যুক্ত থাকলে, মানে <strong>dense</strong> হলে, matrix সুবিধার।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ graph</h2>
+  <p>Adjacency list বানাতে <code>dict</code> আর <code>list</code>-ই যথেষ্ট। এটি BFS-DFS visual-এর সেই graph-টিই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>edges = [("A", "B"), ("A", "C"), ("B", "D"), ("B", "E"),
+         ("C", "E"), ("D", "F"), ("E", "F"), ("F", "G")]
+
+graph = {}
+for a, b in edges:
+    graph.setdefault(a, []).append(b)
+    graph.setdefault(b, []).append(a)   # undirected, তাই দুদিকেই
+
+print(graph["B"])</code></pre><pre class="out" aria-label="Output">['A', 'D', 'E']</pre></div>
+  <p>নিচের তিনটি code-এ এই <code>graph</code>-ই ব্যবহার করা হয়েছে। চালাতে চাইলে আগে এটুকু copy করে নিন।</p>
+
+  <h3>BFS</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def bfs(graph, start):
+    seen = {start}
+    queue = deque([start])
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for other in graph[node]:
+            if other not in seen:
+                seen.add(other)
+                queue.append(other)
+    return order
+
+print(bfs(graph, "A"))</code></pre><pre class="out" aria-label="Output">['A', 'B', 'C', 'D', 'E', 'F', 'G']</pre></div>
+  <h3>DFS</h3>
+  <p>এখানে আলাদা stack চোখে পড়ে না, কারণ recursion নিজেই call stack ব্যবহার করে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def dfs(graph, node, seen, order):
+    seen.add(node)
+    order.append(node)
+    for other in graph[node]:
+        if other not in seen:
+            dfs(graph, other, seen, order)
+    return order
+
+print(dfs(graph, "A", set(), []))</code></pre><pre class="out" aria-label="Output">['A', 'B', 'D', 'F', 'E', 'C', 'G']</pre></div>
+  <h3>সবচেয়ে কম edge-এর পথ</h3>
+  <p>BFS চালানোর সময় মনে রাখি, কোন node-এ কোথা থেকে এলাম। শেষে সেই চিহ্ন ধরে উল্টো দিকে ফিরলেই পথ পাওয়া যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def shortest_path(graph, start, goal):
+    came_from = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == goal:
+            break
+        for other in graph[node]:
+            if other not in came_from:
+                came_from[other] = node
+                queue.append(other)
+    if goal not in came_from:
+        return None                 # কোনো পথ নেই
+    path = []
+    node = goal
+    while node is not None:
+        path.append(node)
+        node = came_from[node]
+    return path[::-1]
+
+print(shortest_path(graph, "A", "G"))</code></pre><pre class="out" aria-label="Output">['A', 'B', 'D', 'F', 'G']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>কোথায় গেছি, মনে না রাখা</h3>
+  <p>Tree-তে cycle নেই, তাই সেখানে এটি লাগে না। Graph-এ cycle থাকতে পারে। চিহ্ন না রাখলে program একই জায়গায় ঘুরতেই থাকে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["A"]}
+
+def dfs(node):
+    for other in graph[node]:
+        dfs(other)              # A থেকে B, B থেকে আবার A...
+
+dfs("A")</code></pre><pre class="out" aria-label="Output">RecursionError: maximum recursion depth exceeded</pre></div><div class="code good"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["A"]}
+seen = set()
+
+def dfs(node):
+    seen.add(node)
+    print(node)
+    for other in graph[node]:
+        if other not in seen:
+            dfs(other)
+
+dfs("A")</code></pre><pre class="out" aria-label="Output">A
+B</pre></div>
+  <h3>BFS-এ দেরিতে চিহ্ন দেওয়া</h3>
+  <p>Queue থেকে বের করার সময় চিহ্ন দিলে দেরি হয়ে যায়। তার আগেই অন্য কেউ একই node-কে আবার queue-তে ঢুকিয়ে ফেলে। চিহ্ন দিন ঢোকানোর সময়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"], "D": ["B", "C"]}
+seen = set()
+queue = deque(["A"])
+while queue:
+    node = queue.popleft()
+    seen.add(node)                  # দেরি হয়ে গেছে
+    print(node, end=" ")
+    for other in graph[node]:
+        if other not in seen:
+            queue.append(other)</code></pre><pre class="out" aria-label="Output">A B C D D</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"], "D": ["B", "C"]}
+seen = {"A"}
+queue = deque(["A"])
+while queue:
+    node = queue.popleft()
+    print(node, end=" ")
+    for other in graph[node]:
+        if other not in seen:
+            seen.add(other)         # ঢোকানোর সময়ই চিহ্ন
+            queue.append(other)</code></pre><pre class="out" aria-label="Output">A B C D</pre></div>
+  <h3>Undirected edge একদিকে রাখা</h3>
+  <p>A আর B বন্ধু হলে দুজনের list-এই অন্যজন থাকবে। একটি ভুলে গেলে B থেকে A-তে যাওয়ার পথ থাকে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>graph = {"A": [], "B": []}
+graph["A"].append("B")
+print(graph["B"])</code></pre><pre class="out" aria-label="Output">[]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>graph = {"A": [], "B": []}
+graph["A"].append("B")
+graph["B"].append("A")
+print(graph["B"])</code></pre><pre class="out" aria-label="Output">['A']</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Graph মানে node আর তাদের মাঝের edge। Edge-এর দিক বা weight থাকতে পারে।</li>
+    <li>Sparse graph-এ adjacency list ভালো, dense graph-এ matrix।</li>
+    <li>BFS চলে queue দিয়ে, আর weight না থাকলে সবচেয়ে কম edge-এর পথ দেয়।</li>
+    <li>DFS চলে stack বা recursion দিয়ে, এক পথ শেষ করে তবে ফেরে।</li>
+    <li>কোন node দেখা হয়ে গেছে, তা মনে রাখতেই হয়।</li>
+  </ul>
+  <p><strong>কখন graph নেবেন:</strong> যখন জিনিসগুলোর চেয়ে তাদের মাঝের সম্পর্কটাই বেশি জরুরি।</p>
+</section>
+
+<section id="choose">
+  <h2>কোনটি কখন</h2>
+  <p>সাতটি data structure-ই দেখা হলো। নতুন কোনো সমস্যা পেলে আগে নিজেকে জিজ্ঞেস করুন, কোন কাজটি সবচেয়ে বেশি করতে হবে?</p>
+  <ul>
+    <li><strong>Index ধরে পড়া, শেষে যোগ করা:</strong> <a href="array.html">Array</a></li>
+    <li><strong>শুরুতে বারবার যোগ বা বাদ:</strong> <a href="linked-list.html">Linked List</a></li>
+    <li><strong>শেষেরটি আগে দরকার:</strong> <a href="stack.html">Stack</a></li>
+    <li><strong>আগেরটি আগে দরকার:</strong> <a href="queue.html">Queue</a></li>
+    <li><strong>নাম বা id ধরে খোঁজা:</strong> <a href="hash-table.html">Hash Table</a></li>
+    <li><strong>খোঁজার সঙ্গে sorted ক্রমও দরকার:</strong> <a href="tree.html">Tree</a></li>
+    <li><strong>কে কার সঙ্গে যুক্ত:</strong> Graph</li>
+  </ul>
+  <div class="after">
+    <p>Data Structures শেষ। এর পরের বিষয়: <strong>Algorithms</strong> (আসছে)। সেখানে এই গঠনগুলোর ওপর searching, sorting আর Dijkstra চালানো হবে।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="tree.html">Tree আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="graph.js"></script>
+</body>
+</html>

@@ -92,7 +92,8 @@ h1 span{display:block}
 .wall .next{background:var(--blue);color:#fff;--draw:#fff}
 .wall .next .n{fill:var(--blue)}
 .wall .next p{color:var(--on-blue-2)}
-.wall strong{display:inline-block;margin-top:12px;color:var(--amber);font-weight:600;font-size:17px}
+.wall strong{display:inline-block;margin-top:12px;color:var(--draw);font-weight:600;font-size:17px}
+.wall .next strong{color:var(--amber)}
 
 /* ---------- lesson ---------- */
 .band{background:var(--band)}

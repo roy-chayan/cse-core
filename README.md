@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **First subject:** Data Structures. It becomes the model for the others.
+- **First subject:** Data Structures (complete). Algorithms is next.
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -24,6 +24,14 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `data-structures/hash-table.html`, `hash-table.js` | The Hash Table lesson and its visuals |
 | `data-structures/tree.html`, `tree.js` | The Tree lesson and its visuals |
 | `data-structures/graph.html`, `graph.js` | The Graph lesson and its visuals |
+| `algorithms/index.html` | List of Algorithms lessons |
+| `algorithms/big-o.html`, `big-o.js` | The Big-O lesson and its visuals |
+| `algorithms/searching.html`, `searching.js` | The Searching lesson and its visuals |
+| `algorithms/simple-sorting.html`, `simple-sorting.js` | The Simple Sorting lesson and its visuals |
+| `algorithms/fast-sorting.html`, `fast-sorting.js` | The Fast Sorting lesson and its visuals |
+| `algorithms/greedy.html`, `greedy.js` | The Greedy lesson and its visuals |
+| `algorithms/dynamic-programming.html`, `dynamic-programming.js` | The Dynamic Programming lesson and its visuals |
+| `algorithms/shortest-path.html`, `shortest-path.js` | The Shortest Path lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

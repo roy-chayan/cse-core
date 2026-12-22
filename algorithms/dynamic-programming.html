@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dynamic Programming · CSE ভিত্তি</title>
+<meta name="description" content="Dynamic programming কী, memoization আর tabulation, কখন লাগে, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Dynamic Programming</h1>
+    <p>নামটি ভারী, ধারণাটি নয়: একবার যা হিসাব করেছেন, লিখে রাখুন। দ্বিতীয়বার লাগলে আর হিসাব নয়, শুধু দেখে নিন।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">একই কাজ বারবার</a>
+  <a href="#table">Table ভরা</a>
+  <a href="#steps">নিজে বানাবেন যেভাবে</a>
+  <a href="#cost">কত খরচ কমে</a>
+  <a href="#python">Python-এ DP</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>কাগজে লেখা 1 + 1 + 1 + 1 + 1। যোগফল? 5। এবার ডানে আরেকটি + 1 বসালাম। এখন কত? সঙ্গে সঙ্গে বললেন 6। আবার শুরু থেকে গোনেননি, কারণ আগের উত্তরটি <strong>মনে ছিল</strong>।</p>
+  <p><strong>Dynamic programming</strong> (DP) এটুকুই। বড় সমস্যাকে ছোট সমস্যায় ভাঙা, আর প্রতিটি ছোট সমস্যার উত্তর একবারই বের করে রেখে দেওয়া। এটি কাজে লাগে দুটি শর্তে:</p>
+  <ul>
+    <li><strong>Overlapping subproblems:</strong> একই ছোট সমস্যা বারবার ফিরে আসে। না এলে মনে রেখে লাভ নেই।</li>
+    <li><strong>Optimal substructure:</strong> ছোটগুলোর সেরা উত্তর জুড়েই বড়টির সেরা উত্তর হয়।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>একই কাজ বারবার</h2>
+  <p>Fibonacci-তে প্রতিটি সংখ্যা আগের দুটির যোগফল: 0, 1, 1, 2, 3, 5। তাই <code>fib(5)</code> জানতে লাগে <code>fib(4)</code> আর <code>fib(3)</code>। নিচের প্রতিটি গোল একটি function call, ভেতরের সংখ্যাটি n। দুইভাবে চালিয়ে call গুনুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="পদ্ধতি বেছে নিন">
+      <button type="button" data-op="plain">সাধারণ recursion</button>
+      <button type="button" data-op="memo">মনে রেখে</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 0 536 292" aria-hidden="true"></svg>
+    <p class="lane" id="lane"></p>
+    <div class="slots" id="slots"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">মোট call <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>সাধারণ recursion-এ <code>fib(1)</code> একাই হিসাব হয় ৫ বার। n বাড়লে অবস্থা ভয়াবহ: <code>fib(30)</code>-এ লাগে ২৬,৯২,৫৩৭টি call। মনে রাখলে মাত্র ৫৯টি।</p>
+  <p>ওপর থেকে নেমে, দরকারমতো মনে রাখার এই পদ্ধতির নাম <strong>memoization</strong>।</p>
+</section>
+
+<section id="table">
+  <h2>Table ভরা</h2>
+  <p>উল্টো দিক থেকেও করা যায়: সবচেয়ে ছোট সমস্যা থেকে শুরু করে একে একে ওপরে ওঠা। এর নাম <strong>tabulation</strong>। Greedy যেখানে ঠকেছিল, সেই ভাঙতি দিয়েই দেখি। নোট আছে 1, 3 আর 4। প্রতিটি ঘরে লেখা হবে, ওই টাকা দিতে সবচেয়ে কম কয়টি নোট লাগে:</p>
+  <figure class="mem">
+    <div class="cells thirteen" id="dp" role="group" aria-label="টাকার অঙ্ক"></div>
+    <div class="guess after-cells">
+      <button class="step" type="button" id="fill">পরের ঘর</button>
+      <button class="plain" type="button" id="clear">আবার শুরু</button>
+    </div>
+    <div class="options" id="options"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>প্রতিটি ঘরের জন্য প্রশ্ন একটিই: <strong>শেষ নোটটি কোনটি ছিল?</strong> 6 টাকায় শেষ নোট 3 হলে বাকি থাকে 3 টাকা, আর তার উত্তর table-এ আগেই লেখা। তিনটি সম্ভাবনাই দেখে সবচেয়ে কমটি নিন। Greedy একটি পথ দেখে, DP সবগুলো দেখে, কিন্তু প্রতিটি একবার।</p>
+</section>
+
+<section id="steps">
+  <h2>নিজে বানাবেন যেভাবে</h2>
+  <p>নতুন কোনো সমস্যায় DP লাগাতে চারটি প্রশ্নের উত্তর দিন। Code তারপর প্রায় নিজেই লেখা হয়ে যায়।</p>
+  <ul>
+    <li><strong>ঘরটি কী বোঝায়?</strong> <code>best[a]</code> মানে a টাকা দিতে সবচেয়ে কম কয়টি নোট। এটি এক বাক্যে বলতে না পারলে এগোবেন না।</li>
+    <li><strong>ছোট ঘর থেকে কীভাবে আসে?</strong> <code>best[a]</code> = 1 + <code>best[a - note]</code>-গুলোর মধ্যে সবচেয়ে ছোটটি।</li>
+    <li><strong>শুরু কোথায়?</strong> <code>best[0] = 0</code>। শূন্য টাকায় কোনো নোট লাগে না।</li>
+    <li><strong>কোন ক্রমে ভরবেন?</strong> ছোট থেকে বড়, যাতে যা লাগবে তা আগেই তৈরি থাকে।</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>কত খরচ কমে</h2>
+  <p>DP-র খরচ বের করা সহজ: <strong>কয়টি ঘর × প্রতি ঘরে কত কাজ</strong>।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">সমস্যা</th><th scope="col">সব দেখলে</th><th scope="col">DP</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Fibonacci</th><td data-in="সব দেখলে">O(2ⁿ)</td><td data-in="DP">O(n)</td><td>n-টি ঘর, প্রতিটিতে একটি যোগ।</td></tr>
+      <tr><th scope="row">ভাঙতি</th><td data-in="সব দেখলে">O(kⁿ)</td><td data-in="DP">O(n × k)</td><td>n টাকা, k রকম নোট। প্রতি ঘরে k-টি সম্ভাবনা।</td></tr>
+      <tr><th scope="row">0/1 knapsack</th><td data-in="সব দেখলে">O(2ⁿ)</td><td data-in="DP">O(n × W)</td><td>n-টি জিনিস, ব্যাগে ধরে W কেজি।</td></tr>
+      <tr><th scope="row">দুটি লেখার মিল</th><td data-in="সব দেখলে">O(2ⁿ)</td><td data-in="DP">O(n × m)</td><td>Longest common subsequence। দুটি file-এর পার্থক্য দেখাতে লাগে।</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Memoization নাকি tabulation?</h3>
+  <ul>
+    <li><strong>Memoization:</strong> recursion-এর সঙ্গে একটু মনে রাখা, তাই লেখা সহজ। শুধু দরকারি ঘরগুলোই হিসাব হয়। তবে n খুব বড় হলে recursion-এর সীমায় আটকায়।</li>
+    <li><strong>Tabulation:</strong> শুধু loop, তাই সেই ভয় নেই। অনেক সময় পুরো table না রেখে শেষ কয়েকটি ঘর রাখলেই চলে।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ DP</h2>
+  <h3>মনে না রেখে, আর রেখে</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>calls = 0
+
+def fib(n):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def fib_memo(n, memo):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    if n not in memo:                   # আগে হিসাব হয়নি
+        memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    return memo[n]
+
+print(fib(25), calls)
+calls = 0
+print(fib_memo(25, {}), calls)</code></pre><pre class="out" aria-label="Output">75025 242785
+75025 49</pre></div>
+  <h3>এক লাইনে memo</h3>
+  <p>Python নিজেই মনে রাখতে পারে। Function-এর ওপরে <code>@cache</code> বসালেই হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from functools import cache
+
+@cache
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(90))</code></pre><pre class="out" aria-label="Output">2880067194370816120</pre></div>
+  <h3>নিচ থেকে ওপরে</h3>
+  <p>Fibonacci-তে লাগে শুধু শেষ দুটি ঘর, তাই পুরো table-ও রাখতে হয় না। Memory O(1):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print([fib(n) for n in range(10)])</code></pre><pre class="out" aria-label="Output">[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]</pre></div>
+  <h3>সবচেয়ে কম নোট, কোন কোনটি</h3>
+  <p>প্রতি ঘরে শেষ নোটটিও লিখে রাখলে পেছনে হেঁটে পুরো উত্তর পাওয়া যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fewest_notes(amount, notes):
+    best = [0] + [float("inf")] * amount
+    last = [0] * (amount + 1)               # শেষ নোট কোনটি ছিল
+    for a in range(1, amount + 1):
+        for note in notes:
+            if note &lt;= a and best[a - note] + 1 &lt; best[a]:
+                best[a] = best[a - note] + 1
+                last[a] = note
+    if best[amount] == float("inf"):
+        return None                         # এই নোটে দেওয়াই যায় না
+    used = []
+    while amount > 0:
+        used.append(last[amount])
+        amount -= last[amount]
+    return used
+
+print(fewest_notes(6, [1, 3, 4]))
+print(fewest_notes(30, [1, 10, 25]))
+print(fewest_notes(7, [2, 4]))</code></pre><pre class="out" aria-label="Output">[3, 3]
+[10, 10, 10]
+None</pre></div>
+  <h3>ব্যাগ ভরা, আস্ত জিনিস</h3>
+  <p>আগের lesson-এ greedy পেয়েছিল 900। এবার <code>best[room]</code> মানে room কেজি জায়গায় সর্বোচ্চ কত দামের জিনিস আঁটে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def best_bag(limit, goods):
+    best = [0] * (limit + 1)
+    for name, kg, value in goods:
+        for room in range(limit, kg - 1, -1):   # বড় থেকে ছোট
+            best[room] = max(best[room], best[room - kg] + value)
+    return best[limit]
+
+print(best_bag(10, [("laptop", 6, 900), ("books", 5, 600), ("camera", 5, 600)]))</code></pre><pre class="out" aria-label="Output">1200</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>হিসাব করা, কিন্তু লিখে না রাখা</h3>
+  <p>Memo দেখা হচ্ছে, কিন্তু কিছু রাখা হচ্ছে না। উত্তর ঠিকই আসে, তাই ভুলটি চোখে পড়ে না। শুধু program ধীর থাকে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>calls = 0
+
+def fib(n, memo):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    if n in memo:
+        return memo[n]
+    return fib(n - 1, memo) + fib(n - 2, memo)
+
+print(fib(10, {}), calls)</code></pre><pre class="out" aria-label="Output">55 177</pre></div><div class="code good"><pre class="py" tabindex="0"><code>calls = 0
+
+def fib(n, memo):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    if n in memo:
+        return memo[n]
+    memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+    return memo[n]
+
+print(fib(10, {}), calls)</code></pre><pre class="out" aria-label="Output">55 19</pre></div>
+  <h3>সবচেয়ে কম খুঁজতে শূন্য দিয়ে শুরু</h3>
+  <p>সব ঘরে 0 থাকলে <code>min()</code> সবসময় 0-ই বেছে নেয়। “এখনো জানি না” বোঝাতে রাখুন অসীম।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>best = [0] * 7
+for a in range(1, 7):
+    for note in [1, 3, 4]:
+        if note &lt;= a:
+            best[a] = min(best[a], best[a - note] + 1)
+print(best)</code></pre><pre class="out" aria-label="Output">[0, 0, 0, 0, 0, 0, 0]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>best = [0] + [float("inf")] * 6
+for a in range(1, 7):
+    for note in [1, 3, 4]:
+        if note &lt;= a:
+            best[a] = min(best[a], best[a - note] + 1)
+print(best)</code></pre><pre class="out" aria-label="Output">[0, 1, 2, 1, 1, 2, 2]</pre></div>
+  <h3>Knapsack-এ একই জিনিস দুবার নেওয়া</h3>
+  <p>ছোট থেকে বড় দিকে ভরলে <code>best[room - kg]</code>-তে এই জিনিসটি হয়তো আগেই ঢুকে আছে। তাই ভরতে হয় বড় থেকে ছোট দিকে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>kg, value = 5, 600                      # বইয়ের set একটিই
+best = [0] * 11
+for room in range(kg, 11):
+    best[room] = max(best[room], best[room - kg] + value)
+print(best[10])</code></pre><pre class="out" aria-label="Output">1200</pre></div><div class="code good"><pre class="py" tabindex="0"><code>kg, value = 5, 600
+best = [0] * 11
+for room in range(10, kg - 1, -1):
+    best[room] = max(best[room], best[room - kg] + value)
+print(best[10])</code></pre><pre class="out" aria-label="Output">600</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>DP মানে ছোট সমস্যার উত্তর একবার বের করে রেখে দেওয়া।</li>
+    <li>Memoization ওপর থেকে নামে, tabulation নিচ থেকে ওঠে। উত্তর একই।</li>
+    <li>আগে ঠিক করুন ঘরটি কী বোঝায়, তারপর সম্পর্ক, শুরু আর ক্রম।</li>
+    <li>খরচ = কয়টি ঘর × প্রতি ঘরে কত কাজ।</li>
+  </ul>
+  <p><strong>কখন নেবেন:</strong> যখন একই ছোট সমস্যা বারবার আসে, আর greedy সঠিক কি না নিশ্চিত নন। ছোট সমস্যাগুলো আলাদা আলাদা হলে, যেমন merge sort-এ, DP-র দরকার নেই।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Shortest Path</strong>। Dijkstra দিয়ে map-এ সবচেয়ে কম দূরত্বের পথ খোঁজা।</p>
+    <a href="shortest-path.html">Shortest Path পড়ুন</a>
+    <a class="also" href="greedy.html">Greedy আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="dynamic-programming.js"></script>
+</body>
+</html>

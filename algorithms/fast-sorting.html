@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fast Sorting · CSE ভিত্তি</title>
+<meta name="description" content="Merge sort আর quick sort কীভাবে কাজ করে, O(n log n) কোথা থেকে আসে, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Fast Sorting</h1>
+    <p>এক লাখ সংখ্যা সাজাতে insertion sort-এর লাগে কয়েকশ কোটি তুলনা। Merge sort-এর লাগে ১৭ লাখেরও কম। রহস্য একটাই: বড় কাজকে ভাগ করে নেওয়া।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#why">n log n এল কোথা থেকে</a>
+  <a href="#compare">কে কত তুলনা করে</a>
+  <a href="#cost">কোনটিতে কত খরচ</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দুটি পদ্ধতিই সমস্যাকে ছোট ভাগে ভাঙে, ছোটগুলো আলাদা করে সমাধান করে। এই কৌশলের নাম <strong>divide and conquer</strong>। পার্থক্য হলো, আসল পরিশ্রমটা কখন হয়।</p>
+  <ul>
+    <li><strong>Merge sort:</strong> মাঝখান থেকে দুই ভাগ করুন, দুটিকেই আলাদা সাজান, তারপর জোড়া দিন। ভাগ করা সহজ, পরিশ্রম জোড়া দেওয়ায়।</li>
+    <li><strong>Quick sort:</strong> একটি সংখ্যা বেছে নিন, নাম <strong>pivot</strong>। ছোটগুলো তার বাঁয়ে, বাকিগুলো ডানে পাঠান। Pivot নিজের জায়গায় বসে গেল। এবার দুই পাশকে একইভাবে সাজান। পরিশ্রম ভাগ করায়, জোড়া দেওয়ার কিছু নেই।</li>
+  </ul>
+  <p>জোড়া দেওয়া এত সহজ কেন? দুটি ভাগই সাজানো, তাই সবচেয়ে ছোটটি আছে যেকোনো একটির <strong>একদম সামনে</strong>। প্রতিবার শুধু দুই সামনেরটি তুলনা করলেই চলে।</p>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>হলুদ মানে এখন যাদের দেখা হচ্ছে, গাঢ় নীল মানে সাজানো। ঝাপসাগুলো এই মুহূর্তের কাজের বাইরে। Quick sort-এ হলুদ ঘেরা সংখ্যাটি pivot।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="পদ্ধতি বেছে নিন">
+      <button type="button" data-op="merge">Merge</button>
+      <button type="button" data-op="quick">Quick</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 262" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Data বেছে নিন">
+      <button type="button" data-v="0">এলোমেলো</button>
+      <button type="button" data-v="1">আগেই সাজানো</button>
+      <button type="button" data-v="2">পুরো উল্টো</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost"><span id="unit"></span> <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Merge sort-এ নিচের তাকটি হলো বাড়তি memory। Quick sort-এর সেটি লাগে না, একই list-এর ভেতরেই জায়গা বদলায়। এবার “আগেই সাজানো” দিয়ে quick sort চালান। তুলনা কমার কথা, উল্টো বেড়ে যায়!</p>
+</section>
+
+<section id="why">
+  <h2>n log n এল কোথা থেকে</h2>
+  <p>আটটি সংখ্যাকে বারবার অর্ধেক করলে তিনবারেই একা একা হয়ে যায়:</p>
+  <figure class="mem">
+  <div class="levels">
+    <div><span><b>42</b><b>17</b><b>68</b><b>9</b><b>51</b><b>25</b><b>80</b><b>38</b></span></div>
+    <div><span><b>42</b><b>17</b><b>68</b><b>9</b></span><span><b>51</b><b>25</b><b>80</b><b>38</b></span></div>
+    <div><span><b>42</b><b>17</b></span><span><b>68</b><b>9</b></span><span><b>51</b><b>25</b></span><span><b>80</b><b>38</b></span></div>
+    <div><span><b>42</b></span><span><b>17</b></span><span><b>68</b></span><span><b>9</b></span><span><b>51</b></span><span><b>25</b></span><span><b>80</b></span><span><b>38</b></span></div>
+  </div>
+  <figcaption>নিচ থেকে ওপরে জোড়া লাগে ৩ বার, প্রতিবার সব মিলিয়ে ৮টি সংখ্যা।</figcaption>
+  </figure>
+  <p>অর্ধেক করা যায় <strong>log n</strong> বার, ঠিক binary search-এর মতো। আর প্রতি তলায় জোড়া দিতে লাগে মোট <strong>n</strong> কাজ। তাই মোট O(n log n)। দশ লাখ সংখ্যায় তলা মাত্র ২০টি।</p>
+  <p>Quick sort-এ pivot মোটামুটি মাঝামাঝি পড়লে একই হিসাব। কিন্তু pivot যদি প্রতিবার সবচেয়ে বড় বা সবচেয়ে ছোটটি হয়, তাহলে একপাশে কেউ থাকে না, অন্যপাশে প্রায় সবাই। তখন তলা হয় n-টি, আর খরচ O(n²)।</p>
+</section>
+
+<section id="compare">
+  <h2>কে কত তুলনা করে</h2>
+  <p>কয়টি সংখ্যা আর শুরুতে কেমন ছিল, বেছে নিন। এই page-ই সত্যি সত্যি সাজিয়ে গুনে দেখায়:</p>
+  <figure class="mem">
+    <div class="picks" id="sizes-n" role="group" aria-label="কয়টি সংখ্যা">
+      <button type="button" data-v="100">100</button>
+      <button type="button" data-v="1000">1,000</button>
+      <button type="button" data-v="10000">10,000</button>
+    </div>
+    <div class="picks words" id="shapes" role="group" aria-label="Data কেমন">
+      <button type="button" data-v="random">এলোমেলো</button>
+      <button type="button" data-v="sorted">আগেই সাজানো</button>
+    </div>
+    <div class="bars wide" id="bars"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>কোনটিতে কত খরচ</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">Average</th><th scope="col">Worst</th><th scope="col">Memory</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Merge</th><td data-in="Average">O(n log n)</td><td data-in="Worst">O(n log n)</td><td data-in="Memory">O(n)</td><td>সবসময় ঠিক মাঝখানে ভাগ হয়। জোড়া দিতে আলাদা list লাগে।</td></tr>
+      <tr><th scope="row">Quick</th><td data-in="Average">O(n log n)</td><td data-in="Worst">O(n²)</td><td data-in="Memory">O(log n)</td><td>Pivot খারাপ পড়লে ভাগ অসমান হয়। Memory লাগে শুধু recursion-এর।</td></tr>
+      <tr><th scope="row">Insertion</th><td data-in="Average">O(n²)</td><td data-in="Worst">O(n²)</td><td data-in="Memory">O(1)</td><td>তুলনার জন্য রাখা, অল্প data-য় তবু ভালো।</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Stable?</strong> Merge sort stable, সমান হলে বাঁয়েরটি আগে নিলেই হয়। Quick sort সাধারণত stable নয়।</li>
+    <li><strong>Linked list-এ</strong> merge sort ভালো, কারণ node জোড়া দিতে আলাদা list লাগে না।</li>
+    <li><strong>বাস্তবে</strong> quick sort প্রায়ই দ্রুত, কারণ পাশাপাশি জায়গায় কাজ করে আর copy কম। Worst case এড়াতে pivot নেওয়া হয় random।</li>
+  </ul>
+  <p>Python-এর নিজের sort দুটি ধারণা মেলায়: ছোট অংশে insertion, তারপর সেগুলোকে merge। তাই সেটি stable, আর worst case-এও O(n log n)।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>আগে জোড়া দেওয়া</h3>
+  <p>দুটি সাজানো list থেকে একটি সাজানো list:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:         # সমান হলে বাঁয়েরটি আগে, তাই stable
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]    # যেটুকু বাকি রইল
+
+print(merge([9, 42, 68], [17, 25]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 68]</pre></div>
+  <h3>Merge sort</h3>
+  <p>এবার <code>merge()</code> থাকলে বাকিটা কয়েক লাইন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+def merge_sort(items):
+    if len(items) &lt;= 1:                 # একটি সংখ্যা সাজানোই থাকে
+        return items
+    mid = len(items) // 2
+    return merge(merge_sort(items[:mid]), merge_sort(items[mid:]))
+
+print(merge_sort([42, 17, 68, 9, 51, 25, 80, 38]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68, 80]</pre></div>
+  <h3>Quick sort, সহজ রূপ</h3>
+  <p>ধারণাটি বোঝার জন্য এটি সবচেয়ে পরিষ্কার, যদিও নতুন list বানায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def quick_sort(items):
+    if len(items) &lt;= 1:
+        return items
+    pivot = random.choice(items)
+    smaller = [x for x in items if x &lt; pivot]
+    equal = [x for x in items if x == pivot]
+    bigger = [x for x in items if x > pivot]
+    return quick_sort(smaller) + equal + quick_sort(bigger)
+
+print(quick_sort([42, 17, 68, 9, 42, 25]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 42, 68]</pre></div>
+  <h3>Quick sort, একই list-এর ভেতরে</h3>
+  <p>ওপরের visual-এ যা দেখলেন, শুধু pivot এখানে random:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def quick_sort(items, low, high):
+    if low >= high:
+        return
+    k = random.randint(low, high)
+    items[k], items[high] = items[high], items[k]   # pivot-কে শেষে রাখি
+    pivot = items[high]
+    edge = low                          # এর বাঁয়ে সব pivot-এর ছোট
+    for i in range(low, high):
+        if items[i] &lt; pivot:
+            items[i], items[edge] = items[edge], items[i]
+            edge += 1
+    items[edge], items[high] = items[high], items[edge]
+    quick_sort(items, low, edge - 1)
+    quick_sort(items, edge + 1, high)
+
+nums = [42, 17, 68, 9, 51, 25, 80, 38]
+quick_sort(nums, 0, len(nums) - 1)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68, 80]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>Merge-এ বাকিগুলো ভুলে যাওয়া</h3>
+  <p>একটি list আগে ফুরিয়ে গেলে loop থেমে যায়, অন্যটিতে তখনও সংখ্যা থাকে। সেগুলো যোগ না করলে হারিয়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result
+
+print(merge([9, 42, 68], [17, 25]))     # 42 আর 68 নেই</code></pre><pre class="out" aria-label="Output">[9, 17, 25]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+print(merge([9, 42, 68], [17, 25]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 68]</pre></div>
+  <h3>Pivot-এর সমানগুলো হারিয়ে ফেলা</h3>
+  <p>ছোট আর বড় দুই ভাগ করলেন, কিন্তু সমানরা কোথাও গেল না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def quick_sort(items):
+    if len(items) &lt;= 1:
+        return items
+    pivot = items[0]
+    smaller = [x for x in items if x &lt; pivot]
+    bigger = [x for x in items if x > pivot]
+    return quick_sort(smaller) + [pivot] + quick_sort(bigger)
+
+print(quick_sort([42, 17, 42, 9]))      # একটি 42 উধাও</code></pre><pre class="out" aria-label="Output">[9, 17, 42]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def quick_sort(items):
+    if len(items) &lt;= 1:
+        return items
+    pivot = items[0]
+    smaller = [x for x in items if x &lt; pivot]
+    equal = [x for x in items if x == pivot]
+    bigger = [x for x in items if x > pivot]
+    return quick_sort(smaller) + equal + quick_sort(bigger)
+
+print(quick_sort([42, 17, 42, 9]))</code></pre><pre class="out" aria-label="Output">[9, 17, 42, 42]</pre></div>
+  <h3>সাজানো data-য় প্রথমটিকে pivot নেওয়া</h3>
+  <p>প্রতিবার মাত্র একটি সংখ্যা কমে, তাই ২,০০০ সংখ্যায় recursion প্রায় ২,০০০ ধাপ গভীর। Python-এর সীমা সাধারণত ১,০০০। Random pivot নিলে গভীরতা থাকে কয়েক ডজনের মধ্যে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def depth(items):
+    if len(items) &lt;= 1:
+        return 1
+    pivot = items[0]
+    smaller = [x for x in items if x &lt; pivot]
+    bigger = [x for x in items if x > pivot]
+    return 1 + max(depth(smaller), depth(bigger))
+
+print(depth(list(range(500))))</code></pre><pre class="out" aria-label="Output">500</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import random
+
+def depth(items):
+    if len(items) &lt;= 1:
+        return 1
+    pivot = random.choice(items)
+    smaller = [x for x in items if x &lt; pivot]
+    bigger = [x for x in items if x > pivot]
+    return 1 + max(depth(smaller), depth(bigger))
+
+print(depth(list(range(500))) &lt; 60)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>দুটিই divide and conquer: ভাগ করো, ছোটগুলো সাজাও।</li>
+    <li>Merge sort সবসময় O(n log n), stable, কিন্তু O(n) বাড়তি memory লাগে।</li>
+    <li>Quick sort গড়ে O(n log n), worst case-এ O(n²)। বাড়তি list লাগে না।</li>
+    <li>Quick sort-এ pivot নিন random, তাহলে সাজানো data-ও সমস্যা নয়।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> Stable হওয়া বা নিশ্চিত সময় দরকার হলে merge। Memory কম লাগাতে হলে quick। নিজের Python program-এ <code>sorted()</code>।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Greedy</strong>। প্রতি ধাপে এই মুহূর্তের সেরাটি বেছে নিলে কখন ঠিক উত্তর আসে, আর কখন ঠকতে হয়।</p>
+    <a href="greedy.html">Greedy পড়ুন</a>
+    <a class="also" href="simple-sorting.html">Simple Sorting আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="fast-sorting.js"></script>
+</body>
+</html>

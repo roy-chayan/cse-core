@@ -222,3 +222,134 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
 .controls button{height:46px;padding:0 20px;border-radius:9px}
 @media (min-width:700px){.forms{grid-template-columns:1fr 1fr;max-width:600px}}
 .prose li a{color:var(--draw);text-underline-offset:4px}
+
+/* ---------- big-o ---------- */
+.chart{display:block;width:100%;max-width:680px;margin:0 auto 12px;touch-action:pan-y;cursor:crosshair}
+.chart path{fill:none;stroke:var(--blue-line);stroke-width:2;stroke-linejoin:round}
+.chart .axis{stroke:var(--blue-line);stroke-width:1;opacity:.7}
+.chart .on{stroke:var(--amber);stroke-width:4}
+.chart text{font:500 19px var(--mono);fill:var(--on-blue-2)}
+.chart text.on{fill:#fff;font-weight:600;stroke:none}
+.chart .say{font-family:var(--sans)}
+.chart .at{stroke:#fff;stroke-width:1.5;stroke-dasharray:4 4}
+.chart circle{fill:var(--amber);stroke:var(--blue);stroke-width:2}
+.range{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;margin-bottom:16px}
+.range output{min-width:72px;font:600 18px var(--mono)}
+.range input{width:100%;height:32px;margin:0;accent-color:var(--amber)}
+.growth{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.growth button{display:grid;gap:2px;padding:8px 12px;border:1px solid var(--blue-line);border-radius:8px;color:var(--on-blue-2);text-align:left;font:500 16px/1.5 var(--mono)}
+.growth b{color:#fff;font-size:19px;font-weight:600}
+.growth button:hover{background:var(--blue-deep)}
+.growth [aria-pressed="true"]{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.live{margin:16px 0 0}
+#sizes{margin-top:16px}
+.dots{display:grid;gap:3px;align-content:start;min-height:277px;margin-top:20px}
+.dots i{width:14px;height:14px;border-radius:3px;background:var(--draw)}
+.play+p{margin-top:24px}
+@media (max-width:640px){
+  .growth{grid-template-columns:repeat(2,1fr)}
+  .chart text{font-size:21px}
+  .code .py.live{padding-top:20px}
+}
+
+/* ---------- searching ---------- */
+#arr .lead{text-anchor:start;font-family:var(--sans);fill:#fff}
+#arr .cell{cursor:pointer}
+#arr .cell text{font-size:19px}
+#arr .cell.out{opacity:.28}
+.guess{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.guess input{width:84px;height:46px;border:1px solid var(--ink-2);border-radius:8px;background:var(--page);color:var(--ink);font:600 20px var(--mono);text-align:center}
+.guess .step{margin:0;height:46px;padding:0 20px}
+.guess .plain{height:46px;padding:0 14px;border:1px solid var(--line);border-radius:9px}
+.guess .plain:hover{background:var(--band)}
+.span{position:relative;max-width:560px;height:30px;margin-top:22px;border-radius:6px;background:var(--band)}
+.span i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--draw);transition:left .3s var(--ease),width .3s var(--ease)}
+.ends{display:flex;justify-content:space-between;max-width:560px;color:var(--ink-2);font:15px/1.9 var(--mono)}
+.tries{min-height:2em;font:500 17px/1.8 var(--mono)}
+@media (max-width:640px){#arr .cell text{font-size:22px}#arr .lead{font-size:25px}}
+.guess button:disabled{opacity:.45;cursor:default}
+
+/* ---------- simple sorting ---------- */
+.item.done rect{fill:var(--blue-deep);stroke:var(--blue-line);stroke-width:2}
+#arr .item.done text{fill:#fff}
+#arr .bar{cursor:default}
+.controls button:disabled{opacity:.45;cursor:default}
+.bars{display:grid;gap:20px;max-width:600px;margin-top:20px}
+.bars h4{margin:0 0 4px;font-size:18px;font-weight:600}
+.bars p{display:grid;grid-template-columns:84px 1fr 56px;align-items:center;gap:12px;min-height:34px}
+.bars i{height:18px;border-radius:0 4px 4px 0;background:var(--draw);transition:width .4s var(--ease)}
+.bars b{font:600 17px var(--mono);text-align:right}
+.presets [aria-pressed="true"]{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
+@media (max-width:640px){.controls{gap:6px}.controls .go{min-width:86px}.controls .reset{padding:0 5px}}
+
+/* ---------- fast sorting ---------- */
+#arr .item.out{opacity:.3}
+#arr .mark path{fill:none;stroke:#C6D1F8;stroke-width:3;stroke-linecap:round}
+#arr .shelf{stroke:var(--blue-line);stroke-width:1.5;stroke-dasharray:4 4}
+.levels{display:grid;gap:10px;max-width:600px}
+.levels div{display:flex;gap:10px}
+.levels span{display:flex;flex:1;justify-content:space-around;align-items:center;height:42px;border:2px solid var(--draw);border-radius:6px;font:600 17px var(--mono)}
+.levels+figcaption{margin-top:12px}
+.picks+.picks{margin-top:8px}
+.bars.wide{max-width:680px;gap:6px}
+.bars.wide p{grid-template-columns:172px 1fr 116px;max-width:none}
+@media (max-width:640px){
+  #arr .mark text{font-size:26px}
+  .levels div{gap:5px}
+  .levels span{font-size:15px;border-width:1.5px}
+  .bars.wide{gap:12px}
+  .bars.wide p{grid-template-columns:1fr auto;gap:2px 12px}
+  .bars.wide .track{grid-row:2;grid-column:1/-1}
+  .versus.tall tr{grid-template-columns:1fr}
+}
+
+/* ---------- greedy ---------- */
+#arr .busy{fill:var(--blue-deep);opacity:0;transition:opacity .3s}
+#arr .busy.on{opacity:.75}
+#arr .hour{stroke:var(--blue-line);stroke-width:1;opacity:.45}
+#arr .slotbar text{font-size:18px}
+.pay{display:grid;gap:10px;margin-top:20px}
+.pay>div{display:grid;grid-template-columns:104px 1fr;align-items:center;min-height:46px}
+.pay .notes{display:flex;flex-wrap:wrap;gap:6px}
+.pay .notes span{display:grid;place-items:center;min-width:44px;height:40px;padding:0 8px;border:2px solid var(--draw);border-radius:6px;font:600 18px var(--mono)}
+.strip{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:560px;margin-top:8px;cursor:pointer}
+.strip i{height:22px;border-radius:3px;background:color-mix(in srgb,var(--draw) 16%,var(--page))}
+.strip .lost{background:var(--draw)}
+.strip .now{background:var(--amber)}
+.mem .keyin{margin-top:16px}
+.mem .keyin input{width:84px;text-align:center}
+@media (max-width:640px){#arr .slotbar text{font-size:26px}.pay>div{grid-template-columns:1fr;gap:4px}}
+
+/* ---------- dynamic programming ---------- */
+#arr .link.dim{opacity:.25}
+.play .lane{margin-bottom:6px;color:var(--on-blue-2)}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:400px;margin-bottom:20px;text-align:center}
+.slots small{display:block;color:var(--on-blue-2);font:14px/1.7 var(--mono)}
+.slots b{display:grid;place-items:center;height:40px;border:2px solid var(--blue-line);border-radius:6px;font:600 18px var(--mono)}
+.slots .now b{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.cells.thirteen{grid-template-columns:repeat(13,1fr);max-width:640px}
+.cells.thirteen b{height:50px}
+.cells button:disabled{cursor:default}
+.cells.thirteen button:enabled{position:relative;z-index:1}
+.cells button:disabled b{border-color:var(--line);background:none}
+.cells .seen b{background:color-mix(in srgb,var(--draw) 20%,var(--page))}
+.options{display:grid;gap:4px;align-content:start;min-height:104px;margin-top:18px;font:500 17px/1.8 var(--mono),var(--sans);color:var(--ink-2)}
+.options .least{color:var(--ink);font-weight:600}
+.guess.after-cells{margin-top:14px}
+@media (max-width:640px){.cells.thirteen{grid-template-columns:repeat(7,1fr);row-gap:6px}}
+
+/* ---------- shortest path ---------- */
+#arr .weight rect{fill:var(--blue)}
+#arr .weight text{font-size:18px;fill:#fff}
+#arr .far{font-size:18px;font-weight:600}
+#arr .far.now{fill:var(--amber)}
+.presets span{align-self:center;margin-right:6px;color:var(--on-blue-2)}
+.prose p a{color:var(--draw);text-underline-offset:4px}
+.after p a{color:inherit}
+.maze{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;max-width:600px;margin-top:16px;cursor:pointer;touch-action:manipulation}
+.maze i{display:grid;place-items:center;min-width:0;aspect-ratio:1;border-radius:3px;background:var(--band);font:600 15px var(--mono);color:var(--ink)}
+.maze .brick{background:var(--ink)}
+.maze .looked{background:color-mix(in srgb,var(--draw) 30%,var(--page))}
+.maze .way{background:var(--amber);color:var(--amber-ink)}
+.maze .end{box-shadow:inset 0 0 0 2px var(--draw)}
+@media (max-width:640px){#arr .weight text,#arr .far{font-size:23px}.maze i{font-size:12px}#goals{gap:6px}#goals span{margin:0}#goals button{padding:7px 11px}}

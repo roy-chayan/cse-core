@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Greedy · CSE ভিত্তি</title>
+<meta name="description" content="Greedy algorithm কীভাবে কাজ করে, কখন ঠিক উত্তর দেয়, কখন ঠকে, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Greedy</h1>
+    <p>প্রতি ধাপে এই মুহূর্তে যেটি সবচেয়ে ভালো, সেটিই নিন, আর পেছনে ফিরে তাকাবেন না। কখনো এতেই সেরা উত্তর আসে, কখনো ঠকতে হয়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">এক রুম, আট class</a>
+  <a href="#why">কেন কাজ করে</a>
+  <a href="#change">ভাঙতি দেওয়া</a>
+  <a href="#cost">কোথায় চলে, কোথায় না</a>
+  <a href="#python">Python-এ greedy</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দোকানি আপনাকে ৮৭ টাকা ফেরত দেবেন। তিনি হিসাব কষেন না, সবচেয়ে বড় যে নোটটি দেওয়া যায় সেটি দেন: ৫০। বাকি ৩৭, তাই ২০। এরপর ১০, ৫, ২। পাঁচটি নোটেই শেষ।</p>
+  <p>এটিই <strong>greedy algorithm</strong>। এর দুটি বৈশিষ্ট্য:</p>
+  <ul>
+    <li>প্রতি ধাপে <strong>এই মুহূর্তের সেরাটি</strong> নেয়, ভবিষ্যতে কী হবে ভাবে না।</li>
+    <li>একবার নিলে <strong>আর বদলায় না</strong>।</li>
+  </ul>
+  <p>তাই greedy সাধারণত ছোট আর দ্রুত। কিন্তু একটি প্রশ্ন সবসময় থাকে: “সেরা” বলতে ঠিক কী ধরব? আর তাতে শেষ উত্তরটিও সেরা হবে তো?</p>
+</section>
+
+<section id="run">
+  <h2>এক রুম, আট class</h2>
+  <p>রুম একটি, class আটটি, একসঙ্গে দুটি চলবে না। <strong>সবচেয়ে বেশি কয়টি class</strong> নেওয়া যায়? কোনটিকে আগে ধরবেন, তার তিনটি নিয়ম আছে। তিনটিই যুক্তিসংগত শোনায়, চালিয়ে দেখুন কোনটি ঠিক।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="নিয়ম বেছে নিন">
+      <button type="button" data-op="start">আগে শুরু</button>
+      <button type="button" data-op="short">ছোট আগে</button>
+      <button type="button" data-op="end">আগে শেষ</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 292" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">নেওয়া / বাদ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>নিচের সংখ্যাগুলো ঘড়ির সময়, 8 থেকে 18। হলুদটি এখন দেখা হচ্ছে, গাঢ় নীলগুলো নেওয়া হয়েছে, আর ঝাপসাগুলো বাদ।</p>
+</section>
+
+<section id="why">
+  <h2>কেন কাজ করে</h2>
+  <p>“আগে শেষ” নিয়মটি জেতে, আর এটি ভাগ্য নয়। যে class সবার আগে শেষ হয়, সেটি নিলে রুম <strong>সবচেয়ে তাড়াতাড়ি খালি হয়</strong>। বাকিদের জন্য সময় থাকে সবচেয়ে বেশি।</p>
+  <p>ধরুন কেউ অন্য একটি সেরা তালিকা বানাল, যার প্রথম class X। X-এর জায়গায় সবার আগে শেষ হওয়া class-টি বসালে কী হয়? সেটি X-এর আগে বা একই সময়ে শেষ হয়, তাই পরের কোনো class-এ ধাক্কা লাগে না। Class-এর সংখ্যাও একই থাকে। মানে আমাদের পছন্দ কখনো ক্ষতি করে না।</p>
+  <p>এই “বদলে দেখালে ক্ষতি নেই” যুক্তির নাম <strong>exchange argument</strong>। Greedy সঠিক কি না, তা প্রমাণের সবচেয়ে পরিচিত উপায় এটি।</p>
+</section>
+
+<section id="change">
+  <h2>ভাঙতি দেওয়া</h2>
+  <p>এবার দেখুন একই নিয়ম কোথায় ঠকে। “সবচেয়ে বড় নোট আগে” নিয়মটি আমাদের নোটে সবসময় ঠিক। কিন্তু এমন দেশ ভাবুন, যেখানে নোট শুধু 1, 10 আর 25:</p>
+  <figure class="mem">
+    <div class="picks words" id="sets" role="group" aria-label="কোন কোন নোট আছে">
+      <button type="button" data-v="0">1, 2, 5, 10, 20, 50</button>
+      <button type="button" data-v="1">1, 10, 25</button>
+    </div>
+    <div class="keyin"><label for="amount">টাকা</label> <input id="amount" inputmode="numeric" maxlength="2" value="30"></div>
+    <div class="pay">
+      <div><span>Greedy</span><p class="notes" id="greedy"></p></div>
+      <div><span>সবচেয়ে কম</span><p class="notes" id="best"></p></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <figcaption id="lost"></figcaption>
+  </figure>
+  <p>30 টাকায় greedy লোভে পড়ে 25 নেয়, তারপর পাঁচটি 1 দিতে হয়। তিনটি 10 দিলেই চলত, কিন্তু একবার নেওয়া 25 সে আর ফেরত দেয় না।</p>
+</section>
+
+<section id="cost">
+  <h2>কোথায় চলে, কোথায় না</h2>
+  <p>এখানে n মানে কয়টি জিনিস, আর k মানে কয় রকম নোট।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">সমস্যা</th><th scope="col">খরচ</th><th scope="col">সঠিক?</th><th scope="col">Greedy নিয়ম</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">এক রুমে বেশি class</th><td data-in="খরচ">O(n log n)</td><td data-in="সঠিক?">হ্যাঁ</td><td>যেটি আগে শেষ হয়। খরচের প্রায় সবটাই sort করতে।</td></tr>
+      <tr><th scope="row">ভাঙতি, আমাদের নোটে</th><td data-in="খরচ">O(k)</td><td data-in="সঠিক?">হ্যাঁ</td><td>সবচেয়ে বড় নোট আগে।</td></tr>
+      <tr><th scope="row">ভাঙতি, যেকোনো নোটে</th><td data-in="খরচ">O(k)</td><td data-in="সঠিক?">সবসময় না</td><td>একই নিয়ম, কিন্তু 1, 10, 25-এর মতো নোটে ঠকে।</td></tr>
+      <tr><th scope="row">ব্যাগ ভরা, ভেঙে নেওয়া যায়</th><td data-in="খরচ">O(n log n)</td><td data-in="সঠিক?">হ্যাঁ</td><td>যার প্রতি কেজির দাম বেশি। চাল, ডাল, তেল।</td></tr>
+      <tr><th scope="row">ব্যাগ ভরা, আস্ত নিতে হয়</th><td data-in="খরচ">O(n log n)</td><td data-in="সঠিক?">সবসময় না</td><td>একই নিয়ম, কিন্তু laptop অর্ধেক কেটে নেওয়া যায় না।</td></tr>
+    </tbody>
+  </table>
+  <p>শেষের দুটির নাম <strong>fractional knapsack</strong> আর <strong>0/1 knapsack</strong>। সামান্য একটি শর্ত বদলালেই greedy আর নির্ভরযোগ্য থাকে না।</p>
+
+  <h3>বাস্তবে কোথায় আছে</h3>
+  <ul>
+    <li><a href="shortest-path.html"><strong>Dijkstra</strong></a>: সবচেয়ে কাছের জায়গাটি আগে চূড়ান্ত করে। Map-এর পথ খোঁজার ভিত্তি।</li>
+    <li><strong>Huffman coding:</strong> সবচেয়ে কম ব্যবহৃত দুটি অক্ষর আগে জোড়ে। ZIP আর JPEG-এ লাগে।</li>
+    <li><strong>Minimum spanning tree:</strong> সবচেয়ে সস্তা সংযোগটি আগে নেয়। কম তারে সব computer যুক্ত করা যায়।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ greedy</h2>
+  <p>প্রায় সব greedy code-এর চেহারা এক: আগে <strong>sort</strong>, তারপর এক দফায় <strong>নাও বা বাদ দাও</strong>।</p>
+  <h3>সবচেয়ে বেশি class</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def most_classes(classes):
+    chosen = []
+    free_at = 0                                         # রুম কখন খালি
+    for name, start, end in sorted(classes, key=lambda c: c[2]):
+        if start >= free_at:
+            chosen.append(name)
+            free_at = end
+    return chosen
+
+classes = [("A", 8, 14), ("B", 9, 10), ("C", 10, 13), ("D", 13, 16),
+           ("E", 16, 18), ("F", 14, 17), ("G", 12, 14), ("H", 11, 15)]
+
+print(most_classes(classes))</code></pre><pre class="out" aria-label="Output">['B', 'C', 'D', 'E']</pre></div>
+  <h3>ভাঙতি</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def greedy_change(amount, notes):
+    used = []
+    for note in sorted(notes, reverse=True):            # বড় নোট আগে
+        while amount >= note:
+            used.append(note)
+            amount -= note
+    return used
+
+print(greedy_change(87, [1, 2, 5, 10, 20, 50]))
+print(greedy_change(30, [1, 10, 25]))</code></pre><pre class="out" aria-label="Output">[50, 20, 10, 5, 2]
+[25, 1, 1, 1, 1, 1]</pre></div>
+  <h3>ব্যাগ ভরা, ভেঙে নেওয়া যায়</h3>
+  <p>ব্যাগে ধরে ১০ কেজি। প্রতি কেজির দাম যার বেশি, সেটি আগে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fill_bag(limit, goods):
+    total = 0
+    for name, kg, price in sorted(goods, key=lambda g: g[2], reverse=True):
+        take = min(kg, limit)                           # যতটুকু ধরে
+        total += take * price
+        limit -= take
+        print(name, take, "kg")
+    return total
+
+print(fill_bag(10, [("rice", 8, 60), ("nuts", 2, 500), ("dal", 4, 120)]))</code></pre><pre class="out" aria-label="Output">nuts 2 kg
+dal 4 kg
+rice 4 kg
+1720</pre></div>
+  <h3>Greedy ঠিক কি না, পরীক্ষা করা</h3>
+  <p>প্রমাণ করার আগে ছোট ছোট সংখ্যায় সব সম্ভাবনার সঙ্গে মিলিয়ে দেখুন। একটি উল্টো উদাহরণ পেলেই বোঝা যায়, নিয়মটি ভুল:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def greedy_count(amount, notes):
+    count = 0
+    for note in sorted(notes, reverse=True):
+        count += amount // note
+        amount %= note
+    return count
+
+def best_counts(limit, notes):          # সব সম্ভাবনা দেখে
+    best = [0]
+    for amount in range(1, limit + 1):
+        best.append(1 + min(best[amount - n] for n in notes if n &lt;= amount))
+    return best
+
+for notes in [[1, 2, 5, 10, 20, 50], [1, 10, 25]]:
+    best = best_counts(99, notes)
+    lost = [a for a in range(1, 100) if greedy_count(a, notes) > best[a]]
+    print(notes, len(lost), lost[:3])</code></pre><pre class="out" aria-label="Output">[1, 2, 5, 10, 20, 50] 0 []
+[1, 10, 25] 30 [30, 31, 32]</pre></div>
+  <p>প্রথম নোটগুলোয় 1 থেকে 99 পর্যন্ত একবারও ঠকেনি। দ্বিতীয়টিতে প্রথম ঠকেছে 30-এ।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>ভুল জিনিস দিয়ে sort করা</h3>
+  <p>Code প্রায় একই, কোনো error-ও নেই। শুধু <code>c[2]</code>-এর জায়গায় <code>c[1]</code>, আর class অর্ধেক।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>classes = [("A", 8, 14), ("B", 9, 10), ("C", 10, 13), ("D", 13, 16),
+           ("E", 16, 18), ("F", 14, 17), ("G", 12, 14), ("H", 11, 15)]
+
+chosen, free_at = [], 0
+for name, start, end in sorted(classes, key=lambda c: c[1]):    # আগে শুরু
+    if start >= free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['A', 'F']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>classes = [("A", 8, 14), ("B", 9, 10), ("C", 10, 13), ("D", 13, 16),
+           ("E", 16, 18), ("F", 14, 17), ("G", 12, 14), ("H", 11, 15)]
+
+chosen, free_at = [], 0
+for name, start, end in sorted(classes, key=lambda c: c[2]):    # আগে শেষ
+    if start >= free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['B', 'C', 'D', 'E']</pre></div>
+  <h3>ঠিক গায়ে গায়ে লাগা class বাদ দেওয়া</h3>
+  <p>একটি class 10টায় শেষ, পরেরটি 10টায় শুরু। এতে সমস্যা নেই, তাই <code>&gt;</code> নয়, <code>&gt;=</code>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>classes = [("A", 9, 10), ("B", 10, 11), ("C", 11, 12)]
+chosen, free_at = [], 0
+for name, start, end in classes:
+    if start > free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['A', 'C']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>classes = [("A", 9, 10), ("B", 10, 11), ("C", 11, 12)]
+chosen, free_at = [], 0
+for name, start, end in classes:
+    if start >= free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['A', 'B', 'C']</pre></div>
+  <h3>আস্ত জিনিসেও greedy ধরে নেওয়া</h3>
+  <p>ব্যাগে ধরে ১০ কেজি। Laptop-এর প্রতি কেজির দাম সবচেয়ে বেশি, কিন্তু সেটি নিলে বাকি ৪ কেজিতে আর কিছুই আঁটে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>goods = [("laptop", 6, 900), ("books", 5, 600), ("camera", 5, 600)]
+limit, total = 10, 0
+for name, kg, value in sorted(goods, key=lambda g: g[2] / g[1], reverse=True):
+    if kg &lt;= limit:
+        limit -= kg
+        total += value
+print(total)</code></pre><pre class="out" aria-label="Output">900</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from itertools import combinations
+
+goods = [("laptop", 6, 900), ("books", 5, 600), ("camera", 5, 600)]
+best = 0
+for count in range(len(goods) + 1):
+    for group in combinations(goods, count):            # সব সম্ভাবনা
+        if sum(kg for _, kg, _ in group) &lt;= 10:
+            best = max(best, sum(value for _, _, value in group))
+print(best)</code></pre><pre class="out" aria-label="Output">1200</pre></div>
+  <p>সব সম্ভাবনা দেখা মানে O(2ⁿ), জিনিস একটু বাড়লেই অচল। এর ভালো সমাধান <strong>dynamic programming</strong>।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Greedy প্রতি ধাপে এই মুহূর্তের সেরাটি নেয়, আর ফিরে তাকায় না।</li>
+    <li>সাধারণত sort করে এক দফা, তাই O(n log n)।</li>
+    <li>কোনটিকে “সেরা” ধরবেন, তার ওপরই সব নির্ভর করে।</li>
+    <li>সব সমস্যায় চলে না। একটি উল্টো উদাহরণই যথেষ্ট প্রমাণ যে নিয়মটি ভুল।</li>
+  </ul>
+  <p><strong>কখন নেবেন:</strong> যখন দেখাতে পারেন যে এখনকার সেরা পছন্দ পরে কখনো ক্ষতি করে না। না পারলে ছোট data-য় মিলিয়ে দেখুন, সন্দেহ থাকলে dynamic programming।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Dynamic Programming</strong>। Greedy যেখানে ঠকে, সেখানে ঠিক উত্তর বের করা, একই হিসাব দুবার না করে।</p>
+    <a href="dynamic-programming.html">Dynamic Programming পড়ুন</a>
+    <a class="also" href="fast-sorting.html">Fast Sorting আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="greedy.js"></script>
+</body>
+</html>

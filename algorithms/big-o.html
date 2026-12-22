@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Big-O · CSE ভিত্তি</title>
+<meta name="description" content="Big-O কী, কেন ধাপ গুনি, কোন algorithm কত দ্রুত বাড়ে, আর Code দেখে Big-O বের করার নিয়ম। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Big-O</h1>
+    <p>Data দ্বিগুণ হলে কাজ কতটা বাড়ে? Big-O এই একটি প্রশ্নেরই উত্তর। এরপরের সব algorithm আমরা এই মাপকাঠিতেই তুলনা করব।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#grow">কে কত দ্রুত বাড়ে</a>
+  <a href="#read">Code দেখে Big-O</a>
+  <a href="#rules">হিসাবের নিয়ম</a>
+  <a href="#cost">পরিচিত Big-O</a>
+  <a href="#python">Python-এ গুনে দেখি</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি অনুষ্ঠানে সবাই সবার সঙ্গে একবার হাত মেলাবে। ৫ জন হলে হাত মেলানো হয় ১০ বার। ১০ জন হলে ২০ বার নয়, ৪৫ বার। ১০০ জনে ৪,৯৫০ বার! মানুষ বাড়ে ধীরে, কাজ বাড়ে অনেক দ্রুত।</p>
+  <p>Algorithm-ও এমন। অল্প data-তে সবই দ্রুত মনে হয়, আসল পার্থক্য ধরা পড়ে data বাড়লে। <strong>Big-O</strong> বলে, data-র পরিমাণ <strong>n</strong> বাড়লে কাজের ধাপ কী হারে বাড়ে।</p>
+
+  <h3>সেকেন্ডে মাপি না কেন?</h3>
+  <p>একই code আপনার laptop-এ এক সময় নেয়, server-এ আরেক। ভাষা বদলালেও সময় বদলায়। কিন্তু ধাপ বাড়ার হার বদলায় না। তাই আমরা ঘড়ি দেখি না, ধাপ গুনি।</p>
+</section>
+
+<section id="grow">
+  <h2>কে কত দ্রুত বাড়ে</h2>
+  <p>n বদলে দেখুন, কোন ধরনের algorithm-এ ধাপ কত হয়। যেকোনো একটি বেছে নিলে তার রেখা উজ্জ্বল হবে।</p>
+  <div class="play">
+    <svg class="chart" id="chart" viewBox="0 0 536 362" role="img" aria-label="n বাড়লে ছয় ধরনের algorithm-এর ধাপ বাড়ার রেখাচিত্র। সংখ্যাগুলো নিচের তালিকায় আছে।"></svg>
+    <label class="range"><output id="n" for="size"></output><input type="range" id="size" min="1" max="20" value="8" aria-label="n-এর মান"></label>
+    <div class="growth" id="growth" role="group" aria-label="একটি Big-O বেছে নিন"></div>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <p>n যখন ছোট, রেখাগুলো কাছাকাছি। একটু পরেই O(2ⁿ) আর O(n²) প্রায় খাড়া উঠে যায়, অথচ O(log n) মাটি ঘেঁষেই থাকে।</p>
+  <p><strong>log n</strong> মানে এখানে: n-কে কতবার অর্ধেক করলে 1-এ পৌঁছায়। 8 → 4 → 2 → 1, তাই log 8 = 3। দশ লাখকেও মাত্র ২০ বার অর্ধেক করলেই 1-এ নেমে আসে।</p>
+</section>
+
+<section id="read">
+  <h2>Code দেখে Big-O</h2>
+  <p>একটি code আর n-এর মান বেছে নিন। প্রতিটি ঘর একটি ধাপ:</p>
+  <figure class="mem">
+    <div class="picks words" id="codes" role="group" aria-label="Code বেছে নিন"></div>
+    <div class="code live"><pre class="py live"><code id="snippet"></code></pre></div>
+    <div class="picks" id="sizes" role="group" aria-label="n বেছে নিন"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </figure>
+</section>
+
+<section id="rules">
+  <h2>হিসাবের নিয়ম</h2>
+  <ul>
+    <li><strong>ধ্রুবক বাদ দিন।</strong> 2n বা 100n, দুটিই O(n)। n দ্বিগুণ হলে দুটিতেই কাজ দ্বিগুণ হয়।</li>
+    <li><strong>শুধু সবচেয়ে বড় অংশ রাখুন।</strong> n² + n হলো O(n²)। n = 1000 হলে n² দশ লাখ, আর n মাত্র এক হাজার। সেটুকু প্রায় চোখেই পড়ে না।</li>
+    <li><strong>পরপর কাজ হলে যোগ।</strong> একটি loop শেষ হয়ে আরেকটি শুরু হলে O(n + n), মানে O(n)।</li>
+    <li><strong>ভেতরে ভেতরে হলে গুণ।</strong> Loop-এর ভেতরে loop হলে O(n × n), মানে O(n²)।</li>
+    <li><strong>আলাদা data-র আলাদা নাম।</strong> দুটি list-এর মাপ আলাদা হলে O(n + m) বা O(n × m)। আগের lesson-এর O(V + E) এমনই ছিল।</li>
+  </ul>
+
+  <h3>Best, average আর worst case</h3>
+  <p>একটি list-এ একে একে খুঁজছেন। প্রথমেই পেয়ে গেলে ১ ধাপ, এটি <strong>best case</strong>। একদম শেষে থাকলে বা না থাকলে n ধাপ, এটি <strong>worst case</strong>। আলাদা করে কিছু বলা না থাকলে সাধারণত worst case-ই ধরা হয়, কারণ তাতে জানা যায় এর চেয়ে খারাপ আর হবে না।</p>
+
+  <h3>Memory-ও মাপা যায়</h3>
+  <p>একইভাবে বাড়তি memory-র হিসাবকে বলে <strong>space complexity</strong>। n টি item-এর copy বানালে O(n) memory লাগে, দু-একটি variable-এ কাজ হলে O(1)। অনেক সময় একটু বেশি memory খরচ করে সময় অনেক বাঁচানো যায়।</p>
+  <p>কড়া সংজ্ঞায় Big-O হলো একটি ঊর্ধ্বসীমা: কাজ এর চেয়ে দ্রুত হারে বাড়বে না। দৈনন্দিন কথায় আমরা সবচেয়ে কাছের সীমাটিই বলি।</p>
+</section>
+
+<section id="cost">
+  <h2>পরিচিত Big-O</h2>
+  <p>ওপর থেকে নিচে, ভালো থেকে খারাপ:</p>
+  <table>
+    <thead><tr><th scope="col">Big-O</th><th scope="col">n = 1000 হলে ধাপ</th><th scope="col">কোথায় দেখবেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="o">O(1)</span> constant</th><td>1</td><td>Array-তে index দিয়ে পড়া, stack-এর push, গড়ে dict-এ খোঁজা</td></tr>
+      <tr><th scope="row"><span class="o">O(log n)</span> logarithmic</th><td>প্রায় 10</td><td>Balanced BST, binary search</td></tr>
+      <tr><th scope="row"><span class="o">O(n)</span> linear</th><td>1,000</td><td>List-এ একে একে খোঁজা, সব যোগ করা</td></tr>
+      <tr><th scope="row"><span class="o">O(n log n)</span> linearithmic</th><td>প্রায় 10,000</td><td>ভালো sorting, যেমন merge sort</td></tr>
+      <tr><th scope="row"><span class="o">O(n²)</span> quadratic</th><td>10,00,000</td><td>Loop-এর ভেতরে loop, bubble sort</td></tr>
+      <tr><th scope="row"><span class="o">O(2ⁿ)</span> exponential</th><td>লিখতেই ৩০২ অঙ্ক</td><td>সব রকম বাছাই মিলিয়ে দেখা</td></tr>
+    </tbody>
+  </table>
+  <p>ধরুন computer সেকেন্ডে ১০ কোটি ধাপ চালায়, আর n = দশ লাখ। তাহলে O(n)-এ লাগে এক সেকেন্ডের ১০০ ভাগের ১ ভাগ, O(n log n)-এ প্রায় ০.২ সেকেন্ড, আর O(n²)-এ প্রায় পৌনে ৩ ঘণ্টা। O(2ⁿ)-এর জন্য দশ লাখ লাগবে না, n = 100 হলেই মহাবিশ্বের বয়সও যথেষ্ট নয়।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ গুনে দেখি</h2>
+  <p>হিসাব বিশ্বাস না হলে নিজেই গুনুন। প্রতিটি function শুধু ধাপ গুনে ফেরত দেয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def one_loop(n):
+    steps = 0
+    for i in range(n):
+        steps += 1
+    return steps
+
+def nested(n):
+    steps = 0
+    for i in range(n):
+        for j in range(n):
+            steps += 1
+    return steps
+
+def halving(n):
+    steps = 0
+    while n > 1:
+        n = n // 2
+        steps += 1
+    return steps
+
+for n in [8, 16, 32]:
+    print(n, one_loop(n), nested(n), halving(n))</code></pre><pre class="out" aria-label="Output">8 8 64 3
+16 16 256 4
+32 32 1024 5</pre></div>
+  <p>n দ্বিগুণ হলে <code>one_loop</code> হয় দ্বিগুণ, <code>nested</code> হয় ৪ গুণ, আর <code>halving</code>-এ বাড়ে মাত্র ১ ধাপ।</p>
+
+  <h3>একই কাজ, দুই গতি</h3>
+  <p>একটি list-এ কোনো সংখ্যা দুবার আছে কি না দেখতে হবে। প্রথমটি প্রতি জোড়া মিলিয়ে দেখে, দ্বিতীয়টি যা দেখেছে তা <code>set</code>-এ মনে রাখে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def check_pairs(items):
+    steps = 0
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            steps += 1
+            if items[i] == items[j]:
+                return True, steps
+    return False, steps
+
+def check_set(items):
+    steps = 0
+    seen = set()
+    for item in items:
+        steps += 1
+        if item in seen:
+            return True, steps
+        seen.add(item)
+    return False, steps
+
+items = list(range(1000))      # কোনো সংখ্যা দুবার নেই
+print(check_pairs(items))
+print(check_set(items))</code></pre><pre class="out" aria-label="Output">(False, 499500)
+(False, 1000)</pre></div>
+  <p>প্রথমটি O(n²), দ্বিতীয়টি গড়ে O(n)। দ্বিতীয়টি জিতল বাড়তি O(n) memory-র বিনিময়ে।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>লুকানো loop না দেখা</h3>
+  <p>List-এর ওপর <code>in</code> নিজেই একটি loop। তাই নিচের প্রথম code দেখতে এক loop হলেও আসলে O(n × m)।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>a = [42, 17, 68, 9]
+b = [9, 51, 42]
+print([x for x in a if x in b])       # b একটি list, O(n × m)</code></pre><pre class="out" aria-label="Output">[42, 9]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>a = [42, 17, 68, 9]
+b = set([9, 51, 42])
+print([x for x in a if x in b])       # b একটি set, গড়ে O(n + m)</code></pre><pre class="out" aria-label="Output">[42, 9]</pre></div>
+  <h3>এক লাইন মানেই এক ধাপ ভাবা</h3>
+  <p><code>insert(0, ...)</code> এক লাইন, কিন্তু প্রতিবার সবাইকে সরায়, তাই O(n)। Loop-এর ভেতরে বসালে পুরো কাজ হয়ে যায় O(n²)।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>result = []
+for x in [1, 2, 3, 4]:
+    result.insert(0, x)      # প্রতিবার O(n)
+print(result)</code></pre><pre class="out" aria-label="Output">[4, 3, 2, 1]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>result = []
+for x in [1, 2, 3, 4]:
+    result.append(x)         # প্রতিবার গড়ে O(1)
+result.reverse()             # শেষে একবার O(n)
+print(result)</code></pre><pre class="out" aria-label="Output">[4, 3, 2, 1]</pre></div>
+  <h3>দুটি loop দেখলেই O(n²) বলা</h3>
+  <p>আগে দেখুন loop দুটি পরপর, নাকি একটির ভেতরে আরেকটি। পরপর হলে যোগ হয়, গুণ নয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def two_loops(n):
+    steps = 0
+    for i in range(n):
+        steps += 1
+    for i in range(n):
+        steps += 1
+    return steps
+
+print(two_loops(1000))       # 2n, মানে O(n)</code></pre><pre class="out" aria-label="Output">2000</pre></div>
+  <h3>Big-O ছোট মানেই সব সময় দ্রুত ভাবা</h3>
+  <p>Big-O বলে বড় n-এর কথা। n ছোট হলে ধ্রুবকও গুরুত্বপূর্ণ। ধরুন একটি algorithm নেয় 100n ধাপ, অন্যটি n²:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>for n in [10, 100, 1000]:
+    print(n, 100 * n, n * n)</code></pre><pre class="out" aria-label="Output">10 1000 100
+100 10000 10000
+1000 100000 1000000</pre></div>
+  <p>n = 10 হলে O(n²)-ই এগিয়ে, 100-তে সমান, আর 1000-এ O(n) দশ গুণ ভালো।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Big-O বলে n বাড়লে কাজের ধাপ কী হারে বাড়ে, কত সেকেন্ড লাগবে তা নয়।</li>
+    <li>ধ্রুবক আর ছোট অংশ বাদ দিন, শুধু সবচেয়ে বড়টি রাখুন।</li>
+    <li>পরপর কাজে যোগ, ভেতরে ভেতরে কাজে গুণ।</li>
+    <li>ভালো থেকে খারাপ: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ)।</li>
+  </ul>
+  <p><strong>Code লেখার সময়</strong> নিজেকে জিজ্ঞেস করুন: n দশ গুণ হলে এটি কত গুণ সময় নেবে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Searching</strong> (আসছে)। সেখানে O(n) আর O(log n)-এর পার্থক্য একই list-এ পাশাপাশি দেখা যাবে।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="../data-structures/index.html">Data Structures দেখুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="big-o.js"></script>
+</body>
+</html>

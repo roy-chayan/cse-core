@@ -23,13 +23,16 @@ window.Lesson = {
 
 /* ---------- Python code: colours and a copy button ----------
    In the HTML, write plain code inside <div class="code"><pre class="py"><code>. */
-document.querySelectorAll(".code").forEach(function (box) {
-  var code = box.querySelector(".py code"), source = code.textContent;
+Lesson.color = function (code) {
   code.innerHTML = code.innerHTML.replace(
     /(#.*$)|("[^"\n]*")|\b(class|def|for|in|is|if|elif|else|while|return|raise|del|import|from|not|and|or|None|True|False)\b/gm,
     function (all, comment, string) {
       return '<span class="' + (comment ? "c" : string ? "s" : "k") + '">' + all + "</span>";
     });
+};
+document.querySelectorAll(".code:not(.live)").forEach(function (box) {
+  var code = box.querySelector(".py code"), source = code.textContent;
+  Lesson.color(code);
   if (!navigator.clipboard) return;
   var button = document.createElement("button");
   button.type = "button"; button.className = "copy"; button.textContent = "Copy";

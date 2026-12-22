@@ -1,5 +1,5 @@
 /* Every subject on the site, in learning order. The home page is drawn from this list.
-   next: true  = the subject being written now (shown as the large blue tile).
+   next: true  = the subject to start with (shown as the large blue tile).
    href        = its page; leave it out until the subject has a lesson.
    art         = the small line drawing, as SVG shapes on a 96 x 64 canvas.
                  class "f" fills a shape with the highlight colour. */
@@ -8,7 +8,7 @@ window.CORE_SUBJECTS = [
     art: '<path d="M2 2h92v60H2zM14 10h68v44H14zM26 18h44v28H26z"/><path class="f" d="M38 26h20v12H38z"/>' },
   { id: "data-structures", name: "Data Structures", about: "Array, linked list, stack, queue, tree, graph ও hash table", next: true, href: "data-structures/index.html",
     art: '<path d="M48 10 24 32M48 10l24 22M24 32 12 54M24 32l12 22M72 32 60 54M72 32l12 22"/><g class="n"><circle cx="48" cy="10" r="7"/><circle cx="24" cy="32" r="7"/><circle cx="12" cy="54" r="7"/><circle cx="36" cy="54" r="7"/><circle cx="84" cy="54" r="7"/></g><circle class="f" cx="72" cy="32" r="7"/><circle class="f" cx="60" cy="54" r="7"/>' },
-  { id: "algorithms", name: "Algorithms", about: "Big-O, searching, sorting, greedy ও dynamic programming",
+  { id: "algorithms", name: "Algorithms", about: "Big-O, searching, sorting, greedy ও dynamic programming", href: "algorithms/index.html",
     art: '<path d="M2 50h12v12H2zM18 42h12v20H18zM34 32h12v30H34zM66 12h12v50H66zM82 2h12v60H82z"/><path class="f" d="M50 22h12v40H50z"/>' },
   { id: "architecture", name: "Computer Architecture", about: "Binary, CPU, cache ও memory",
     art: '<g transform="translate(-14 0)"><path d="M26 12h44v40H26zM36 2v10M48 2v10M60 2v10M36 52v10M48 52v10M60 52v10M16 22h10M16 32h10M16 42h10M70 22h10M70 32h10M70 42h10"/><path class="f" d="M39 24h18v16H39z"/></g>' },

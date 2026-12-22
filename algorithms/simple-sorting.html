@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simple Sorting · CSE ভিত্তি</title>
+<meta name="description" content="Bubble, selection আর insertion sort কীভাবে কাজ করে, কোনটি কখন, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Simple Sorting</h1>
+    <p>Bubble, selection আর insertion। তিনটিই ছোট, সহজ, আর তিনভাবে একই কাজ করে: এলোমেলো data-কে ছোট থেকে বড় সাজায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#shape">Data কেমন, খরচ কেমন</a>
+  <a href="#cost">কোনটিতে কত খরচ</a>
+  <a href="#stable">Stable মানে কী</a>
+  <a href="#python">Python-এ sorting</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>হাতে কয়েকটি তাস, ছোট থেকে বড় সাজাতে হবে। একেকজন একেকভাবে সাজায়:</p>
+  <ul>
+    <li><strong>Bubble sort:</strong> পাশাপাশি দুটি দেখুন। বাঁয়েরটি বড় হলে জায়গা বদল করুন। এভাবে শেষ পর্যন্ত গেলে সবচেয়ে বড়টি ডান মাথায় পৌঁছে যায়। তারপর আবার শুরু থেকে।</li>
+    <li><strong>Selection sort:</strong> পুরোটা দেখে সবচেয়ে ছোটটি খুঁজুন, এনে সবার আগে বসান। তারপর বাকিদের মধ্যে সবচেয়ে ছোটটি।</li>
+    <li><strong>Insertion sort:</strong> একটি একটি করে তাস হাতে নিন, আর বাঁয়ের সাজানো তাসগুলোর মধ্যে ঠিক জায়গায় ঢুকিয়ে দিন।</li>
+  </ul>
+  <p>Computer একবারে মাত্র দুটি সংখ্যা তুলনা করতে পারে। তাই sorting-এর খরচ মাপা হয় দুটি দিয়ে: কতবার <strong>তুলনা</strong>, আর কতবার <strong>সরানো</strong>।</p>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>একটি পদ্ধতি বেছে নিয়ে চালান, অথবা এক ধাপ করে এগোন। হলুদ মানে এখন যাদের দেখা হচ্ছে, গাঢ় নীল মানে সাজানো অংশ।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="পদ্ধতি বেছে নিন">
+      <button type="button" data-op="bubble">Bubble</button>
+      <button type="button" data-op="selection">Selection</button>
+      <button type="button" data-op="insertion">Insertion</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 206" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Data বেছে নিন">
+      <button type="button" data-v="0">এলোমেলো</button>
+      <button type="button" data-v="1">প্রায় সাজানো</button>
+      <button type="button" data-v="2">পুরো উল্টো</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost"><span id="unit"></span> <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>সাজানো অংশটি কোন দিকে বাড়ছে, খেয়াল করুন। Bubble-এ ডান দিক থেকে, বাকি দুটিতে বাঁ দিক থেকে। তবে insertion-এর সাজানো অংশ চূড়ান্ত নয়, পরে আসা ছোট সংখ্যা তার মাঝেও ঢুকতে পারে।</p>
+</section>
+
+<section id="shape">
+  <h2>Data কেমন, খরচ কেমন</h2>
+  <p>একই algorithm-এর খরচ বদলে যায় data শুরুতে কেমন ছিল তার ওপর। নিচে ৫০টি সংখ্যা সাজাতে কার কত লাগে:</p>
+  <figure class="mem">
+    <div class="picks words" id="shapes" role="group" aria-label="Data কেমন">
+      <button type="button" data-v="random">এলোমেলো</button>
+      <button type="button" data-v="nearly">প্রায় সাজানো</button>
+      <button type="button" data-v="sorted">আগেই সাজানো</button>
+      <button type="button" data-v="reverse">পুরো উল্টো</button>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>কোনটিতে কত খরচ</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">নাম</th><th scope="col">Best</th><th scope="col">Worst</th><th scope="col">Stable</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bubble</th><td data-in="Best">O(n)</td><td data-in="Worst">O(n²)</td><td data-in="Stable">হ্যাঁ</td><td>এক দফায় কোনো বদল না হলে থেমে যায়, তাই সাজানো data-য় দ্রুত।</td></tr>
+      <tr><th scope="row">Selection</th><td data-in="Best">O(n²)</td><td data-in="Worst">O(n²)</td><td data-in="Stable">না</td><td>সবচেয়ে ছোটটি খুঁজতে প্রতিবার বাকি সবাইকে দেখতেই হয়।</td></tr>
+      <tr><th scope="row">Insertion</th><td data-in="Best">O(n)</td><td data-in="Worst">O(n²)</td><td data-in="Stable">হ্যাঁ</td><td>প্রতিটি সংখ্যা যত কম সরে, খরচ তত কম।</td></tr>
+    </tbody>
+  </table>
+  <p>এলোমেলো data-য় গড়ে তিনটিই O(n²)। আর তিনটিই একই list-এর ভেতরে সাজায়, বাড়তি memory লাগে O(1)।</p>
+
+  <h3>n² এল কোথা থেকে?</h3>
+  <p>Selection-এ প্রথমবার তুলনা n − 1 বার, পরেরবার n − 2, এভাবে শেষে ১। যোগ করলে n(n − 1)/2। বড় অংশটি রাখলে O(n²)। ৫০টিতে ১,২২৫ তুলনা, কিন্তু এক লাখে প্রায় ৫০০ কোটি।</p>
+
+  <h3>তাহলে এগুলো কেন শিখব?</h3>
+  <ul>
+    <li><strong>Insertion sort</strong> সত্যিই ব্যবহার হয়। Data অল্প বা প্রায় সাজানো হলে এটি খুব দ্রুত। Python-এর নিজের sort-ও ছোট ছোট অংশে এর একটি রূপ ব্যবহার করে।</li>
+    <li><strong>Selection sort</strong> সবচেয়ে কম সরায়, সর্বোচ্চ n − 1 বার। যেখানে লেখা খুব খরচের, সেখানে এটি কাজে আসে।</li>
+    <li><strong>Bubble sort</strong> বাস্তবে প্রায় ব্যবহার হয় না, কিন্তু sorting বোঝার সহজ শুরু।</li>
+  </ul>
+</section>
+
+<section id="stable">
+  <h2>Stable মানে কী</h2>
+  <p>Rima আর Arif দুজনেই পেয়েছে 80, আর list-এ Rima আগে। নম্বর দিয়ে সাজানোর পরও Rima আগে থাকলে sort-টি <strong>stable</strong>। মানে সমানদের আগের ক্রম নষ্ট হয় না।</p>
+  <p>Selection sort দূরের দুজনের জায়গা বদলায়, তাই মাঝের কাউকে টপকে যেতে পারে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def selection_by_marks(items):
+    for i in range(len(items) - 1):
+        smallest = i
+        for j in range(i + 1, len(items)):
+            if items[j][1] &lt; items[smallest][1]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+
+marks = [("rima", 80), ("arif", 80), ("tuli", 60)]
+print(sorted(marks, key=lambda m: m[1]))   # stable
+selection_by_marks(marks)
+print(marks)                               # arif আগে চলে এল</code></pre><pre class="out" aria-label="Output">[('tuli', 60), ('rima', 80), ('arif', 80)]
+[('tuli', 60), ('arif', 80), ('rima', 80)]</pre></div>
+</section>
+
+<section id="python">
+  <h2>Python-এ sorting</h2>
+  <h3>Bubble sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def bubble_sort(items):
+    for end in range(len(items) - 1, 0, -1):
+        swapped = False
+        for i in range(end):
+            if items[i] > items[i + 1]:
+                items[i], items[i + 1] = items[i + 1], items[i]
+                swapped = True
+        if not swapped:                     # বদল হয়নি, মানে সাজানো
+            break
+
+nums = [42, 17, 68, 9, 51, 25, 38]
+bubble_sort(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68]</pre></div>
+  <h3>Selection sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def selection_sort(items):
+    n = len(items)
+    for i in range(n - 1):
+        smallest = i
+        for j in range(i + 1, n):
+            if items[j] &lt; items[smallest]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+
+nums = [42, 17, 68, 9, 51, 25, 38]
+selection_sort(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68]</pre></div>
+  <h3>Insertion sort</h3>
+  <p>এখানে জায়গা বদল নয়, বড়গুলোকে এক ঘর করে ডানে সরিয়ে শেষে একবারে বসানো হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def insertion_sort(items):
+    for i in range(1, len(items)):
+        key = items[i]                      # হাতে নেওয়া সংখ্যা
+        j = i - 1
+        while j >= 0 and items[j] > key:
+            items[j + 1] = items[j]         # বড়টি এক ঘর ডানে
+            j -= 1
+        items[j + 1] = key
+
+nums = [42, 17, 68, 9, 51, 25, 38]
+insertion_sort(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68]</pre></div>
+  <h3>সাজানো আর উল্টো data-র পার্থক্য</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def count_compares(items):
+    count = 0
+    for i in range(1, len(items)):
+        key = items[i]
+        j = i - 1
+        while j >= 0:
+            count += 1
+            if items[j] &lt;= key:
+                break
+            items[j + 1] = items[j]
+            j -= 1
+        items[j + 1] = key
+    return count
+
+print(count_compares(list(range(1000))))
+print(count_compares(list(range(1000, 0, -1))))</code></pre><pre class="out" aria-label="Output">999
+499500</pre></div>
+  <h3>বাস্তব কাজে: sorted আর sort</h3>
+  <p>নিজের program-এ এগুলো হাতে লিখতে হয় না। Python-এর sort stable, আর worst case-এও O(n log n):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+print(sorted(nums))                 # নতুন list দেয়
+print(nums)                         # আগেরটি একই আছে
+
+nums.sort(reverse=True)             # এই list-কেই বদলায়
+print(nums)
+
+print(sorted(["tuli", "arif", "mim"], key=len))</code></pre><pre class="out" aria-label="Output">[17, 42, 68]
+[42, 17, 68]
+[68, 42, 17]
+['mim', 'tuli', 'arif']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>Bubble-এ এক ঘর বেশি যাওয়া</h3>
+  <p>তুলনা হয় <code>i</code> আর <code>i + 1</code>-এর মধ্যে। তাই <code>i</code> শেষ index পর্যন্ত গেলে তার পাশে আর কেউ থাকে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums)):
+    if nums[i] > nums[i + 1]:
+        nums[i], nums[i + 1] = nums[i + 1], nums[i]</code></pre><pre class="out" aria-label="Output">IndexError: list index out of range</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums) - 1):
+    if nums[i] > nums[i + 1]:
+        nums[i], nums[i + 1] = nums[i + 1], nums[i]
+print(nums)</code></pre><pre class="out" aria-label="Output">[17, 42, 68]</pre></div>
+  <h3>Insertion-এ j &gt;= 0 ভুলে যাওয়া</h3>
+  <p>বাঁ মাথা পেরিয়ে <code>j</code> হয় -1। Python-এ <code>items[-1]</code> মানে শেষের item, তাই সঙ্গে সঙ্গে error আসে না, আগে list-টিই নষ্ট হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17]
+key = nums[1]
+j = 0
+while nums[j] > key:
+    nums[j + 1] = nums[j]
+    j -= 1</code></pre><pre class="out" aria-label="Output">IndexError: list index out of range</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17]
+key = nums[1]
+j = 0
+while j >= 0 and nums[j] > key:
+    nums[j + 1] = nums[j]
+    j -= 1
+nums[j + 1] = key
+print(nums)</code></pre><pre class="out" aria-label="Output">[17, 42]</pre></div>
+  <h3>sort()-এর ফল variable-এ রাখা</h3>
+  <p><code>sort()</code> list-টিকেই সাজায়, কিছু ফেরত দেয় না। ফল রাখতে চাইলে <code>sorted()</code>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+nums = nums.sort()
+print(nums)</code></pre><pre class="out" aria-label="Output">None</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+nums = sorted(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[17, 42, 68]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Bubble পাশাপাশি বদলায়, selection সবচেয়ে ছোটটি বেছে আনে, insertion ঠিক জায়গায় ঢুকিয়ে দেয়।</li>
+    <li>Worst case-এ তিনটিই O(n²)। Data দ্বিগুণ হলে কাজ চার গুণ।</li>
+    <li>সাজানো data-য় bubble আর insertion O(n), কিন্তু selection তখনও O(n²)।</li>
+    <li>Stable sort সমানদের আগের ক্রম রাখে। Bubble আর insertion stable, selection নয়।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> অল্প বা প্রায় সাজানো data-য় insertion। বাস্তব কাজে Python-এর <code>sorted()</code>।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Fast Sorting</strong> (আসছে)। Merge sort আর quick sort কীভাবে O(n²)-এর দেয়াল ভাঙে, সেখানে দেখব।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="searching.html">Searching আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="simple-sorting.js"></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CPU Scheduling · CSE ভিত্তি</title>
+<meta name="description" content="FCFS, SJF, SRTF আর Round Robin কীভাবে CPU ভাগ করে, quantum, starvation, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>CPU Scheduling</h1>
+    <p>সারিতে অনেকে, CPU একটি। কাকে আগে দেবেন, আর কতক্ষণের জন্য? ক্রম বদলালেই কারও অপেক্ষা কমে, কারও বাড়ে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#quantum">কতক্ষণ করে দেবেন</a>
+  <a href="#cost">কোনটি কেমন</a>
+  <a href="#starve">Starvation</a>
+  <a href="#python">Python-এ scheduling</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>Photocopy-র দোকানে সারি। সামনের জনের ৩০০ পাতা, পেছনের জনের মাত্র একটি। দোকানি যদি নিয়ম মেনে চলেন, এক পাতার জন্য আধঘণ্টা দাঁড়াতে হবে। একটু আগে ছেড়ে দিলে সামনের জনের ক্ষতি হতো কয়েক সেকেন্ড।</p>
+  <p>Ready সারি থেকে পরের process বেছে নেয় OS-এর <strong>scheduler</strong>। সে কতটা ভালো বাছল, মাপা হয় তিনভাবে:</p>
+  <ul>
+    <li><strong>Waiting time:</strong> Ready সারিতে মোট কতক্ষণ দাঁড়াতে হলো</li>
+    <li><strong>Turnaround time:</strong> আসা থেকে পুরো কাজ শেষ হওয়া পর্যন্ত</li>
+    <li><strong>Response time:</strong> আসার পর প্রথমবার CPU পেতে কতক্ষণ। Click করলে সাড়া কত দ্রুত আসে, তা এর ওপর।</li>
+  </ul>
+  <p>কোনো কোনো নিয়মে চলন্ত process-কে মাঝপথে থামানো যায়। তাদের বলে <strong>preemptive</strong>।</p>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>চারটি process। A আসে 0-তে, কাজ ৭ একক। B আসে 2-এ, কাজ ৪। C আসে 4-এ, কাজ মাত্র ১। D আসে 5-এ, কাজ ৪। নিয়ম বদলে C-এর অপেক্ষা দেখুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="নিয়ম বেছে নিন">
+      <button type="button" data-op="fcfs">FCFS</button>
+      <button type="button" data-op="sjf">SJF</button>
+      <button type="button" data-op="srtf">SRTF</button>
+      <button type="button" data-op="rr">Round Robin</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 206" aria-hidden="true"></svg>
+    <p class="legend"><span><i></i>CPU-তে</span><span><i class="wait"></i>Ready সারিতে অপেক্ষা, ডানে তার মোট</span></p>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">গড় অপেক্ষা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <ul>
+    <li><strong>FCFS</strong> (first come, first served): যে আগে এসেছে সে আগে, শেষ না হওয়া পর্যন্ত।</li>
+    <li><strong>SJF</strong> (shortest job first): CPU খালি হলে সবচেয়ে ছোট কাজটি।</li>
+    <li><strong>SRTF</strong> (shortest remaining time first): SJF-এর মতোই, তবে আরও ছোট কেউ এলে চলন্তটিকে থামিয়ে তাকে দেয়।</li>
+    <li><strong>Round Robin:</strong> সবাই পালা করে একটু একটু পায়, এখানে ২ একক করে। শেষ না হলে আবার সারির পেছনে।</li>
+  </ul>
+</section>
+
+<section id="quantum">
+  <h2>কতক্ষণ করে দেবেন</h2>
+  <p>Round Robin-এ একবারে যতটুকু সময় দেওয়া হয়, তার নাম <strong>quantum</strong>। পাঁচটি process পালা করে চলছে, আর প্রতিবার বদলাতে context switch-এ যাচ্ছে 1 ms। Quantum বদলে দেখুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="quanta" role="group" aria-label="Quantum কত ms">
+      <button type="button" data-v="1">1</button>
+      <button type="button" data-v="4">4</button>
+      <button type="button" data-v="10">10</button>
+      <button type="button" data-v="20">20</button>
+      <button type="button" data-v="50">50</button>
+      <button type="button" data-v="100">100 ms</button>
+    </div>
+    <div class="meters" id="meters">
+      <p><span>বদলাতে গিয়ে নষ্ট সময়</span><b></b><span class="track"><i></i></span></p>
+      <p><span>প্রথম সাড়া পেতে সবচেয়ে বেশি অপেক্ষা</span><b></b><span class="track"><i></i></span></p>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>আসল context switch এর চেয়ে অনেক দ্রুত, কয়েক µs। এখানে বড় করে ধরা হয়েছে যাতে পার্থক্যটি চোখে পড়ে। বাস্তবে quantum সাধারণত কয়েক ms থেকে কয়েক দশ ms।</p>
+</section>
+
+<section id="cost">
+  <h2>কোনটি কেমন</h2>
+  <p>গড় অপেক্ষা ওপরের চারটি process-এর হিসাবে:</p>
+  <table class="versus">
+    <thead><tr><th scope="col">নিয়ম</th><th scope="col">মাঝপথে থামায়?</th><th scope="col">গড় অপেক্ষা</th><th scope="col">কেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">FCFS</th><td data-in="মাঝপথে থামায়?">না</td><td data-in="গড় অপেক্ষা">4.75</td><td>সহজ। কিন্তু বড় কাজের পেছনে ছোটরা আটকে যায়, যার নাম convoy effect।</td></tr>
+      <tr><th scope="row">SJF</th><td data-in="মাঝপথে থামায়?">না</td><td data-in="গড় অপেক্ষা">4</td><td>না থামালে গড় অপেক্ষা এর চেয়ে কম হয় না, সবাই একসঙ্গে এলে।</td></tr>
+      <tr><th scope="row">SRTF</th><td data-in="মাঝপথে থামায়?">হ্যাঁ</td><td data-in="গড় অপেক্ষা">3</td><td>গড় অপেক্ষা সবচেয়ে কম। কিন্তু বড় কাজ বারবার পিছিয়ে যায়।</td></tr>
+      <tr><th scope="row">Round Robin</th><td data-in="মাঝপথে থামায়?">হ্যাঁ</td><td data-in="গড় অপেক্ষা">5</td><td>অপেক্ষা বেশি, তবু সবাই দ্রুত প্রথম সাড়া পায়। গড়ে 1.5, FCFS-এ 4.75।</td></tr>
+    </tbody>
+  </table>
+  <p>তাহলে সবাই SRTF নেয় না কেন? কারণ কার কাজ কত বাকি, তা OS <strong>আগে থেকে জানে না</strong>। আগের কয়েকবারে কত সময় নিয়েছে, তা দেখে শুধু আন্দাজ করা যায়।</p>
+  <p>SJF আসলে একটি <a href="../algorithms/greedy.html">greedy</a> algorithm। ছোটটি আগে গেলে পেছনের সবার অপেক্ষা সবচেয়ে কম বাড়ে।</p>
+</section>
+
+<section id="starve">
+  <h2>Starvation</h2>
+  <p>ছোট কাজ আসতেই থাকলে বড় কাজটি হয়তো কোনোদিনই CPU পাবে না। এর নাম <strong>starvation</strong>। যেখানে জরুরি কাজকে আগে দেওয়া হয়, মানে <strong>priority scheduling</strong>, সেখানেও একই বিপদ।</p>
+  <p>সমাধান <strong>aging</strong>: যে যত বেশি অপেক্ষা করে, তার priority তত বাড়ে। একসময় তার পালা আসবেই।</p>
+  <p>বাস্তবের OS কয়েকটি ধারণা মেলায়। Windows রাখে কয়েকটি priority-র সারি, আর প্রতিটির ভেতরে round robin। Linux হিসাব রাখে কে তার ন্যায্য ভাগের চেয়ে কম CPU পেয়েছে, আর তাকে এগিয়ে দেয়।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ scheduling</h2>
+  <p>এগুলো OS-এর ভেতরের কাজ, নিজে লিখতে হয় না। কিন্তু ছোট করে লিখলে নিয়মগুলো পরিষ্কার হয়।</p>
+  <h3>FCFS</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def fcfs(jobs):
+    now, waits = 0, {}
+    for name, arrive, burst in sorted(jobs, key=lambda j: j[1]):
+        start = max(now, arrive)            # কেউ না থাকলে CPU বসে থাকে
+        waits[name] = start - arrive
+        now = start + burst
+    return waits
+
+jobs = [("A", 0, 7), ("B", 2, 4), ("C", 4, 1), ("D", 5, 4)]   # নাম, কখন এল, কত কাজ
+waits = fcfs(jobs)
+print(waits, sum(waits.values()) / len(waits))</code></pre><pre class="out" aria-label="Output">{'A': 0, 'B': 5, 'C': 7, 'D': 7} 4.75</pre></div>
+  <h3>SRTF</h3>
+  <p>প্রতি এককে সবচেয়ে কম বাকি যার, সে চলে। <code>heapq</code> তাকে সামনে রাখে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def srtf(jobs):
+    coming = sorted(jobs, key=lambda j: j[1])
+    ready, waits, now = [], {}, 0
+    while coming or ready:
+        while coming and coming[0][1] &lt;= now:
+            name, arrive, burst = coming.pop(0)
+            heapq.heappush(ready, (burst, arrive, name, burst))
+        now += 1                            # এক একক সময় গেল
+        if ready:
+            left, arrive, name, burst = heapq.heappop(ready)
+            if left > 1:
+                heapq.heappush(ready, (left - 1, arrive, name, burst))
+            else:
+                waits[name] = now - arrive - burst
+    return waits
+
+jobs = [("A", 0, 7), ("B", 2, 4), ("C", 4, 1), ("D", 5, 4)]   # নাম, কখন এল, কত কাজ
+waits = srtf(jobs)
+print(waits, sum(waits.values()) / len(waits))</code></pre><pre class="out" aria-label="Output">{'C': 0, 'B': 1, 'D': 2, 'A': 9} 3.0</pre></div>
+  <h3>Round Robin</h3>
+  <p>একটি <a href="../data-structures/queue.html">queue</a>-ই যথেষ্ট। সামনে থেকে নিন, শেষ না হলে পেছনে রাখুন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def round_robin(jobs, quantum):
+    coming = deque(sorted(jobs, key=lambda j: j[1]))
+    left = {name: burst for name, _, burst in jobs}
+    ready, waits, now = deque(), {}, 0
+    while coming or ready:
+        if not ready:                       # সারি খালি, পরেরজন আসা পর্যন্ত যাই
+            now = max(now, coming[0][1])
+            ready.append(coming.popleft())
+        job = ready.popleft()
+        name, arrive, burst = job
+        turn = min(quantum, left[name])
+        now += turn
+        left[name] -= turn
+        while coming and coming[0][1] &lt;= now:
+            ready.append(coming.popleft())  # এর মধ্যে যারা এসেছে
+        if left[name]:
+            ready.append(job)
+        else:
+            waits[name] = now - arrive - burst
+    return waits
+
+jobs = [("A", 0, 7), ("B", 2, 4), ("C", 4, 1), ("D", 5, 4)]   # নাম, কখন এল, কত কাজ
+for quantum in [2, 100]:
+    waits = round_robin(jobs, quantum)
+    print(quantum, waits, sum(waits.values()) / len(waits))</code></pre><pre class="out" aria-label="Output">2 {'C': 2, 'B': 3, 'D': 6, 'A': 9} 5.0
+100 {'A': 0, 'B': 5, 'C': 7, 'D': 7} 4.75</pre></div>
+  <p>Quantum 100 দিলে কেউ থামেই না, ফল হুবহু FCFS।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>CPU যে বসেও থাকে, তা ভুলে যাওয়া</h3>
+  <p>B আসার আগেই A শেষ। তখন <code>now</code>-কে B আসার সময় পর্যন্ত এগোতে হয়, নইলে অপেক্ষা আসে ঋণাত্মক।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>now = 0
+for name, arrive, burst in [("A", 0, 2), ("B", 5, 3)]:
+    print(name, "অপেক্ষা", now - arrive)
+    now += burst</code></pre><pre class="out" aria-label="Output">A অপেক্ষা 0
+B অপেক্ষা -3</pre></div><div class="code good"><pre class="py" tabindex="0"><code>now = 0
+for name, arrive, burst in [("A", 0, 2), ("B", 5, 3)]:
+    now = max(now, arrive)
+    print(name, "অপেক্ষা", now - arrive)
+    now += burst</code></pre><pre class="out" aria-label="Output">A অপেক্ষা 0
+B অপেক্ষা 0</pre></div>
+  <h3>Waiting আর turnaround গুলিয়ে ফেলা</h3>
+  <p>আসা থেকে শেষ পর্যন্ত পুরো সময়টি turnaround। তার মধ্যে নিজের কাজের সময়ও আছে, সেটি বাদ দিলে তবেই অপেক্ষা।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>arrive, burst, finish = 2, 4, 9
+waiting = finish - arrive           # এটি আসলে turnaround
+print(waiting)</code></pre><pre class="out" aria-label="Output">7</pre></div><div class="code good"><pre class="py" tabindex="0"><code>arrive, burst, finish = 2, 4, 9
+turnaround = finish - arrive
+waiting = turnaround - burst
+print(turnaround, waiting)</code></pre><pre class="out" aria-label="Output">7 3</pre></div>
+  <h3>Priority দেওয়া, কিন্তু aging না রাখা</h3>
+  <p>প্রতি ধাপে একটি জরুরি কাজ আসছে (ছোট সংখ্যা মানে বেশি জরুরি)। <code>low</code> কাজটি কি কখনো চলবে?</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>jobs = [["low", 9]]
+for step in range(100):
+    jobs.append(["urgent", 1])
+    job = min(jobs, key=lambda j: j[1])
+    jobs.remove(job)
+    if job[0] == "low":
+        print("low চলল, ধাপ", step)
+        break
+else:
+    print("100 ধাপেও low সুযোগ পায়নি")</code></pre><pre class="out" aria-label="Output">100 ধাপেও low সুযোগ পায়নি</pre></div><div class="code good"><pre class="py" tabindex="0"><code>jobs = [["low", 9]]
+for step in range(100):
+    jobs.append(["urgent", 1])
+    job = min(jobs, key=lambda j: j[1])
+    jobs.remove(job)
+    if job[0] == "low":
+        print("low চলল, ধাপ", step)
+        break
+    for waiting in jobs:
+        waiting[1] -= 1             # অপেক্ষা করলে priority বাড়ে
+else:
+    print("100 ধাপেও low সুযোগ পায়নি")</code></pre><pre class="out" aria-label="Output">low চলল, ধাপ 8</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Scheduler Ready সারি থেকে ঠিক করে পরের জন কে।</li>
+    <li>FCFS সহজ, কিন্তু বড় কাজ সবাইকে আটকায়। SJF আর SRTF গড় অপেক্ষা কমায়, তবে কাজের দৈর্ঘ্য জানা লাগে।</li>
+    <li>Round Robin সবাইকে দ্রুত সাড়া দেয়। Quantum খুব ছোট হলে সময় নষ্ট, খুব বড় হলে FCFS।</li>
+    <li>Starvation ঠেকায় aging।</li>
+  </ul>
+  <p><strong>মনে রাখুন:</strong> সেরা বলে একটি নিয়ম নেই। রাতভর চলা হিসাবে গড় সময় কমানো জরুরি, আর আপনার হাতের phone-এ জরুরি দ্রুত সাড়া।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Synchronization</strong> (আসছে)। Scheduler যেকোনো মুহূর্তে থামিয়ে দিতে পারে, ঠিক হিসাবের মাঝখানেও। তখন কী হয়?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="thread.html">Thread আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="cpu-scheduling.js"></script>
+</body>
+</html>

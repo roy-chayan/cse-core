@@ -406,3 +406,12 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
   #modes{gap:6px}
   #modes button{padding:7px 10px}
 }
+
+/* ---------- cpu scheduling ---------- */
+#arr .waited{font-weight:600;fill:#fff}
+.meters{display:grid;gap:14px;max-width:600px;margin-top:20px}
+.meters p{display:grid;grid-template-columns:1fr auto;gap:4px 12px;max-width:none}
+.meters b{font:600 18px var(--mono)}
+.meters .track{grid-column:1/-1;height:18px;border-radius:4px;background:var(--band)}
+.meters i{display:block;height:100%;border-radius:4px;background:var(--draw);transition:width .35s var(--ease)}
+@media (max-width:640px){#quanta{gap:6px}#quanta button{padding:7px 12px}}

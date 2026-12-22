@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shortest Path · CSE ভিত্তি</title>
+<meta name="description" content="Dijkstra আর A* দিয়ে সবচেয়ে ছোট পথ খোঁজা, কখন কোনটি, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Shortest Path</h1>
+    <p>Map-এ গন্তব্য লিখলে এক মুহূর্তে সবচেয়ে ছোট পথটি চলে আসে। ভেতরে যে ধারণাটি কাজ করে, তার নাম Dijkstra।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#why">কেন ভুল হয় না</a>
+  <a href="#grid">দেয়াল পেরিয়ে</a>
+  <a href="#cost">কোনটি কখন</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>সব রাস্তা সমান লম্বা হলে <a href="../data-structures/graph.html">BFS</a>-ই যথেষ্ট: সবচেয়ে কম রাস্তার পথই সবচেয়ে ছোট। কিন্তু বাস্তবে একটি লম্বা রাস্তার চেয়ে তিনটি ছোট রাস্তা ভালো হতে পারে। তাই প্রতিটি edge-এ একটি সংখ্যা থাকে, নাম <strong>weight</strong>। সেটি কিলোমিটার, মিনিট বা টাকা, যেকোনো খরচ হতে পারে।</p>
+  <p><strong>Dijkstra</strong> চলে এভাবে:</p>
+  <ul>
+    <li>শুরুর জায়গার দূরত্ব 0, বাকি সবার ∞, মানে এখনো অজানা।</li>
+    <li>যারা বাকি, তাদের মধ্যে <strong>সবচেয়ে কাছেরটি</strong> নিন। তার দূরত্ব চূড়ান্ত।</li>
+    <li>সেখান দিয়ে গেলে প্রতিবেশীদের দূরত্ব কমে কি না দেখুন, কমলে বদলে দিন। এই কাজের নাম <strong>relax</strong> করা।</li>
+    <li>সবাই চূড়ান্ত না হওয়া পর্যন্ত চালিয়ে যান।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>শুরু A থেকে। রাস্তার ওপরের সংখ্যাটি তার দৈর্ঘ্য, আর node-এর পাশেরটি এ পর্যন্ত জানা দূরত্ব। B-এর দিকে খেয়াল রাখুন: সোজা রাস্তাটি 7, কিন্তু সেটি টিকবে না।</p>
+  <div class="play">
+    <svg id="arr" class="round" viewBox="0 0 536 306" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="presets" id="goals" role="group" aria-label="গন্তব্য বেছে নিন"><span>গন্তব্য</span></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">চূড়ান্ত <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>G-তে যেতে সবচেয়ে কম রাস্তা লাগে A → C → F → G পথে, মাত্র তিনটি, মোট 14। Dijkstra খুঁজে পায় পাঁচটি রাস্তার পথ, মোট 13। <strong>কম রাস্তা মানেই কম দূরত্ব নয়।</strong></p>
+  <p>একবার চালালেই A থেকে <strong>সবার</strong> দূরত্ব জানা হয়ে যায়। শেষ হলে গন্তব্য বদলে দেখুন।</p>
+</section>
+
+<section id="why">
+  <h2>কেন ভুল হয় না</h2>
+  <p>সবচেয়ে কাছেরটিকে সঙ্গে সঙ্গে চূড়ান্ত বলা কি তাড়াহুড়া নয়? না। ধরুন বাকিদের মধ্যে B সবচেয়ে কাছে, দূরত্ব 5। অন্য কোনো পথে B-তে আসতে হলে আগে এমন কারও কাছে যেতে হবে, যে নিজেই 5 বা তার বেশি দূরে। সেখান থেকে আরও এগোলে দূরত্ব শুধু বাড়বে, কমবে না।</p>
+  <p>এটি একটি <a href="greedy.html">greedy</a> algorithm: এখনকার সেরাটি নেয়, আর ফিরে তাকায় না। যুক্তিটি দাঁড়িয়ে আছে একটি শর্তে: <strong>কোনো রাস্তার weight ঋণাত্মক নয়।</strong> ঋণাত্মক হলে এগোলে দূরত্ব কমতেও পারে, তখন Dijkstra ভুল করে।</p>
+</section>
+
+<section id="grid">
+  <h2>দেয়াল পেরিয়ে</h2>
+  <p>Game-এ শত্রু যেভাবে আপনাকে খুঁজে বের করে, এটি তারই ছোট রূপ। S থেকে G-তে যেতে হবে, প্রতি ধাপে পাশের একটি ঘর। যেকোনো ঘরে চাপ দিয়ে দেয়াল তুলুন বা সরান।</p>
+  <figure class="mem">
+    <div class="picks words" id="ways" role="group" aria-label="পদ্ধতি বেছে নিন">
+      <button type="button" data-v="dijkstra">Dijkstra</button>
+      <button type="button" data-v="astar">A*</button>
+    </div>
+    <div class="picks words" id="walls" role="group" aria-label="দেয়াল বেছে নিন">
+      <button type="button" data-v="0">একটি দেয়াল</button>
+      <button type="button" data-v="1">ফাঁদ</button>
+      <button type="button" data-v="2">ফাঁকা মাঠ</button>
+    </div>
+    <div class="maze" id="maze" aria-hidden="true"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>নীলচে ঘরগুলো দেখা হয়েছে, হলুদটি পথ। Dijkstra চারদিকে সমানভাবে ছড়ায়, কারণ সে জানে না গন্তব্য কোন দিকে। <strong>A*</strong> (এ-স্টার) একটু আন্দাজ যোগ করে: এ পর্যন্ত দূরত্ব + গন্তব্য পর্যন্ত সোজা দূরত্ব। তাই সে আগে গন্তব্যের দিকে এগোয়। আন্দাজটি আসল দূরত্বের চেয়ে বেশি না হলে A*-ও সবচেয়ে ছোট পথই দেয়।</p>
+</section>
+
+<section id="cost">
+  <h2>কোনটি কখন</h2>
+  <p>V মানে node-এর সংখ্যা, E মানে edge-এর সংখ্যা।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Algorithm</th><th scope="col">খরচ</th><th scope="col">Weight</th><th scope="col">কখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">BFS</th><td data-in="খরচ">O(V + E)</td><td data-in="Weight">সব সমান</td><td>রাস্তার সংখ্যাই যখন দূরত্ব।</td></tr>
+      <tr><th scope="row">Dijkstra</th><td data-in="খরচ">O((V + E) log V)</td><td data-in="Weight">0 বা বেশি</td><td>একটি জায়গা থেকে বাকি সবার দূরত্ব।</td></tr>
+      <tr><th scope="row">A*</th><td data-in="খরচ">Dijkstra-র মতো</td><td data-in="Weight">0 বা বেশি</td><td>একটিই গন্তব্য, আর দূরত্ব আন্দাজ করা যায়। বাস্তবে অনেক কম ঘর দেখে।</td></tr>
+      <tr><th scope="row">Bellman-Ford</th><td data-in="খরচ">O(V × E)</td><td data-in="Weight">ঋণাত্মকও চলে</td><td>ধীর, কিন্তু ঋণাত্মক weight সামলায়।</td></tr>
+      <tr><th scope="row">Floyd-Warshall</th><td data-in="খরচ">O(V³)</td><td data-in="Weight">ঋণাত্মকও চলে</td><td>সব জোড়ার দূরত্ব একসঙ্গে, node অল্প হলে। এটি dynamic programming।</td></tr>
+    </tbody>
+  </table>
+  <p>Dijkstra-র <code>log V</code> আসে <strong>heap</strong> থেকে। প্রতিবার “সবচেয়ে কাছেরটি” খুঁজতে সবাইকে দেখলে লাগত O(V), heap দেয় O(log V)-তে।</p>
+  <h3>কোথায় আছে</h3>
+  <ul>
+    <li><strong>Map:</strong> এই ধারণার ওপরই, তবে সারা দেশের জন্য আগে থেকে কিছু হিসাব করে রাখা হয়।</li>
+    <li><strong>Internet:</strong> OSPF ব্যবহার করা router নিজের network-এর পথ বের করে Dijkstra দিয়ে।</li>
+    <li><strong>Game:</strong> চরিত্রের চলার পথ, বেশিরভাগ সময় A*।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>Dijkstra</h3>
+  <p>ওপরের map-টিই এখানে dictionary-তে। <code>heapq</code> সবসময় সবচেয়ে ছোটটি আগে দেয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def dijkstra(roads, start):
+    dist = {start: 0}
+    before = {}                             # কোথা থেকে এলাম
+    heap = [(0, start)]
+    while heap:
+        d, node = heapq.heappop(heap)       # সবচেয়ে কাছেরটি
+        if d > dist[node]:                  # পুরোনো, বড় হিসাব
+            continue
+        for near, cost in roads[node].items():
+            if near not in dist or d + cost &lt; dist[near]:
+                dist[near] = d + cost
+                before[near] = node
+                heapq.heappush(heap, (dist[near], near))
+    return dist, before
+
+roads = {
+    "A": {"B": 7, "C": 2},
+    "B": {"A": 7, "C": 3, "D": 2, "E": 6},
+    "C": {"A": 2, "B": 3, "D": 8, "F": 10},
+    "D": {"B": 2, "C": 8, "E": 3, "F": 4},
+    "E": {"B": 6, "D": 3, "G": 5},
+    "F": {"C": 10, "D": 4, "G": 2},
+    "G": {"E": 5, "F": 2},
+}
+
+dist, before = dijkstra(roads, "A")
+print(dist)</code></pre><pre class="out" aria-label="Output">{'A': 0, 'B': 5, 'C': 2, 'D': 7, 'F': 11, 'E': 10, 'G': 13}</pre></div>
+  <h3>পথটি বের করা</h3>
+  <p><code>before</code>-এ লেখা আছে কে কোথা থেকে এসেছে। গন্তব্য থেকে উল্টো হেঁটে শুরুতে ফিরুন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>before = {"B": "C", "C": "A", "D": "B", "F": "D", "E": "D", "G": "F"}
+
+def path_to(goal, before):
+    path = [goal]
+    while path[-1] in before:
+        path.append(before[path[-1]])
+    return path[::-1]                       # উল্টে দিলে শুরু থেকে শেষ
+
+print(path_to("G", before))
+print(path_to("E", before))</code></pre><pre class="out" aria-label="Output">['A', 'C', 'B', 'D', 'F', 'G']
+['A', 'C', 'B', 'D', 'E']</pre></div>
+  <h3>A*, শুধু একটি আন্দাজ বেশি</h3>
+  <p>Heap-এ রাখার সময় দূরত্বের সঙ্গে আন্দাজ যোগ হয়। পথ একই, দেখা ঘর কম:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def search(size, start, goal, use_guess):
+    def guess(r, c):                        # সোজা গেলে কত ঘর
+        return abs(r - goal[0]) + abs(c - goal[1]) if use_guess else 0
+
+    dist = {start: 0}
+    heap = [(guess(*start), 0, start)]
+    looked = 0
+    while heap:
+        _, minus_d, (r, c) = heapq.heappop(heap)
+        if -minus_d > dist[r, c]:               # পুরোনো হিসাব
+            continue
+        looked += 1
+        if (r, c) == goal:
+            return dist[goal], looked
+        for near in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+            inside = 0 &lt;= near[0] &lt; size and 0 &lt;= near[1] &lt; size
+            steps = dist[r, c] + 1
+            if inside and steps &lt; dist.get(near, float("inf")):
+                dist[near] = steps
+                heapq.heappush(heap, (dist[near] + guess(*near), -dist[near], near))
+
+print(search(21, (10, 10), (10, 18), False))    # (দূরত্ব, দেখা ঘর)
+print(search(21, (10, 10), (10, 18), True))</code></pre><pre class="out" aria-label="Output">(8, 130)
+(8, 9)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>ঋণাত্মক weight-এ Dijkstra</h3>
+  <p>A থেকে C হয়ে B-তে গেলে 5 − 4 = 1, কিন্তু B-কে 2 দূরত্বে আগেই চূড়ান্ত করা হয়ে গেছে। এমন হলে Bellman-Ford: সব রাস্তা বারবার relax করুন, V − 1 বার।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import heapq
+
+roads = {"A": {"B": 2, "C": 5}, "B": {"D": 1}, "C": {"B": -4}, "D": {}}
+
+dist, done, heap = {"A": 0}, set(), [(0, "A")]
+while heap:
+    d, node = heapq.heappop(heap)
+    if node in done:
+        continue
+    done.add(node)
+    for near, cost in roads[node].items():
+        if near not in done and d + cost &lt; dist.get(near, float("inf")):
+            dist[near] = d + cost
+            heapq.heappush(heap, (dist[near], near))
+print(dist["B"], dist["D"])</code></pre><pre class="out" aria-label="Output">2 3</pre></div><div class="code good"><pre class="py" tabindex="0"><code>roads = {"A": {"B": 2, "C": 5}, "B": {"D": 1}, "C": {"B": -4}, "D": {}}
+
+dist = {node: float("inf") for node in roads}
+dist["A"] = 0
+for _ in range(len(roads) - 1):
+    for node in roads:
+        for near, cost in roads[node].items():
+            dist[near] = min(dist[near], dist[node] + cost)
+print(dist["B"], dist["D"])</code></pre><pre class="out" aria-label="Output">1 2</pre></div>
+  <h3>Weight থাকতেও BFS</h3>
+  <p>BFS কম রাস্তার পথ দেয়, রাস্তা কত লম্বা তা দেখেই না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+roads = {"A": {"B": 9, "C": 2}, "B": {}, "C": {"B": 3}}
+dist, queue = {"A": 0}, deque(["A"])
+while queue:
+    node = queue.popleft()
+    for near, cost in roads[node].items():
+        if near not in dist:                # প্রথমবারেই চূড়ান্ত
+            dist[near] = dist[node] + cost
+            queue.append(near)
+print(dist["B"])</code></pre><pre class="out" aria-label="Output">9</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import heapq
+
+roads = {"A": {"B": 9, "C": 2}, "B": {}, "C": {"B": 3}}
+dist, heap = {"A": 0}, [(0, "A")]
+while heap:
+    d, node = heapq.heappop(heap)
+    for near, cost in roads[node].items():
+        if near not in dist or d + cost &lt; dist[near]:
+            dist[near] = d + cost
+            heapq.heappush(heap, (dist[near], near))
+print(dist["B"])</code></pre><pre class="out" aria-label="Output">5</pre></div>
+  <h3>পৌঁছানোই যায় না, সেটি না ভাবা</h3>
+  <p>যেখানে কোনো পথ নেই, সেটি <code>dist</code>-এ থাকেই না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>dist = {"A": 0, "B": 5, "C": 2}             # দ্বীপ X-এ কোনো রাস্তা নেই
+print(dist["X"])</code></pre><pre class="out" aria-label="Output">KeyError: 'X'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>dist = {"A": 0, "B": 5, "C": 2}
+print(dist.get("X", "পথ নেই"))</code></pre><pre class="out" aria-label="Output">পথ নেই</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Weight থাকলে কম রাস্তা মানেই কম দূরত্ব নয়।</li>
+    <li>Dijkstra প্রতিবার সবচেয়ে কাছেরটিকে চূড়ান্ত করে, তারপর তার প্রতিবেশীদের দূরত্ব কমায়।</li>
+    <li>Heap দিয়ে খরচ O((V + E) log V)।</li>
+    <li>Weight ঋণাত্মক হলে Dijkstra নয়, Bellman-Ford।</li>
+    <li>A* হলো Dijkstra, সঙ্গে গন্তব্যের দিকের একটি আন্দাজ।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> সব রাস্তা সমান হলে BFS। Weight থাকলে Dijkstra। একটিই গন্তব্য আর আন্দাজ করা গেলে A*।</p>
+  <div class="after">
+    <p>Algorithms শেষ। Big-O দিয়ে শুরু করে searching, sorting, greedy, dynamic programming হয়ে এখানে এলেন। এবার যেকোনো lesson আবার ঝালিয়ে নিন, অথবা অন্য বিষয় দেখুন।</p>
+    <a href="../index.html#subjects-h">সব বিষয় দেখুন</a>
+    <a class="also" href="dynamic-programming.html">Dynamic Programming আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="shortest-path.js"></script>
+</body>
+</html>

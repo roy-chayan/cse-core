@@ -137,3 +137,22 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
   .versus td[data-in]::before{content:attr(data-in) " ";color:var(--ink-2);font:16px var(--sans)}
   #arr .label text{font-size:21px}
 }
+
+/* ---------- stack ---------- */
+#arr .box{fill:none;stroke:var(--blue-line);stroke-width:2}
+#arr .say{font-family:var(--sans)}
+#arr .off{opacity:0}
+#arr .label{transition:transform .42s var(--ease),opacity .2s}
+.match{max-width:600px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.picks button{padding:7px 14px;border:1px solid var(--line);border-radius:8px;font:16px/1.5 var(--mono)}
+.picks button:hover{background:var(--band)}
+.picks [aria-pressed="true"]{border-color:var(--draw);box-shadow:inset 0 0 0 1px var(--draw)}
+.chars,.pile{display:flex;flex-wrap:wrap;gap:4px;margin-top:20px}
+.chars span,.pile span{display:grid;place-items:center;width:32px;height:44px;border-radius:5px;font:600 21px var(--mono)}
+.chars .seen{background:var(--band)}
+.chars .now{background:var(--amber);color:var(--amber-ink)}
+.pile{align-items:center;min-height:48px;margin-top:12px}
+.pile em{margin-right:8px;color:var(--ink-2);font-weight:500}
+.pile span{border:2px solid var(--draw)}
+.verdict{min-height:3.4em;margin-top:12px}

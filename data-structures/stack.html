@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stack · CSE ভিত্তি</title>
+<meta name="description" content="Stack কী, LIFO নিয়ম, push, pop ও peek, bracket মেলানো, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Stack</h1>
+    <p>শেষে যা রাখবেন, আগে সেটিই তুলতে হবে। নিয়ম এই একটাই, অথচ Undo, browser-এর Back আর function call, সবই চলে এর ওপর।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#try">নিজে চালান</a>
+  <a href="#use">Bracket মেলানো</a>
+  <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#python">Python-এ stack</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটির ওপর একটি করে রাখা থালার কথা ভাবুন। নতুন থালা রাখা হয় সবার ওপরে, নেওয়ার সময়ও ওপরেরটিই নিতে হয়। মাঝখান থেকে টানলে সব ভেঙে পড়বে।</p>
+  <p>Stack ঠিক এই নিয়মে চলে। যে প্রান্তে কাজ হয় তাকে বলে <strong>top</strong>। সবার শেষে যা ঢোকে, সবার আগে সেটিই বের হয়। এই নিয়মের নাম <strong>LIFO</strong> (Last In, First Out)।</p>
+  <p>কাজ মূলত তিনটি:</p>
+  <ul>
+    <li><strong>push:</strong> top-এ নতুন item রাখা</li>
+    <li><strong>pop:</strong> top-এর item তুলে নেওয়া</li>
+    <li><strong>peek:</strong> top-এ কী আছে দেখা, কিন্তু না তোলা</li>
+  </ul>
+  <p>Array বা linked list-এর চেয়ে stack-এ সুযোগ কম, আর সেটাই এর শক্তি। যেখানে শেষের কাজটি আগে ফিরে দেখতে হয়, সেখানে stack ভুল করার সুযোগই রাখে না।</p>
+</section>
+
+<section id="try">
+  <h2>নিজে চালান</h2>
+  <p>কয়েকটি সংখ্যা push করুন, তারপর একে একে সব pop করুন। যে ক্রমে ঢুকেছিল, বের হবে ঠিক তার উল্টো ক্রমে।</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 322" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Value <input id="value" inputmode="numeric" maxlength="2" value="25"></label>
+      <button class="go" type="submit">Push</button>
+      <button class="go" type="button" id="pop">Pop</button>
+      <button class="go" type="button" id="peek">Peek</button>
+      <button class="reset" type="button" id="reset">আগের মতো করুন</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">এই কাজের খরচ <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="use">
+  <h2>Bracket মেলানো</h2>
+  <p>Code editor কীভাবে ধরে ফেলে কোন bracket বন্ধ করতে ভুলে গেছেন? Stack দিয়ে। নিয়ম দুটি:</p>
+  <ul>
+    <li>খোলা bracket পেলে push করুন।</li>
+    <li>বন্ধ bracket পেলে pop করুন। যা উঠে এল, সেটি এর জোড়া হতে হবে।</li>
+  </ul>
+  <p>একটি উদাহরণ বেছে ধাপে ধাপে দেখুন:</p>
+  <figure class="mem match">
+    <div class="picks" id="picks" role="group" aria-label="উদাহরণ বেছে নিন"></div>
+    <div class="chars" id="chars"></div>
+    <div class="pile" id="pile"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="next"></button>
+  </figure>
+  <p>এখানে stack লাগে, কারণ সবার শেষে খোলা bracket-টিই সবার আগে বন্ধ হওয়ার কথা। এটিই LIFO।</p>
+
+  <h3>আর কোথায় stack আছে</h3>
+  <ul>
+    <li><strong>Undo:</strong> প্রতিটি কাজ push হয়, Ctrl+Z চাপলে শেষ কাজটি pop হয়ে ফিরে যায়।</li>
+    <li><strong>Browser-এর Back:</strong> শেষ দেখা পাতাটিতেই আগে ফেরে।</li>
+    <li><strong>Function call:</strong> যে function সবার পরে ডাকা হয়, সেটিই আগে শেষ হয়। এর হিসাব থাকে <strong>call stack</strong>-এ।</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <table>
+    <thead><tr><th scope="col">কাজ</th><th scope="col">খরচ</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">push</th><td>O(1)</td><td>শুধু top-এ বসে, কাউকে সরাতে হয় না।</td></tr>
+      <tr><th scope="row">pop</th><td>O(1)</td><td>শুধু top থেকে ওঠে।</td></tr>
+      <tr><th scope="row">peek</th><td>O(1)</td><td>Top কোথায় তা সব সময় জানা।</td></tr>
+      <tr><th scope="row">Value খোঁজা</th><td>O(n)</td><td>একে একে দেখতে হয়। Stack এ কাজের জন্য নয়।</td></tr>
+    </tbody>
+  </table>
+  <p>Stack নিজে শুধু একটি নিয়ম, ভেতরে data রাখতে array বা linked list যেকোনোটি ব্যবহার করা যায়:</p>
+  <ul>
+    <li><strong>Array দিয়ে:</strong> top রাখুন array-র <strong>শেষে</strong>। শুরুতে রাখলে প্রতিবার সবাইকে সরাতে হতো, O(1) হয়ে যেত O(n)। Dynamic array হলে push-এর O(1) amortized, কারণ মাঝে মাঝে বড় জায়গায় copy করতে হয়।</li>
+    <li><strong>Linked list দিয়ে:</strong> top রাখুন <strong>head</strong>-এ। কারণ সেখানেই insert ও delete O(1)।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ stack</h2>
+  <p>আলাদা কিছু লাগে না, <code>list</code>-ই যথেষ্ট। List-এর শেষ মাথাটিই top:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>stack = []
+stack.append(42)    # push
+stack.append(17)
+stack.append(68)
+
+print(stack[-1])    # peek, শুধু দেখা
+print(stack.pop())  # pop, তুলে নেওয়া
+print(stack)</code></pre><pre class="out" aria-label="Output">68
+68
+[42, 17]</pre></div>
+  <h3>Bracket মেলানোর code</h3>
+  <p>ওপরের visual-টি ঠিক এই কাজই করছিল:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in pairs.values():
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack
+
+print(balanced("{[(x)]}"))
+print(balanced("(a + b]"))
+print(balanced("((x)"))</code></pre><pre class="out" aria-label="Output">True
+False
+False</pre></div>
+  <h3>Call stack নিজে দেখুন</h3>
+  <p><code>outer()</code> আগে শুরু হয়, কিন্তু শেষ হয় পরে। <code>inner()</code> শেষ না হওয়া পর্যন্ত সে stack-এ অপেক্ষা করে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def outer():
+    print("outer শুরু")
+    inner()
+    print("outer শেষ")
+
+def inner():
+    print("inner শুরু")
+    print("inner শেষ")
+
+outer()</code></pre><pre class="out" aria-label="Output">outer শুরু
+inner শুরু
+inner শেষ
+outer শেষ</pre></div>
+  <p>Function নিজেকেই ডাকতে থাকলে আর না থামলে call stack ভরে যায়। একেই বলে <strong>stack overflow</strong>। Python তার আগেই থামিয়ে দিয়ে <code>RecursionError</code> দেখায়।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>ফাঁকা stack থেকে pop করা</h3>
+  <p>তোলার আগে দেখে নিন কিছু আছে কি না। ফাঁকা stack থেকে তুলতে যাওয়াকে বলে <em>stack underflow</em>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>stack = []
+stack.pop()</code></pre><pre class="out" aria-label="Output">IndexError: pop from empty list</pre></div><div class="code good"><pre class="py" tabindex="0"><code>stack = []
+if stack:
+    print(stack.pop())
+else:
+    print("Stack ফাঁকা")</code></pre><pre class="out" aria-label="Output">Stack ফাঁকা</pre></div>
+  <h3>ভুল মাথা থেকে তোলা</h3>
+  <p><code>pop(0)</code> তোলে সবার প্রথমটি, শেষেরটি নয়। তখন সেটি আর stack থাকে না। বাকিদের সরাতেও হয়, তাই খরচ O(n)।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>stack = [42, 17, 68]
+print(stack.pop(0))</code></pre><pre class="out" aria-label="Output">42</pre></div><div class="code good"><pre class="py" tabindex="0"><code>stack = [42, 17, 68]
+print(stack.pop())</code></pre><pre class="out" aria-label="Output">68</pre></div>
+  <h3>শেষে stack ফাঁকা কি না, না দেখা</h3>
+  <p>Bracket মেলানোর সময় সব ঠিকঠাক চললেও শেষে stack-এ কিছু রয়ে যেতে পারে। মানে কোনো bracket খোলাই রয়ে গেছে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def balanced(text):
+    stack = []
+    for ch in text:
+        if ch == "(":
+            stack.append(ch)
+        elif ch == ")":
+            if not stack:
+                return False
+            stack.pop()
+    return True
+
+print(balanced("((x)"))   # একটি ( বন্ধ হয়নি</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def balanced(text):
+    stack = []
+    for ch in text:
+        if ch == "(":
+            stack.append(ch)
+        elif ch == ")":
+            if not stack:
+                return False
+            stack.pop()
+    return not stack      # ফাঁকা হলে তবেই True
+
+print(balanced("((x)"))</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Stack চলে LIFO নিয়মে: শেষে যা ঢোকে, আগে তা-ই বের হয়।</li>
+    <li>push, pop আর peek, তিনটিই O(1), কারণ সব কাজ শুধু top-এ।</li>
+    <li>Python-এ <code>append()</code> হলো push, <code>pop()</code> হলো pop, আর <code>stack[-1]</code> হলো peek।</li>
+    <li>তোলার আগে দেখে নিন stack ফাঁকা কি না।</li>
+  </ul>
+  <p><strong>কখন stack নেবেন:</strong> যখন শেষের জিনিসটি আগে দরকার, অথবা যে পথে এসেছেন উল্টো পথে ফিরতে হবে।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Queue</strong> (আসছে)। নিয়মটি ঠিক উল্টো, যে আগে আসে সে আগে যায়।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="linked-list.html">Linked List আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="stack.js"></script>
+</body>
+</html>

@@ -251,3 +251,20 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
   .chart text{font-size:21px}
   .code .py.live{padding-top:20px}
 }
+
+/* ---------- searching ---------- */
+#arr .lead{text-anchor:start;font-family:var(--sans);fill:#fff}
+#arr .cell{cursor:pointer}
+#arr .cell text{font-size:19px}
+#arr .cell.out{opacity:.28}
+.guess{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.guess input{width:84px;height:46px;border:1px solid var(--ink-2);border-radius:8px;background:var(--page);color:var(--ink);font:600 20px var(--mono);text-align:center}
+.guess .step{margin:0;height:46px;padding:0 20px}
+.guess .plain{height:46px;padding:0 14px;border:1px solid var(--line);border-radius:9px}
+.guess .plain:hover{background:var(--band)}
+.span{position:relative;max-width:560px;height:30px;margin-top:22px;border-radius:6px;background:var(--band)}
+.span i{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--draw);transition:left .3s var(--ease),width .3s var(--ease)}
+.ends{display:flex;justify-content:space-between;max-width:560px;color:var(--ink-2);font:15px/1.9 var(--mono)}
+.tries{min-height:2em;font:500 17px/1.8 var(--mono)}
+@media (max-width:640px){#arr .cell text{font-size:22px}#arr .lead{font-size:25px}}
+.guess button:disabled{opacity:.45;cursor:default}

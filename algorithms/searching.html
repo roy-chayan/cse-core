@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Searching · CSE ভিত্তি</title>
+<meta name="description" content="Linear search আর binary search কীভাবে কাজ করে, কোনটি কখন, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Searching</h1>
+    <p>দশ লাখ item-এর মধ্যে একটি খুঁজতে কারও লাগে দশ লাখ ধাপ, কারও মাত্র ২০। পার্থক্য শুধু একটি শর্তে: data সাজানো আছে কি না।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#race">পাশাপাশি দৌড়</a>
+  <a href="#game">সংখ্যা ধরুন</a>
+  <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#python">Python-এ searching</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>Dictionary-তে “river” শব্দটি খুঁজবেন। প্রথম পাতা থেকে একটি একটি করে উল্টাবেন কি? না, মাঝামাঝি কোথাও খুলবেন। যদি সেখানে M থাকে, তাহলে river আছে এর পরে। সামনের অর্ধেক আর দেখারই দরকার নেই।</p>
+  <p>এই দুই উপায়েরই নাম আছে:</p>
+  <ul>
+    <li><strong>Linear search:</strong> শুরু থেকে একে একে দেখা। Data যেমনই থাকুক, কাজ করে।</li>
+    <li><strong>Binary search:</strong> মাঝেরটি দেখা, তারপর যে অর্ধেকে থাকতে পারে না সেটি বাদ দেওয়া। বারবার। এর শর্ত একটিই, data <strong>sorted</strong> হতে হবে।</li>
+  </ul>
+  <p>Dictionary-র শব্দ এলোমেলো থাকলে মাঝখানে খুলে কিছুই বোঝা যেত না। Sorted বলেই একবার তাকিয়ে অর্ধেক বাদ দেওয়া যায়।</p>
+</section>
+
+<section id="race">
+  <h2>পাশাপাশি দৌড়</h2>
+  <p>একই list-এ দুটি একসঙ্গে খুঁজবে। যেকোনো সংখ্যায় চাপুন, অথবা নিজে লিখে চালান। যা list-এ নেই, সেটিও দিয়ে দেখুন।</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 226" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>খুঁজুন <input id="value" inputmode="numeric" maxlength="2" value="74"></label>
+      <button class="go" type="submit">চালান</button>
+    </form>
+    <div class="presets" id="presets" role="group" aria-label="উদাহরণ বেছে নিন">
+      <button type="button" data-v="92">শেষেরটি</button>
+      <button type="button" data-v="3">প্রথমটি</button>
+      <button type="button" data-v="40">যা list-এ নেই</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Linear / Binary <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রথমটি খুঁজলে linear search জেতে, কারণ সে শুরু থেকেই দেখে। কিন্তু ভাগ্যের ওপর ভরসা করা যায় না। Worst case-এ এখানে linear নেয় ১৫ ধাপ, binary কখনোই ৪-এর বেশি নয়।</p>
+</section>
+
+<section id="game">
+  <h2>সংখ্যা ধরুন</h2>
+  <p>Computer 1 থেকে 100-এর মধ্যে একটি সংখ্যা ভেবেছে। আপনি একটি বলুন, সে জানাবে আসলটি বড় নাকি ছোট। সবচেয়ে কম কয়বারে ধরতে পারেন?</p>
+  <figure class="mem">
+    <form class="guess" id="guess" autocomplete="off">
+      <input id="try" inputmode="numeric" maxlength="3" aria-label="আপনার সংখ্যা">
+      <button class="step" type="submit" id="ask">বলুন</button>
+      <button class="plain" type="button" id="middle">মাঝেরটি বলুন</button>
+      <button class="plain" type="button" id="again">নতুন সংখ্যা</button>
+    </form>
+    <div class="span" aria-hidden="true"><i id="left"></i></div>
+    <div class="ends" aria-hidden="true"><span>1</span><span>100</span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="tries" id="tries"></p>
+  </figure>
+  <p>প্রতিবার মাঝেরটি বললে সর্বোচ্চ <strong>৭ বারেই</strong> ধরা যায়, সংখ্যাটি যা-ই হোক। কারণ প্রতিবার অর্ধেক বাদ যায়: ১০০ থেকে ৫০, ২৫, ১২, ৬, ৩, ১। এটিই binary search, এতক্ষণ নিজের মাথায় চালালেন।</p>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">অবস্থা</th><th scope="col">Linear</th><th scope="col">Binary</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Best case</th><td data-in="Linear">O(1)</td><td data-in="Binary">O(1)</td><td>Linear-এ প্রথমেই, binary-তে ঠিক মাঝখানে থাকলে।</td></tr>
+      <tr><th scope="row">Worst case</th><td data-in="Linear">O(n)</td><td data-in="Binary">O(log n)</td><td>প্রতি ধাপে linear বাদ দেয় একটি item, binary বাদ দেয় অর্ধেক।</td></tr>
+      <tr><th scope="row">n = 1,000</th><td data-in="Linear">1,000</td><td data-in="Binary">10</td><td>Worst case-এর ধাপ।</td></tr>
+      <tr><th scope="row">n = দশ লাখ</th><td data-in="Linear">10,00,000</td><td data-in="Binary">20</td><td>n হাজার গুণ বাড়ল, binary-র বাড়ল মাত্র ১০ ধাপ।</td></tr>
+      <tr><th scope="row">বাড়তি memory</th><td data-in="Linear">O(1)</td><td data-in="Binary">O(1)</td><td>শুধু কয়েকটি index মনে রাখলেই চলে।</td></tr>
+    </tbody>
+  </table>
+
+  <h3>তাহলে linear search কেন লাগে?</h3>
+  <ul>
+    <li>Data sorted না থাকলে binary search চলে না। আর sort করতেই লাগে O(n log n), যা একবার linear search-এর চেয়ে বেশি।</li>
+    <li>Data অল্প হলে পার্থক্য টেরই পাওয়া যায় না।</li>
+    <li>Linked list-এ মাঝের node-এ সরাসরি যাওয়া যায় না, তাই binary search-এর সুবিধা থাকে না।</li>
+  </ul>
+  <p>কিন্তু একই data-য় <strong>বারবার</strong> খুঁজতে হলে একবার sort করে নেওয়াই লাভ। শুধু আছে কি না জানতে চাইলে <code>set</code>-ও ভালো উপায়, গড়ে O(1)।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ searching</h2>
+  <h3>Linear search</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def linear_search(items, target):
+    for i in range(len(items)):
+        if items[i] == target:
+            return i
+    return -1                   # কোথাও নেই
+
+print(linear_search([42, 17, 68, 9], 68))
+print(linear_search([42, 17, 68, 9], 50))</code></pre><pre class="out" aria-label="Output">2
+-1</pre></div>
+  <h3>Binary search</h3>
+  <p><code>low</code> আর <code>high</code> দিয়ে মনে রাখি, উত্তর এখনো কোথায় থাকতে পারে। দুটি একে অন্যকে পেরিয়ে গেলে বুঝি, নেই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            low = mid + 1       # বাঁ অর্ধেক বাদ
+        else:
+            high = mid - 1      # ডান অর্ধেক বাদ
+    return -1
+
+nums = [9, 17, 25, 42, 51, 68, 80]
+print(binary_search(nums, 68))
+print(binary_search(nums, 50))</code></pre><pre class="out" aria-label="Output">5
+-1</pre></div>
+  <h3>দশ লাখে কত ধাপ?</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def count_steps(n, target):
+    low, high, steps = 0, n - 1, 0
+    while low &lt;= high:
+        steps += 1
+        mid = (low + high) // 2
+        if mid == target:
+            break
+        if mid &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return steps
+
+for n in [1000, 1000000, 1000000000]:
+    print(n, count_steps(n, n - 1))</code></pre><pre class="out" aria-label="Output">1000 10
+1000000 20
+1000000000 30</pre></div>
+  <p>এখানে item-গুলো 0, 1, 2 এভাবে সাজানো ধরা হয়েছে, তাই value আর index একই। ১০০ কোটির মধ্যেও মাত্র ৩০ ধাপ!</p>
+
+  <h3>তৈরি জিনিস: bisect</h3>
+  <p>নিজে না লিখে <code>bisect</code> module-ও ব্যবহার করা যায়। এটি বলে, sorted ক্রম না ভেঙে সংখ্যাটি কোথায় বসবে। একই সংখ্যা কতবার আছে, তাও বের করা যায় O(log n)-এ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from bisect import bisect_left, bisect_right
+
+nums = [9, 17, 42, 42, 42, 68]
+print(bisect_left(nums, 42))     # প্রথম 42 কোথায়
+print(bisect_right(nums, 42))    # শেষ 42-এর ঠিক পরে
+print(bisect_right(nums, 42) - bisect_left(nums, 42))
+print(bisect_left(nums, 50))     # 50 নেই, বসলে এখানে বসত</code></pre><pre class="out" aria-label="Output">2
+5
+3
+5</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>Sorted না করেই binary search</h3>
+  <p>কোনো error আসে না, শুধু ভুল উত্তর আসে। তাই ভুলটি ধরা কঠিন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+nums = [42, 17, 68, 9, 25]
+print(binary_search(nums, 9))    # আছে, তবু পেল না</code></pre><pre class="out" aria-label="Output">-1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+nums = sorted([42, 17, 68, 9, 25])
+print(nums)
+print(binary_search(nums, 9))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 68]
+0</pre></div>
+  <h3>mid-কে আবার রেখে দেওয়া</h3>
+  <p><code>mid</code> তো দেখা হয়েই গেছে, তাই তাকেও বাদ দিতে হবে। <code>low = mid</code> লিখলে একসময় সীমা আর ছোট হয় না, loop চলতেই থাকে। নিচে তাই ৫ ধাপে জোর করে থামানো হয়েছে:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [9, 17]
+low, high = 0, 1
+for step in range(5):
+    mid = (low + high) // 2
+    if nums[mid] &lt; 17:
+        low = mid               # একই জায়গায় আটকে গেল
+    print(low, high, end=" | ")</code></pre><pre class="out" aria-label="Output">0 1 | 0 1 | 0 1 | 0 1 | 0 1 |</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [9, 17]
+low, high = 0, 1
+while low &lt;= high:
+    mid = (low + high) // 2
+    if nums[mid] == 17:
+        print("পাওয়া গেল, index", mid)
+        break
+    if nums[mid] &lt; 17:
+        low = mid + 1
+    else:
+        high = mid - 1</code></pre><pre class="out" aria-label="Output">পাওয়া গেল, index 1</pre></div>
+  <h3>&lt;= এর জায়গায় &lt; লেখা</h3>
+  <p>যখন একটিমাত্র item বাকি, তখন <code>low</code> আর <code>high</code> সমান। <code>&lt;</code> লিখলে সেটি না দেখেই loop শেষ হয়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42]
+low, high = 0, len(nums) - 1
+found = False
+while low &lt; high:               # 0 &lt; 0 সত্য নয়, ঢুকলই না
+    mid = (low + high) // 2
+    if nums[mid] == 42:
+        found = True
+        break
+    low = mid + 1
+print(found)</code></pre><pre class="out" aria-label="Output">False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42]
+low, high = 0, len(nums) - 1
+found = False
+while low &lt;= high:
+    mid = (low + high) // 2
+    if nums[mid] == 42:
+        found = True
+        break
+    low = mid + 1
+print(found)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Linear search একে একে দেখে, O(n)। যেকোনো data-য় চলে।</li>
+    <li>Binary search প্রতি ধাপে অর্ধেক বাদ দেয়, O(log n)। Data sorted হতে হবে।</li>
+    <li>বাদ দেওয়ার সময় <code>mid</code>-কেও বাদ দিন, আর loop চালান যতক্ষণ <code>low &lt;= high</code>।</li>
+    <li>Python-এ তৈরি আছে <code>bisect</code>।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> একবার খুঁজলে বা data এলোমেলো হলে linear। Sorted data-য় বারবার খুঁজলে binary।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Simple Sorting</strong> (আসছে)। Binary search-এর জন্য data সাজানো চাই, সেখানে শিখব কীভাবে সাজাতে হয়।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="big-o.html">Big-O আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="searching.js"></script>
+</body>
+</html>

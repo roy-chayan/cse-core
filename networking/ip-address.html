@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IP Address · CSE ভিত্তি</title>
+<meta name="description" content="IP address কী, network আর host অংশ, subnet mask, CIDR, private address, NAT, IPv6, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>IP Address</h1>
+    <p>192.168.1.10 আসলে একটিই সংখ্যা, দুই ভাগে ভাগ করা। প্রথম ভাগ বলে কোন network, শেষ ভাগ বলে সেই network-এর কোন computer।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">32টি bit</a>
+  <a href="#same">একই network, নাকি আলাদা</a>
+  <a href="#split">Network ভাগ করা</a>
+  <a href="#private">বাড়ির ঠিকানা আর NAT</a>
+  <a href="#v6">IPv6</a>
+  <a href="#python">Python-এ IP address</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>কারও ঠিকানা “রহিমপুর, বাড়ি ১২”। দূরের পিয়নের বাড়ি নম্বর জানার দরকার নেই, সে শুধু গ্রামের নাম দেখে চিঠি রহিমপুরে পাঠায়। বাড়ি খোঁজে গ্রামের পিয়ন। এই ভাগটি না থাকলে প্রত্যেক পিয়নকে দেশের সব বাড়ি চিনতে হতো।</p>
+  <p><strong>IP address</strong>-ও এমন। এর প্রথম অংশ <strong>network</strong>, শেষ অংশ <strong>host</strong>, মানে সেই network-এর একটি device। Router-রা শুধু network অংশ দেখে পথ ঠিক করে।</p>
+  <p>কোথায় ভাগ হলো, তা লেখা হয় শেষে একটি <code>/</code> দিয়ে। <code>192.168.1.10/24</code> মানে প্রথম 24 bit network। এই সংখ্যাটির নাম <strong>prefix</strong>।</p>
+</section>
+
+<section id="run">
+  <h2>32টি bit</h2>
+  <p>IPv4 address মানে 32টি bit। পড়ার সুবিধার জন্য 8টি করে চার ভাগে লেখা, তাই প্রতিটি সংখ্যা 0 থেকে 255। Slider টেনে ভাগের জায়গাটি সরান, আর যেকোনো bit-এ চাপ দিয়ে উল্টে দিন:</p>
+  <div class="play">
+    <div class="presets" id="samples" role="group" aria-label="একটি address বেছে নিন"></div>
+    <div class="octets" id="octets"></div>
+    <label class="range"><output id="slash"></output><input id="prefix" type="range" min="8" max="30" value="24" aria-label="Prefix"></label>
+    <div class="legend"><span><i></i>network অংশ</span><span><i class="host"></i>host অংশ</span></div>
+    <div class="facts" id="facts"></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Host <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রতিটি network-এ দুটি address কাউকে দেওয়া হয় না:</p>
+  <ul>
+    <li>Host অংশের সব bit 0 হলে সেটি <strong>network address</strong>, network-টির নিজের নাম।</li>
+    <li>সব bit 1 হলে <strong>broadcast address</strong>, ওই network-এর সবাইকে একসঙ্গে ডাকার জন্য।</li>
+  </ul>
+  <p>Host অংশে h টি bit থাকলে তাই device বসানো যায় 2<sup>h</sup> − 2টি। Network অংশের সব bit 1 আর বাকি সব 0 লিখলে যা হয়, তার নাম <strong>subnet mask</strong>। <code>/24</code> আর <code>255.255.255.0</code> একই কথা।</p>
+</section>
+
+<section id="same">
+  <h2>একই network, নাকি আলাদা</h2>
+  <p>Packet পাঠানোর আগে প্রতিটি computer নিজেকে এই একটি প্রশ্ন করে। আপনার address 192.168.1.10, router 192.168.1.1। কার কাছে পাঠাবেন, আর prefix কত, বেছে দেখুন:</p>
+  <figure class="mem">
+    <div class="picks" id="targets" role="group" aria-label="কার কাছে"></div>
+    <div class="picks" id="cuts" role="group" aria-label="Prefix"></div>
+    <div class="same" id="pair"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>মেলানোর উপায় সহজ: দুটি address-কেই mask-এর সঙ্গে AND করুন। Host অংশ মুছে 0 হয়ে যায়, থাকে শুধু network। দুটি সমান হলে একই network।</p>
+  <p>একই network হলে packet সরাসরি যায়, তবে তার জন্য ওপাশের <a href="network-model.html">MAC address</a> লাগে। তখন computer সবাইকে জিজ্ঞেস করে, “192.168.1.77 কার?” যার, সে নিজের MAC address জানায়। এই নিয়মের নাম <strong>ARP</strong>। আলাদা network হলে packet যায় router-এর কাছে, যাকে settings-এ লেখা থাকে <strong>default gateway</strong>।</p>
+</section>
+
+<section id="split">
+  <h2>Network ভাগ করা</h2>
+  <p>একটি অফিসের আছে 192.168.1.0/24। হিসাব, বিক্রি, অতিথি, আর server আলাদা রাখতে চায়। Host অংশ থেকে 2টি bit ধার নিলে চারটি ছোট network হয়, প্রতিটি /26। এর নাম <strong>subnetting</strong>।</p>
+  <table>
+    <thead><tr><th scope="col">Prefix</th><th scope="col">Host</th><th scope="col">Subnet mask</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">/16</th><td>65,534</td><td>255.255.0.0</td></tr>
+      <tr><th scope="row">/24</th><td>254</td><td>255.255.255.0</td></tr>
+      <tr><th scope="row">/25</th><td>126</td><td>255.255.255.128</td></tr>
+      <tr><th scope="row">/26</th><td>62</td><td>255.255.255.192</td></tr>
+      <tr><th scope="row">/30</th><td>2</td><td>255.255.255.252</td></tr>
+    </tbody>
+  </table>
+  <p>Prefix 1 বাড়লে network অর্ধেক হয়। বড় prefix মানে ছোট network, শুরুতে এটি উল্টো মনে হতে পারে।</p>
+  <p>পুরোনো বইয়ে class A, B, C পাবেন, যেখানে ভাগ হতো শুধু /8, /16 আর /24-এ। তাতে অনেক address নষ্ট হতো। 1993 থেকে ভাগ যেকোনো জায়গায় করা যায়, নাম <strong>CIDR</strong>।</p>
+</section>
+
+<section id="private">
+  <h2>বাড়ির ঠিকানা আর NAT</h2>
+  <p>আপনার phone-এর address হয়তো 192.168.0.5। পাশের বাড়ির কারও phone-এরও তা-ই। গোলমাল হয় না, কারণ কিছু address শুধু ভেতরের ব্যবহারের জন্য রাখা, internet-এ এগুলো চলে না:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">এলাকা</th><th scope="col">কয়টি</th><th scope="col">কোথায় দেখবেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">10.0.0.0/8</th><td>1,67,77,216</td><td>বড় অফিস, campus, cloud</td></tr>
+      <tr><th scope="row">172.16.0.0/12</th><td>10,48,576</td><td>অফিস, Docker</td></tr>
+      <tr><th scope="row">192.168.0.0/16</th><td>65,536</td><td>বাড়ির Wi-Fi</td></tr>
+      <tr><th scope="row">127.0.0.0/8</th><td>1,67,77,216</td><td>নিজের computer নিজেই। 127.0.0.1-এর আরেক নাম localhost</td></tr>
+    </tbody>
+  </table>
+  <p>প্রথম তিনটি <strong>private address</strong>। তাহলে এগুলো নিয়ে internet চলে কীভাবে? বাড়ির router-এর একটি আসল, <strong>public address</strong> থাকে। বাইরে যাওয়ার সময় সে packet-এর address বদলে নিজেরটি বসায়, আর খাতায় লিখে রাখে কোন port কার। উত্তর এলে খাতা দেখে ফেরত দেয়। এর নাম <strong>NAT</strong>।</p>
+  <p>তাই বাড়ির দশটি device বাইরে থেকে একটি address বলে মনে হয়। আর বাইরে থেকে কেউ নিজে থেকে আপনার laptop-এ packet পাঠালে router সাধারণত ফেলে দেয়, কারণ খাতায় তার কোনো লেখা নেই। তবে NAT-কে পুরো নিরাপত্তা ভাবা ঠিক নয়, সে কাজ firewall-এর।</p>
+  <p>Network-এ যোগ দিলে আপনার address কে ঠিক করে? সাধারণত router, <strong>DHCP</strong> দিয়ে। সে address, mask, gateway সব একবারে জানিয়ে দেয়, কিছু সময়ের জন্য।</p>
+</section>
+
+<section id="v6">
+  <h2>IPv6</h2>
+  <p>32 bit-এ মোট address 2<sup>32</sup>, মানে 4,29,49,67,296টি। পৃথিবীর মানুষের চেয়েও কম। NAT দিয়ে অনেক দিন সামলানো গেছে, আসল সমাধান <strong>IPv6</strong>। এতে 128 bit, লেখা হয় hexadecimal-এ:</p>
+  <p class="formula">2001:db8:0:0:0:0:0:1</p>
+  <p>পরপর কয়েকটি 0 থাকলে একবার <code>::</code> দিয়ে ছোট করা যায়: <code>2001:db8::1</code>। ভাগ করার নিয়ম একই, শুধু সংখ্যা বড়। একটি সাধারণ network পায় /64, মানে host-এর জন্যই 64 bit।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ IP address</h2>
+  <h3>নিজের হাতে হিসাব</h3>
+  <p>Address-কে একটি সংখ্যা বানিয়ে নিলে বাকিটা শুধু bit-এর কাজ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def to_number(ip):
+    total = 0
+    for part in ip.split("."):
+        total = total * 256 + int(part)
+    return total
+
+def to_ip(number):
+    return ".".join(str(number >> shift &amp; 255) for shift in (24, 16, 8, 0))
+
+prefix = 25
+hosts = 2 ** (32 - prefix) - 1              # host অংশের সব bit 1
+mask = 2 ** 32 - 1 - hosts                  # network অংশের সব bit 1
+
+number = to_number("192.168.1.130")
+print("সংখ্যা:   ", number)
+print("mask:     ", to_ip(mask))
+print("network:  ", to_ip(number &amp; mask))
+print("broadcast:", to_ip(number | hosts))</code></pre><pre class="out" aria-label="Output">সংখ্যা:    3232235906
+mask:      255.255.255.128
+network:   192.168.1.128
+broadcast: 192.168.1.255</pre></div>
+  <h3>তৈরি module দিয়ে</h3>
+  <p>আসল কাজে <code>ipaddress</code> ব্যবহার করুন, IPv6-ও বোঝে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+office = ip_network("192.168.1.0/24")
+print(office.num_addresses, office.netmask)
+print(ip_address("192.168.1.77") in office)
+print(ip_address("192.168.2.77") in office)
+
+for part in office.subnets(new_prefix=26):
+    print(part)
+
+print(ip_address("192.168.0.5").is_private, ip_address("8.8.8.8").is_private)
+print(ip_address("2001:db8:0:0:0:0:0:1"))</code></pre><pre class="out" aria-label="Output">256 255.255.255.0
+True
+False
+192.168.1.0/26
+192.168.1.64/26
+192.168.1.128/26
+192.168.1.192/26
+True False
+2001:db8::1</pre></div>
+  <h3>ছোট একটি NAT</h3>
+  <p>দুই device একই port থেকে পাঠাচ্ছে। Router বাইরে আলাদা port দেয়, তাই উত্তর গুলিয়ে যায় না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PUBLIC = "203.0.113.7"
+table = {}                                  # বাইরের port: ভেতরের ঠিকানা
+
+def leave(ip, port):
+    outside = 40000 + len(table)
+    table[outside] = (ip, port)
+    return PUBLIC, outside
+
+def arrive(port):
+    return table.get(port, "কেউ চায়নি, ফেলে দাও")
+
+print(leave("192.168.0.5", 50512))
+print(leave("192.168.0.8", 50512))
+print(arrive(40001))
+print(arrive(40099))</code></pre><pre class="out" aria-label="Output">('203.0.113.7', 40000)
+('203.0.113.7', 40001)
+('192.168.0.8', 50512)
+কেউ চায়নি, ফেলে দাও</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>Address-কে লেখা হিসেবে সাজানো</h3>
+  <p>লেখা মেলানো হয় এক অক্ষর করে, তাই “10” আসে “9”-এর আগে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(sorted(["10.0.0.9", "10.0.0.10", "10.0.0.2"]))</code></pre><pre class="out" aria-label="Output">['10.0.0.10', '10.0.0.2', '10.0.0.9']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_address
+
+print(sorted(["10.0.0.9", "10.0.0.10", "10.0.0.2"], key=ip_address))</code></pre><pre class="out" aria-label="Output">['10.0.0.2', '10.0.0.9', '10.0.0.10']</pre></div>
+  <h3>লেখার শুরু মিলিয়ে network চেনা</h3>
+  <p>192.168.<strong>10</strong>.7 শুরু হয় “192.168.1” দিয়েই, অথচ network আলাদা।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print("192.168.10.7".startswith("192.168.1"))</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+print(ip_address("192.168.10.7") in ip_network("192.168.1.0/24"))</code></pre><pre class="out" aria-label="Output">False</pre></div>
+  <h3>দুটি address বাদ দিতে ভোলা</h3>
+  <p>64টি device-এর জন্য /26 নিলে দুটি জায়গা কম পড়বে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>prefix = 26
+print("device বসবে", 2 ** (32 - prefix))</code></pre><pre class="out" aria-label="Output">device বসবে 64</pre></div><div class="code good"><pre class="py" tabindex="0"><code>prefix = 26
+print("device বসবে", 2 ** (32 - prefix) - 2)</code></pre><pre class="out" aria-label="Output">device বসবে 62</pre></div>
+  <p>আরেকটি কথা, যা প্রায় সবাইকে একবার ভোগায়। নিজের বানানো server <code>127.0.0.1</code>-এ চালালে শুধু নিজের computer থেকেই পাওয়া যায়। একই Wi-Fi-এর phone থেকে দেখতে চাইলে চালাতে হয় <code>0.0.0.0</code>-এ, মানে সব দিক থেকে শোনো।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>IPv4 address মানে 32 bit: প্রথম অংশ network, বাকিটা host। Prefix বলে কোথায় ভাগ।</li>
+    <li>Mask-এর সঙ্গে AND করলে network পাওয়া যায়। দুজনের network এক হলে সরাসরি, না হলে router।</li>
+    <li>Host অংশে h bit থাকলে device বসে 2<sup>h</sup> − 2টি।</li>
+    <li>Private address শুধু ভেতরে চলে, বাইরে যেতে NAT লাগে।</li>
+    <li>IPv6-এ 128 bit, তাই address ফুরানোর ভয় নেই।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নিজের computer-এ <code>ip addr</code> বা <code>ipconfig</code> চালিয়ে address আর prefix দেখা, তারপর network আর broadcast নিজে বের করা।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Routing</strong> (আসছে)। Packet এবার router-এর হাতে। সামনে কয়েকটি রাস্তা, সে কোনটি বাছবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="network-model.html">Network Model আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="ip-address.js"></script>
+</body>
+</html>

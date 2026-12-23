@@ -42,6 +42,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `operating-system/file-system.html`, `file-system.js` | The File System lesson and its visuals |
 | `networking/index.html` | List of Networking lessons |
 | `networking/network-model.html`, `network-model.js` | The Network Model lesson and its visuals |
+| `networking/ip-address.html`, `ip-address.js` | The IP Address lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

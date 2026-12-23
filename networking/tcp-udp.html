@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TCP ও UDP · CSE ভিত্তি</title>
+<meta name="description" content="TCP আর UDP-র তফাত, three-way handshake, ACK, timeout, window, congestion control, port, আর Python socket code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>TCP ও UDP</h1>
+    <p>Network কথা দেয় না যে packet পৌঁছাবে। TCP সেই ভাঙাচোরা রাস্তার ওপর নির্ভরযোগ্য সেবা দেয়, আর UDP বলে, যা গেল গেল, আমি থামছি না।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Packet হারালে কী হয়</a>
+  <a href="#speed">কত জোরে পাঠাবে</a>
+  <a href="#compare">কোনটি কখন</a>
+  <a href="#python">Python-এ TCP আর UDP</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দুভাবে খবর পাঠানো যায়। এক, registry চিঠি: পৌঁছালে প্রাপকের সই ফেরত আসে, না এলে আবার পাঠান। দুই, মাঠে মাইকে ঘোষণা: যে শুনল শুনল, কেউ একটি শব্দ মিস করলে আপনি জানবেনও না, থামবেনও না।</p>
+  <p><a href="routing.html">Router</a>-রা কোনো কথা দেয় না। ভিড় হলে packet ফেলে দেয়, দুটি packet দুই পথে গিয়ে উল্টো ক্রমে পৌঁছাতে পারে। এর ওপর দাঁড়িয়ে দুটি আলাদা উপায়:</p>
+  <ul>
+    <li><strong>TCP:</strong> registry চিঠি। সব পৌঁছাবে, ঠিক ক্রমে, একবার করে। না পারলে অন্তত জানাবে যে পারেনি।</li>
+    <li><strong>UDP:</strong> মাইক। পাঠিয়ে দিলেই কাজ শেষ। হালকা, আর অপেক্ষা নেই।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Packet হারালে কী হয়</h2>
+  <p>বাঁয়ে আপনি, ডানে server, সময় নামছে নিচের দিকে। তিন টুকরো data পাঠাতে হবে। প্রথমে TCP দেখুন, তারপর একই জিনিস UDP-তে:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="TCP নাকি UDP">
+      <button type="button" data-op="tcp">TCP</button>
+      <button type="button" data-op="udp">UDP</button>
+    </div>
+    <div class="presets" id="cases" role="group" aria-label="কী ঘটবে">
+      <button type="button" data-v="fine">সব ঠিক</button>
+      <button type="button" data-v="data">Data হারাল</button>
+      <button type="button" data-v="ack">ACK হারাল</button>
+    </div>
+    <svg id="arr" class="seq" viewBox="0 0 420 462" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Program পেল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>TCP-র প্রথম তিনটি বার্তার নাম <strong>three-way handshake</strong>। দুই পক্ষ জেনে নেয় অন্যজন শুনছে, আর কোন নম্বর থেকে গোনা শুরু হবে। এরপর তিনটি কৌশলেই কাজ চলে:</p>
+  <ul>
+    <li><strong>Sequence number:</strong> প্রতিটি টুকরোর নম্বর। তাতে ক্রম ঠিক করা যায়, একই টুকরো দুবার এলে চেনা যায়।</li>
+    <li><strong>ACK:</strong> “এর পরেরটি দাও”। ACK 3 মানে 2 পর্যন্ত সব পেয়েছি।</li>
+    <li><strong>Timeout:</strong> নির্দিষ্ট সময়ে ACK না এলে ধরে নেওয়া, হারিয়ে গেছে। আবার পাঠানো।</li>
+  </ul>
+  <p>ছবিতে টুকরো গুনেছি 1, 2, 3। আসল TCP গোনে byte।</p>
+</section>
+
+<section id="speed">
+  <h2>কত জোরে পাঠাবে</h2>
+  <p>একটি করে পাঠিয়ে ACK-এর জন্য বসে থাকলে খুব ধীর হতো। তাই TCP একসঙ্গে কয়েকটি পাঠায়। ACK না পাওয়া অবস্থায় একসঙ্গে যতটা পথে থাকতে পারে, সেটি তার <strong>window</strong>।</p>
+  <p>কিন্তু কত বড়? পথে কত জায়গা আছে কেউ বলে দেয় না। TCP আন্দাজ করে এগোয়: সব ঠিকঠাক গেলে বাড়ায়, packet হারালে ধরে নেয় ভিড়, আর কমিয়ে দেয়। নিজে চালিয়ে দেখুন:</p>
+  <figure class="mem">
+    <div class="columns" id="columns"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess">
+      <button class="step" type="button" id="round">পরের round</button>
+      <button class="plain" type="button" id="lose">Packet হারাক</button>
+      <button class="plain" type="button" id="clear">শুরু থেকে</button>
+    </div>
+  </figure>
+  <p>শুরুতে দ্বিগুণ করে বাড়ে, নাম <strong>slow start</strong>, যদিও মোটেও slow নয়। একটি সীমার পর বাড়ে এক এক করে। এই পুরো ব্যাপারটি <strong>congestion control</strong>। সবাই মিলে এভাবে সরে দাঁড়ায় বলেই internet জ্যামে আটকে যায় না।</p>
+  <p>একটি মজার ফল: window 64 KB আর যেতে-আসতে 100 ms লাগলে গতি বড়জোর second-এ 640 KB, আপনার line যত দ্রুতই হোক। দূরের server থেকে নামাতে তাই বড় window লাগে।</p>
+  <p>আরেকটি সীমা আসে ওপাশ থেকে। Server ধীরে পড়লে সে জানিয়ে দেয়, “আমার কাছে এতটুকু জায়গা আছে”। এর নাম <strong>flow control</strong>।</p>
+</section>
+
+<section id="compare">
+  <h2>কোনটি কখন</h2>
+  <table class="versus">
+    <thead><tr><th scope="col"></th><th scope="col">TCP</th><th scope="col">UDP</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">শুরুতে handshake</th><td data-in="TCP">লাগে</td><td data-in="UDP">লাগে না</td></tr>
+      <tr><th scope="row">হারালে আবার পাঠায়</th><td data-in="TCP">হ্যাঁ</td><td data-in="UDP">না</td></tr>
+      <tr><th scope="row">ক্রম ঠিক থাকে</th><td data-in="TCP">হ্যাঁ</td><td data-in="UDP">না</td></tr>
+      <tr><th scope="row">ভিড় দেখে গতি কমায়</th><td data-in="TCP">হ্যাঁ</td><td data-in="UDP">না</td></tr>
+      <tr><th scope="row">Header</th><td data-in="TCP">20 byte</td><td data-in="UDP">8 byte</td></tr>
+      <tr><th scope="row">একজন থেকে অনেকে</th><td data-in="TCP">না</td><td data-in="UDP">পারে</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>TCP:</strong> web page, file, email, database। একটি byte ভুল হলেও চলবে না।</li>
+    <li><strong>UDP:</strong> video call, game, DNS। আধা second আগের শব্দ আবার পাঠিয়ে লাভ নেই, নতুনটি চাই। আর DNS-এর প্রশ্ন এত ছোট যে handshake-ই অপচয়।</li>
+  </ul>
+  <p>HTTP/3 চলে <strong>QUIC</strong>-এর ওপর, যেটি UDP-র ওপর নিজের মতো করে নির্ভরযোগ্যতা বানিয়ে নিয়েছে। তাই UDP মানেই “অনির্ভরযোগ্য program” নয়, মানে দায়িত্বটি এখন আপনার।</p>
+
+  <h3>Port</h3>
+  <p>একই computer-এ browser, game, music একসঙ্গে চলছে। Packet কার? TCP আর UDP দুটিতেই থাকে <strong>port</strong>, 0 থেকে 65,535। Server-রা চেনা port-এ বসে: HTTP 80, HTTPS 443, DNS 53, SSH 22। আপনার দিকের port OS নিজে একটি খালি দেখে দেয়।</p>
+  <p>একটি TCP connection চেনা যায় চারটি জিনিস মিলিয়ে: দুই পাশের IP আর দুই পাশের port। তাই একই server-এর port 443-এ হাজার জন একসঙ্গে যুক্ত থাকতে পারে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ TCP আর UDP</h2>
+  <h3>UDP: পাঠালেই শেষ</h3>
+  <p>নিজের computer-এর ভেতরেই পাঠাচ্ছি। Port 0 মানে “খালি একটি দাও”:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+client.sendto(b"hello", server.getsockname())       # connect লাগেনি
+
+data, sender = server.recvfrom(1024)
+print(data, sender[0])
+client.close()
+server.close()</code></pre><pre class="out" aria-label="Output">b'hello' 127.0.0.1</pre></div>
+
+  <h3>TCP: আগে connection</h3>
+  <p>Server আলাদা <a href="../operating-system/thread.html">thread</a>-এ অপেক্ষা করে। <code>create_connection</code> ফিরে আসার আগেই handshake হয়ে গেছে, সেটি করেছে OS:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket, threading
+
+server = socket.create_server(("127.0.0.1", 0))
+
+def serve():
+    link, _ = server.accept()
+    with link:
+        link.sendall(link.recv(1024).upper())
+
+t = threading.Thread(target=serve)
+t.start()
+with socket.create_connection(server.getsockname()) as link:
+    link.sendall(b"hello")
+    print(link.recv(1024))
+t.join()
+server.close()</code></pre><pre class="out" aria-label="Output">b'HELLO'</pre></div>
+
+  <h3>হারানো packet ফেরানো</h3>
+  <p>TCP-র মূল কৌশল কয়েক লাইনে। <code>lost</code> বলে দিচ্ছে কততম পাঠানোটি হারাবে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def deliver(parts, lost):
+    got, tries, number = [], 0, 0
+    while number &lt; len(parts):
+        tries += 1
+        if tries in lost:
+            print("timeout, আবার পাঠাই:", parts[number])
+            continue                        # ACK এল না, নম্বর এগোয়নি
+        got.append(parts[number])
+        number += 1
+    return got, tries
+
+print(deliver(["আ", "মা", "র"], lost={2, 3}))</code></pre><pre class="out" aria-label="Output">timeout, আবার পাঠাই: মা
+timeout, আবার পাঠাই: মা
+(['আ', 'মা', 'র'], 5)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>যতটা চেয়েছি ততটাই আসবে ভাবা</h3>
+  <p><code>recv(10)</code> মানে সর্বোচ্চ 10 byte, ঠিক 10 নয়। পুরোটা না পাওয়া পর্যন্ত পড়তে হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall(b"hello")                      # বাকিটা এখনো পথে
+print(there.recv(10))
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">b'hello'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+def read_exactly(link, count):
+    data = b""
+    while len(data) &lt; count:
+        part = link.recv(count - len(data))
+        if not part:
+            raise ConnectionError("মাঝপথে বন্ধ হয়ে গেছে")
+        data += part
+    return data
+
+here, there = socket.socketpair()
+here.sendall(b"hello")
+here.sendall(b"world")
+print(read_exactly(there, 10))
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">b'helloworld'</pre></div>
+
+  <h3>UDP-তে ছোট পাত্র ধরা</h3>
+  <p>UDP-র প্রতিটি বার্তা আলাদা। পাত্রে না আঁটলে বাকিটা হারিয়ে যায়, পরের <code>recv</code>-এ আসে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+client.sendto(b"0123456789", server.getsockname())
+client.sendto(b"next", server.getsockname())
+print(server.recv(4), server.recv(4))       # 456789 কোথায়?
+client.close()
+server.close()</code></pre><pre class="out" aria-label="Output">b'0123' b'next'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+client.sendto(b"0123456789", server.getsockname())
+client.sendto(b"next", server.getsockname())
+print(server.recv(2048), server.recv(2048))
+client.close()
+server.close()</code></pre><pre class="out" aria-label="Output">b'0123456789' b'next'</pre></div>
+
+  <h3>একই port-এ দুই server</h3>
+  <p>“Address already in use” দেখলে বুঝবেন ওই port-এ কেউ আগেই বসে আছে, হয়তো আপনারই আগের চালানো program।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+first = socket.create_server(("127.0.0.1", 0))
+port = first.getsockname()[1]
+try:
+    socket.create_server(("127.0.0.1", port))
+except OSError:
+    print("port আগে থেকেই ব্যস্ত")
+first.close()</code></pre><pre class="out" aria-label="Output">port আগে থেকেই ব্যস্ত</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+first = socket.create_server(("127.0.0.1", 0))
+second = socket.create_server(("127.0.0.1", 0))         # OS খালি port দিল
+print("আলাদা port:", first.getsockname()[1] != second.getsockname()[1])
+first.close()
+second.close()</code></pre><pre class="out" aria-label="Output">আলাদা port: True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Network packet হারাতে পারে, ক্রমও উল্টাতে পারে। TCP সেটি ঢেকে দেয়, UDP দেয় না।</li>
+    <li>TCP চলে sequence number, ACK আর timeout দিয়ে। শুরু হয় three-way handshake-এ।</li>
+    <li>Window ঠিক করে একসঙ্গে কতটা পথে থাকবে। Packet হারালে TCP গতি কমায়।</li>
+    <li>পুরোটা ঠিকঠাক চাই, TCP। সময়মতো চাই, একটু হারালেও চলে, UDP।</li>
+    <li>Port বলে দেয় কোন program-এর জন্য।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> network থেকে কিছু পড়ার আগে তিনটি প্রশ্ন। কম এলে কী হবে? না এলে কতক্ষণ বসব? মাঝপথে বন্ধ হলে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>DNS</strong> (আসছে)। Packet পাঠাতে IP address লাগে, কিন্তু আমরা লিখি example.com। নামটি সংখ্যা হয় কোথায়?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="routing.html">Routing আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="tcp-udp.js"></script>
+</body>
+</html>

@@ -623,3 +623,21 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .rules .yes{border-color:var(--draw);color:var(--ink)}
 .rules .now{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 @media (max-width:640px){.rules p{gap:8px;padding:8px 10px;font-size:16px}.rules b{font-size:15.5px}}
+
+/* ---------- tcp and udp ---------- */
+#arr.seq{max-width:440px}
+#cases{margin-top:12px}
+#arr.seq .pole{stroke:var(--blue-line);stroke-width:2}
+#arr.seq .who{font-family:var(--sans);fill:#fff;font-weight:600;font-size:18px}
+#arr.seq .shot{fill:none;stroke:#C6D1F8;stroke-width:2.5}
+#arr.seq .note{font-size:16px;fill:#fff}
+#arr.seq .lost{stroke-dasharray:5 5}
+#arr.seq .now .shot{stroke:var(--amber);stroke-width:3.5}
+#arr.seq .now .note{fill:var(--amber);font-weight:600}
+.columns{display:flex;align-items:flex-end;gap:5px;max-width:600px;height:236px;border-bottom:2px solid var(--line)}
+.columns span{display:flex;flex:0 1 38px;flex-direction:column;justify-content:flex-end;min-width:0;height:100%;text-align:center;font:600 15px/1.6 var(--mono)}
+.columns i{border-radius:4px 4px 0 0;background:var(--draw)}
+.columns .cut i{background:repeating-linear-gradient(135deg,var(--draw) 0 5px,var(--page) 5px 9px)}
+.columns .now i{background:var(--amber)}
+.columns+.verdict{margin-top:14px}
+@media (max-width:640px){.columns{gap:3px}.columns span{font-size:13px}#arr.seq .note{font-size:19px}#arr.seq .who{font-size:21px}}

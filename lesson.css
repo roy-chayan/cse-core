@@ -1183,3 +1183,12 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .chiefs b{display:grid;place-items:center;height:42px;border:2px solid var(--draw);border-radius:6px;font:600 18px var(--mono)}
 .chiefs .now b{background:var(--amber);color:var(--amber-ink)}
 @media (max-width:640px){.lite .weight text{font-size:21px}.lite .item text{font-size:23px}}
+
+/* ---------- topological sort ---------- */
+.lanes.named p{min-height:36px}
+.lanes.named p span{width:auto;padding:0 10px;font-size:16px}
+#arr.courses .far{text-anchor:start}
+.jobs.line{min-height:46px;margin-top:18px}
+.jobs.line span{font:600 17px var(--sans)}
+.jobs.line b{font:500 16px var(--sans);color:var(--ink-2)}
+@media (max-width:640px){#arr.courses .item text{font-size:25px}.lanes.named{min-height:126px;align-content:start}.lanes.named p{gap:4px}.lanes.named p span{padding:0 6px;font-size:14px}}

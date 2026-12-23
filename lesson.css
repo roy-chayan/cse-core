@@ -945,3 +945,17 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 #branch .code{max-width:420px;margin-bottom:0}
 #branch .py{padding-top:18px;padding-bottom:18px}
 @media (max-width:640px){.ladder p{padding:3px 8px}.play .ladder p code{font-size:15px}}
+
+/* ---------- loop ---------- */
+.printed{min-height:7.5em;margin:0;padding:8px 12px;border-radius:8px;background:var(--blue-deep);color:#fff;font:500 16px/1.6 var(--mono),var(--sans);white-space:pre-wrap}
+.sides h4.next{margin-top:0}
+.regs.two{grid-template-columns:1fr 1fr}
+.walk{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;max-width:620px;margin:6px 0 18px}
+.walk span{padding:8px 0;border:1.5px solid var(--line);border-radius:6px;color:var(--ink-2);font:500 16px/1.5 var(--mono);text-align:center}
+.walk .in{border-color:var(--draw);background:var(--draw);color:var(--page);font-weight:600}
+.walk .stop{border:1.5px dashed var(--ink-2)}
+.mem .range{max-width:620px;margin-bottom:6px}
+.mem .range output{min-width:84px}
+.mem .range input{accent-color:var(--draw)}
+#answer b{font-size:19px;overflow-wrap:anywhere}
+@media (max-width:640px){.walk{gap:3px}.walk span{font-size:14px}#answer{gap:6px}#answer p{flex-basis:100%}}

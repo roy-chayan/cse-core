@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loop · CSE ভিত্তি</title>
+<meta name="description" content="Python for loop, while loop, range, break, continue, enumerate, nested loop, list comprehension, infinite loop আর off-by-one error। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Loop</h1>
+    <p>একবার লেখা, লক্ষবার করা। মানুষ যেখানে ক্লান্ত হয়, computer-এর সেখানেই শুরু।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">পাকে পাকে দেখা</a>
+  <a href="#numbers">range, সংখ্যার সারি</a>
+  <a href="#python">Python-এ loop</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দশটি থালা ধুতে হবে। কেউ বলে না “প্রথম থালা ধোও, দ্বিতীয় থালা ধোও, তৃতীয় থালা ধোও...”। বলে, “প্রতিটি থালা ধোও”। কথাটি একবার, কাজটি দশবার। থালা দশের বদলে হাজার হলেও কথাটি একই থাকে।</p>
+  <p>একই কাজ বারবার করানোর এই ব্যবস্থার নাম <strong>loop</strong>। Python-এ আছে দুই ধরনের:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">for</th><th scope="col">while</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">মানে</th><td class="plain">এগুলোর প্রতিটির জন্য</td><td>যতক্ষণ শর্তটি সত্য</td></tr>
+      <tr><th scope="row">কখন</th><td class="plain">কতবার বা কী কী, আগেই জানা</td><td>কখন থামবে, আগে জানা নেই</td></tr>
+      <tr><th scope="row">থালা ধোয়ায়</th><td class="plain">সব কটি থালা ধোও</td><td>সাবান শেষ না হওয়া পর্যন্ত ধোও</td></tr>
+    </tbody>
+  </table>
+  <p>Loop-এর ভেতরে একবার চলাকে বলে একটি <strong>iteration</strong>, সোজা কথায় এক পাক।</p>
+</section>
+
+<section id="steps">
+  <h2>পাকে পাকে দেখা</h2>
+  <p>Loop পড়ার সেরা উপায় হলো নিজেকে computer ভাবা, আর প্রতি লাইনের পরে variable-গুলো কত হলো লিখে রাখা। সেটিই এখানে:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন program"></div>
+    <div class="duo sides short">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Variable</h4><div class="regs two" id="vars"></div><h4 class="next">Output</h4><pre class="printed" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">পাক <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রথমটিতে খেয়াল করুন, তিনটি জিনিসের জন্য <code>for</code> লাইনে যাওয়া হয় চারবার। শেষবার গিয়েই জানা যায় যে আর কিছু নেই।</p>
+  <p>Loop-এর ভেতরে loop থাকলে পাকের সংখ্যা গুণ হয়। দুটিই 1,000 বার ঘুরলে মোট 10,00,000 পাক। এই হিসাব থেকেই আসে <a href="../algorithms/big-o.html">Big-O</a>।</p>
+</section>
+
+<section id="numbers">
+  <h2>range, সংখ্যার সারি</h2>
+  <p>নির্দিষ্ট সংখ্যকবার ঘোরাতে লাগে <code>range(start, stop, step)</code>। start থেকে শুরু, step করে এগোনো, আর stop-এ পৌঁছানোর <strong>আগেই</strong> থামা:</p>
+  <figure class="mem">
+    <label class="range"><output id="fromout" for="from"></output><input type="range" id="from" min="0" max="10" value="2" aria-label="start"></label>
+    <label class="range"><output id="toout" for="to"></output><input type="range" id="to" min="0" max="10" value="8" aria-label="stop"></label>
+    <label class="range"><output id="stepout" for="step"></output><input type="range" id="step" min="-3" max="3" value="2" aria-label="step"></label>
+    <div class="walk" id="line" aria-hidden="true"></div>
+    <div class="answer" id="answer"><p><span>যা লিখলেন</span><b id="asked"></b></p><p><span>যা পেলেন</span><b id="made"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>শুধু একটি সংখ্যা দিলে সেটি stop, শুরু 0 থেকে। তাই <code>range(5)</code> দেয় 0, 1, 2, 3, 4, ঠিক পাঁচটি। <a href="../data-structures/array.html">List-এর index</a>-ও 0 থেকে, তাই দুটি খাপে খাপে মেলে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ loop</h2>
+  <h3>জিনিসগুলো সরাসরি</h3>
+  <p>List-এর ওপর ঘুরতে index লাগে না। ক্রমিক সংখ্যাও চাইলে <code>enumerate</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>names = ["Rina", "Karim", "Mita"]
+for name in names:
+    print(name)
+for place, name in enumerate(names, start=1):
+    print(place, name)</code></pre><pre class="out" aria-label="Output">Rina
+Karim
+Mita
+1 Rina
+2 Karim
+3 Mita</pre></div>
+
+  <h3>while, যখন সংখ্যাটি অজানা</h3>
+  <p>1,000 টাকা বছরে 10% হারে বাড়লে কত বছরে দ্বিগুণ? আগে জানা নেই, তাই while:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>money = 1000
+years = 0
+while money &lt; 2000:
+    money = money * 1.1
+    years = years + 1
+print(years, round(money))</code></pre><pre class="out" aria-label="Output">8 2144</pre></div>
+
+  <p>while-এর ভেতরে এমন কিছু থাকতেই হবে যা শর্তটিকে একদিন মিথ্যা করবে। নইলে program চিরকাল ঘুরবে, নাম <strong>infinite loop</strong>। আটকে গেলে terminal-এ <code>Ctrl + C</code> চাপুন।</p>
+  <h3>continue, এই পাকটি বাদ</h3>
+  <p><code>break</code> পুরো loop থামায়, <code>continue</code> শুধু এই পাকের বাকিটা ছেড়ে পরের পাকে যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>total = 0
+for mark in [70, None, 85]:                 # একজন অনুপস্থিত
+    if mark is None:
+        continue
+    total += mark                           # total = total + mark
+print(total)</code></pre><pre class="out" aria-label="Output">155</pre></div>
+
+  <h3>এক লাইনে নতুন list</h3>
+  <p>পুরোনো list থেকে নতুন list বানানো এত বেশি লাগে যে তার আলাদা লেখার ধরন আছে, <strong>list comprehension</strong>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>prices = [40, 120, 75, 200]
+print([p * 2 for p in prices])
+print([p for p in prices if p > 100])</code></pre><pre class="out" aria-label="Output">[80, 240, 150, 400]
+[120, 200]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>যোগফলটি loop-এর ভেতরে শুরু করা</h3>
+  <p>প্রতি পাকে আবার 0 হয়ে যায়, শেষে থাকে শুধু শেষেরটি। যা একবার হবে তা বাইরে, যা বারবার হবে তা ভেতরে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>for n in [4, 7, 2]:
+    total = 0
+    total = total + n
+print(total)</code></pre><pre class="out" aria-label="Output">2</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>total = 0
+for n in [4, 7, 2]:
+    total = total + n
+print(total)</code></pre><pre class="out" aria-label="Output">13</pre></div>
+
+  <h3>এক কম বা এক বেশি</h3>
+  <p>1 থেকে 5 পর্যন্ত যোগ করতে চান, কিন্তু stop নিজে থাকে না। এই ভুলের নামই আছে, <strong>off-by-one error</strong>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(sum(range(1, 5)))</code></pre><pre class="out" aria-label="Output">10</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print(sum(range(1, 5 + 1)))</code></pre><pre class="out" aria-label="Output">15</pre></div>
+
+  <h3>ঘুরতে ঘুরতে সেই list থেকেই মুছে ফেলা</h3>
+  <p>একটি মুছলে পরেরগুলো এক ঘর বাঁয়ে সরে আসে, আর loop এগিয়ে যায় এক ঘর ডানে। মাঝেরটি বাদ পড়ে। মুছবেন না, যা রাখবেন তা দিয়ে নতুন list বানান।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>marks = [80, 20, 25, 90]
+for m in marks:
+    if m &lt; 40:
+        marks.remove(m)
+print(marks)</code></pre><pre class="out" aria-label="Output">[80, 25, 90]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>marks = [80, 20, 25, 90]
+marks = [m for m in marks if m >= 40]
+print(marks)</code></pre><pre class="out" aria-label="Output">[80, 90]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>for চলে প্রতিটি জিনিসের জন্য, while চলে শর্ত সত্য থাকা পর্যন্ত।</li>
+    <li>range-এ stop নিজে থাকে না।</li>
+    <li>break পুরো loop থামায়, continue শুধু এই পাকটি।</li>
+    <li>while-এর ভেতরে শর্ত বদলানোর কিছু থাকতেই হবে।</li>
+    <li>Loop-এর ভেতরে loop মানে পাকের সংখ্যা গুণ।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> 1 থেকে 20 পর্যন্ত দেখান, কিন্তু 3 দিয়ে ভাগ গেলে “Fizz”, 5 দিয়ে গেলে “Buzz”, দুটি দিয়েই গেলে “FizzBuzz”। কোন শর্তটি আগে রাখতে হবে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Function</strong> (আসছে)। একই কয়েকটি লাইন যদি program-এর পাঁচ জায়গায় লাগে, পাঁচবার লিখবেন?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="condition.html">Condition আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="loop.js"></script>
+</body>
+</html>

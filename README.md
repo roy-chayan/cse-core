@@ -67,6 +67,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `programming/index.html` | List of Programming Basics lessons |
 | `programming/variable.html`, `variable.js` | The Variable lesson and its visuals |
 | `programming/condition.html`, `condition.js` | The Condition lesson and its visuals |
+| `programming/loop.html`, `loop.js` | The Loop lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

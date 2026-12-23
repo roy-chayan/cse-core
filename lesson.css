@@ -718,3 +718,14 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .rows [role="columnheader"]{font-size:13.5px}
   .try{font-size:14.5px;min-height:3.6em}
 }
+
+/* ---------- sql ---------- */
+.query{display:grid;gap:2px;max-width:600px;margin:14px 0 18px;font:500 16px/1.6 var(--mono);color:var(--on-blue-2)}
+.query p{padding:3px 10px;border-radius:5px;transition:background .2s}
+.query .past{color:#fff}
+.query .now{background:var(--amber);color:var(--amber-ink)}
+#stage{min-height:392px;align-content:flex-start}
+.query,.picks button,.try,.rows,.code pre,.prose code{font-variant-ligatures:no-contextual}
+.prose td code{color:var(--ink);font:500 15.5px/1.6 var(--mono)}
+@media (min-width:900px){.side{display:grid;grid-template-columns:auto 1fr;gap:44px}.side #stage,.side .query{margin-top:18px}.side .query{align-content:start}#stage{min-height:360px}}
+@media (max-width:640px){.query{font-size:14.5px}.query p{padding:3px 6px}#stage{min-height:366px}}

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SQL · CSE ভিত্তি</title>
+<meta name="description" content="SQL কী, SELECT, WHERE, GROUP BY, HAVING, ORDER BY, query চলার ক্রম, NULL, SQL injection, আর Python sqlite3 code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>SQL</h1>
+    <p>কীভাবে খুঁজতে হবে তা নয়, কী চাই শুধু সেটুকু বলুন। চার-পাঁচ লাইনের একটি প্রশ্ন, আর লক্ষ row ঘেঁটে উত্তর এনে দেয় database।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">একটি query-র ভেতরে</a>
+  <a href="#order">ক্রম না চাইলে ক্রম নেই</a>
+  <a href="#null">NULL-এর অদ্ভুত হিসাব</a>
+  <a href="#python">Python থেকে SQL</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>রেস্তোরাঁয় বলেন, “দুটি ভুনা খিচুড়ি, ঝাল কম।” রান্নাঘরে গিয়ে বলেন না কোন হাঁড়ি নামাতে হবে, কতক্ষণ নাড়তে হবে। কী চান বললেন, কীভাবে হবে তা রাঁধুনির ভাবনা।</p>
+  <p><strong>SQL</strong>-ও তা-ই। Python-এ লিখতেন loop, if, list। SQL-এ শুধু বর্ণনা করেন উত্তরটি দেখতে কেমন হবে। Database নিজে ঠিক করে কোন পথে গেলে সবচেয়ে দ্রুত। এমন ভাষাকে বলে <strong>declarative</strong>।</p>
+  <p>রোজকার কাজ চারটিই:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">লেখা</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">পড়া</th><td>SELECT</td><td><code>SELECT item FROM sales WHERE city = 'Dhaka'</code></td></tr>
+      <tr><th scope="row">যোগ</th><td>INSERT</td><td><code>INSERT INTO sales (city, item) VALUES (…)</code></td></tr>
+      <tr><th scope="row">বদল</th><td>UPDATE</td><td><code>UPDATE sales SET amount = 90 WHERE id = 3</code></td></tr>
+      <tr><th scope="row">মোছা</th><td>DELETE</td><td><code>DELETE FROM sales WHERE id = 3</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="run">
+  <h2>একটি query-র ভেতরে</h2>
+  <p>SQL যে ক্রমে লেখা হয়, সেই ক্রমে চলে না। প্রথমে লেখা SELECT আসলে প্রায় শেষের দিকের কাজ। ধাপে ধাপে দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন প্রশ্ন">
+      <button type="button" data-op="0">কোন শহরে বিক্রি বেশি</button>
+      <button type="button" data-op="1">Dhaka-র বড় দুটি</button>
+    </div>
+    <div class="side">
+      <div class="query" id="query"></div>
+      <div class="sheets" id="stage"></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">হাতে আছে, row <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>এই ক্রম জানলে দুটি ধাঁধা মিটে যায়:</p>
+  <ul>
+    <li><strong>WHERE আর HAVING আলাদা কেন?</strong> WHERE কাজ করে দল বানানোর আগে, এক একটি row-তে। HAVING পরে, পুরো দলে। তাই <code>SUM</code> শুধু HAVING-এ চলে।</li>
+    <li><strong>SELECT-এ দেওয়া নাম WHERE চেনে না কেন?</strong> কারণ WHERE চলার সময় সেই নামটি তৈরিই হয়নি। ORDER BY চেনে, সে পরে।</li>
+  </ul>
+  <p>এটি অর্থ বোঝার ক্রম। ভেতরে database আরও চালাক পথ নিতে পারে, যতক্ষণ উত্তর একই থাকে।</p>
+</section>
+
+<section id="order">
+  <h2>ক্রম না চাইলে ক্রম নেই</h2>
+  <p>ORDER BY না লিখলে row কোন ক্রমে আসবে, তার কোনো কথা দেওয়া নেই। আজ id অনুযায়ী এসেছে বলে কালও আসবে, তা নয়। একটি <a href="../data-structures/hash-table.html">hash table</a> বা অন্য কোনো পথ ব্যবহার করলেই বদলে যেতে পারে।</p>
+  <p>একইভাবে, ORDER BY ছাড়া LIMIT 10 মানে “যেকোনো দশটি”। প্রথম দশটি চাইলে বলতে হবে কিসের হিসাবে প্রথম।</p>
+</section>
+
+<section id="null">
+  <h2>NULL-এর অদ্ভুত হিসাব</h2>
+  <p>Karim-এর ফোন NULL, মানে জানা নেই। “Karim-এর ফোন কি 017?” উত্তর হ্যাঁ নয়, না-ও নয়, <strong>জানি না</strong>। তাই SQL-এ সত্য-মিথ্যার সঙ্গে তৃতীয় একটি মান আছে। WHERE শুধু সত্যগুলো রাখে:</p>
+  <figure class="mem">
+    <div class="picks" id="conditions" role="group" aria-label="শর্ত"></div>
+    <div class="sheets" id="nulls"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>তাই NULL খুঁজতে হয় <code>IS NULL</code> দিয়ে। <code>SUM</code> আর <code>AVG</code> NULL-দের বাদ দিয়ে হিসাব করে। <code>COUNT(phone)</code> গোনে শুধু যাদের ফোন আছে, আর <code>COUNT(*)</code> গোনে সব row।</p>
+</section>
+
+<section id="python">
+  <h2>Python থেকে SQL</h2>
+  <h3>দল বানিয়ে হিসাব</h3>
+  <p>ওপরের প্রথম query-টিই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales (id INTEGER PRIMARY KEY, "
+           "city TEXT, item TEXT, amount INTEGER)")
+db.executemany("INSERT INTO sales (city, item, amount) VALUES (?, ?, ?)", [
+    ("Dhaka", "pen", 120), ("Dhaka", "book", 450), ("Khulna", "pen", 80),
+    ("Khulna", "bag", 900), ("Sylhet", "pen", 60), ("Dhaka", "bag", 700),
+    ("Sylhet", "book", 300), ("Khulna", "book", 250),
+])
+
+for row in db.execute("""
+    SELECT city, SUM(amount) AS total
+    FROM sales
+    WHERE amount >= 100
+    GROUP BY city
+    HAVING SUM(amount) > 500
+    ORDER BY total DESC
+"""):
+    print(row)</code></pre><pre class="out" aria-label="Output">('Dhaka', 1270)
+('Khulna', 1150)</pre></div>
+
+  <h3>বাইরের মান বসানো</h3>
+  <p>প্রশ্নবোধক চিহ্নের জায়গায় মান বসে। মান আর নির্দেশ আলাদা থাকে, তাই ভেতরে যা-ই থাক, সেটি শুধু একটি লেখা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales (id INTEGER PRIMARY KEY, "
+           "city TEXT, item TEXT, amount INTEGER)")
+db.executemany("INSERT INTO sales (city, item, amount) VALUES (?, ?, ?)", [
+    ("Dhaka", "pen", 120), ("Dhaka", "book", 450), ("Khulna", "pen", 80),
+    ("Khulna", "bag", 900), ("Sylhet", "pen", 60), ("Dhaka", "bag", 700),
+    ("Sylhet", "book", 300), ("Khulna", "book", 250),
+])
+
+def biggest(city, count):
+    return db.execute(
+        "SELECT item, amount FROM sales WHERE city = ? ORDER BY amount DESC LIMIT ?",
+        (city, count),
+    ).fetchall()
+
+print(biggest("Dhaka", 2))
+print(biggest("Khulna", 1))</code></pre><pre class="out" aria-label="Output">[('bag', 700), ('book', 450)]
+[('bag', 900)]</pre></div>
+
+  <h3>বদলানো আর মোছা</h3>
+  <p><code>rowcount</code> বলে কয়টি row-তে হাত পড়ল। সংখ্যাটি অপ্রত্যাশিত হলে থামুন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales (id INTEGER PRIMARY KEY, "
+           "city TEXT, item TEXT, amount INTEGER)")
+db.executemany("INSERT INTO sales (city, item, amount) VALUES (?, ?, ?)", [
+    ("Dhaka", "pen", 120), ("Dhaka", "book", 450), ("Khulna", "pen", 80),
+    ("Khulna", "bag", 900), ("Sylhet", "pen", 60), ("Dhaka", "bag", 700),
+    ("Sylhet", "book", 300), ("Khulna", "book", 250),
+])
+
+changed = db.execute("UPDATE sales SET amount = amount + 10 WHERE item = 'pen'")
+print("বদলাল", changed.rowcount)
+gone = db.execute("DELETE FROM sales WHERE amount &lt; 100")
+print("মুছল", gone.rowcount)
+print(db.execute("SELECT COUNT(*) FROM sales").fetchone()[0], "টি আছে")</code></pre><pre class="out" aria-label="Output">বদলাল 3
+মুছল 2
+6 টি আছে</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>হাতে জোড়া দিয়ে SQL বানানো</h3>
+  <p>এটি এই lesson-এর সবচেয়ে দরকারি কথা। কেউ নামের ঘরে SQL লিখে দিলে database সেটিকে নির্দেশ ভেবে চালায়। নাম <strong>SQL injection</strong>, আর এভাবে বহু site-এর সব data চুরি হয়েছে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+typed = "x' OR '1'='1"                      # কেউ form-এ এটি লিখল
+found = db.execute(f"SELECT name FROM person WHERE name = '{typed}'")
+print(found.fetchall())                     # সবার নাম বেরিয়ে গেল</code></pre><pre class="out" aria-label="Output">[('Rina',), ('Karim',), ('Mita',)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+typed = "x' OR '1'='1"
+found = db.execute("SELECT name FROM person WHERE name = ?", (typed,))
+print(found.fetchall())                     # এই নামে কেউ নেই</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+
+  <h3>WHERE ভুলে যাওয়া</h3>
+  <p>UPDATE বা DELETE-এ WHERE না থাকলে সব row। আগে একই শর্তে SELECT চালিয়ে দেখে নিন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+db.execute("UPDATE person SET phone = '019'")            # কার?
+print(db.execute("SELECT * FROM person").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', '019'), ('Karim', '019'), ('Mita', '019')]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+db.execute("UPDATE person SET phone = '019' WHERE name = 'Karim'")
+print(db.execute("SELECT * FROM person").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', '017'), ('Karim', '019'), ('Mita', '018')]</pre></div>
+
+  <h3>NULL-কে সমান চিহ্ন দিয়ে খোঁজা</h3>
+  <p>কোনো error আসে না, শুধু উত্তর ফাঁকা। তাই ভুলটি চোখে পড়ে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+print(db.execute("SELECT name FROM person WHERE phone = NULL").fetchall())</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+print(db.execute("SELECT name FROM person WHERE phone IS NULL").fetchall())</code></pre><pre class="out" aria-label="Output">[('Karim',)]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>SQL-এ বলেন কী চাই, কীভাবে খুঁজবে তা database ঠিক করে।</li>
+    <li>চলার ক্রম: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT।</li>
+    <li>WHERE বাছে row, HAVING বাছে দল।</li>
+    <li>NULL-এর সঙ্গে যেকোনো তুলনার ফল “জানি না”। লাগে IS NULL।</li>
+    <li>বাইরের মান সবসময় <code>?</code> দিয়ে, কখনো লেখা জোড়া দিয়ে নয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> প্রতিটি UPDATE আর DELETE-এর আগে একই WHERE দিয়ে একটি SELECT।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>JOIN</strong> (আসছে)। এতক্ষণ একটি table নিয়ে প্রশ্ন করলাম। নাম এক table-এ, order আরেকটিতে হলে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="table-and-key.html">Table ও Key আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="sql.js"></script>
+</body>
+</html>

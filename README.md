@@ -50,6 +50,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `networking/https.html`, `https.js` | The HTTPS lesson and its visuals |
 | `database/index.html` | List of Database lessons |
 | `database/table-and-key.html`, `table-and-key.js` | The Table and Key lesson and its visuals |
+| `database/sql.html`, `sql.js` | The SQL lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

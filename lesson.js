@@ -64,7 +64,7 @@ window.Lesson = {
    In the HTML, write plain code inside <div class="code"><pre class="py"><code>. */
 Lesson.color = function (code) {
   code.innerHTML = code.innerHTML.replace(
-    /(#.*$)|("[^"\n]*")|\b(class|def|for|in|is|if|elif|else|while|return|raise|del|import|from|not|and|or|None|True|False)\b/gm,
+    /(#.*$)|("""[^]*?"""|"[^"\n]*")|\b(class|def|for|in|is|if|elif|else|while|return|raise|del|import|from|not|and|or|None|True|False)\b/gm,
     function (all, comment, string) {
       return '<span class="' + (comment ? "c" : string ? "s" : "k") + '">' + all + "</span>";
     });

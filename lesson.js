@@ -47,6 +47,16 @@ window.Lesson = {
     $("next").addEventListener("click", function () { stop(); move(1); });
     $("reset").addEventListener("click", function () { load(frames); });
     return load;
+  },
+  // A small database table as HTML. mark(row, column) may give a class for a cell; row numbers start at 0.
+  sheet: function (title, head, rows, mark) {
+    function line(cells, role, r) {
+      return '<div role="row">' + cells.map(function (c, k) {
+        return '<span role="' + role + '" class="' + (r >= 0 && mark && mark(r, k) || "") + (c === null ? " none" : "") + '">' + (c === null ? "NULL" : c) + "</span>";
+      }).join("") + "</div>";
+    }
+    return '<div class="sheet"><h4>' + title + '</h4><div class="rows" role="table" aria-label="' + title + '" style="--n:' + head.length + '">' +
+      line(head, "columnheader", -1) + rows.map(function (r, i) { return line(r, "cell", i); }).join("") + "</div></div>";
   }
 };
 

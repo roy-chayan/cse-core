@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Table ও Key · CSE ভিত্তি</title>
+<meta name="description" content="Relational database, table, row, column, primary key, foreign key, constraint, composite key, NULL, আর Python sqlite3 code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Table ও Key</h1>
+    <p>Database এমন এক খাতা, যে ভুল লেখা নিতে চায় না। সেই ক্ষমতা আসে দুটি জিনিস থেকে: ঠিকঠাক সাজানো table, আর প্রতিটি row-এর একটি নিশ্চিত পরিচয়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিয়ম ভাঙার চেষ্টা করুন</a>
+  <a href="#pick">কোনটি key হতে পারে</a>
+  <a href="#relations">Table-দের সম্পর্ক</a>
+  <a href="#python">Python-এ table</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দোকানের বাকির খাতা ভাবুন। একজন পাতা উল্টে খোঁজেন, দুজন একসঙ্গে লিখতে পারেন না। কেউ তারিখের ঘরে লিখলেন “গত শুক্রবার”, কেউ একই লোকের নাম লিখলেন তিন বানানে। খাতা একটি হলেও বিশ্বাস করা যায় না।</p>
+  <p><strong>Database</strong> হলো এমন খাতা, যার নিজের নিয়ম আছে। ভুল লেখা সে নিতেই চায় না, একসঙ্গে হাজার জন লিখলেও গোলমাল হয় না, আর লক্ষ লাইন থেকেও দ্রুত খুঁজে দেয়।</p>
+  <p>সবচেয়ে চলতি ধরনটি <strong>relational database</strong>। এতে সব data থাকে <strong>table</strong>-এ:</p>
+  <ul>
+    <li><strong>Row:</strong> একটি জিনিস। একজন ছাত্র, একটি order।</li>
+    <li><strong>Column:</strong> একটি তথ্য, যার ধরন আগে থেকে ঠিক। সংখ্যার ঘরে সংখ্যাই বসবে।</li>
+    <li><strong>Key:</strong> যা দিয়ে ঠিক একটি row চেনা যায়।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>নিয়ম ভাঙার চেষ্টা করুন</h2>
+  <p>দুটি table। প্রতিটি student একটি বিভাগের, আর <code>dept</code> ঘরে সেই বিভাগের id। বোতাম চেপে নতুন row ঢোকান, দেখুন database কোনটি নেয় আর কোনটি ফিরিয়ে দেয়:</p>
+  <div class="play">
+    <div class="presets" id="tries" role="group" aria-label="কী করবেন"></div>
+    <p class="try" id="command"></p>
+    <div class="sheets" id="tables"></div>
+    <div class="controls"><button class="reset" type="button" id="reset">শুরু থেকে</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Student <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>এই নিয়মগুলোর নাম <strong>constraint</strong>:</p>
+  <ul>
+    <li><strong>PRIMARY KEY:</strong> প্রতিটি row-এর পরিচয়। এক রকম দুটি হয় না, ফাঁকাও থাকে না।</li>
+    <li><strong>NOT NULL:</strong> ঘরটি ফাঁকা রাখা যাবে না।</li>
+    <li><strong>UNIQUE:</strong> পরিচয় নয়, তবু দুজনের এক হতে পারবে না, যেমন email।</li>
+    <li><strong>FOREIGN KEY:</strong> এখানে যা লিখবেন, অন্য table-এ সেটি থাকতেই হবে। তাই “নেই এমন বিভাগের” ছাত্র হয় না।</li>
+  </ul>
+  <p>যাচাই তো program-ও করতে পারে। কিন্তু program একটি নয়: website, phone-এর app, কারও হাতে চালানো script। নিয়ম database-এ থাকলে কেউই ফাঁকি দিতে পারে না।</p>
+</section>
+
+<section id="pick">
+  <h2>কোনটি key হতে পারে</h2>
+  <p>এক college-এর ছাত্রদের তালিকা। প্রতি batch-এ roll আবার 1 থেকে শুরু হয়। কোন column দিয়ে একজনকে ঠিকঠাক চেনা যাবে?</p>
+  <figure class="mem">
+    <div class="picks" id="keys" role="group" aria-label="কোন column"></div>
+    <div class="sheets" id="people"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>দুটি column মিলিয়ে key হলে তার নাম <strong>composite key</strong>। এটি ভালো, তবে অন্য table-এ লিখতে গেলে প্রতিবার দুটিই লিখতে হয়। তাই অনেক সময় আলাদা একটি <code>id</code> দেওয়া হয়, যার আর কোনো মানে নেই, শুধু পরিচয়। এর নাম <strong>surrogate key</strong>।</p>
+  <p>আজকের data-য় মিল নেই মানেই কালও থাকবে না, তা নয়। Key বাছতে হয় বাস্তব নিয়ম দেখে। ফোন নম্বর বদলায়, নাম মেলে, id বদলায় না।</p>
+</section>
+
+<section id="relations">
+  <h2>Table-দের সম্পর্ক</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">সম্পর্ক</th><th scope="col">উদাহরণ</th><th scope="col">কীভাবে রাখবেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">এক থেকে অনেক</th><td>বিভাগ → ছাত্র</td><td>“অনেক” পাশের table-এ foreign key। ছাত্রের row-তে বিভাগের id</td></tr>
+      <tr><th scope="row">অনেক থেকে অনেক</th><td>ছাত্র ↔ course</td><td>মাঝে আরেকটি table। প্রতি row-তে একটি ছাত্র আর একটি course</td></tr>
+      <tr><th scope="row">এক থেকে এক</th><td>ছাত্র → পরিচয়পত্র</td><td>Foreign key, সঙ্গে UNIQUE</td></tr>
+    </tbody>
+  </table>
+  <p>মাঝের table-টি প্রায়ই নিজেই কাজের হয়ে ওঠে। ছাত্র আর course-এর মাঝখানে যে <code>enrollment</code>, নম্বর আর ভর্তির তারিখ তো সেখানেই থাকার কথা।</p>
+
+  <h3>NULL মানে জানা নেই</h3>
+  <p>ফাঁকা ঘরকে database বলে <strong>NULL</strong>। এটি 0 নয়, ফাঁকা লেখাও নয়। কারও ফোন NULL মানে, ফোন আছে কি না আমরা জানি না। এটি নিয়ে হিসাব একটু অদ্ভুত, দেখব পরের lesson-এ।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ table</h2>
+  <p>Python-এর সঙ্গেই আসে <strong>SQLite</strong>, পুরো একটি database, আলাদা কোনো server লাগে না। আপনার phone-এর app-গুলোও এটি ব্যবহার করে।</p>
+  <h3>Table বানানো</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # শুধু RAM-এ, শেখার জন্য
+db.execute("PRAGMA foreign_keys = ON")
+db.execute("CREATE TABLE dept (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+db.execute("""
+    CREATE TABLE student (
+        id    INTEGER PRIMARY KEY,
+        name  TEXT NOT NULL,
+        email TEXT UNIQUE,
+        dept  INTEGER REFERENCES dept(id)
+    )
+""")
+db.execute("INSERT INTO dept VALUES (1, 'CSE'), (2, 'EEE')")
+db.execute("INSERT INTO student VALUES (1, 'Rina', 'rina@example.com', 1)")
+
+def attempt(*row):
+    try:
+        db.execute("INSERT INTO student VALUES (?, ?, ?, ?)", row)
+        print("ঢুকল")
+    except sqlite3.IntegrityError as error:
+        print(error)
+
+attempt(2, "Karim", "karim@example.com", 2)
+attempt(2, "Mita", "mita@example.com", 1)
+attempt(3, None, "x@example.com", 1)
+attempt(3, "Mita", "rina@example.com", 1)
+attempt(3, "Mita", "mita@example.com", 9)</code></pre><pre class="out" aria-label="Output">ঢুকল
+UNIQUE constraint failed: student.id
+NOT NULL constraint failed: student.name
+UNIQUE constraint failed: student.email
+FOREIGN KEY constraint failed</pre></div>
+
+  <h3>নিজে নিজে id</h3>
+  <p>SQLite-এ <code>INTEGER PRIMARY KEY</code> ঘরে কিছু না দিলে সে নিজেই পরের নম্বর বসায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # শুধু RAM-এ, শেখার জন্য
+db.execute("CREATE TABLE note (id INTEGER PRIMARY KEY, text TEXT)")
+
+for text in ["milk", "book"]:
+    new = db.execute("INSERT INTO note (text) VALUES (?)", (text,))
+    print(new.lastrowid, text)</code></pre><pre class="out" aria-label="Output">1 milk
+2 book</pre></div>
+
+  <h3>অনেক থেকে অনেক</h3>
+  <p>মাঝের table-এর key দুটি মিলিয়ে, তাই একই ছাত্র একই course দুবার নিতে পারে না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # শুধু RAM-এ, শেখার জন্য
+db.execute("""
+    CREATE TABLE enrollment (
+        student INTEGER, course TEXT, mark INTEGER,
+        PRIMARY KEY (student, course)
+    )
+""")
+db.execute("INSERT INTO enrollment VALUES (1, 'DB', 80), (1, 'OS', 75), (2, 'DB', 90)")
+print(db.execute("SELECT student FROM enrollment WHERE course = 'DB'").fetchall())
+try:
+    db.execute("INSERT INTO enrollment VALUES (1, 'DB', 95)")
+except sqlite3.IntegrityError:
+    print("আগেই নেওয়া আছে")</code></pre><pre class="out" aria-label="Output">[(1,), (2,)]
+আগেই নেওয়া আছে</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>SQLite-এ foreign key চালু না করা</h3>
+  <p>পুরোনো program যেন না ভাঙে, তাই SQLite-এ এই যাচাই শুরুতে বন্ধ থাকে। প্রতিটি connection-এ চালু করতে হয়। PostgreSQL বা MySQL-এর InnoDB-তে এমনিতেই চালু।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # শুধু RAM-এ, শেখার জন্য
+db.execute("CREATE TABLE dept (id INTEGER PRIMARY KEY)")
+db.execute("CREATE TABLE student (name TEXT, dept INTEGER REFERENCES dept(id))")
+
+db.execute("INSERT INTO student VALUES ('Mita', 9)")     # 9 নেই, তবু নিল
+print(db.execute("SELECT * FROM student").fetchall())</code></pre><pre class="out" aria-label="Output">[('Mita', 9)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # শুধু RAM-এ, শেখার জন্য
+db.execute("PRAGMA foreign_keys = ON")
+db.execute("CREATE TABLE dept (id INTEGER PRIMARY KEY)")
+db.execute("CREATE TABLE student (name TEXT, dept INTEGER REFERENCES dept(id))")
+
+try:
+    db.execute("INSERT INTO student VALUES ('Mita', 9)")
+except sqlite3.IntegrityError as error:
+    print(error)</code></pre><pre class="out" aria-label="Output">FOREIGN KEY constraint failed</pre></div>
+
+  <h3>বদলাতে পারে এমন কিছুকে key বানানো</h3>
+  <p>ফোন নম্বর key হলে নম্বর বদলানোর দিন অন্য সব table-এর সুতা ছিঁড়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>people = {"01711": "Rina"}
+orders = [("01711", "book")]
+
+people["01899"] = people.pop("01711")       # নতুন নম্বর
+print([people.get(phone, "কে?") for phone, _ in orders])</code></pre><pre class="out" aria-label="Output">['কে?']</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>people = {1: {"name": "Rina", "phone": "01711"}}
+orders = [(1, "book")]
+
+people[1]["phone"] = "01899"
+print([people[who]["name"] for who, _ in orders])</code></pre><pre class="out" aria-label="Output">['Rina']</pre></div>
+
+  <h3>টাকা রাখা ভাঙা সংখ্যায়</h3>
+  <p><code>REAL</code> বা float হুবহু 0.10 রাখতে পারে না, ছোট ছোট ভুল জমে। টাকা রাখুন পয়সায়, পূর্ণসংখ্যায়, বা database-এর <code>DECIMAL</code>-এ।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # শুধু RAM-এ, শেখার জন্য
+db.execute("CREATE TABLE pay (taka REAL)")
+db.execute("INSERT INTO pay VALUES (0.1), (0.2)")
+print(db.execute("SELECT taka FROM pay").fetchall())
+print(0.1 + 0.2 == 0.3)</code></pre><pre class="out" aria-label="Output">[(0.1,), (0.2,)]
+False</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # শুধু RAM-এ, শেখার জন্য
+db.execute("CREATE TABLE pay (paisa INTEGER)")
+db.execute("INSERT INTO pay VALUES (10), (20)")
+print(db.execute("SELECT SUM(paisa) = 30 FROM pay").fetchone()[0] == 1)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Relational database-এ data থাকে table-এ: row একটি জিনিস, column একটি তথ্য।</li>
+    <li>Primary key প্রতিটি row-কে আলাদা করে চেনায়, কখনো ফাঁকা বা এক রকম হয় না।</li>
+    <li>Foreign key এক table-কে আরেকটির সঙ্গে বাঁধে, আর ভুল সম্পর্ক ঢুকতে দেয় না।</li>
+    <li>অনেক থেকে অনেক সম্পর্কে মাঝে আরেকটি table লাগে।</li>
+    <li>NULL মানে জানা নেই, 0 বা ফাঁকা লেখা নয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নতুন table বানানোর আগে প্রতিটি column নিয়ে প্রশ্ন করা। ফাঁকা থাকতে পারে? দুজনের এক হতে পারে? কাল বদলাতে পারে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>SQL</strong> (আসছে)। Data সাজানো হলো। এবার প্রশ্ন করার পালা: কোন শহরে সবচেয়ে বেশি বিক্রি?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="../data-structures/hash-table.html">Hash Table আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="table-and-key.js"></script>
+</body>
+</html>

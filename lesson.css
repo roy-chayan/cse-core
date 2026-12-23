@@ -691,3 +691,30 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .kept.short{min-height:0}
 #proof p{grid-template-columns:1.1fr 1.3fr 64px}
 @media (max-width:640px){.secrets .range{grid-template-columns:116px 1fr;gap:10px}.secrets .range output{font-size:16px}.kept.short{min-height:0}#proof p{grid-template-columns:.9fr 1.2fr 44px}#proof b{font-size:14px}}
+
+/* ---------- database tables, used by every Database lesson ---------- */
+.sheets{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px 36px;margin:18px 0}
+.sheet{min-width:0;max-width:100%}
+.sheet h4{margin:0 0 4px;font:600 16px/1.6 var(--mono)}
+.rows{display:grid;grid-template-columns:repeat(var(--n),auto);width:max-content;max-width:100%;border-top:2px solid var(--draw)}
+.rows>div{display:contents}
+.rows span{padding:6px 14px 6px 10px;border-bottom:1px solid var(--line);font:500 16px/1.6 var(--mono),var(--sans);transition:background .2s}
+.rows [role="columnheader"]{color:var(--ink-2);font-size:14.5px}
+.rows .none{color:var(--ink-2)}
+.rows .seen{background:color-mix(in srgb,var(--draw) 16%,var(--page))}
+.rows .gone{opacity:.4;text-decoration:line-through}
+.rows .now{background:var(--amber);color:var(--amber-ink)}
+.play .rows{border-top-color:#fff}
+.play .rows span{border-bottom-color:var(--blue-line)}
+.play .rows [role="columnheader"],.play .rows .none{color:var(--on-blue-2)}
+.play .rows .seen{background:var(--blue-deep)}
+.play .rows .now,.play .rows .now.none{color:var(--amber-ink)}
+.try{min-height:2.2em;font:500 16px/1.7 var(--mono);color:#fff;overflow-wrap:anywhere}
+.play .sheets{margin-top:14px}
+.presets.code-like button{font:500 15px/1.6 var(--mono)}
+@media (max-width:640px){
+  .sheets{gap:18px 24px}
+  .rows span{padding:5px 8px 5px 6px;font-size:14.5px}
+  .rows [role="columnheader"]{font-size:13.5px}
+  .try{font-size:14.5px;min-height:3.6em}
+}

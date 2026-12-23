@@ -1262,3 +1262,26 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .steps th,.steps td:nth-child(n){grid-column:auto}
   .steps td[data-in]::before{content:none}
 }
+
+/* ---------- use-case diagram ---------- */
+.uml{display:block;width:100%;max-width:560px;margin:4px auto 18px;--stroke:#fff;--fill:var(--blue-deep);--back:var(--blue)}
+.uml.small{max-width:520px;margin:16px 0 18px;--stroke:var(--draw);--fill:var(--page);--back:var(--page)}
+.uml path,.uml circle,.uml ellipse,.uml .border{fill:none;stroke:var(--stroke);stroke-width:2;stroke-linecap:round}
+.uml ellipse{fill:var(--fill)}
+.uml .border{stroke:var(--blue-line)}
+.uml .dash{stroke-dasharray:6 6}
+.uml .under{fill:var(--back)}
+.uml text{font:600 17px var(--sans);text-anchor:middle;fill:var(--stroke)}
+.uml .word{font-size:15px;font-weight:500}
+.uml.small text{fill:var(--ink)}
+.uml g{transition:opacity .3s}
+.uml .later{opacity:0}
+.uml .now path,.uml .now circle,.uml .now ellipse,.uml .now .border,.uml .head-now{stroke:var(--amber)}
+.uml .now .who,.uml .now .word,.uml .now .name{fill:var(--amber)}
+.case{min-height:1.7em;font-weight:600}
+.signs :is(th,td){vertical-align:middle}
+.signs svg{display:block;width:110px;height:54px}
+.signs svg path,.signs svg circle,.signs svg ellipse{fill:none;stroke:var(--draw);stroke-width:2;stroke-linecap:round}
+.signs svg .dash{stroke-dasharray:5 5}
+.signs svg text{font:500 15px var(--sans);text-anchor:middle;fill:var(--ink)}
+@media (max-width:640px){.uml .word{font-size:16px}.uml.small text{font-size:20px}.uml.small .word{font-size:18px}.uml+.controls+.readout #status{min-height:5.1em}}

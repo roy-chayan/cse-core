@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Data Structures eight, the others seven each.
+- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Data Structures and Software Engineering and Security eight each, the others seven each.
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -80,6 +80,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `programming/debugging.html`, `debugging.js` | The Error and Debugging lesson and its visuals |
 | `software-security/index.html` | List of Software Engineering and Security lessons |
 | `software-security/oop.html`, `oop.js` | The OOP lesson and its visuals |
+| `software-security/use-case.html`, `use-case.js` | The Use-case Diagram lesson and its visuals |
 | `software-security/design.html`, `design.js` | The Software Design lesson and its visuals |
 | `software-security/git.html`, `git.js` | The Git lesson and its visuals |
 | `software-security/testing.html`, `testing.js` | The Testing lesson and its visuals |

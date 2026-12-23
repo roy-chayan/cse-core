@@ -53,6 +53,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `database/sql.html`, `sql.js` | The SQL lesson and its visuals |
 | `database/join.html`, `join.js` | The JOIN lesson and its visuals |
 | `database/normalization.html`, `normalization.js` | The Normalization lesson and its visuals |
+| `database/indexing.html`, `indexing.js` | The Index lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

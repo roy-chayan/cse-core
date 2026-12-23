@@ -102,7 +102,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <section id="back">
   <h2>ইচ্ছা করে আবার এক করা</h2>
   <p>ভাগ করলে লেখা নিরাপদ হয়, কিন্তু পড়তে JOIN লাগে। কোনো পাতা সেকেন্ডে হাজার বার খুললে আর তাতে পাঁচটি JOIN থাকলে, কেউ কেউ কিছু তথ্য জেনেশুনে দুবার রাখেন। যেমন post-এর পাশেই তার like-এর সংখ্যা। একে বলে <strong>denormalization</strong>।</p>
-  <p>দাম হলো, দুই জায়গা মিলিয়ে রাখার দায়িত্ব এখন আপনার code-এর। তাই ক্রমটি হোক এমন: আগে 3NF, তারপর মেপে দেখা, সত্যিই ধীর হলে তবে denormalize। Index দিলেই অনেক সময় আর দরকার পড়ে না।</p>
+  <p>দাম হলো, দুই জায়গা মিলিয়ে রাখার দায়িত্ব এখন আপনার code-এর। তাই ক্রমটি হোক এমন: আগে 3NF, তারপর মেপে দেখা, সত্যিই ধীর হলে তবে denormalize। <a href="indexing.html">Index</a> দিলেই অনেক সময় আর দরকার পড়ে না।</p>
 </section>
 
 <section id="python">
@@ -226,8 +226,8 @@ print(db.execute("SELECT id, paid FROM orders").fetchall())</code></pre><pre cla
   </ul>
   <p><strong>অভ্যাস করুন:</strong> প্রতিটি column দেখে জিজ্ঞেস করুন, “এই তথ্যটি আসলে কার?” উত্তর এই table-এর key না হলে সেটির ঘর অন্য কোথাও।</p>
   <div class="after">
-    <p>এর পরের lesson: <strong>Index</strong> (আসছে)। Table তো সুন্দর করে সাজানো হলো। এবার দশ লক্ষ row থেকে একটি খুঁজে পাওয়ার পালা।</p>
-    <a href="index.html">সব lesson দেখুন</a>
+    <p>এর পরের lesson: <strong>Index</strong>। Table তো সুন্দর করে সাজানো হলো। এবার দশ লক্ষ row থেকে একটি খুঁজে পাওয়ার পালা।</p>
+    <a href="indexing.html">Index পড়ুন</a>
     <a class="also" href="join.html">JOIN আবার পড়ুন</a>
   </div>
 </section>

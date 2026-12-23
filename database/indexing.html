@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Index · CSE ভিত্তি</title>
+<meta name="description" content="Database index কী, B-tree, full table scan, composite index আর leftmost prefix, কখন index দেবেন, EXPLAIN, N+1 query, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Index</h1>
+    <p>দশ লক্ষ row, অথচ একটি খুঁজে পেতে পড়তে হয় মাত্র চারটি page। বইয়ের শেষের শব্দসূচির মতোই একটি সাজানো তালিকা এই কাজ করে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#walk">গাছ বেয়ে নামা</a>
+  <a href="#two">দুটি column-এর index</a>
+  <a href="#when">কোথায় index, কোথায় নয়</a>
+  <a href="#python">Python-এ যাচাই</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>পাঁচশো পাতার বইয়ে “deadlock” শব্দটি কোথায় আছে? প্রথম পাতা থেকে পড়া শুরু করতে পারেন। অথবা বইয়ের শেষে যান, যেখানে শব্দগুলো বর্ণক্রমে সাজানো, পাশে পাতার নম্বর। এক মিনিটেই পেয়ে যাবেন।</p>
+  <p>Database-এর <strong>index</strong>-ও তা-ই। মূল table-এর বাইরে আলাদা একটি সাজানো তালিকা। তাতে থাকে একটি column-এর মান, আর সেই row disk-এর কোথায়। Table যেমন ছিল তেমনই থাকে।</p>
+  <p>Index না থাকলে প্রতিটি row দেখতে হয়। নাম <strong>full table scan</strong>।</p>
+</section>
+
+<section id="walk">
+  <h2>গাছ বেয়ে নামা</h2>
+  <p>তালিকাটি রাখা হয় <strong>B-tree</strong> নামের একটি <a href="../data-structures/tree.html">গাছে</a>। Disk থেকে একবারে পড়া হয় একটি <strong>page</strong>, সাধারণত 4 থেকে 16 KB। তাই হিসাব একটিই: কয়টি page পড়তে হলো।</p>
+  <div class="play">
+    <div class="presets code-like" id="asks" role="group" aria-label="কী খুঁজব"></div>
+    <div class="btree" id="btree"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Page পড়া হলো <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>এখানে পাতা মোট নয়টি, প্রতিটিতে তিনটি key। সত্যিকারের একটি page-এ থাকে কয়েকশো key, তাই গাছ খুব চওড়া আর খুব নিচু:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Row</th><th scope="col">B-tree-তে page</th><th scope="col">পুরো table পড়লে page</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1,000</th><td>2</td><td>10</td></tr>
+      <tr><th scope="row">10,00,000</th><td>3</td><td>10,000</td></tr>
+      <tr><th scope="row">1,00,00,00,000</th><td>4</td><td>1,00,00,000</td></tr>
+    </tbody>
+  </table>
+  <p>এক page-এ 200টি key আর 100টি row ধরে হিসাব। B-tree পার হয়ে row-টি আনতে আরও একটি page।</p>
+  <p>Row হাজার গুণ বাড়লে পড়া বাড়ে একটি বা দুটি page। এটিই <a href="../algorithms/big-o.html">O(log n)</a>-এর জোর। আর root সাধারণত memory-তেই থাকে, তাই disk-এ যাওয়া আরও কম।</p>
+</section>
+
+<section id="two">
+  <h2>দুটি column-এর index</h2>
+  <p>Index হতে পারে একসঙ্গে দুটি column-এর, যেমন (city, age)। আগে শহর ধরে সাজানো, একই শহরের ভেতরে বয়স ধরে। টেলিফোন বইয়ের মতো, আগে পদবি, তারপর নাম। কোন শর্তে কাজে লাগে, দেখুন:</p>
+  <figure class="mem">
+    <div class="picks" id="filters" role="group" aria-label="কোন শর্ত"></div>
+    <div class="sheets" id="entries"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>নিয়মটির নাম <strong>leftmost prefix</strong>। বাঁ দিকের column-টি শর্তে না থাকলে index-এ সোজা যাওয়া যায় না। তাই যে column-এ সমান চিহ্ন দিয়ে খোঁজেন সেটি আগে, যেটিতে সীমা (<code>&gt;</code>, <code>BETWEEN</code>) সেটি পরে।</p>
+</section>
+
+<section id="when">
+  <h2>কোথায় index, কোথায় নয়</h2>
+  <p>Index বিনা দামে আসে না। জায়গা নেয়, আর প্রতিটি INSERT, UPDATE, DELETE-এ তাকেও ঠিক রাখতে হয়। পাঁচটি index মানে একটি row যোগ করতে ছয় জায়গায় লেখা।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Column</th><th scope="col">Index</th><th scope="col">কারণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Primary key</th><td class="plain">এমনিতেই থাকে</td><td>Database নিজে বানায়</td></tr>
+      <tr><th scope="row">Foreign key</th><td class="plain">দিন</td><td><a href="join.html">JOIN</a> এটি দিয়েই মেলায়, আর বেশির ভাগ database নিজে বানায় না</td></tr>
+      <tr><th scope="row">WHERE বা ORDER BY-তে রোজ লাগে</th><td class="plain">দিন</td><td>খোঁজা আর সাজানো, দুটিই তৈরি পাওয়া যায়</td></tr>
+      <tr><th scope="row">মাত্র দু-তিন রকম মান</th><td class="plain">সাধারণত নয়</td><td>অর্ধেক table-ই যদি মেলে, সোজা পুরোটা পড়া দ্রুত</td></tr>
+      <tr><th scope="row">ছোট table</th><td class="plain">লাগে না</td><td>কয়েক page পড়তে সময়ই লাগে না</td></tr>
+    </tbody>
+  </table>
+  <p>কোনো কোনো database <strong>hash index</strong>-ও দেয়। সমান চিহ্নে সেটি দ্রুত, কিন্তু সীমা বা ক্রম জানে না। তাই না বললে সবাই B-tree-ই বানায়।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ যাচাই</h2>
+  <h3>Database কোন পথ নিল</h3>
+  <p>আন্দাজ করতে হয় না, জিজ্ঞেস করা যায়। <code>EXPLAIN QUERY PLAN</code> বলে, SCAN মানে সব দেখছে, SEARCH মানে index ধরে খুঁজছে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+question = "SELECT * FROM people WHERE phone = '01711'"
+print("আগে ", plan(question))
+db.execute("CREATE INDEX people_phone ON people (phone)")
+print("পরে ", plan(question))</code></pre><pre class="out" aria-label="Output">আগে  SCAN
+পরে  SEARCH</pre></div>
+
+  <h3>সাজানো থাকার লাভ</h3>
+  <p>একই কাজ খালি হাতে। সাজানো তালিকায় <a href="../algorithms/searching.html">binary search</a>, আর সাজানো না থাকলে একটি একটি করে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def look_one_by_one(items, wanted):
+    looks = 0
+    for item in items:
+        looks += 1
+        if item == wanted:
+            return looks
+
+def look_in_sorted(items, wanted):
+    low, high, looks = 0, len(items) - 1, 0
+    while low &lt;= high:
+        looks += 1
+        middle = (low + high) // 2
+        if items[middle] == wanted:
+            return looks
+        if items[middle] &lt; wanted:
+            low = middle + 1
+        else:
+            high = middle - 1
+
+ids = range(1_000_000)
+print(look_one_by_one(ids, 765_432))
+print(look_in_sorted(ids, 765_432))</code></pre><pre class="out" aria-label="Output">765433
+17</pre></div>
+
+  <h3>একই জিনিস দুবার ঢুকতে না দেওয়া</h3>
+  <p><strong>UNIQUE</strong> index খোঁজা দ্রুত করে, সঙ্গে নকলও আটকায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE UNIQUE INDEX one_phone ON people (phone)")
+db.execute("INSERT INTO people (name, phone) VALUES ('Rina', '017')")
+try:
+    db.execute("INSERT INTO people (name, phone) VALUES ('Mita', '017')")
+except sqlite3.IntegrityError as error:
+    print(error)</code></pre><pre class="out" aria-label="Output">UNIQUE constraint failed: people.phone</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Column-কে function-এ মুড়ে দেওয়া</h3>
+  <p>Index-এ সাজানো আছে phone, phone-এর প্রথম তিন অক্ষর নয়। Column-টিকে একা রাখুন, হিসাব যা করার অন্য পাশে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_phone ON people (phone)")
+print(plan("SELECT * FROM people WHERE substr(phone, 1, 3) = '017'"))</code></pre><pre class="out" aria-label="Output">SCAN</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_phone ON people (phone)")
+print(plan("SELECT * FROM people WHERE phone >= '017' AND phone &lt; '018'"))</code></pre><pre class="out" aria-label="Output">SEARCH</pre></div>
+
+  <h3>দুই column-এর ভুল ক্রম</h3>
+  <p>age দিয়ে খুঁজছেন, অথচ index শুরু city দিয়ে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_place ON people (city, age)")
+print(plan("SELECT * FROM people WHERE age = 22"))</code></pre><pre class="out" aria-label="Output">SCAN</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_age ON people (age, city)")
+print(plan("SELECT * FROM people WHERE age = 22"))</code></pre><pre class="out" aria-label="Output">SEARCH</pre></div>
+
+  <h3>Loop-এর ভেতরে query</h3>
+  <p>একশো order দেখাতে একশো একটি query। প্রতিটি দ্রুত হলেও যাওয়া-আসার সময় জমে। নাম <strong>N+1 query</strong>, আর index দিয়ে এটি সারে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 2, 'bag'), (103, 3, 'cap');
+""")
+asked = []
+db.set_trace_callback(asked.append)         # প্রতিটি query এখানে জমা হবে
+
+for item, customer_id in db.execute("SELECT item, customer_id FROM orders").fetchall():
+    db.execute("SELECT name FROM customers WHERE id = ?", (customer_id,)).fetchone()
+print(len(asked), "টি query")</code></pre><pre class="out" aria-label="Output">4 টি query</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 2, 'bag'), (103, 3, 'cap');
+""")
+asked = []
+db.set_trace_callback(asked.append)         # প্রতিটি query এখানে জমা হবে
+
+rows = db.execute("SELECT o.item, c.name FROM orders AS o "
+                  "JOIN customers AS c ON c.id = o.customer_id").fetchall()
+print(len(asked), "টি query,", len(rows), "টি row")</code></pre><pre class="out" aria-label="Output">1 টি query, 3 টি row</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Index হলো আলাদা একটি সাজানো তালিকা, যা বলে row-টি কোথায়।</li>
+    <li>B-tree চওড়া আর নিচু, তাই একশো কোটি row থেকেও চার-পাঁচ page-এ পাওয়া যায়।</li>
+    <li>(city, age) index কাজে লাগে city দিয়ে, অথবা city আর age দুটি দিয়ে। শুধু age দিয়ে নয়।</li>
+    <li>পড়া দ্রুত হয়, লেখা একটু ধীর হয়।</li>
+    <li>কাজে লাগল কি না, EXPLAIN-কে জিজ্ঞেস করুন।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> কোনো query ধীর লাগলে index বানানোর আগে EXPLAIN চালান, পরেও চালান।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Transaction</strong> (আসছে)। এক account থেকে টাকা কাটা হলো, আরেকটিতে জমা হওয়ার আগেই বিদ্যুৎ গেল। টাকা কোথায়?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="normalization.html">Normalization আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="indexing.js"></script>
+</body>
+</html>

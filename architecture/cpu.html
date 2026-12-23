@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CPU · CSE ভিত্তি</title>
+<meta name="description" content="CPU কীভাবে কাজ করে, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, von Neumann architecture, আর Python-এ একটি CPU। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>CPU</h1>
+    <p>সে জানে মাত্র তিনটি কাজ: নির্দেশ আনো, বোঝো, করো। এই তিনটিই সেকেন্ডে কয়েকশো কোটি বার ঘুরে আপনার সব program চালায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run-it">ছোট্ট একটি CPU</a>
+  <a href="#parts">CPU-র ভেতরে কে কী করে</a>
+  <a href="#time">কোন CPU দ্রুত</a>
+  <a href="#python">Python-এ একটি CPU</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একজন রাঁধুনি, যিনি নিজে কিছুই জানেন না, কিন্তু রেসিপি নিখুঁতভাবে মানেন। খাতার এক নম্বর লাইন পড়েন, বোঝেন, করেন। তারপর দুই নম্বর। আঙুলটি থাকে পরের লাইনে, যেন ভুলে না যান।</p>
+  <p><strong>CPU</strong> ঠিক এ কাজটিই করে, সেকেন্ডে কয়েকশো কোটি বার। প্রতিটি নির্দেশের জন্য তিন ধাপ:</p>
+  <ol>
+    <li><strong>Fetch</strong>: memory থেকে পরের নির্দেশটি আনা।</li>
+    <li><strong>Decode</strong>: কী করতে বলছে, বোঝা।</li>
+    <li><strong>Execute</strong>: কাজটি করা।</li>
+  </ol>
+  <p>এর বাইরে CPU আর কিছুই জানে না। Game, browser, video, সব এই তিন ধাপের ঘুরে ঘুরে চলা।</p>
+</section>
+
+<section id="run-it">
+  <h2>ছোট্ট একটি CPU</h2>
+  <p>রাঁধুনির আঙুলটির নাম <strong>PC</strong>, program counter, পরের নির্দেশের ঠিকানা। হাতে থাকা নির্দেশটি থাকে <strong>IR</strong>-এ, instruction register। আর R1, R2 হলো হিসাবের সময় হাতে রাখার ঘর। চালিয়ে দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন program">
+      <button type="button" data-op="0">দুটি সংখ্যার যোগ</button>
+      <button type="button" data-op="1">3 + 2 + 1, loop দিয়ে</button>
+    </div>
+    <div class="stages" id="stages"></div>
+    <div class="machine">
+      <div>
+        <h4>CPU</h4>
+        <div class="cellist" id="cpu"></div>
+      </div>
+      <div class="code-side">
+        <h4>Memory: program</h4>
+        <div class="cellist" id="ram"></div>
+        <h4>Memory: data</h4>
+        <div class="cellist" id="data"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">নির্দেশ চলেছে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p><code>JNZ</code> মানে jump if not zero। <code>while</code> আর <code>if</code> CPU চেনে না, চেনে শুধু PC-কে অন্য জায়গায় পাঠানো। সব loop আর শর্ত আসলে এই একটি কৌশল।</p>
+  <p>আরেকটি কথা খেয়াল করুন, নির্দেশ আর data একই memory-তে। এই নকশার নাম <strong>von Neumann architecture</strong>। এজন্যই নতুন app নামালে নতুন যন্ত্র লাগে না, শুধু memory-তে নতুন নির্দেশ বসে।</p>
+</section>
+
+<section id="parts">
+  <h2>CPU-র ভেতরে কে কী করে</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অংশ</th><th scope="col">কাজ</th><th scope="col">রান্নাঘরে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Control Unit</th><td class="plain">নির্দেশ বুঝে বাকিদের বলে দেয়</td><td>রাঁধুনির মাথা</td></tr>
+      <tr><th scope="row">ALU</th><td class="plain">যোগ, বিয়োগ, তুলনা। বানানো <a href="logic-gate.html">gate</a> দিয়ে</td><td>ছুরি আর চুলা</td></tr>
+      <tr><th scope="row">Register</th><td class="plain">হাতের কাছে কয়েকটি ঘর, সবচেয়ে দ্রুত</td><td>হাতের বাটি</td></tr>
+      <tr><th scope="row">Program Counter</th><td class="plain">পরের নির্দেশ কোথায়</td><td>খাতায় রাখা আঙুল</td></tr>
+      <tr><th scope="row">Cache</th><td class="plain">বারবার লাগা data-র কাছের জায়গা</td><td>পাশের তাক</td></tr>
+      <tr><th scope="row">Clock</th><td class="plain">সবাইকে একই তালে রাখে</td><td>ঘড়ির টিকটিক</td></tr>
+    </tbody>
+  </table>
+  <p>Register সাধারণত মাত্র 16 বা 32টি, প্রতিটিতে 64 bit। এত কম বলেই বারবার memory থেকে আনা আর ফেরত রাখা। <a href="../operating-system/process.html">এক process থেকে আরেকটিতে যাওয়ার সময়</a> operating system এই register-গুলোই তুলে রাখে।</p>
+</section>
+
+<section id="time">
+  <h2>কোন CPU দ্রুত</h2>
+  <p><strong>Clock</strong>-এর এক টিকটিক এক তাল, বা cycle। 3 GHz মানে সেকেন্ডে 300 কোটি তাল। কিন্তু এক নির্দেশে কয় তাল লাগে? সেই গড়টির নাম <strong>CPI</strong>, cycles per instruction। তাই সময় ঠিক হয় তিনটি জিনিসে:</p>
+  <p class="formula">সময় = নির্দেশ × CPI ÷ GHz</p>
+  <p>1000 কোটি নির্দেশের একটি কাজ। পাশের CPU-কে হারান:</p>
+  <figure class="mem">
+    <label class="range"><output id="ghzout" for="ghz"></output><input type="range" id="ghz" min="1" max="5" step="0.1" value="3" aria-label="Clock, GHz-এ"></label>
+    <label class="range"><output id="cpiout" for="cpi"></output><input type="range" id="cpi" min="0.5" max="4" step="0.1" value="1" aria-label="প্রতি নির্দেশে গড়ে কয় তাল"></label>
+    <div class="meters" id="race"></div>
+    <p class="verdict" id="winner" aria-live="polite"></p>
+  </figure>
+  <p>CPI একের নিচেও নামে, কারণ আজকের CPU এক তালে কয়েকটি নির্দেশ শেষ করতে পারে। আবার RAM-এর জন্য বসে থাকলে CPI অনেক বেড়ে যায়।</p>
+  <p>GHz ইচ্ছেমতো বাড়ানো যায় না কেন? তাল যত দ্রুত, তাপ তত বেশি। 2005 সালের দিক থেকে তাই GHz প্রায় থেমে আছে, বেড়েছে <strong>core</strong>-এর সংখ্যা।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ একটি CPU</h2>
+  <p>ওপরের যন্ত্রটিই, পুরোটা একটি function-এ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def run(program, memory, limit=100):
+    registers, pc, steps = {"R1": 0, "R2": 0}, 0, 0
+    while steps &lt; limit:
+        name, *parts = program[pc]          # fetch আর decode
+        pc += 1
+        steps += 1
+        if name == "LOAD":                  # execute
+            registers[parts[0]] = memory[parts[1]]
+        elif name == "STORE":
+            memory[parts[1]] = registers[parts[0]]
+        elif name == "ADD":
+            registers[parts[0]] += registers[parts[1]]
+        elif name == "SUB":
+            registers[parts[0]] -= parts[1]
+        elif name == "JNZ" and registers[parts[0]] != 0:
+            pc = parts[1]
+        elif name == "HALT":
+            return steps
+    return "থামছে না"
+
+memory = {8: 3, 9: 0, 10: 0}
+steps = run([
+    ("LOAD", "R2", 8),
+    ("ADD", "R1", "R2"),
+    ("SUB", "R2", 1),
+    ("JNZ", "R2", 1),
+    ("STORE", "R1", 10),
+    ("HALT",),
+], memory)
+print("উত্তর", memory[10], "নির্দেশ চলেছে", steps)</code></pre><pre class="out" aria-label="Output">উত্তর 6 নির্দেশ চলেছে 12</pre></div>
+
+  <p>লেখা ছয় লাইন, চলেছে বারোটি নির্দেশ। Program কত বড় আর কতক্ষণ চলবে, দুটি আলাদা প্রশ্ন।</p>
+  <h3>সময়ের হিসাব</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def seconds(instructions, cpi, ghz):
+    return instructions * cpi / (ghz * 1e9)
+
+print(seconds(10e9, 2, 4))
+print(seconds(10e9, 1, 3))</code></pre><pre class="out" aria-label="Output">5.0
+3.3333333333333335</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>শুধু GHz দেখে CPU বাছা</h3>
+  <p>দুই আলাদা নকশার CPU-তে GHz মেলানো মানে দুজনের পা ফেলার সংখ্যা মেলানো, পা কত লম্বা তা না দেখে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>cpus = {"A": {"ghz": 4.0, "cpi": 2.0}, "B": {"ghz": 3.0, "cpi": 1.0}}
+print("দ্রুত:", max(cpus, key=lambda name: cpus[name]["ghz"]))</code></pre><pre class="out" aria-label="Output">দ্রুত: A</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>cpus = {"A": {"ghz": 4.0, "cpi": 2.0}, "B": {"ghz": 3.0, "cpi": 1.0}}
+print("দ্রুত:", min(cpus, key=lambda name: cpus[name]["cpi"] / cpus[name]["ghz"]))</code></pre><pre class="out" aria-label="Output">দ্রুত: B</pre></div>
+
+  <h3>একক গুলিয়ে ফেলা</h3>
+  <p>3 GHz মানে এক তালে 3 ns নয়। GHz হলো সেকেন্ডে কতবার, তাই এক তালের সময় তার উল্টো।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>ghz = 3
+print("এক তাল", ghz, "ns")</code></pre><pre class="out" aria-label="Output">এক তাল 3 ns</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>ghz = 3
+print("এক তাল", round(1 / ghz, 2), "ns")</code></pre><pre class="out" aria-label="Output">এক তাল 0.33 ns</pre></div>
+
+  <h3>Loop-এর ভুল জায়গায় ফেরা</h3>
+  <p>JNZ যদি 0-তে ফেরে, প্রতিবার R2 আবার 3 হয়ে যায়। CPU টের পায় না, সে শুধু নির্দেশ মানে। Python-এর <code>while</code>-এর ভেতরে শুরুর মান বসালেও একই কাণ্ড।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def run(program, memory, limit=100):
+    registers, pc, steps = {"R1": 0, "R2": 0}, 0, 0
+    while steps &lt; limit:
+        name, *parts = program[pc]          # fetch আর decode
+        pc += 1
+        steps += 1
+        if name == "LOAD":                  # execute
+            registers[parts[0]] = memory[parts[1]]
+        elif name == "STORE":
+            memory[parts[1]] = registers[parts[0]]
+        elif name == "ADD":
+            registers[parts[0]] += registers[parts[1]]
+        elif name == "SUB":
+            registers[parts[0]] -= parts[1]
+        elif name == "JNZ" and registers[parts[0]] != 0:
+            pc = parts[1]
+        elif name == "HALT":
+            return steps
+    return "থামছে না"
+
+again = [("LOAD", "R2", 8), ("SUB", "R2", 1), ("JNZ", "R2", 0), ("HALT",)]
+print(run(again, {8: 3}))</code></pre><pre class="out" aria-label="Output">থামছে না</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def run(program, memory, limit=100):
+    registers, pc, steps = {"R1": 0, "R2": 0}, 0, 0
+    while steps &lt; limit:
+        name, *parts = program[pc]          # fetch আর decode
+        pc += 1
+        steps += 1
+        if name == "LOAD":                  # execute
+            registers[parts[0]] = memory[parts[1]]
+        elif name == "STORE":
+            memory[parts[1]] = registers[parts[0]]
+        elif name == "ADD":
+            registers[parts[0]] += registers[parts[1]]
+        elif name == "SUB":
+            registers[parts[0]] -= parts[1]
+        elif name == "JNZ" and registers[parts[0]] != 0:
+            pc = parts[1]
+        elif name == "HALT":
+            return steps
+    return "থামছে না"
+
+again = [("LOAD", "R2", 8), ("SUB", "R2", 1), ("JNZ", "R2", 1), ("HALT",)]
+print(run(again, {8: 3}))</code></pre><pre class="out" aria-label="Output">8</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>CPU সারাক্ষণ তিনটি কাজ করে: fetch, decode, execute।</li>
+    <li>PC রাখে পরের নির্দেশের ঠিকানা। Loop আর if মানে PC বদলানো।</li>
+    <li>Program আর data একই memory-তে থাকে।</li>
+    <li>Register সবচেয়ে দ্রুত, আর সংখ্যায় খুব কম।</li>
+    <li>সময় = নির্দেশ × CPI ÷ GHz। শুধু GHz কিছু বলে না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> ওপরের ছোট CPU-র নির্দেশ দিয়ে 5 আর 4-এর গুণ লিখুন, শুধু LOAD, ADD, SUB আর JNZ দিয়ে।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Assembly</strong> (আসছে)। CPU চেনে শুধু LOAD, ADD, JNZ। তাহলে আপনার লেখা <code>for</code> আর <code>if</code> তার কাছে পৌঁছায় কীভাবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="logic-gate.html">Logic Gate আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="cpu.js"></script>
+</body>
+</html>

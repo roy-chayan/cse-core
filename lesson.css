@@ -804,3 +804,25 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .adder .now,.adder .now[aria-pressed]{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 .adder div:last-child{padding-top:8px;border-top:2px solid var(--blue-line)}
 @media (max-width:640px){.adder div{grid-template-columns:62px repeat(5,1fr);gap:6px}.adder i,.adder button{height:42px}.gatebox .sheets{min-height:190px}}
+
+/* ---------- cpu ---------- */
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:680px;margin:18px 0}
+.stages p{padding:8px 4px;border:1.5px solid var(--blue-line);border-radius:8px;color:var(--on-blue-2);text-align:center;font-weight:600;transition:background .2s}
+.stages .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.machine{display:grid;grid-template-columns:1fr 1.15fr;gap:20px 32px;max-width:680px;margin-bottom:22px;align-items:start}
+.machine h4{margin:0 0 6px;font-size:17px;font-weight:600}
+.machine h4:not(:first-child){margin-top:14px}
+.cellist p{display:grid;grid-template-columns:36px 1fr;align-items:baseline;padding:5px 10px;border-radius:5px;transition:background .2s}
+.cellist span{color:var(--on-blue-2);font:500 15px/1.6 var(--mono)}
+.cellist b{font:600 16px/1.6 var(--mono),var(--sans);white-space:nowrap}
+.cellist .now,.cellist .now span{color:var(--amber-ink)}
+.cellist .now{background:var(--amber)}
+.machine .code-side{min-height:402px}
+.mem .range+.range{margin-top:0}
+@media (max-width:640px){
+  .machine{gap:12px}
+  .cellist p{grid-template-columns:26px 1fr;padding:4px 6px}
+  .cellist b{font-size:13.5px}
+  .cellist span{font-size:14px}
+  .machine .code-side{min-height:372px}
+}

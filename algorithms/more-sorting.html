@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>More Sorting · CSE ভিত্তি</title>
+<meta name="description" content="Heap sort, counting sort আর radix sort কীভাবে কাজ করে, তুলনা ছাড়া sort, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>More Sorting</h1>
+    <p>একটি sort সবসময় সবচেয়ে বড়টি হাতের কাছে রাখে। আর দুটি কোনো সংখ্যার সঙ্গে কোনো সংখ্যার তুলনাই করে না।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Heap sort চালান</a>
+  <a href="#count">Counting sort</a>
+  <a href="#radix">Radix sort</a>
+  <a href="#why">n log n-এর দেয়াল</a>
+  <a href="#cost">কোনটিতে কত খরচ</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p><a href="simple-sorting.html">Selection sort</a> প্রতিবার সবচেয়ে বড় বা ছোটটি খোঁজে, আর খুঁজতে বাকি সবাইকে দেখে। খোঁজাটুকু দ্রুত করা গেলে পুরো sort-ই দ্রুত হয়। <strong>Heap sort</strong> ঠিক তাই করে।</p>
+  <p><strong>Heap</strong> একটি <a href="../data-structures/tree.html">binary tree</a>, নিয়ম একটিই: <strong>প্রত্যেকে তার সন্তানদের চেয়ে বড় বা সমান।</strong> তাই সবচেয়ে বড়টি সবসময় চূড়ায়। বাকিরা পুরো সাজানো নয়, শুধু ততটুকু, যতটুকু দরকার।</p>
+  <p>এর জন্য আলাদা node বা pointer লাগে না, একটি সাধারণ array-ই যথেষ্ট। Index i-এর সন্তান থাকে <code>2i + 1</code> আর <code>2i + 2</code>-তে।</p>
+  <ul>
+    <li><strong>প্রথমে</strong> পুরো array-কে heap বানান।</li>
+    <li><strong>তারপর</strong> চূড়ারটিকে শেষের সঙ্গে বদলান। সবচেয়ে বড়টি তার জায়গা পেয়ে গেল।</li>
+    <li>নতুন চূড়াটি হয়তো ছোট। তাকে বড় সন্তানের সঙ্গে বদলাতে বদলাতে নামান, যতক্ষণ না নিয়ম ফেরে। এর নাম <strong>sift down</strong>।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Heap sort চালান</h2>
+  <p>ওপরে tree, নিচে array। <strong>দুটি একই জিনিস</strong>, শুধু আঁকা আলাদা। একটিতে বদল হলে অন্যটিতেও হয়।</p>
+  <div class="play">
+    <svg id="arr" class="twin" viewBox="0 0 536 296" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">তুলনা / বদল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>গাঢ় নীলগুলো শেষ জায়গায় পৌঁছে গেছে, তারা আর heap-এর অংশ নয়। একটি সংখ্যা নামতে পারে বড়জোর tree-র উচ্চতার সমান ধাপ, মানে log n। এমন n-টি সংখ্যা, তাই O(n log n)।</p>
+</section>
+
+<section id="count">
+  <h2>তুলনা না করে সাজানো</h2>
+  <p>এক লাখ খাতার নম্বর সাজাতে হবে, নম্বর 0 থেকে 10। দুটি দুটি তুলনা করবেন? তার চেয়ে গুনুন: 0 পেয়েছে কয়জন, 1 পেয়েছে কয়জন। শেষে ততবার করে লিখে ফেলুন। এটিই <strong>counting sort</strong>।</p>
+  <p>নম্বর 2, 0, 2, 1, 2 হলে গোনা দাঁড়ায়: 0 একটি, 1 একটি, 2 তিনটি। লিখলে 0, 1, 2, 2, 2। একবার পড়া, একবার লেখা।</p>
+  <p>শর্ত হলো সংখ্যাগুলো হবে পূর্ণসংখ্যা, আর তাদের সীমা ছোট। 0 থেকে 10-এর জন্য লাগে ১১টি ঘর। Phone number সাজাতে গেলে লাগত হাজার কোটি ঘর, সংখ্যা পাঁচটি হলেও।</p>
+</section>
+
+<section id="radix">
+  <h2>Radix sort: এক অঙ্ক করে</h2>
+  <p>বড় সংখ্যারও প্রতিটি অঙ্ক কিন্তু মাত্র 0 থেকে 9। তাই একবারে একটি অঙ্ক দেখে দশটি bucket-এ ফেলা যায়। <strong>Radix sort</strong> শুরু করে একদম ডানের অঙ্ক থেকে, তারপর বাঁয়ে এগোয়।</p>
+  <figure class="mem">
+    <div class="tray" id="tray" aria-hidden="true"></div>
+    <div class="buckets" id="buckets" aria-hidden="true"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess">
+      <button class="step" type="button" id="pass">পরের ধাপ</button>
+      <button class="plain" type="button" id="clear">আবার শুরু</button>
+    </div>
+  </figure>
+  <p>ডান থেকে শুরু করলে কাজ হয় কেন? কারণ প্রতিবার bucket থেকে তোলা হয় <strong>যে ক্রমে ফেলা হয়েছিল, সেই ক্রমেই</strong>। শেষ দফায় 170 আর 175 একই bucket-এ পড়লেও আগের দফাগুলোর সাজানো ক্রম নষ্ট হয় না। এই গুণটির নাম <strong>stable</strong>। Stable না হলে radix sort ভুল উত্তর দিত।</p>
+</section>
+
+<section id="why">
+  <h2>n log n-এর দেয়াল</h2>
+  <p>শুধু তুলনা করে sort করলে worst case-এ O(n log n)-এর চেয়ে ভালো করা <strong>অসম্ভব</strong>। যুক্তিটি ছোট। তিনটি জিনিসের ক্রম হতে পারে ৬ রকম, n-টির n! রকম। একটি তুলনার উত্তর হ্যাঁ বা না, তাতে সম্ভাবনা বড়জোর অর্ধেকে নামানো নিশ্চিত করা যায়। n!-কে অর্ধেক করতে করতে একটিতে আনতে প্রায় n log n ধাপ লাগে।</p>
+  <p>Counting আর radix এই দেয়াল ভাঙে না, পাশ কাটায়। তারা “কে বড়” প্রশ্নটিই করে না, সংখ্যাটি দেখে সরাসরি জায়গা বের করে।</p>
+</section>
+
+<section id="cost">
+  <h2>কোনটিতে কত খরচ</h2>
+  <p>k মানে সম্ভাব্য মানের সংখ্যা, d মানে অঙ্কের সংখ্যা।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">Worst</th><th scope="col">Memory</th><th scope="col">Stable</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Heap</th><td data-in="Worst">O(n log n)</td><td data-in="Memory">O(1)</td><td data-in="Stable">না</td><td>একই array-র ভেতরে কাজ, আর কখনো O(n²) হয় না।</td></tr>
+      <tr><th scope="row">Counting</th><td data-in="Worst">O(n + k)</td><td data-in="Memory">O(n + k)</td><td data-in="Stable">হ্যাঁ</td><td>k ছোট হলে দারুণ, বড় হলে অচল।</td></tr>
+      <tr><th scope="row">Radix</th><td data-in="Worst">O(d × (n + 10))</td><td data-in="Memory">O(n + 10)</td><td data-in="Stable">হ্যাঁ</td><td>প্রতি অঙ্কে এক দফা। 10 কারণ অঙ্ক দশটি।</td></tr>
+    </tbody>
+  </table>
+  <h3>তাহলে quick sort কেন এত চলে?</h3>
+  <p>Heap sort-এর worst case ভালো, তবু সাধারণত quick sort-ই দ্রুত। Heap লাফিয়ে লাফিয়ে দূরের index-এ যায়, <a href="../architecture/cache.html">cache</a> তাতে সাহায্য করতে পারে না। C++-এর <code>std::sort</code> সাধারণত দুটিই রাখে: শুরু quick sort দিয়ে, ভাগ খুব অসমান হতে থাকলে বাকিটা heap sort।</p>
+  <h3>Heap নিজেই বেশি কাজের</h3>
+  <ul>
+    <li><strong>Priority queue:</strong> যার গুরুত্ব বেশি, সে আগে। নতুন কেউ এলে O(log n)-এ জায়গা পায়।</li>
+    <li><strong><a href="shortest-path.html">Dijkstra</a> আর <a href="minimum-spanning-tree.html">Prim</a>:</strong> প্রতি ধাপে সবচেয়ে কম খরচেরটি লাগে।</li>
+    <li><strong>সেরা দশটি:</strong> কোটি সংখ্যা থেকে বড় দশটি পেতে পুরোটা sort করতে হয় না।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>Heap sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def sift_down(a, i, size):
+    while 2 * i + 1 &lt; size:
+        child = 2 * i + 1
+        if child + 1 &lt; size and a[child + 1] > a[child]:
+            child += 1                      # দুই সন্তানের বড়টি
+        if a[i] >= a[child]:
+            return
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+def heap_sort(a):
+    for i in range(len(a) // 2 - 1, -1, -1):    # নিচ থেকে ওপরে heap বানানো
+        sift_down(a, i, len(a))
+    for end in range(len(a) - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]             # সবচেয়ে বড়টি শেষে
+        sift_down(a, 0, end)
+
+numbers = [42, 17, 68, 9, 51, 25, 80]
+heap_sort(numbers)
+print(numbers)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 51, 68, 80]</pre></div>
+  <h3>Counting sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def counting_sort(marks, top):
+    counts = [0] * (top + 1)
+    for m in marks:
+        counts[m] += 1
+    result = []
+    for mark, times in enumerate(counts):
+        result += [mark] * times
+    return result
+
+print(counting_sort([7, 3, 10, 7, 0, 3, 7, 9], 10))</code></pre><pre class="out" aria-label="Output">[0, 3, 3, 7, 7, 7, 9, 10]</pre></div>
+  <h3>Radix sort</h3>
+  <p><code>n // place % 10</code> একটি অঙ্ক আলাদা করে: 802 // 10 % 10 = 0।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def radix_sort(numbers):
+    place = 1                               # একক, তারপর দশক, শতক
+    while place &lt;= max(numbers):
+        buckets = [[] for _ in range(10)]
+        for n in numbers:
+            buckets[n // place % 10].append(n)
+        numbers = [n for bucket in buckets for n in bucket]
+        print(numbers)
+        place *= 10
+    return numbers
+
+radix_sort([170, 45, 175, 90, 802, 24, 2, 66])</code></pre><pre class="out" aria-label="Output">[170, 90, 802, 2, 24, 45, 175, 66]
+[802, 2, 24, 45, 66, 170, 175, 90]
+[2, 24, 45, 66, 90, 170, 175, 802]</pre></div>
+  <h3>তৈরি heap: heapq</h3>
+  <p>Python-এর <code>heapq</code>-এ চূড়ায় থাকে সবচেয়ে <strong>ছোটটি</strong>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+waiting = []
+for item in [(3, "জ্বর"), (1, "দুর্ঘটনা"), (2, "হাত ভাঙা")]:
+    heapq.heappush(waiting, item)
+while waiting:
+    print(heapq.heappop(waiting))
+
+print(heapq.nlargest(3, [42, 17, 68, 9, 51, 25, 80]))</code></pre><pre class="out" aria-label="Output">(1, 'দুর্ঘটনা')
+(2, 'হাত ভাঙা')
+(3, 'জ্বর')
+[80, 68, 51]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>সাজানো অংশকেও heap ভাবা</h3>
+  <p>শেষে পাঠানো সংখ্যাটি আর heap-এর অংশ নয়। সীমা না কমালে সে আবার চূড়ায় উঠে আসে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def sift_down(a, i, size):
+    while 2 * i + 1 &lt; size:
+        child = 2 * i + 1
+        if child + 1 &lt; size and a[child + 1] > a[child]:
+            child += 1
+        if a[i] >= a[child]:
+            return
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+a = [9, 7, 8, 3]                            # আগেই heap
+for end in range(len(a) - 1, 0, -1):
+    a[0], a[end] = a[end], a[0]
+    sift_down(a, 0, len(a))
+print(a)</code></pre><pre class="out" aria-label="Output">[8, 9, 3, 7]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def sift_down(a, i, size):
+    while 2 * i + 1 &lt; size:
+        child = 2 * i + 1
+        if child + 1 &lt; size and a[child + 1] > a[child]:
+            child += 1
+        if a[i] >= a[child]:
+            return
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+a = [9, 7, 8, 3]
+for end in range(len(a) - 1, 0, -1):
+    a[0], a[end] = a[end], a[0]
+    sift_down(a, 0, end)
+print(a)</code></pre><pre class="out" aria-label="Output">[3, 7, 8, 9]</pre></div>
+  <h3>Radix-এ বাঁ দিক থেকে শুরু</h3>
+  <p>শেষ দফার কথাই চূড়ান্ত। তাই সবচেয়ে গুরুত্বপূর্ণ অঙ্কটি আসবে সবার শেষে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>numbers = [91, 25, 12]
+for place in [10, 1]:
+    numbers = sorted(numbers, key=lambda n: n // place % 10)
+print(numbers)</code></pre><pre class="out" aria-label="Output">[91, 12, 25]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>numbers = [91, 25, 12]
+for place in [1, 10]:
+    numbers = sorted(numbers, key=lambda n: n // place % 10)
+print(numbers)</code></pre><pre class="out" aria-label="Output">[12, 25, 91]</pre></div>
+  <h3>Counting-এ ঋণাত্মক সংখ্যা</h3>
+  <p>Python-এ <code>counts[-1]</code> মানে শেষ ঘর। তাই error আসে না, -1 চুপচাপ 3 হয়ে যায়। সবাইকে সবচেয়ে ছোটটির সমান সরিয়ে নিন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>temps = [3, -1, 2]
+counts = [0] * 4
+for t in temps:
+    counts[t] += 1
+print([t for t, times in enumerate(counts) for _ in range(times)])</code></pre><pre class="out" aria-label="Output">[2, 3, 3]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>temps = [3, -1, 2]
+low = min(temps)
+counts = [0] * (max(temps) - low + 1)
+for t in temps:
+    counts[t - low] += 1
+print([t + low for t, times in enumerate(counts) for _ in range(times)])</code></pre><pre class="out" aria-label="Output">[-1, 2, 3]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Heap-এ সবচেয়ে বড়টি চূড়ায় থাকে। একে একে তুললেই sort হয়ে যায়।</li>
+    <li>Heap sort সবসময় O(n log n), বাড়তি memory O(1), কিন্তু stable নয়।</li>
+    <li>Counting sort গোনে, তুলনা করে না। মানের সীমা ছোট হতে হয়।</li>
+    <li>Radix sort ডান দিক থেকে এক অঙ্ক করে সাজায়, আর প্রতিটি দফা stable হতেই হয়।</li>
+    <li>শুধু তুলনা দিয়ে O(n log n)-এর নিচে নামা যায় না।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> Memory কম আর নিশ্চিত সময় দরকার হলে heap। ছোট সীমার পূর্ণসংখ্যা হলে counting। অনেক সংখ্যা, অঙ্ক অল্প হলে radix। বাকি সময় <code>sorted()</code>।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Greedy</strong>। প্রতি ধাপে এই মুহূর্তের সেরাটি বেছে নিলে কখন ঠিক উত্তর আসে, আর কখন ঠকতে হয়।</p>
+    <a href="greedy.html">Greedy পড়ুন</a>
+    <a class="also" href="fast-sorting.html">Fast Sorting আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="more-sorting.js"></script>
+</body>
+</html>

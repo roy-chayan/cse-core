@@ -626,7 +626,7 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 
 /* ---------- tcp and udp ---------- */
 #arr.seq{max-width:440px}
-#cases{margin-top:12px}
+.presets#cases{margin-top:12px}
 #arr.seq .pole{stroke:var(--blue-line);stroke-width:2}
 #arr.seq .who{font-family:var(--sans);fill:#fff;font-weight:600;font-size:18px}
 #arr.seq .shot{fill:none;stroke:#C6D1F8;stroke-width:2.5}
@@ -641,3 +641,27 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .columns .now i{background:var(--amber)}
 .columns+.verdict{margin-top:14px}
 @media (max-width:640px){.columns{gap:3px}.columns span{font-size:13px}#arr.seq .note{font-size:19px}#arr.seq .who{font-size:21px}}
+
+/* ---------- dns ---------- */
+.asks{display:grid;grid-template-columns:1fr 1fr 1.2fr;align-items:center;gap:28px;max-width:680px;margin:18px 0}
+.asks div{display:grid;gap:12px}
+.asks p{padding:12px 8px;border:2px solid var(--blue-line);border-radius:8px;text-align:center;line-height:1.4;transition:background .2s}
+.asks b{display:block;font:600 17px/1.5 var(--mono)}
+.asks small{color:var(--on-blue-2);font-size:15px}
+.asks .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.asks .now small{color:inherit}
+.asks .with{border-color:var(--amber)}
+.kept{max-width:680px;min-height:132px;margin-bottom:18px;padding:12px 16px;border-radius:8px;background:var(--blue-deep)}
+.kept h4{margin:0 0 4px;font-size:16px;font-weight:600}
+.kept p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;max-width:none;font:500 15px/1.75 var(--mono),var(--sans);color:var(--on-blue-2)}
+.kept .now{color:var(--amber)}
+.mem .range{max-width:600px;margin-top:16px}
+.mem .range output{min-width:104px;font-family:var(--sans)}
+@media (max-width:640px){
+  .asks{gap:12px}
+  .asks p{padding:10px 3px}
+  .asks b{font-size:14px}
+  .asks small{font-size:13.5px}
+  .kept{padding:10px 12px;min-height:190px}
+  .kept p{font-size:14px}
+}

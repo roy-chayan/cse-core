@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DNS · CSE ভিত্তি</title>
+<meta name="description" content="DNS কী, resolver, root আর authoritative server, cache, TTL, A, CNAME, MX record, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>DNS</h1>
+    <p>আপনি লেখেন example.com, packet চায় সংখ্যা। মাঝখানের এই অনুবাদটি হয় পৃথিবীজোড়া একটি ভাগ করা খাতা থেকে, সাধারণত চোখের পলকের আগে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">একটি নাম খোঁজা</a>
+  <a href="#ttl">কতদিন মনে রাখবে</a>
+  <a href="#records">DNS-এ আর কী থাকে</a>
+  <a href="#python">Python-এ DNS</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বন্ধুকে call করতে phone-এ নাম চাপেন, নম্বর মুখস্থ থাকে না। Contact list নাম থেকে নম্বর বের করে দেয়। বন্ধু নম্বর বদলালে শুধু list-এ বদলান, নামটি একই থাকে।</p>
+  <p>Internet-এর contact list হলো <strong>DNS</strong> (Domain Name System)। <code>www.example.com</code> দিলে ফেরত দেয় <a href="ip-address.html">IP address</a>। তবে কোটি কোটি নামের list এক জায়গায় রাখলে সেটি সামলানো যেত না, আর সেটি বন্ধ হলে সব বন্ধ। তাই list ভাগ করা, প্রতিটি অংশ আলাদা কেউ দেখে।</p>
+  <p>ভাগটি নামের মধ্যেই লেখা, পড়তে হয় <strong>ডান থেকে বাঁয়ে</strong>: আগে <code>com</code>, তার ভেতরে <code>example</code>, তার ভেতরে <code>www</code>। ঠিক <a href="../operating-system/file-system.html">file-এর path</a>-এর মতো, শুধু উল্টো দিকে।</p>
+</section>
+
+<section id="run">
+  <h2>একটি নাম খোঁজা</h2>
+  <p>আপনার computer নিজে খোঁজে না, দায়িত্ব দেয় একজন <strong>resolver</strong>-কে। সাধারণত সেটি চালায় ISP, বা Google-এর 8.8.8.8-এর মতো কেউ। একটি নাম খুঁজুন, তারপর <strong>একই নাম আবার</strong> চাপ দিন, তারপর অন্যগুলো:</p>
+  <div class="play">
+    <div class="presets" id="names" role="group" aria-label="কোন নাম খুঁজবেন"></div>
+    <div class="asks" id="asks"></div>
+    <div class="kept" id="kept"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">সময়, ms <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রথমবার resolver-কে তিনটি server-এ যেতে হলো। Root জানে শুধু <code>com</code> কার কাছে, <code>com</code> জানে শুধু <code>example.com</code> কার কাছে। শেষজনই আসল উত্তর জানে, তার নাম <strong>authoritative server</strong>।</p>
+  <p>কিন্তু পথে যা জানা গেল, resolver সব মনে রাখে। তাই <code>mail.example.com</code> খুঁজতে আর root-এ যেতে হয় না। বাস্তবে আপনার browser আর OS-ও নিজেদের মতো করে মনে রাখে, তাই বেশির ভাগ সময় network-এ কোনো প্রশ্নই যায় না।</p>
+</section>
+
+<section id="ttl">
+  <h2>কতদিন মনে রাখবে</h2>
+  <p>মনে রাখার বিপদ হলো, উত্তর বদলে যেতে পারে। তাই প্রতিটি উত্তরের সঙ্গে থাকে <strong>TTL</strong>: কত second পর্যন্ত এটি বিশ্বাস করা যায়। (<a href="routing.html">Packet-এর TTL</a> আলাদা জিনিস, নামটিই শুধু এক।)</p>
+  <p>ধরুন আপনার site এইমাত্র নতুন server-এ গেল, DNS-এ নতুন IP লিখলেন। সময় এগিয়ে দেখুন কে কখন জানতে পারে:</p>
+  <figure class="mem">
+    <div class="picks words" id="ttls" role="group" aria-label="TTL"></div>
+    <label class="range"><output id="clock"></output><input id="time" type="range" min="0" max="11" value="0" aria-label="IP বদলানোর পর কত সময় গেল"></label>
+    <div class="rules" id="cities"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>কেউ একটু আগে জিজ্ঞেস করেছে, কেউ অনেক আগে, তাই সবার মেয়াদ একসঙ্গে ফুরায় না। এ জন্যই server বদলানোর এক দিন আগে TTL কমিয়ে রাখা হয়, আর পুরোনো server-ও কিছুদিন চালু রাখা হয়।</p>
+</section>
+
+<section id="records">
+  <h2>DNS-এ আর কী থাকে</h2>
+  <p>শুধু IP নয়। প্রতিটি লেখার একটি ধরন আছে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কী রাখে</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>203.0.113.10</td><td>নামের IPv4 address</td></tr>
+      <tr><th scope="row">AAAA</th><td>2001:db8::10</td><td>নামের IPv6 address</td></tr>
+      <tr><th scope="row">CNAME</th><td>example.com</td><td>“এই নামটি আসলে ওই নাম”, আরেকবার খুঁজতে হবে</td></tr>
+      <tr><th scope="row">MX</th><td>mail.example.com</td><td>এই domain-এর email কোথায় যাবে</td></tr>
+      <tr><th scope="row">NS</th><td>ns1.example.com</td><td>এই অংশের দায়িত্ব কার</td></tr>
+      <tr><th scope="row">TXT</th><td>যেকোনো লেখা</td><td>Domain যে আপনার তার প্রমাণ, email যাচাই</td></tr>
+    </tbody>
+  </table>
+  <p>এক নামের কয়েকটি A থাকতে পারে, তাতে চাপ কয়েকটি server-এ ভাগ হয়। আবার বড় site-গুলো আপনি কোথায় আছেন আন্দাজ করে কাছের server-এর IP দেয়।</p>
+  <p>DNS সাধারণত চলে <a href="tcp-udp.html">UDP</a>-তে, port 53। একটি ছোট প্রশ্ন, একটি ছোট উত্তর। আগে এসব খোলা যেত, মাঝপথে যে কেউ দেখতে পেত আপনি কোন site খুঁজছেন। এখন অনেক browser প্রশ্নটি HTTPS-এর ভেতরে লুকিয়ে পাঠায়, নাম <strong>DNS over HTTPS</strong>।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ DNS</h2>
+  <h3>ডান থেকে বাঁয়ে</h3>
+  <p>নামের <a href="../data-structures/tree.html">tree</a>। প্রতিটি ধাপে এক একজন server শুধু তার নিচের অংশটুকু জানে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>root = {
+    "com": {"example": {"www": "203.0.113.10", "mail": "203.0.113.25"}},
+    "org": {"example": {"www": "198.51.100.7"}},
+}
+
+def resolve(name):
+    node = root
+    for label in reversed(name.split(".")):
+        if label not in node:
+            return "এমন নাম নেই"
+        node = node[label]
+    return node
+
+for name in ["www.example.com", "www.example.org", "nai.example.com"]:
+    print(name, "->", resolve(name))</code></pre><pre class="out" aria-label="Output">www.example.com -> 203.0.113.10
+www.example.org -> 198.51.100.7
+nai.example.com -> এমন নাম নেই</pre></div>
+
+  <h3>মেয়াদসহ cache</h3>
+  <p><code>now</code> বাইরে থেকে দিচ্ছি, যাতে অপেক্ষা না করেই সময় এগোনো যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, ask, ttl):
+        self.ask, self.ttl = ask, ttl
+        self.saved = {}                     # নাম: (ip, কখন পর্যন্ত ভালো)
+
+    def get(self, name, now):
+        if name in self.saved:
+            ip, until = self.saved[name]
+            if now &lt; until:
+                return ip + " (cache)"
+        ip = self.ask(name)
+        self.saved[name] = (ip, now + self.ttl)
+        return ip
+
+real = {"example.com": "203.0.113.10"}
+cache = Cache(real.get, ttl=300)
+print(cache.get("example.com", now=0))
+real["example.com"] = "203.0.113.99"        # server বদলাল
+print(cache.get("example.com", now=200))
+print(cache.get("example.com", now=300))</code></pre><pre class="out" aria-label="Output">203.0.113.10
+203.0.113.10 (cache)
+203.0.113.99</pre></div>
+
+  <h3>আসল প্রশ্নটি দেখতে কেমন</h3>
+  <p>প্রতিটি অংশের আগে তার দৈর্ঘ্য, শেষে 0। পুরো প্রশ্নটি মাত্র 33 byte। এটি UDP-তে port 53-এ পাঠালেই সত্যিকারের উত্তর আসত:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import struct
+
+def question(name):
+    header = struct.pack("!6H", 0x1234, 0x0100, 1, 0, 0, 0)
+    labels = b"".join(bytes([len(p)]) + p.encode() for p in name.split("."))
+    return header + labels + b"\x00" + struct.pack("!2H", 1, 1)     # A record
+
+data = question("www.example.com")
+print(len(data), "byte")
+print(data[12:29])</code></pre><pre class="out" aria-label="Output">33 byte
+b'\x03www\x07example\x03com\x00'</pre></div>
+
+  <p>সাধারণ কাজে অবশ্য এক লাইনই যথেষ্ট, বাকিটা OS করে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+print(socket.gethostbyname("localhost"))</code></pre><pre class="out" aria-label="Output">127.0.0.1</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>পুরো URL-কে নাম ভাবা</h3>
+  <p>DNS চেনে শুধু নামটুকু। <code>https://</code>, port বা path তার কাজ নয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>url = "https://example.com:8080/notes?page=2"
+print(url.split("//")[1])</code></pre><pre class="out" aria-label="Output">example.com:8080/notes?page=2</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from urllib.parse import urlsplit
+
+url = "https://example.com:8080/notes?page=2"
+print(urlsplit(url).hostname)</code></pre><pre class="out" aria-label="Output">example.com</pre></div>
+
+  <h3>IP একবার নিয়ে চিরকাল রেখে দেওয়া</h3>
+  <p>Server বদলালে program পুরোনো ঠিকানাতেই যেতে থাকবে, restart না করা পর্যন্ত।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>dns = {"db.example.com": "10.0.0.5"}
+
+ip = dns["db.example.com"]                  # program শুরুতে একবার
+dns["db.example.com"] = "10.0.0.9"
+print("যাচ্ছি", ip)</code></pre><pre class="out" aria-label="Output">যাচ্ছি 10.0.0.5</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>dns = {"db.example.com": "10.0.0.5"}
+
+def connect():
+    print("যাচ্ছি", dns["db.example.com"])  # প্রতিবার নতুন করে
+
+dns["db.example.com"] = "10.0.0.9"
+connect()</code></pre><pre class="out" aria-label="Output">যাচ্ছি 10.0.0.9</pre></div>
+
+  <h3>CNAME পেয়ে থেমে যাওয়া</h3>
+  <p>CNAME উত্তর নয়, আরেকটি নাম। IP না পাওয়া পর্যন্ত এগোতে হয়, তবে গোল হয়ে ঘুরলে থামতেও হবে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>records = {
+    "blog.example.com": ("CNAME", "pages.example.net"),
+    "pages.example.net": ("A", "198.51.100.20"),
+}
+print(records["blog.example.com"][1])</code></pre><pre class="out" aria-label="Output">pages.example.net</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>records = {
+    "blog.example.com": ("CNAME", "pages.example.net"),
+    "pages.example.net": ("A", "198.51.100.20"),
+}
+
+def resolve(name):
+    for _ in range(8):                      # এর বেশি হলে কিছু একটা ভুল
+        kind, value = records[name]
+        if kind == "A":
+            return value
+        name = value
+    raise ValueError("CNAME গোল হয়ে ঘুরছে")
+
+print(resolve("blog.example.com"))</code></pre><pre class="out" aria-label="Output">198.51.100.20</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>DNS নাম থেকে IP address বের করে। নাম পড়া হয় ডান থেকে বাঁয়ে।</li>
+    <li>Resolver পর্যায়ক্রমে জিজ্ঞেস করে: root, তারপর com, তারপর domain-এর নিজের server।</li>
+    <li>পথে যা জানা যায় সব cache হয়, তাই পরেরবার অনেক দ্রুত।</li>
+    <li>TTL বলে কতক্ষণ মনে রাখা যাবে। তাই DNS বদলালে সবাই একসঙ্গে জানে না।</li>
+    <li>A আর AAAA দেয় address, CNAME আরেক নাম, MX email-এর ঠিকানা।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> <code>nslookup example.com</code> চালিয়ে উত্তর দেখা। Site না খুললে আগে দেখুন নামটি থেকে IP আসছে কি না।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>HTTP</strong> (আসছে)। Server-এর ঠিকানা জানা গেল, connection-ও হলো। এবার browser আসলে কী লিখে পাঠায়?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="tcp-udp.html">TCP ও UDP আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="dns.js"></script>
+</body>
+</html>

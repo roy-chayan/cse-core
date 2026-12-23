@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Data Structures, Operating System, and Software Engineering and Security eight each, the others seven each.
+- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Data Structures, Operating System, Networking, and Software Engineering and Security eight each, the others seven each.
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -55,6 +55,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `networking/dns.html`, `dns.js` | The DNS lesson and its visuals |
 | `networking/http.html`, `http.js` | The HTTP lesson and its visuals |
 | `networking/https.html`, `https.js` | The HTTPS lesson and its visuals |
+| `networking/firewall-proxy.html`, `firewall-proxy.js` | The Firewall and Proxy lesson and its visuals |
 | `database/index.html` | List of Database lessons |
 | `database/table-and-key.html`, `table-and-key.js` | The Table and Key lesson and its visuals |
 | `database/sql.html`, `sql.js` | The SQL lesson and its visuals |

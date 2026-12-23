@@ -123,7 +123,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>প্রথম তিনটি <strong>private address</strong>। তাহলে এগুলো নিয়ে internet চলে কীভাবে? বাড়ির router-এর একটি আসল, <strong>public address</strong> থাকে। বাইরে যাওয়ার সময় সে packet-এর address বদলে নিজেরটি বসায়, আর খাতায় লিখে রাখে কোন port কার। উত্তর এলে খাতা দেখে ফেরত দেয়। এর নাম <strong>NAT</strong>।</p>
-  <p>তাই বাড়ির দশটি device বাইরে থেকে একটি address বলে মনে হয়। আর বাইরে থেকে কেউ নিজে থেকে আপনার laptop-এ packet পাঠালে router সাধারণত ফেলে দেয়, কারণ খাতায় তার কোনো লেখা নেই। তবে NAT-কে পুরো নিরাপত্তা ভাবা ঠিক নয়, সে কাজ firewall-এর।</p>
+  <p>তাই বাড়ির দশটি device বাইরে থেকে একটি address বলে মনে হয়। আর বাইরে থেকে কেউ নিজে থেকে আপনার laptop-এ packet পাঠালে router সাধারণত ফেলে দেয়, কারণ খাতায় তার কোনো লেখা নেই। তবে NAT-কে পুরো নিরাপত্তা ভাবা ঠিক নয়, সে কাজ <a href="firewall-proxy.html">firewall</a>-এর।</p>
   <p>Network-এ যোগ দিলে আপনার address কে ঠিক করে? সাধারণত router, <strong>DHCP</strong> দিয়ে। সে address, mask, gateway সব একবারে জানিয়ে দেয়, কিছু সময়ের জন্য।</p>
 </section>
 

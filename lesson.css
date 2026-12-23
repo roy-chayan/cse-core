@@ -1307,3 +1307,16 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .bits .parity button{background:color-mix(in srgb,var(--draw) 20%,var(--page))}
 .bits .gone button{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 @media (max-width:640px){.drives{gap:6px}.drives button{padding:8px 5px}.drives small{font-size:15px}.wide-only{display:none}.play:has(.drives) #status{min-height:6.8em}}
+
+/* ---------- firewall and proxy ---------- */
+.fromto{font:600 18px/1.6 var(--mono)}
+.tabs+#packets{margin-top:14px}
+.play .guard{display:grid;gap:5px;max-width:620px;margin:12px 0;padding:0;list-style:none}
+.guard li{display:grid;grid-template-columns:48px 1.1fr 1fr 56px;gap:0 12px;align-items:baseline;margin:0;padding:8px 14px;border:2px solid var(--blue-line);border-radius:8px}
+.guard b{font-weight:600}
+.guard span{font:500 16px/1.6 var(--mono),var(--sans)}
+.guard em{font-style:normal;font-weight:600;text-align:right}
+.guard .past{border-style:dashed;color:var(--on-blue-2)}
+.guard .now{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+.known{margin-bottom:16px;color:var(--on-blue-2)}
+@media (max-width:640px){.fromto{font-size:15px}.guard li{grid-template-columns:44px 1fr 46px;padding:6px 10px}.guard span{font-size:15px}.guard span+span{grid-area:2/2}.guard span:empty{display:none}.guard em{grid-area:1/3}}

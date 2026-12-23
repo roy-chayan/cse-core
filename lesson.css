@@ -1285,3 +1285,25 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .signs svg .dash{stroke-dasharray:5 5}
 .signs svg text{font:500 15px var(--sans);text-anchor:middle;fill:var(--ink)}
 @media (max-width:640px){.uml .word{font-size:16px}.uml.small text{font-size:20px}.uml.small .word{font-size:18px}.uml+.controls+.readout #status{min-height:5.1em}}
+
+/* ---------- raid ---------- */
+.drives{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:620px;margin:18px 0 20px}
+.drives button{display:grid;gap:6px;padding:10px;border:2px solid var(--blue-line);border-radius:12px;background:var(--blue-deep);color:#fff;text-align:center}
+.drives button:hover{border-color:#fff}
+.drives small{font-size:16px;font-weight:600}
+.drives span{display:grid;place-items:center;height:38px;border:2px solid #fff;border-radius:6px;background:#fff;color:#17309A;font:600 18px var(--mono)}
+.drives .parity{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+.drives .gone{border-style:dashed;background:none}
+.drives .back{border:2px dashed var(--on-blue-2);background:none;color:#fff}
+.drives .parity.back{border-color:var(--amber);color:var(--amber)}
+.drives .lost{border:2px solid transparent;background:none;color:var(--on-blue-2)}
+.drives em{color:var(--on-blue-2);font-style:normal;font-size:15px}
+.bits{display:grid;gap:6px;max-width:400px;margin-top:18px}
+.bits div{display:grid;grid-template-columns:76px repeat(4,1fr);gap:6px;align-items:center}
+.bits span{font-weight:600}
+.bits button{height:42px;border:2px solid var(--draw);border-radius:6px;font:600 19px var(--mono);color:var(--ink)}
+.bits button:enabled:hover{background:var(--band)}
+.bits button:disabled{cursor:default}
+.bits .parity button{background:color-mix(in srgb,var(--draw) 20%,var(--page))}
+.bits .gone button{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+@media (max-width:640px){.drives{gap:6px}.drives button{padding:8px 5px}.drives small{font-size:15px}.wide-only{display:none}.play:has(.drives) #status{min-height:6.8em}}

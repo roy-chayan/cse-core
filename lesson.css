@@ -1003,3 +1003,21 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .mem .stages li{margin:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;transition:background .2s}
 .mem .stages .now{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 @media (max-width:640px){.mem .stages{grid-template-columns:1fr}.mem .stages li{padding:6px 12px}.duo.sides.tight .lines p{font-size:13.5px}}
+
+/* ---------- error and debugging ---------- */
+.sides.long .lines{min-height:450px}
+.sides.long .regs{margin-bottom:14px}
+.sides .air{margin-bottom:14px;padding:8px 12px;border-radius:8px;background:var(--blue-deep)}
+.sides .air.now{background:var(--amber)}
+.sides.long .printed{min-height:4.4em}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.read>div{min-width:0;padding:14px;border-radius:12px;background:var(--code);color:#fff}
+.read h4{margin:0 0 8px 10px;color:#B4C0E8;font-size:16px;font-weight:500}
+.read button{display:block;width:100%;padding:4px 10px;border:0;border-radius:6px;background:none;color:#fff;font:500 14px/1.7 var(--mono);font-variant-ligatures:no-contextual;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.read button:hover{background:#26305A}
+.read button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink)}
+.read .lines p{margin:0;padding:3px 10px;border-radius:6px;font:500 14px/1.7 var(--mono);font-variant-ligatures:no-contextual;white-space:pre}
+.read .lines small{display:inline-block;width:24px;color:#A3AED0;font:inherit}
+.read .lines .now{background:var(--amber)}
+.read .lines .now,.read .lines .now small{color:var(--amber-ink)}
+@media (max-width:640px){.sides.long .lines{min-height:0}.read{grid-template-columns:1fr}.read>div{padding:12px 6px}.read .lines p,.read button{font-size:13px}.read .lines p{padding:2px 8px}}

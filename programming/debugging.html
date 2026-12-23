@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Error ও Debugging · CSE ভিত্তি</title>
+<meta name="description" content="Python error, exception, traceback পড়া, try, except, else, finally, raise, assert, breakpoint আর debugging-এর নিয়ম। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Error ও Debugging</h1>
+    <p>লাল লেখা মানে ব্যর্থতা নয়। Computer আপনাকে বলে দিচ্ছে কোথায় দেখতে হবে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#reading">Traceback পড়া</a>
+  <a href="#names">চেনা নামগুলো</a>
+  <a href="#steps">try, ভুলের জন্য তৈরি থাকা</a>
+  <a href="#method">খুঁজে বের করার নিয়ম</a>
+  <a href="#python">Python-এর হাতিয়ার</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>গাড়ির dashboard-এ লাল বাতি জ্বলল। বাতিটি ভেঙে ফেললে গাড়ি ঠিক হয় না। বাতিটি শত্রু নয়, সে বলছে কোথায় দেখতে হবে। Error message ঠিক তা-ই। যিনি বিশ বছর ধরে code লেখেন, তিনিও প্রতিদিন error পান। তফাত হলো, তিনি message-টি পড়েন।</p>
+  <p>ভুল তিন রকমের:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কখন জানা যায়</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Syntax error</th><td class="plain">চালুই হয় না</td><td>বন্ধনী বা <code>:</code> বাদ পড়া</td></tr>
+      <tr><th scope="row">Exception</th><td class="plain">চলতে চলতে থেমে যায়</td><td>শূন্য দিয়ে ভাগ, ফাঁকা list-এর প্রথমটি চাওয়া</td></tr>
+      <tr><th scope="row">Logic error</th><td class="plain">কেউ জানায় না, উত্তরটি শুধু ভুল</td><td>যোগের জায়গায় গুণ</td></tr>
+    </tbody>
+  </table>
+  <p>সবচেয়ে ভয়ের তৃতীয়টি। প্রথম দুটি অন্তত চিৎকার করে জানায়।</p>
+</section>
+
+<section id="reading">
+  <h2>Traceback পড়া</h2>
+  <p>লাল লেখার এই স্তূপের নাম <strong>traceback</strong>। এটি আসলে <a href="recursion.html#steps">call stack</a>-এর ছবি, error-এর মুহূর্তে কোন কোন function খোলা ছিল। প্রতিটি অংশে চাপ দিন, শুরু করুন <strong>সবচেয়ে নিচ থেকে</strong>:</p>
+  <figure class="mem">
+    <div class="read">
+      <div><h4>পর্দায় যা এলো</h4><div id="trace" role="group" aria-label="traceback-এর অংশ"></div></div>
+      <div><h4>marks.py</h4><div class="lines" id="source"></div></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>খেয়াল করুন, error উঠল দুই নম্বর লাইনে, কিন্তু কারণ আট নম্বরে। <strong>যেখানে ধরা পড়ে আর যেখানে জন্মায়, দুটি প্রায়ই আলাদা জায়গা</strong>। নতুন Python-এ লাইনের নিচে <code>^^^^</code> দাগ দিয়ে ঠিক কোন অংশে সমস্যা তা-ও দেখানো হয়।</p>
+</section>
+
+<section id="names">
+  <h2>চেনা নামগুলো</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">মানে</th><th scope="col">যেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">NameError</th><td class="plain">এই নামের কিছু নেই, হয়তো বানান ভুল</td><td><code>pric</code></td></tr>
+      <tr><th scope="row">TypeError</th><td class="plain">জিনিসটির ধরনই ভুল</td><td><code>"5" + 2</code></td></tr>
+      <tr><th scope="row">ValueError</th><td class="plain">ধরন ঠিক, মানটি ভুল</td><td><code>int("abc")</code></td></tr>
+      <tr><th scope="row">IndexError</th><td class="plain">list-এ অত নম্বর ঘর নেই</td><td><code>[1, 2][5]</code></td></tr>
+      <tr><th scope="row">KeyError</th><td class="plain">dict-এ এই key নেই</td><td><code>{"a": 1}["b"]</code></td></tr>
+      <tr><th scope="row">AttributeError</th><td class="plain">এর এমন কোনো কাজ জানা নেই, প্রায়ই হাতে আছে None</td><td><code>None.upper()</code></td></tr>
+      <tr><th scope="row">SyntaxError</th><td class="plain">Python বাক্যটিই বোঝেনি, আগের লাইনটিও দেখুন</td><td><code>if x</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="steps">
+  <h2>try, ভুলের জন্য তৈরি থাকা</h2>
+  <p>কিছু ভুল আপনার হাতে নেই। User সংখ্যার জায়গায় নাম লিখবে, file থাকবে না, internet চলে যাবে। সেগুলোর জন্য আগে থেকে ব্যবস্থা রাখা যায়। <code>text</code> বদলে বদলে দেখুন কোন পথে যায়:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="text-এর মান"></div>
+    <div class="duo sides long">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Variable</h4><div class="regs" id="vars"></div><h4>এখন কোন error</h4><p class="air" id="air"></p><h4>Output</h4><pre class="printed" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ধাপ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অংশ</th><th scope="col">কখন চলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">try</th><td class="plain">সবসময়, error না ওঠা পর্যন্ত</td></tr>
+      <tr><th scope="row">except</th><td class="plain">শুধু ওই ধরনের error উঠলে</td></tr>
+      <tr><th scope="row">else</th><td class="plain">কোনো error না উঠলে</td></tr>
+      <tr><th scope="row">finally</th><td class="plain">যা-ই হোক, সবসময়। File বন্ধ করার মতো কাজে লাগে</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="method">
+  <h2>খুঁজে বের করার নিয়ম</h2>
+  <p>এলোমেলো এটা-ওটা বদলে দেখা debugging নয়। গোয়েন্দার মতো এগোন:</p>
+  <ol>
+    <li><strong>আবার ঘটান।</strong> ঠিক কোন input দিলে হয়? যা বারবার ঘটানো যায়, তা ধরা যায়।</li>
+    <li><strong>Message পড়ুন।</strong> পুরোটা, নিচ থেকে।</li>
+    <li><strong>অর্ধেক করুন।</strong> মাঝখানে মানটি ঠিক আছে? থাকলে সমস্যা পরের অর্ধেকে, না থাকলে আগের। এ তো <a href="../algorithms/searching.html">Binary Search</a>!</li>
+    <li><strong>একবারে একটি বদল।</strong> তিনটি বদলে ঠিক হলে জানবেন না কোনটি কাজ করেছে।</li>
+    <li><strong>পাহারা বসান।</strong> যে input-এ ভেঙেছিল, সেটি পরীক্ষা হিসেবে রেখে দিন।</li>
+  </ol>
+  <p>তবু না পেলে কাউকে লাইন ধরে ধরে বোঝান। কেউ না থাকলে টেবিলের পুতুলকে। বোঝাতে গিয়েই অর্ধেক bug বেরিয়ে আসে, এর নামই <strong>rubber duck debugging</strong>।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এর হাতিয়ার</h2>
+  <h3>মাঝপথে উঁকি</h3>
+  <p>f-string-এ <code>=</code> দিলে নাম আর মান দুটিই দেখায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def average(marks):
+    total = sum(marks)
+    count = len(marks)
+    print(f"{total=} {count=}")             # কাজ শেষে মুছে ফেলুন
+    return total / count
+
+print(average([70, 90]))</code></pre><pre class="out" aria-label="Output">total=160 count=2
+80.0</pre></div>
+
+  <p>অনেক কিছু দেখতে হলে লাইনটির জায়গায় লিখুন <code>breakpoint()</code>। Program সেখানে থামবে, আর আপনি যেকোনো নাম লিখে তার মান দেখতে পারবেন।</p>
+  <h3>নিজে error তোলা</h3>
+  <p>ভুল মান নিয়ে চুপচাপ এগোনোর চেয়ে শুরুতেই থামা ভালো। তাহলে যেখানে জন্ম, সেখানেই ধরা পড়ে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def set_age(age):
+    if age &lt; 0:
+        raise ValueError(f"বয়স ঋণাত্মক হতে পারে না: {age}")
+    return age
+
+try:
+    set_age(-5)
+except ValueError as error:
+    print(error)</code></pre><pre class="out" aria-label="Output">বয়স ঋণাত্মক হতে পারে না: -5</pre></div>
+
+  <h3>assert দিয়ে পাহারা</h3>
+  <p><code>assert</code> শর্ত মিথ্যা হলে থেমে যায়, সত্য হলে কিছুই বলে না। ছোট পরীক্ষার জন্য চমৎকার:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def average(marks):
+    return sum(marks) / len(marks) if marks else 0
+
+assert average([70, 90]) == 80
+assert average([50]) == 50
+assert average([]) == 0                     # এটিই একদিন ভেঙেছিল
+print("সব ঠিক")</code></pre><pre class="out" aria-label="Output">সব ঠিক</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>নাম ছাড়া except</h3>
+  <p>সব error ধরে, নিজের বানান ভুলটিও। নিচে <code>text</code> ভুল করে <code>txt</code> লেখা, অথচ দোষ চাপল user-এর ঘাড়ে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def double(text):
+    try:
+        return int(txt) * 2
+    except:
+        return "সংখ্যা দিন"
+
+print(double("5"))</code></pre><pre class="out" aria-label="Output">সংখ্যা দিন</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def double(text):
+    try:
+        return int(text) * 2
+    except ValueError:
+        return "সংখ্যা দিন"
+
+print(double("5"))
+print(double("পাঁচ"))</code></pre><pre class="out" aria-label="Output">10
+সংখ্যা দিন</pre></div>
+
+  <h3>Error চেপে যাওয়া</h3>
+  <p><code>pass</code> মানে dashboard-এর বাতি ভেঙে ফেলা। হিসাব ভুল হলো, কেউ জানলও না। দ্বিতীয় দামটি আসলে <code>2O</code>, শূন্য নয়, ইংরেজি O।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>total = 0
+for price in ["10", "2O", "30"]:
+    try:
+        total += int(price)
+    except ValueError:
+        pass
+print(total)</code></pre><pre class="out" aria-label="Output">40</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>total = 0
+for price in ["10", "2O", "30"]:
+    try:
+        total += int(price)
+    except ValueError:
+        print("বাদ পড়ল:", price)
+print(total)</code></pre><pre class="out" aria-label="Output">বাদ পড়ল: 2O
+40</pre></div>
+
+  <h3>Error নেই মানেই ঠিক, এমন ভাবা</h3>
+  <p>কোনো লাল লেখা নেই, তবু 70 আর 90-এর গড় 115! আগে হাতে কষা একটি উত্তরের সঙ্গে মেলান, তারপর ভরসা করুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(70 + 90 / 2)</code></pre><pre class="out" aria-label="Output">115.0</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print((70 + 90) / 2)</code></pre><pre class="out" aria-label="Output">80.0</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Traceback পড়ুন নিচ থেকে: আগে কী, তারপর কোথায়, তারপর কেন।</li>
+    <li>যেখানে error ওঠে, কারণ অনেক সময় তার আগে।</li>
+    <li>except-এ নির্দিষ্ট নাম দিন, আর চুপচাপ <code>pass</code> নয়।</li>
+    <li>একবারে একটি বদল, অর্ধেক করে খোঁজা।</li>
+    <li>যে bug একবার সারালেন, তার জন্য একটি assert রেখে দিন।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> আগের যেকোনো lesson-এর একটি program নিন, ইচ্ছা করে পাঁচভাবে ভাঙুন: বানান ভুল, বন্ধনী বাদ, ভুল index, ভুল type, ভুল হিসাব। প্রতিবার message-টি পড়ুন। কোনবার কোনো message-ই এলো না?</p>
+  <div class="after">
+    <p>Programming Basics শেষ। একটি variable থেকে শুরু করে condition, loop, function, memory আর recursion হয়ে নিজের ভুল নিজে খুঁজে বের করা পর্যন্ত এলেন। এখন আপনার হাতে পুরো হাতিয়ারের বাক্স। এর পরের বিষয়: <strong>Data Structures</strong>। হাজার হাজার তথ্য এলোমেলো না রেখে কীভাবে সাজালে চোখের পলকে পাওয়া যায়?</p>
+    <a href="../data-structures/index.html">Data Structures শুরু করুন</a>
+    <a class="also" href="recursion.html">Recursion আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="debugging.js"></script>
+</body>
+</html>

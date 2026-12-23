@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Data Structures, Algorithms, Operating System, Networking, Database and Computer Architecture (complete), Programming Basics (in progress).
+- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking and Database (complete). Software Engineering and Security is still to come.
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -71,6 +71,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `programming/function.html`, `function.js` | The Function lesson and its visuals |
 | `programming/memory.html`, `memory.js` | The Memory lesson and its visuals |
 | `programming/recursion.html`, `recursion.js` | The Recursion lesson and its visuals |
+| `programming/debugging.html`, `debugging.js` | The Error and Debugging lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>String Matching · CSE ভিত্তি</title>
+<meta name="description" content="লেখার ভেতরে শব্দ খোঁজা, সাধারণ পদ্ধতি আর KMP, failure table, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>String Matching</h1>
+    <p>Ctrl + F চেপে একটি শব্দ লিখলেন, সঙ্গে সঙ্গে পাওয়া গেল। হাজার পৃষ্ঠার ভেতরে কাজটি এত দ্রুত হয় কীভাবে?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#table">Failure table</a>
+  <a href="#cost">কত খরচ</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>যার ভেতরে খুঁজছি সেটি <strong>text</strong>, যা খুঁজছি সেটি <strong>pattern</strong>। সহজ উপায়: pattern-টি text-এর শুরুতে বসান, অক্ষর মেলান। না মিললে এক ঘর ডানে সরিয়ে <strong>আবার প্রথম অক্ষর থেকে</strong> মেলান।</p>
+  <p>এতে একটি অপচয় আছে। ধরুন <code>ababac</code> খুঁজছেন, পাঁচটি অক্ষর মিলল, ছয় নম্বরে আটকাল। তার মানে text-এর ওই পাঁচটি অক্ষর আপনি <strong>জানেন</strong>: a b a b a। জানা জিনিস আবার দেখা কেন?</p>
+  <p>Knuth, Morris আর Pratt-এর নামে <strong>KMP</strong> এই জানাটুকু কাজে লাগায়। মিলে যাওয়া <code>ababa</code>-র শেষ তিনটি অক্ষর <code>aba</code>, আর শুরুর তিনটিও <code>aba</code>। তাই pattern দুই ঘর সরালে প্রথম তিনটি <strong>আগে থেকেই মিলে আছে</strong>। মেলানো চলবে চতুর্থ অক্ষর থেকে।</p>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>ওপরে text, নিচে pattern। হলুদ দুটি এখন মেলানো হচ্ছে, গাঢ় নীলগুলো মিলেছে। দুই পদ্ধতির তুলনার সংখ্যা দেখুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="পদ্ধতি বেছে নিন">
+      <button type="button" data-op="plain">সাধারণ</button>
+      <button type="button" data-op="kmp">KMP</button>
+    </div>
+    <svg id="arr" class="letters" viewBox="0 0 536 120" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="লেখা বেছে নিন">
+      <button type="button" data-v="0">ababac খোঁজা</button>
+      <button type="button" data-v="1">aaab খোঁজা</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">তুলনা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>সাধারণ পদ্ধতিতে হলুদ ঘরটি বারবার <strong>পেছনে</strong> ফেরে। KMP-তে text-এর হলুদ ঘর কখনো পেছনে যায় না, হয় একই জায়গায় থাকে, নয়তো এগোয়। তাই যে লেখা একবারই আসে, যেমন network দিয়ে আসা data, সেখানেও এটি চলে।</p>
+</section>
+
+<section id="table">
+  <h2>Failure table</h2>
+  <p>কতটুকু সরাতে হবে, তা text-এর ওপর নির্ভর করে না, শুধু pattern-এর ওপর। তাই আগেই হিসাব করে রাখা যায়। প্রতিটি অক্ষরের নিচে একটি সংখ্যা: এ পর্যন্ত লেখাটির <strong>শুরু আর শেষ সবচেয়ে বেশি কত অক্ষর এক</strong>। পুরো লেখাটি নিজে গোনা হয় না।</p>
+  <figure class="mem">
+    <div class="keyin"><label for="pattern">Pattern</label> <input id="pattern" maxlength="10" value="ababac" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="cells table" id="cells" role="group" aria-label="একটি অক্ষর বেছে নিন"></div>
+    <div class="twice" id="twice" aria-hidden="true"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>যেকোনো ঘরে চাপ দিন, নিজের pattern-ও লিখে দেখুন। <code>abcd</code> দিলে সব 0, কারণ কিছুই ফিরে আসে না। <code>aaaa</code> দিলে 0, 1, 2, 3।</p>
+  <p>ব্যবহারের নিয়ম: j-টি অক্ষর মেলার পর আটকালে আগের ঘরের সংখ্যাটি দেখুন। ততটি অক্ষর মিলেই আছে, সেখান থেকে চালিয়ে যান। সংখ্যাটি 0 হলে একদম শুরু থেকে।</p>
+</section>
+
+<section id="cost">
+  <h2>কত খরচ</h2>
+  <p>n মানে text-এর দৈর্ঘ্য, m মানে pattern-এর।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">পদ্ধতি</th><th scope="col">খরচ</th><th scope="col">কেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">সাধারণ</th><td data-in="খরচ">O(n × m)</td><td>সাধারণ লেখায় ভালোই চলে, কারণ বেশিরভাগ জায়গায় প্রথম অক্ষরেই আটকায়। একই অক্ষর বারবার এলে ধীর।</td></tr>
+      <tr><th scope="row">KMP</th><td data-in="খরচ">O(n + m)</td><td>সবচেয়ে খারাপ data-তেও একই। Table-এর জন্য O(m) memory।</td></tr>
+      <tr><th scope="row">Boyer-Moore</th><td data-in="খরচ">O(n × m)</td><td>মেলায় pattern-এর শেষ দিক থেকে। না মিললে অনেক ঘর একসঙ্গে লাফ দেয়, তাই বাস্তবে প্রায়ই সবচেয়ে দ্রুত।</td></tr>
+      <tr><th scope="row">Rabin-Karp</th><td data-in="খরচ">গড়ে O(n + m)</td><td>অক্ষরের বদলে <a href="../data-structures/hash-table.html">hash</a> মেলায়। একই দৈর্ঘ্যের অনেক pattern একসঙ্গে খুঁজতে ভালো।</td></tr>
+    </tbody>
+  </table>
+  <p>KMP-তে ভেতরে একটি <code>while</code> আছে, তবু O(n) কেন? মিলের সংখ্যা j প্রতি অক্ষরে বাড়ে বড়জোর এক। আর যতটুকু বেড়েছে, তার বেশি কমতে পারে না। তাই সব মিলিয়ে কমার ধাপও n-এর বেশি নয়।</p>
+  <h3>কোথায় আছে</h3>
+  <ul>
+    <li><strong>Editor আর browser:</strong> লেখার ভেতরে শব্দ খোঁজা।</li>
+    <li><strong>DNA:</strong> চারটি মাত্র অক্ষর, A, C, G, T, তাই একই অংশ বারবার আসে। সাধারণ পদ্ধতির জন্য কঠিন data।</li>
+    <li><strong>নিরাপত্তা:</strong> network-এর data-য় বা file-এ পরিচিত virus-এর চিহ্ন খোঁজা।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>সাধারণ পদ্ধতি</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def find_plain(text, pattern):
+    for start in range(len(text) - len(pattern) + 1):
+        if text[start:start + len(pattern)] == pattern:
+            return start
+    return -1
+
+print(find_plain("abababaababababac", "ababac"))</code></pre><pre class="out" aria-label="Output">11</pre></div>
+  <h3>Failure table</h3>
+  <p>মজার ব্যাপার, table বানানোও KMP-র মতোই: pattern-কে নিজের সঙ্গেই মেলানো হয়।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def failure(pattern):
+    table = [0] * len(pattern)
+    j = 0                                   # শুরুর কতটি অক্ষর মিলে আছে
+    for i in range(1, len(pattern)):
+        while j > 0 and pattern[i] != pattern[j]:
+            j = table[j - 1]                # আরও ছোট মিল দিয়ে চেষ্টা
+        if pattern[i] == pattern[j]:
+            j += 1
+        table[i] = j
+    return table
+
+print(failure("ababac"))
+print(failure("aaaa"))
+print(failure("abcd"))</code></pre><pre class="out" aria-label="Output">[0, 0, 1, 2, 3, 0]
+[0, 1, 2, 3]
+[0, 0, 0, 0]</pre></div>
+  <h3>KMP, সবগুলো জায়গা</h3>
+  <p>Text একবারই পড়া হয়, <code>i</code> কখনো কমে না। একটি পাওয়ার পরও খোঁজা চলতে থাকে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def failure(pattern):
+    table, j = [0] * len(pattern), 0
+    for i in range(1, len(pattern)):
+        while j > 0 and pattern[i] != pattern[j]:
+            j = table[j - 1]
+        if pattern[i] == pattern[j]:
+            j += 1
+        table[i] = j
+    return table
+
+def kmp(text, pattern):
+    table, found, j = failure(pattern), [], 0
+    for i, letter in enumerate(text):
+        while j > 0 and letter != pattern[j]:
+            j = table[j - 1]
+        if letter == pattern[j]:
+            j += 1
+        if j == len(pattern):               # পুরোটা মিলল
+            found.append(i - j + 1)
+            j = table[j - 1]                # পরেরটির খোঁজে
+    return found
+
+print(kmp("abababaababababac", "ababac"))
+print(kmp("GATATATGCATATACTT", "ATAT"))</code></pre><pre class="out" aria-label="Output">[11]
+[1, 3, 9]</pre></div>
+  <h3>বাস্তবে</h3>
+  <p>নিজের কাজে Python-এর তৈরি জিনিসই নিন। ভেতরে কয়েকটি কৌশল মেশানো, আর C-তে লেখা বলে অনেক দ্রুত:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>text = "আমার সোনার বাংলা"
+print("সোনার" in text)
+print(text.find("বাংলা"), text.find("নদী"))
+print("GATATATG".count("ATAT"))             # একটির ওপর আরেকটি পড়লে গোনে না</code></pre><pre class="out" aria-label="Output">True
+11 -1
+1</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>একবার পেয়ে শূন্য থেকে শুরু করা</h3>
+  <p>একটির শেষ আরেকটির শুরু হতে পারে। j-কে 0 করলে সেটি হারিয়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>text, pattern, table = "ATATAT", "ATAT", [0, 0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    while j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = 0
+print(found)</code></pre><pre class="out" aria-label="Output">[0]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>text, pattern, table = "ATATAT", "ATAT", [0, 0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    while j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = table[j - 1]
+print(found)</code></pre><pre class="out" aria-label="Output">[0, 2]</pre></div>
+  <h3><code>while</code>-এর জায়গায় <code>if</code></h3>
+  <p>একবার পিছিয়েও না মিললে আবার পেছাতে হয়। <code>if</code> একবারই পেছায়, তাই এখানে এমন জায়গায় <code>aaa</code> “পেয়ে যায়”, যেখানে তা নেই।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>text, pattern, table = "aabaa", "aaa", [0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    if j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = table[j - 1]
+print(found)</code></pre><pre class="out" aria-label="Output">[2]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>text, pattern, table = "aabaa", "aaa", [0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    while j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = table[j - 1]
+print(found)</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+  <h3><code>find</code>-এর উত্তরকে হ্যাঁ-না ভাবা</h3>
+  <p><code>find</code> দেয় জায়গার নম্বর। একদম শুরুতে পেলে সেটি 0, আর 0 মানে <code>if</code>-এর কাছে “না”।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>name = "Rina Akter"
+if name.find("Rina"):
+    print("পাওয়া গেছে")
+else:
+    print("নেই")</code></pre><pre class="out" aria-label="Output">নেই</pre></div><div class="code good"><pre class="py" tabindex="0"><code>name = "Rina Akter"
+if "Rina" in name:
+    print("পাওয়া গেছে")
+else:
+    print("নেই")</code></pre><pre class="out" aria-label="Output">পাওয়া গেছে</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>সাধারণ পদ্ধতি আটকালে সব ভুলে গিয়ে এক ঘর সরে আবার শুরু করে।</li>
+    <li>KMP মনে রাখে কতটুকু মিলেছিল, তাই text-এ পেছনে ফেরে না।</li>
+    <li>Failure table বলে, আটকালে শুরুর কয়টি অক্ষর এখনো মিলে আছে।</li>
+    <li>খরচ O(n + m), data যেমনই হোক।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> প্রতিদিনের কাজে Python-এর <code>in</code> আর <code>find</code>। Data একবারই আসে, বা একই অংশ বারবার আসে, এমন হলে KMP।</p>
+  <div class="after">
+    <p>Algorithms শেষ। Big-O দিয়ে শুরু করে sorting, dynamic programming আর graph হয়ে এখানে এলেন। এর পরের বিষয়: <strong>Computer Architecture</strong>। এতসব ধাপ শেষ পর্যন্ত যে যন্ত্র চালায়, এবার তার ভেতরে।</p>
+    <a href="../architecture/index.html">Computer Architecture শুরু করুন</a>
+    <a class="also" href="topological-sort.html">Topological Sort আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="string-matching.js"></script>
+</body>
+</html>

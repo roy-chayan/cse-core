@@ -1192,3 +1192,16 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .jobs.line span{font:600 17px var(--sans)}
 .jobs.line b{font:500 16px var(--sans);color:var(--ink-2)}
 @media (max-width:640px){#arr.courses .item text{font-size:25px}.lanes.named{min-height:126px;align-content:start}.lanes.named p{gap:4px}.lanes.named p span{padding:0 6px;font-size:14px}}
+
+/* ---------- string matching ---------- */
+#slide{transition:transform .42s var(--ease)}
+#arr.letters .item.out{opacity:.4}
+.keyin #pattern{width:164px;text-align:left}
+.cells.table{grid-template-columns:repeat(10,1fr);margin-top:16px}
+.cells.table small{color:var(--ink);font-size:18px;font-weight:600}
+.cells.table b{height:46px}
+.twice{display:grid;gap:6px;min-height:94px;margin-top:18px}
+.twice>div{display:grid;grid-template-columns:52px 1fr;align-items:center;color:var(--ink-2)}
+.twice .chars{gap:2px;margin:0;color:var(--ink)}
+.twice .chars span{width:28px;height:40px}
+@media (max-width:640px){.twice .chars span{width:26px}}

@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has nine lessons, the others seven each.
+- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has ten lessons, the others seven each.
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -34,6 +34,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `algorithms/shortest-path.html`, `shortest-path.js` | The Shortest Path lesson and its visuals |
 | `algorithms/minimum-spanning-tree.html`, `minimum-spanning-tree.js` | The Minimum Spanning Tree lesson and its visuals |
 | `algorithms/topological-sort.html`, `topological-sort.js` | The Topological Sort lesson and its visuals |
+| `algorithms/string-matching.html`, `string-matching.js` | The String Matching lesson and its visuals |
 | `operating-system/index.html` | List of Operating System lessons |
 | `operating-system/process.html`, `process.js` | The Process lesson and its visuals |
 | `operating-system/thread.html`, `thread.js` | The Thread lesson and its visuals |

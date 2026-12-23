@@ -1093,3 +1093,21 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .short{min-height:74px;margin:0;padding:10px 14px;border-radius:8px;background:var(--band);color:var(--ink);font:500 15px/1.7 var(--mono),var(--sans);white-space:pre}
 .short-title{margin:0 0 4px;color:var(--ink-2)}
 @media (max-width:640px){.sides.nine .lines{min-height:290px}.places{grid-template-columns:1fr}}
+
+/* ---------- testing ---------- */
+.bugs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 14px;padding:0;list-style:none}
+.mem .bugs{padding:0}
+.mem .bugs li{margin:0;padding:12px 14px;border:1.5px dashed var(--ink-2);border-radius:8px}
+.mem .bugs .caught{border:1.5px solid var(--draw);background:var(--band)}
+.mem .bugs li code{padding:0;background:none;font:500 15px/1.6 var(--mono),var(--sans);font-variant-ligatures:no-contextual;white-space:pre-wrap}
+.bugs p{margin:4px 0 0;color:var(--ink-2);font-size:16px}
+.bugs .caught p{color:var(--ink)}
+.tests{display:grid;gap:8px}
+.tests>div{padding:6px 4px;border-radius:8px;background:var(--blue-deep)}
+.tests>div.now{background:var(--amber);color:var(--amber-ink)}
+.duo .tests p{padding:2px 10px;color:inherit}
+.tests span{display:inline-block;min-width:64px;font-family:var(--sans)}
+.duo .none{color:var(--on-blue-2);font-family:var(--sans)}
+.sides.trio .lines{min-height:0}
+.sides.trio .tests{min-height:240px;align-content:start}
+@media (max-width:640px){.bugs{grid-template-columns:1fr}.sides.trio .lines{min-height:102px}.duo.sides.trio .lines p{font-size:13.5px}}

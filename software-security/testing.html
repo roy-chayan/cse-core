@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Testing · CSE ভিত্তি</title>
+<meta name="description" content="Software testing কী, unit test, integration test, edge case, coverage, TDD, pytest, regression test আর সাধারণ ভুল। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Testing</h1>
+    <p>“আমার computer-এ তো চলে!” প্রমাণ কোথায়?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#hunt">Bug শিকার</a>
+  <a href="#steps">আগে test, পরে code</a>
+  <a href="#kinds">ছোট test, বড় test</a>
+  <a href="#python">Python-এ test</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>নতুন সেতু খোলার আগে তার ওপর বালুভর্তি truck দাঁড় করিয়ে দেখা হয়। কেউ বলে না, “আমি নিজে নকশা করেছি, ভাঙবে না”। Code-এর বেলায় আমরা প্রায়ই ঠিক সেটিই বলি।</p>
+  <p>হাতে একবার চালিয়ে দেখা ভালো, কিন্তু কাল একটি লাইন বদলালে আবার সব হাতে দেখবেন? দশম বার? <strong>Test</strong> হলো সেই দেখার কাজটি code-এ লিখে রাখা, যেন এক command-এ, কয়েক সেকেন্ডে, যতবার খুশি দেখা যায়।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fee(age):                               # 5-এর নিচে বিনা মূল্যে, 12-এর নিচে অর্ধেক
+    if age &lt; 5:
+        return 0
+    elif age &lt; 12:
+        return 50
+    else:
+        return 100
+
+def test_fee():
+    assert fee(3) == 0
+    assert fee(8) == 50
+    assert fee(30) == 100
+
+test_fee()
+print("সব পাস")</code></pre><pre class="out" aria-label="Output">সব পাস</pre></div>
+
+  <p>প্রতিটি test-এর তিন ভাগ: <strong>সাজানো</strong> (কী দেব), <strong>চালানো</strong> (কাকে ডাকব), <strong>মেলানো</strong> (কী হওয়ার কথা)। শেষেরটির উত্তর আসবে আপনার মাথা থেকে, code থেকে নয়।</p>
+</section>
+
+<section id="hunt">
+  <h2>Bug শিকার</h2>
+  <p>ওপরের <code>fee</code>-তে একজন একটি করে লাইন ভুল লিখেছে, চারটি আলাদা ভুল version। আপনার কাজ, এমন বয়স বাছা যাতে সবগুলো ধরা পড়ে। এখন আছে ওপরের সেই তিনটি test:</p>
+  <figure class="mem">
+    <div class="picks" id="ages" role="group" aria-label="কোন কোন বয়স দিয়ে test"></div>
+    <ul class="bugs" id="bugs"></ul>
+    <div class="answer"><p><span>ধরা পড়েছে</span><b id="caught"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>3, 8 আর 30 মিলে <code>fee</code>-র প্রতিটি লাইনই চালিয়েছে, মানে <strong>coverage</strong> 100%। তবু দুটি bug লুকিয়ে ছিল। Coverage বলে কোন লাইন <em>চলেছে</em>, ঠিক চলেছে কি না বলে না।</p>
+  <p>কোন মানগুলো দেখবেন? সীমার ঠিক আগে, ঠিক সীমায়, ঠিক পরে। আর অদ্ভুতগুলো: শূন্য, ঋণাত্মক, ফাঁকা লেখা, ফাঁকা list, অনেক বড় কিছু। নাম <strong>edge case</strong>।</p>
+</section>
+
+<section id="steps">
+  <h2>আগে test, পরে code</h2>
+  <p>অনেকে উল্টো পথে হাঁটেন। আগে লেখেন test, দেখেন সেটি ফেল করছে (লাল), তারপর পাস করানোর মতো code (সবুজ), তারপর গোছান। নাম <strong>Test-Driven Development</strong>, TDD:</p>
+  <div class="play">
+    <div class="duo sides trio">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Test</h4><div class="tests" id="tests"></div></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">অবস্থা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>সব সময় এভাবেই লিখতে হবে, এমন নয়। তবে একটি জায়গায় এটি প্রায় নিয়ম: <strong>bug পেলে আগে সেই bug-এর test, তারপর সারানো</strong>। তাহলে সেটি আর কখনো চুপিচুপি ফিরতে পারবে না।</p>
+</section>
+
+<section id="kinds">
+  <h2>ছোট test, বড় test</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কী দেখে</th><th scope="col">কেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Unit test</th><td class="plain">একটি function একা</td><td>হাজারটি চলে কয়েক সেকেন্ডে, ভুলের জায়গা সঙ্গে সঙ্গে জানায়</td></tr>
+      <tr><th scope="row">Integration test</th><td class="plain">কয়েকটি অংশ একসঙ্গে, যেমন code আর database</td><td>একটু ধীর, জোড়ার ভুল ধরে</td></tr>
+      <tr><th scope="row">End-to-end test</th><td class="plain">সত্যিকারের browser-এ পুরো পথ</td><td>ধীর আর নাজুক, তবে user যা দেখে তা-ই দেখে</td></tr>
+    </tbody>
+  </table>
+  <p>তাই সংখ্যায় ছোটগুলো থাকে সবচেয়ে বেশি, বড়গুলো অল্প কয়েকটি। ছবি আঁকলে পিরামিডের মতো, নামও <strong>test pyramid</strong>। দলে এগুলো চলে নিজে থেকেই, প্রতিবার <a href="git.html">push</a> করলে। এর নাম <strong>continuous integration</strong>, CI।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ test</h2>
+  <p>বাস্তবে সবাই ব্যবহার করে <strong>pytest</strong>। <code>test_</code> দিয়ে শুরু file আর function সে নিজেই খুঁজে চালায়, আর কোথায় কী মিলল না তা সুন্দর করে দেখায়। লেখার ধরন ওপরের মতোই, শুধু <code>assert</code>।</p>
+  <h3>যা প্রতিবার বদলায়, তা বাইরে থেকে দিন</h3>
+  <p>ভেতরে ঘড়ি দেখলে test সকালে পাস, রাতে ফেল। ঘণ্টাটি parameter করলেই সমাধান, <a href="design.html#python">আগের lesson-এর</a> সেই কৌশল:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def greeting(hour):
+    return "শুভ সকাল" if hour &lt; 12 else "শুভ সন্ধ্যা"
+
+assert greeting(8) == "শুভ সকাল"
+assert greeting(12) == "শুভ সন্ধ্যা"
+print("সকাল-রাত দুটিই দেখা হলো, এখনই")</code></pre><pre class="out" aria-label="Output">সকাল-রাত দুটিই দেখা হলো, এখনই</pre></div>
+
+  <h3>Error ওঠার কথা থাকলে</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def withdraw(balance, amount):
+    if amount > balance:
+        raise ValueError("টাকা কম আছে")
+    return balance - amount
+
+def fails(call):
+    try:
+        call()
+    except ValueError:
+        return True
+    return False
+
+assert withdraw(500, 500) == 0
+assert fails(lambda: withdraw(500, 501))
+print("সব পাস")</code></pre><pre class="out" aria-label="Output">সব পাস</pre></div>
+
+  <h3>হাজারটি test, নিজে না ভেবে</h3>
+  <p>উত্তর যাচাইয়ের আরেকটি উপায় জানা থাকলে এলোমেলো হাজার input দিয়ে মেলানো যায়। মানুষের মাথায় না আসা কোণগুলোও ধরা পড়ে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def my_sort(a):                             # insertion sort
+    a = a[:]
+    for i in range(1, len(a)):
+        while i > 0 and a[i - 1] > a[i]:
+            a[i - 1], a[i] = a[i], a[i - 1]
+            i -= 1
+    return a
+
+for _ in range(1000):
+    data = [random.randint(-9, 9) for _ in range(random.randint(0, 12))]
+    assert my_sort(data) == sorted(data), data
+print("1000 বার মিলেছে")</code></pre><pre class="out" aria-label="Output">1000 বার মিলেছে</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>যে test কখনো ফেল করে না</h3>
+  <p>মেলানোর অংশটিই নেই। 2 শূন্য নয়, <a href="../programming/condition.html#truth-value">তাই সত্য</a>, তাই পাস। অথচ যোগের জায়গায় বিয়োগ।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def add(a, b):
+    return a - b
+
+assert add(5, 3)
+print("পাস")</code></pre><pre class="out" aria-label="Output">পাস</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def add(a, b):
+    return a - b
+
+try:
+    assert add(5, 3) == 8, f"হওয়ার কথা 8, এলো {add(5, 3)}"
+    print("পাস")
+except AssertionError as error:
+    print("ফেল:", error)</code></pre><pre class="out" aria-label="Output">ফেল: হওয়ার কথা 8, এলো 2</pre></div>
+
+  <h3>Code-এর হিসাবই test-এ তুলে আনা</h3>
+  <p>নিয়ম ছিল 15% VAT যোগ। দুই জায়গায় একই ভুল থাকলে তারা মিলবেই। উত্তরটি হাতে কষুন: 200 টাকায় হওয়ার কথা 230।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def with_vat(price):
+    return price * 1.05
+
+assert with_vat(200) == 200 * 1.05
+print("পাস")</code></pre><pre class="out" aria-label="Output">পাস</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def with_vat(price):
+    return price * 1.05
+
+print("ঠিক আছে?", round(with_vat(200), 2) == 230)</code></pre><pre class="out" aria-label="Output">ঠিক আছে? False</pre></div>
+
+  <h3>দশমিক সংখ্যায় ==</h3>
+  <p>Computer 0.1 <a href="../architecture/binary.html">হুবহু রাখতে পারে না</a>। দশমিকের বেলায় “প্রায় সমান” দেখুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(0.1 + 0.2 == 0.3)</code></pre><pre class="out" aria-label="Output">False</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import math
+print(math.isclose(0.1 + 0.2, 0.3))</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Test মানে “কী হওয়ার কথা” code-এ লিখে রাখা।</li>
+    <li>Bug থাকে সীমায় আর অদ্ভুত input-এ, সেখানেই test।</li>
+    <li>Coverage 100% মানে bug শূন্য নয়।</li>
+    <li>Test-কে একবার ফেল করতে দেখুন, নইলে বিশ্বাস নেই।</li>
+    <li>প্রতিটি সারানো bug-এর জন্য একটি test রেখে দিন।</li>
+  </ul>
+  <p>Test প্রমাণ করে না যে bug নেই, শুধু দেখায় যে এই এই জায়গায় নেই। তবু যাদের test আছে, তারা রাতে ঘুমায় ভালো।</p>
+  <p><strong>অভ্যাস করুন:</strong> <code>is_leap(year)</code>-এর জন্য আগে test লিখুন, code নয়। অন্তত কয়টি বছর লাগবে সব নিয়ম ধরতে? 2024, 2023, 1900 আর 2000 দিয়ে শুরু করুন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Password ও Hashing</strong> (আসছে)। এতক্ষণ সামলালেন নিজের ভুল। এবার এমন মানুষ, যে ইচ্ছা করেই ভাঙতে চায়।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="git.html">Git আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="testing.js"></script>
+</body>
+</html>

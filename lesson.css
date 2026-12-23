@@ -696,6 +696,7 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .sheets{display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px 36px;margin:18px 0}
 .sheet{min-width:0;max-width:100%}
 .sheet h4{margin:0 0 4px;font:600 16px/1.6 var(--mono)}
+.sheet h4.words{font-family:var(--sans)}
 .rows{display:grid;grid-template-columns:repeat(var(--n),auto);width:max-content;max-width:100%;border-top:2px solid var(--draw)}
 .rows>div{display:contents}
 .rows span{padding:6px 14px 6px 10px;border-bottom:1px solid var(--line);font:500 16px/1.6 var(--mono),var(--sans);transition:background .2s}
@@ -749,3 +750,9 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .btree .now{color:var(--amber-ink);background:var(--amber);border-color:var(--amber)}
 .btree .hit{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 @media (max-width:640px){.btree>div{gap:8px}.btree p{font-size:15.5px}}
+
+/* ---------- transaction ---------- */
+.transfer{min-height:138px;align-content:start}
+#accounts{min-height:136px}
+#schedule{min-height:206px}
+@media (max-width:640px){.transfer{min-height:132px}#schedule .rows span{padding-right:12px}}

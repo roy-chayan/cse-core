@@ -55,7 +55,7 @@ window.Lesson = {
         return '<span role="' + role + '" class="' + (r >= 0 && mark && mark(r, k) || "") + (c === null ? " none" : "") + '">' + (c === null ? "NULL" : c) + "</span>";
       }).join("") + "</div>";
     }
-    return '<div class="sheet"><h4>' + title + '</h4><div class="rows" role="table" aria-label="' + title + '" style="--n:' + head.length + '">' +
+    return '<div class="sheet"><h4' + (/[\u0980-\u09ff]/.test(title) ? ' class="words"' : "") + ">" + title + '</h4><div class="rows" role="table" aria-label="' + title + '" style="--n:' + head.length + '">' +
       line(head, "columnheader", -1) + rows.map(function (r, i) { return line(r, "cell", i); }).join("") + "</div></div>";
   }
 };

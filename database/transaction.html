@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Transaction · CSE ভিত্তি</title>
+<meta name="description" content="Database transaction কী, COMMIT, ROLLBACK, ACID, write-ahead log, isolation level, dirty read, phantom, lock, MVCC, lost update, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Transaction</h1>
+    <p>টাকা কাটা হলো, জমা হওয়ার আগেই বিদ্যুৎ গেল। এমন আধখানা কাজ যেন কখনো না থাকে, সেই নিশ্চয়তার নাম transaction।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#transfer">মাঝপথে বিদ্যুৎ গেলে</a>
+  <a href="#acid">চারটি প্রতিশ্রুতি</a>
+  <a href="#together">একসঙ্গে দুজন</a>
+  <a href="#python">Python-এ transaction</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দোকানে টাকা দিলেন, দোকানি জিনিস দিলেন। দুটি মিলে একটি কাজ। টাকা দিয়ে জিনিস না পেলে, বা জিনিস দিয়ে টাকা না পেলে, কেউ বলবে না “অর্ধেক কেনা হয়েছে”। হয় পুরোটা, নয় কিছুই না।</p>
+  <p>Database-এও অনেক কাজ কয়েক ধাপের। সেগুলোকে একসঙ্গে বেঁধে দেওয়ার নাম <strong>transaction</strong>। শুরু <code>BEGIN</code> দিয়ে। সব ঠিক থাকলে <code>COMMIT</code>, সব বদল একবারে পাকা। গোলমাল হলে <code>ROLLBACK</code>, যেন কিছুই হয়নি।</p>
+</section>
+
+<section id="transfer">
+  <h2>মাঝপথে বিদ্যুৎ গেলে</h2>
+  <p>Rina, Karim-কে 500 টাকা পাঠাচ্ছে। দুই জনের মিলিয়ে আছে 1200 টাকা, শেষেও তা-ই থাকার কথা। কাটা আর জমার মাঝখানে বিদ্যুৎ কেটে দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কীভাবে">
+      <button type="button" data-op="0">Transaction ছাড়া</button>
+      <button type="button" data-op="1">Transaction-এ</button>
+    </div>
+    <div class="query transfer" id="query"></div>
+    <div class="sheets" id="accounts"></div>
+    <div class="controls">
+      <button class="go" type="button" id="step">পরের ধাপ</button>
+      <button class="reset" type="button" id="cut">বিদ্যুৎ কাটুন</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">মোট টাকা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>এটি সম্ভব হয় কারণ database আসল জায়গায় হাত দেওয়ার আগে কী করতে যাচ্ছে তা আলাদা একটি খাতায় লিখে রাখে। নাম <strong>write-ahead log</strong>। আবার চালু হয়ে সে খাতা পড়ে, COMMIT লেখা থাকলে কাজ শেষ করে, না থাকলে ফিরিয়ে দেয়। <a href="../operating-system/file-system.html">File system</a>-এর journal-ও একই বুদ্ধি।</p>
+</section>
+
+<section id="acid">
+  <h2>চারটি প্রতিশ্রুতি</h2>
+  <p>Transaction চারটি কথা দেয়। প্রথম অক্ষর মিলিয়ে <strong>ACID</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কথাটি</th><th scope="col">না থাকলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Atomicity</th><td class="plain">হয় পুরোটা, নয় কিছুই না</td><td>টাকা কাটা হলো, জমা হলো না</td></tr>
+      <tr><th scope="row">Consistency</th><td class="plain">নিয়ম ভাঙে এমন অবস্থায় শেষ হবে না</td><td>Balance ঋণাত্মক হয়ে গেল</td></tr>
+      <tr><th scope="row">Isolation</th><td class="plain">একসঙ্গে চললেও একে অন্যের আধা কাজ দেখবে না</td><td>একজন হিসাব করছে, মাঝখানে সংখ্যা বদলে গেল</td></tr>
+      <tr><th scope="row">Durability</th><td class="plain">COMMIT হয়ে গেলে আর হারাবে না</td><td>“টাকা গেছে” দেখানোর পরে সব মুছে গেল</td></tr>
+    </tbody>
+  </table>
+  <p>Consistency পুরোপুরি database-এর হাতে নয়। সে মানে শুধু সেই নিয়ম, যেগুলো আপনি <a href="table-and-key.html">key আর constraint</a> দিয়ে জানিয়েছেন।</p>
+</section>
+
+<section id="together">
+  <h2>একসঙ্গে দুজন</h2>
+  <p>সবাইকে লাইনে দাঁড় করালে ভুল হয় না, কিন্তু খুব ধীর। তাই database কয়েকটি মাত্রা দেয়, নাম <strong>isolation level</strong>। যত কড়া, তত নিরাপদ, তত অপেক্ষা। A একই জিনিস দুবার পড়ছে, মাঝখানে B কাজ করছে:</p>
+  <figure class="mem">
+    <div class="picks" id="levels" role="group" aria-label="Isolation level"></div>
+    <div class="picks words" id="effects" role="group" aria-label="কোন সমস্যা"></div>
+    <div class="sheets" id="schedule"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <figcaption>SQL-এর মান অনুযায়ী। কোনো কোনো database আরও কড়া, যেমন PostgreSQL-এ READ UNCOMMITTED-এও dirty read হয় না।</figcaption>
+  </figure>
+  <p>কাজটি হয় দুভাবে। <strong>Lock</strong>: যে row বদলাচ্ছি তাতে তালা, অন্যরা অপেক্ষা করে। দুজন দুজনের তালার জন্য বসে থাকলে <a href="../operating-system/deadlock.html">deadlock</a>, তখন database একজনকে ROLLBACK করে। আর <strong>MVCC</strong>: পুরোনো রূপটিও রেখে দেওয়া হয়, তাই যে পড়ছে সে নিজের শুরুর সময়ের ছবিই দেখে। পড়া আর লেখা একে অন্যকে আটকায় না। PostgreSQL, MySQL আর Oracle এই পথে চলে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ transaction</h2>
+  <h3>with দিয়ে</h3>
+  <p>ব্লক ঠিকমতো শেষ হলে COMMIT, ভেতরে exception হলে ROLLBACK। CHECK নিয়মটি balance-কে শূন্যের নিচে নামতে দেয় না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+def send(giver, taker, amount):
+    try:
+        with db:
+            db.execute("UPDATE accounts SET balance = balance + ? WHERE name = ?", (amount, taker))
+            db.execute("UPDATE accounts SET balance = balance - ? WHERE name = ?", (amount, giver))
+        return "হয়েছে"
+    except sqlite3.IntegrityError:
+        return "হয়নি"
+
+for amount in (500, 900):
+    print(amount, send("Rina", "Karim", amount), db.execute("SELECT * FROM accounts").fetchall())</code></pre><pre class="out" aria-label="Output">500 হয়েছে [('Rina', 500), ('Karim', 700)]
+900 হয়নি [('Rina', 500), ('Karim', 700)]</pre></div>
+
+  <p>দ্বিতীয়বার Karim-এর ঘরে 900 জমা হয়ে গিয়েছিল। Rina-র বেলায় আটকে যাওয়ায় সেই জমাও ফিরে গেছে।</p>
+  <h3>COMMIT-এর আগে কেউ দেখে না</h3>
+  <p>একই file-এ দুটি আলাদা সংযোগ, যেন দুজন ব্যবহারকারী:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "bank.db")
+mine = sqlite3.connect(path)
+mine.execute("CREATE TABLE accounts (name TEXT, balance INTEGER)")
+mine.execute("INSERT INTO accounts VALUES ('Rina', 1000)")
+mine.commit()
+
+other = sqlite3.connect(path)
+
+def seen_by(db):
+    return db.execute("SELECT balance FROM accounts").fetchone()[0]
+
+mine.execute("UPDATE accounts SET balance = 400")
+print("আগে", seen_by(mine), seen_by(other))
+mine.commit()
+print("পরে", seen_by(mine), seen_by(other))</code></pre><pre class="out" aria-label="Output">আগে 400 1000
+পরে 400 400</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>commit করতে ভুলে যাওয়া</h3>
+  <p>নিজের program-এ সব ঠিক দেখায়, কারণ নিজের বদল নিজে দেখা যায়। বন্ধ করলেই উধাও।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "bank.db")
+mine = sqlite3.connect(path)
+mine.execute("CREATE TABLE accounts (name TEXT, balance INTEGER)")
+mine.execute("INSERT INTO accounts VALUES ('Rina', 1000)")
+mine.commit()
+
+mine.execute("UPDATE accounts SET balance = 400")
+mine.close()                                # commit নেই
+print(sqlite3.connect(path).execute("SELECT balance FROM accounts").fetchone())</code></pre><pre class="out" aria-label="Output">(1000,)</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "bank.db")
+mine = sqlite3.connect(path)
+mine.execute("CREATE TABLE accounts (name TEXT, balance INTEGER)")
+mine.execute("INSERT INTO accounts VALUES ('Rina', 1000)")
+mine.commit()
+
+with mine:
+    mine.execute("UPDATE accounts SET balance = 400")
+mine.close()
+print(sqlite3.connect(path).execute("SELECT balance FROM accounts").fetchone())</code></pre><pre class="out" aria-label="Output">(400,)</pre></div>
+
+  <h3>পড়ে, Python-এ হিসাব করে, আবার লেখা</h3>
+  <p>দুজন একসঙ্গে 1000 পড়ল, দুজনেই 100 যোগ করে 1100 লিখল। একটি জমা হারিয়ে গেল। নাম <strong>lost update</strong>। হিসাবটি UPDATE-এর ভেতরেই করতে দিন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+def read():
+    return db.execute("SELECT balance FROM accounts WHERE name = 'Rina'").fetchone()[0]
+
+first, second = read(), read()              # দুজন একই সময়ে পড়ল
+for old in (first, second):
+    db.execute("UPDATE accounts SET balance = ? WHERE name = 'Rina'", (old + 100,))
+print(read())</code></pre><pre class="out" aria-label="Output">1100</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+def read():
+    return db.execute("SELECT balance FROM accounts WHERE name = 'Rina'").fetchone()[0]
+
+for person in ("প্রথম", "দ্বিতীয়"):
+    db.execute("UPDATE accounts SET balance = balance + 100 WHERE name = 'Rina'")
+print(read())</code></pre><pre class="out" aria-label="Output">1200</pre></div>
+
+  <h3>COMMIT-এর আগেই খবর পাঠানো</h3>
+  <p>ROLLBACK database-কে ফেরায়, পাঠানো SMS-কে নয়। বাইরের কাজ COMMIT-এর পরে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+try:
+    with db:
+        print("SMS: Karim, আপনি 5000 টাকা পেয়েছেন")
+        db.execute("UPDATE accounts SET balance = balance + 5000 WHERE name = 'Karim'")
+        db.execute("UPDATE accounts SET balance = balance - 5000 WHERE name = 'Rina'")
+except sqlite3.IntegrityError:
+    print("টাকা যায়নি")</code></pre><pre class="out" aria-label="Output">SMS: Karim, আপনি 5000 টাকা পেয়েছেন
+টাকা যায়নি</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+try:
+    with db:
+        db.execute("UPDATE accounts SET balance = balance + 5000 WHERE name = 'Karim'")
+        db.execute("UPDATE accounts SET balance = balance - 5000 WHERE name = 'Rina'")
+    print("SMS: Karim, আপনি 5000 টাকা পেয়েছেন")
+except sqlite3.IntegrityError:
+    print("টাকা যায়নি")</code></pre><pre class="out" aria-label="Output">টাকা যায়নি</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Transaction কয়েকটি ধাপকে এক কাজ বানায়। হয় COMMIT, নয় ROLLBACK।</li>
+    <li>ACID: পুরোটা বা কিছুই না, নিয়ম মানা, আলাদা থাকা, না হারানো।</li>
+    <li>আগে log-এ লেখা হয় বলেই মাঝপথে বন্ধ হলেও ফেরা যায়।</li>
+    <li>Isolation যত কড়া, ভুল তত কম, অপেক্ষা তত বেশি।</li>
+    <li>হিসাব UPDATE-এর ভেতরে, আর বাইরের কাজ COMMIT-এর পরে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> কয়েকটি বদল একসঙ্গে লিখলে ভাবুন, দুটির মাঝখানে বিদ্যুৎ গেলে কী হবে। উত্তর পছন্দ না হলে সেখানে transaction লাগবে।</p>
+  <div class="after">
+    <p>এই বিষয়ের শেষ lesson: <strong>Scaling</strong> (আসছে)। ব্যবহারকারী এত বেড়ে গেল যে একটি computer আর পেরে উঠছে না। তখন?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="indexing.html">Index আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="transaction.js"></script>
+</body>
+</html>

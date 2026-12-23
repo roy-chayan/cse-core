@@ -14,7 +14,7 @@ window.CORE_SUBJECTS = [
     art: '<g transform="translate(-14 0)"><path d="M26 12h44v40H26zM36 2v10M48 2v10M60 2v10M36 52v10M48 52v10M60 52v10M16 22h10M16 32h10M16 42h10M70 22h10M70 32h10M70 42h10"/><path class="f" d="M39 24h18v16H39z"/></g>' },
   { id: "operating-system", name: "Operating System", about: "Process, thread, scheduling, deadlock ও paging", href: "operating-system/index.html",
     art: '<path d="M2 6h28v12H2zM62 6h18v12H62zM30 26h16v12H30zM80 26h14v12H80zM2 62h92"/><path class="f" d="M46 46h16v12H46z"/>' },
-  { id: "networking", name: "Networking", about: "OSI ও TCP/IP model, IP address, DNS, HTTP ও routing",
+  { id: "networking", name: "Networking", about: "OSI ও TCP/IP model, IP address, DNS, HTTP ও routing", href: "networking/index.html",
     art: '<path d="M10 32 36 12M10 32l26 20M36 12h28M36 52h28M64 12l22 20M64 52l22-20M36 12l28 40"/><g class="n"><circle cx="10" cy="32" r="7"/><circle cx="36" cy="52" r="7"/><circle cx="64" cy="12" r="7"/><circle cx="64" cy="52" r="7"/><circle cx="86" cy="32" r="7"/></g><circle class="f" cx="36" cy="12" r="7"/>' },
   { id: "database", name: "Database", about: "SQL, normalization, index ও transaction",
     art: '<path class="f" d="M2 32h92v15H2z"/><path d="M2 2h92v60H2zM2 17h92M2 32h92M2 47h92M30 2v60M62 2v60"/>' },

@@ -546,3 +546,40 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .route span{margin:0;padding:3px 4px}
   .route span:first-child{margin-left:-4px}
 }
+
+/* ---------- network model ---------- */
+.hosts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;max-width:680px;text-align:center}
+.hosts h4{margin:0 0 8px;font-size:17px;font-weight:600}
+.hosts div{display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+.hosts p{padding:7px 4px;border:1.5px solid var(--blue-line);border-radius:6px;color:var(--on-blue-2);font:500 16px/1.5 var(--mono);transition:background .2s}
+.hosts .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.cable{position:relative;max-width:680px;height:14px;margin-bottom:20px}
+.cable i{position:absolute;top:0;bottom:0;left:16%;width:32%;border:solid var(--blue-line);border-width:0 2px 2px;transition:border-color .2s}
+.cable i+i{left:52%}
+.cable .now{border-color:var(--amber);border-bottom-width:5px}
+.parcel{max-width:680px;min-height:204px;margin-bottom:18px}
+.nest{padding:6px 10px 10px;border:2px solid var(--blue-line);border-radius:8px;background:var(--blue-deep)}
+.nest .nest{background:var(--blue)}
+.nest .nest .nest{background:var(--blue-deep)}
+.nest p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;max-width:none;margin-bottom:5px;padding:2px 8px;border-radius:5px;font:500 15px/1.6 var(--mono)}
+.nest b{font-weight:600}
+.nest .now{background:var(--amber);color:var(--amber-ink)}
+.nest .letter,.parcel>.letter{margin:0;padding:6px 10px;border-radius:5px;background:#fff;color:#17309A;font:600 17px/1.5 var(--mono)}
+.parcel .letter.now{background:var(--amber);color:var(--amber-ink)}
+.pieces{display:grid;gap:7px;align-content:start;max-width:680px;min-height:220px;margin-top:20px}
+.pieces p{display:grid;grid-template-columns:24px 1fr 64px;align-items:center;gap:10px;max-width:none;font:600 16px var(--mono)}
+.pieces span{display:flex;height:22px}
+.pieces i{background:var(--draw)}
+.pieces .head{background:var(--ink)}
+.pieces small{font:inherit;text-align:right;color:var(--ink-2)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px;color:var(--ink-2)}
+.keys span{display:flex;align-items:center;gap:8px}
+.keys i{width:16px;height:16px;background:var(--draw)}
+.keys .head{background:var(--ink)}
+@media (max-width:640px){
+  .hosts{gap:0 10px}
+  .hosts h4{font-size:15px}
+  .hosts p{padding:7px 0;font-size:13.5px}
+  .nest{padding:5px 6px 7px}
+  .nest p{padding:2px 5px;font-size:13.5px}
+}

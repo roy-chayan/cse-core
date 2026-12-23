@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Data Structures, Algorithms and Operating System (complete).
+- **Subjects so far:** Data Structures, Algorithms and Operating System (complete), Networking (in progress).
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -40,6 +40,8 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `operating-system/deadlock.html`, `deadlock.js` | The Deadlock lesson and its visuals |
 | `operating-system/paging.html`, `paging.js` | The Paging lesson and its visuals |
 | `operating-system/file-system.html`, `file-system.js` | The File System lesson and its visuals |
+| `networking/index.html` | List of Networking lessons |
+| `networking/network-model.html`, `network-model.js` | The Network Model lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

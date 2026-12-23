@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Network Model · CSE ভিত্তি</title>
+<meta name="description" content="TCP/IP আর OSI model, layer, header, encapsulation, packet, bandwidth আর latency, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Network Model</h1>
+    <p>“Hi” লিখে পাঠালেন। সেটি তারে নামার আগে তিনটি খামে ঢোকে, পথে একটি খাম বদলায়, আর ওপাশে গিয়ে একে একে সব খোলে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">একটি বার্তার যাত্রা</a>
+  <a href="#layers">চারটি layer</a>
+  <a href="#split">বড় বার্তা কেটে পাঠানো</a>
+  <a href="#speed">Bandwidth আর latency</a>
+  <a href="#python">Python-এ network</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>রাজশাহী থেকে ঢাকায় বন্ধুকে চিঠি পাঠাবেন। আপনি চিঠি লিখে খামে ভরলেন, ওপরে বন্ধুর ঠিকানা। ডাকঘর অনেক খাম এক বস্তায় ভরল, বস্তার গায়ে লেখা “ঢাকা”। Driver শুধু বস্তার লেখা দেখে, চিঠিতে কী আছে জানে না। আপনিও জানেন না বস্তা ট্রেনে গেল না বাসে। তবু চিঠি পৌঁছায়।</p>
+  <p>Network-ও এভাবে কাজ <strong>layer</strong>-এ ভাগ করে নেয়। প্রতিটি layer একটি কাজই করে, আর শুধু নিজের খামের লেখা পড়ে। পাঠানোর সময় প্রতিটি layer আগেরটির দেওয়া সবকিছু নিজের খামে ভরে, ওপরে নিজের তথ্য লেখে। সেই লেখাটির নাম <strong>header</strong>, আর খামে ভরার কাজটি <strong>encapsulation</strong>।</p>
+</section>
+
+<section id="run">
+  <h2>একটি বার্তার যাত্রা</h2>
+  <p>একটি campus-এর দুটি network, মাঝখানে একটি router। আপনার computer থেকে server-এ যাচ্ছে “Hi”। দেখুন কোথায় কোন খাম যোগ হয়, আর কোথায় খোলে:</p>
+  <div class="play">
+    <div class="hosts" id="hosts"></div>
+    <div class="cable" id="cable" aria-hidden="true"><i></i><i></i></div>
+    <div class="parcel" id="parcel"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">বাড়তি byte <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Router-এর দিকে খেয়াল করুন। সে বাইরের খামটি খুলে ফেলে দেয় আর নতুন একটি পরায়, কিন্তু ভেতরের দুটি ছোঁয় না। তাই <strong>MAC address প্রতি ধাপে বদলায়, IP address শুরু থেকে শেষ পর্যন্ত একই থাকে</strong>। বাড়ির router অবশ্য IP-ও বদলে দেয়, সেটি পরের lesson-এ।</p>
+</section>
+
+<section id="layers">
+  <h2>চারটি layer</h2>
+  <p>Internet যে model-এ চলে তার নাম <strong>TCP/IP model</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Layer</th><th scope="col">কী দিয়ে চেনে</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Application</th><td>URL, email</td><td>Program-দের নিজেদের ভাষা: HTTP, DNS, SMTP</td></tr>
+      <tr><th scope="row">Transport</th><td>port</td><td>Computer-এর কোন program-এর জন্য, আর সব ঠিকমতো পৌঁছাল কি না: TCP, UDP</td></tr>
+      <tr><th scope="row">Network</th><td>IP address</td><td>অনেক network পেরিয়ে ঠিক computer-এ পৌঁছানো: IP</td></tr>
+      <tr><th scope="row">Link</th><td>MAC address</td><td>পাশের device পর্যন্ত নেওয়া: Ethernet, Wi-Fi</td></tr>
+    </tbody>
+  </table>
+  <p>Network layer-কে এই model-এ Internet layer-ও বলা হয়।</p>
+  <p>এভাবে ভাগ করার লাভ, একটি layer বদলালে বাকিগুলো টের পায় না। Wi-Fi ছেড়ে তার লাগালেন, browser-এর এক লাইন code-ও বদলাতে হলো না। আবার নতুন কোনো app বানাতে গেলে তার বা Wi-Fi নিয়ে ভাবতেই হয় না।</p>
+
+  <h3>OSI model-এর সাতটি</h3>
+  <p>বইয়ে আরেকটি model পাবেন, <strong>OSI</strong>। এটি শেখা আর আলোচনার জন্য ভালো, তবে internet হুবহু এভাবে তৈরি নয়। দুটির মিল:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">OSI</th><th scope="col">TCP/IP</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">7. Application</th><td>Application</td><td>Program-এর ভাষা</td></tr>
+      <tr><th scope="row">6. Presentation</th><td>Application</td><td>Data-র রূপ: encoding, encryption, compression</td></tr>
+      <tr><th scope="row">5. Session</th><td>Application</td><td>কথোপকথন শুরু, চালু রাখা, শেষ</td></tr>
+      <tr><th scope="row">4. Transport</th><td>Transport</td><td>Program থেকে program</td></tr>
+      <tr><th scope="row">3. Network</th><td>Network</td><td>Computer থেকে computer</td></tr>
+      <tr><th scope="row">2. Data Link</th><td>Link</td><td>পাশের device পর্যন্ত</td></tr>
+      <tr><th scope="row">1. Physical</th><td>Link</td><td>Bit-কে বিদ্যুৎ, আলো বা তরঙ্গ বানানো</td></tr>
+    </tbody>
+  </table>
+  <p>কেউ “layer 3 device” বললে বোঝায় router, “layer 2” বললে switch। নম্বরগুলো OSI-র।</p>
+</section>
+
+<section id="split">
+  <h2>বড় বার্তা কেটে পাঠানো</h2>
+  <p>একটি Ethernet খামে সাধারণত সর্বোচ্চ 1,500 byte আঁটে। এর মধ্যে IP আর TCP-র header 20 করে 40, তাই আপনার data-র জন্য থাকে 1,460। এর বেশি হলে কেটে কয়েকটি <strong>packet</strong> বানাতে হয়:</p>
+  <figure class="mem">
+    <div class="picks" id="sizes" role="group" aria-label="বার্তার মাপ, byte"></div>
+    <div class="pieces" id="pieces"></div>
+    <div class="keys"><span><i></i>আপনার data</span><span><i class="head"></i>header</span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>কেটে পাঠানোর আরও দুটি লাভ আছে। একটি টুকরো হারালে শুধু সেটিই আবার পাঠাতে হয়। আর এক তারে অনেকের packet পালা করে যেতে পারে, কারও বিশাল file শেষ হওয়ার জন্য বাকিদের বসে থাকতে হয় না। একে বলে <strong>packet switching</strong>।</p>
+</section>
+
+<section id="speed">
+  <h2>Bandwidth আর latency</h2>
+  <p>দুটিকেই আমরা “speed” বলি, কিন্তু জিনিস আলাদা।</p>
+  <ul>
+    <li><strong>Bandwidth:</strong> এক second-এ কতটা data যায়। রাস্তা কত চওড়া।</li>
+    <li><strong>Latency:</strong> প্রথম bit পৌঁছাতে কত সময় লাগে। রাস্তা কত লম্বা।</li>
+  </ul>
+  <p>Hard disk-ভরা একটি truck-এর bandwidth দারুণ, কিন্তু latency কয়েক ঘণ্টা। বড় file নামাতে চাই bandwidth, আর video call বা game-এ চাই কম latency।</p>
+  <p>টাকা দিয়ে bandwidth বাড়ে, latency একটি সীমার নিচে নামে না। Fiber-এ আলো যায় second-এ প্রায় 2,00,000 km। ঢাকা থেকে New York প্রায় 13,000 km, শুধু যেতেই 65 ms, ফিরে আসতে মোট 130 ms। এর চেয়ে দ্রুত উত্তর এই পথে সম্ভবই নয়।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ network</h2>
+  <h3>খামে ভরা আর খোলা</h3>
+  <p>প্রতিটি layer একটি করে dictionary। Router শুধু বাইরেরটি বদলায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def envelope(source, target, inside):
+    return {"from": source, "to": target, "inside": inside}
+
+segment = envelope(50512, 80, "Hi")                     # Transport: port
+packet = envelope("10.0.1.5", "10.0.2.9", segment)      # Network: IP
+frame = envelope("PC", "Router", packet)                # Link: MAC
+
+frame = envelope("Router", "Server", frame["inside"])   # router-এর কাজ
+
+while isinstance(frame, dict):                          # server খুলছে
+    print(frame["from"], "->", frame["to"])
+    frame = frame["inside"]
+print(frame)</code></pre><pre class="out" aria-label="Output">Router -> Server
+10.0.1.5 -> 10.0.2.9
+50512 -> 80
+Hi</pre></div>
+  <h3>কাটা আর জোড়া লাগানো</h3>
+  <p>Packet উল্টোপাল্টা ক্রমে পৌঁছাতে পারে, তাই প্রতিটির গায়ে নম্বর থাকে। এখানে ইচ্ছা করেই উল্টে দিচ্ছি:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def split(text, size):
+    return [(i, text[i:i + size]) for i in range(0, len(text), size)]
+
+def join(packets):
+    return "".join(part for _, part in sorted(packets))
+
+packets = split("computer network", 5)
+print(packets)
+print(join(reversed(packets)))</code></pre><pre class="out" aria-label="Output">[(0, 'compu'), (5, 'ter n'), (10, 'etwor'), (15, 'k')]
+computer network</pre></div>
+  <h3>সত্যিকারের পাঠানো</h3>
+  <p>Program network-এ কথা বলে <strong>socket</strong> দিয়ে। <code>socketpair</code> একই program-এর ভেতরে জোড়া লাগানো দুটি socket দেয়, শেখার জন্য সুবিধার। একদিকে যা দেবেন, অন্যদিকে তা-ই বের হবে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall("হ্যালো".encode())             # network-এ শুধু byte যায়
+data = there.recv(1024)
+print(len(data), "byte")
+print(data.decode())
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">18 byte
+হ্যালো</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>অক্ষর গুনে byte ধরা</h3>
+  <p>Network মাপে byte, অক্ষর নয়। UTF-8-এ একটি বাংলা অক্ষর বা চিহ্নে লাগে 3 byte।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>text = "বাংলা"
+print("পাঠাতে হবে", len(text), "byte")</code></pre><pre class="out" aria-label="Output">পাঠাতে হবে 5 byte</pre></div><div class="code good"><pre class="py" tabindex="0"><code>text = "বাংলা"
+print("পাঠাতে হবে", len(text.encode()), "byte")</code></pre><pre class="out" aria-label="Output">পাঠাতে হবে 15 byte</pre></div>
+  <h3>এক <code>send</code> মানে এক <code>recv</code> ভাবা</h3>
+  <p>TCP বার্তা চেনে না, চেনে byte-এর একটানা স্রোত। দুবার পাঠালে একবারেই সব আসতে পারে, আবার একবার পাঠালে ভেঙেও আসতে পারে। কোথায় শেষ, সেটি আপনাকেই বলে দিতে হবে। এখানে প্রতি বার্তার শেষে নতুন লাইন:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall(b"Hi")
+here.sendall(b"Bye")
+print(there.recv(1024))                     # দুটি মিশে গেল
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">b'HiBye'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall(b"Hi\n")
+here.sendall(b"Bye\n")
+here.close()
+with there, there.makefile("rb") as lines:
+    for line in lines:
+        print(line.strip())</code></pre><pre class="out" aria-label="Output">b'Hi'
+b'Bye'</pre></div>
+  <h3>Byte-এর ক্রম গুলিয়ে ফেলা</h3>
+  <p>80 সংখ্যাটি দুই byte-এ লিখলে কোনটি আগে? বেশির ভাগ computer ছোট দিকটি আগে রাখে, network-এর নিয়মে বড় দিক আগে। <code>struct</code>-এ <code>!</code> মানে network-এর ক্রম।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import struct
+
+sent = struct.pack("&lt;H", 80)                # ছোট দিক আগে
+print(struct.unpack("!H", sent)[0])         # ওপাশ পড়ল network-এর নিয়মে</code></pre><pre class="out" aria-label="Output">20480</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import struct
+
+sent = struct.pack("!H", 80)
+print(struct.unpack("!H", sent)[0])</code></pre><pre class="out" aria-label="Output">80</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Network-এর কাজ layer-এ ভাগ করা। প্রতিটি layer শুধু নিজের header পড়ে।</li>
+    <li>পাঠানোর সময় header যোগ হয়, পাওয়ার সময় উল্টো ক্রমে খোলে।</li>
+    <li>Port চেনায় program, IP address চেনায় computer, MAC address চেনায় পাশের device।</li>
+    <li>বড় বার্তা packet-এ কাটা হয়, একটিতে data সাধারণত সর্বোচ্চ 1,460 byte।</li>
+    <li>Bandwidth মানে কতটা, latency মানে কত দেরি।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> কোনো network-এর সমস্যা দেখলে আগে ভাবা, এটি কোন layer-এর। তার খোলা, ঠিকানা ভুল, নাকি program-টিই চলছে না?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>IP Address</strong> (আসছে)। 10.0.1.5 সংখ্যাগুলোর মানে কী, আর router কীভাবে বোঝে কোনটি তার নিজের network-এর?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="../operating-system/process.html">Process আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="network-model.js"></script>
+</body>
+</html>

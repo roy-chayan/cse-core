@@ -729,3 +729,7 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .prose td code{color:var(--ink);font:500 15.5px/1.6 var(--mono)}
 @media (min-width:900px){.side{display:grid;grid-template-columns:auto 1fr;gap:44px}.side #stage,.side .query{margin-top:18px}.side .query{align-content:start}#stage{min-height:360px}}
 @media (max-width:640px){.query{font-size:14.5px}.query p{padding:3px 6px}#stage{min-height:366px}}
+
+/* ---------- join ---------- */
+#tables{min-height:264px;align-content:flex-start}
+@media (max-width:640px){#tables{min-height:446px}}

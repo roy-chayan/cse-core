@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JOIN · CSE ভিত্তি</title>
+<meta name="description" content="JOIN কী, INNER, LEFT, RIGHT, FULL JOIN-এর তফাত, self join, many-to-many, nested loop আর hash join, সাধারণ ভুল, আর Python sqlite3 code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>JOIN</h1>
+    <p>তথ্য ভাগ করে রেখেছেন কয়েকটি table-এ, এখন প্রশ্নের উত্তর লাগবে একসঙ্গে। নম্বর মিলিয়ে সেই ভাগগুলো জোড়া লাগায় JOIN।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#match">একটি একটি করে মেলানো</a>
+  <a href="#kinds">কোন JOIN কখন</a>
+  <a href="#cost">ভেতরে কত কাজ</a>
+  <a href="#python">Python-এ JOIN</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বিয়ের বাড়িতে দুটি খাতা। একটিতে অতিথির নম্বর আর নাম। আরেকটিতে উপহার, পাশে শুধু অতিথির নম্বর। “কে কী দিল” জানতে দুই খাতা পাশাপাশি রেখে নম্বর মেলাতে হয়।</p>
+  <p>Database-এ এই মেলানোর নাম <strong>JOIN</strong>। <a href="table-and-key.html">আগে দেখেছি</a>, একই তথ্য বারবার না লিখে আলাদা table-এ রাখি, আর foreign key দিয়ে জোড়া দিই। JOIN সেই ভাগ করা তথ্য প্রশ্নের সময় আবার এক করে।</p>
+  <p>মেলানোর শর্তটি লেখা হয় <strong>ON</strong>-এর পরে। যে দুটি row শর্ত মানে, তারা মিলে উত্তরের একটি row।</p>
+</section>
+
+<section id="match">
+  <h2>একটি একটি করে মেলানো</h2>
+  <p>এখানে Mita-র কোনো order নেই, আর 104 নম্বর order-এর customer জানা নেই। চার রকম JOIN-এর তফাত শুধু এই দুজনকে নিয়ে:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন JOIN"></div>
+    <div class="query" id="query"></div>
+    <div class="sheets" id="tables"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">উত্তরে row <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Rina উত্তরে দুবার এল, কারণ তার order দুটি। JOIN-এর পরে row বেড়ে যাওয়া ভুল নয়, স্বাভাবিক। তবে এরপর <code>SUM</code> বা <code>COUNT</code> করলে কথাটি মাথায় রাখতে হয়।</p>
+</section>
+
+<section id="kinds">
+  <h2>কোন JOIN কখন</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">JOIN</th><th scope="col">কারা থাকে</th><th scope="col">যেমন প্রশ্ন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">INNER</th><td class="plain">দুই দিকেই যাদের মিল আছে</td><td>কে কী কিনেছে</td></tr>
+      <tr><th scope="row">LEFT</th><td class="plain">বাঁ দিকের সবাই, মিল না থাকলেও</td><td>সব customer, order থাকুক বা না থাকুক</td></tr>
+      <tr><th scope="row">RIGHT</th><td class="plain">ডান দিকের সবাই</td><td>সব order, customer জানা থাকুক বা না থাকুক</td></tr>
+      <tr><th scope="row">FULL</th><td class="plain">দুই দিকের সবাই</td><td>কোথায় কোথায় মিল নেই, দুই দিকেই</td></tr>
+    </tbody>
+  </table>
+  <p>শুধু <code>JOIN</code> লিখলে সেটি INNER। কাজে INNER আর LEFT-ই প্রায় সব। RIGHT লাগলে table দুটি জায়গা বদলে LEFT লেখাই চল, পড়তে সহজ।</p>
+  <p>একটি table নিজের সঙ্গেও JOIN হতে পারে। যেমন কর্মচারীদের table-এ প্রতিটি row-তে <code>manager_id</code> থাকলে, কার manager কে জানতে একই table দুই নামে নিতে হয়। একে বলে <strong>self join</strong>।</p>
+</section>
+
+<section id="cost">
+  <h2>ভেতরে কত কাজ</h2>
+  <p>সবচেয়ে সরল পথ: প্রতিটি customer-এর জন্য সব order একবার করে দেখা, মানে loop-এর ভেতরে loop। ভালো পথ: customer-দের একটি <a href="../data-structures/hash-table.html">hash table</a>-এ রেখে, প্রতিটি order-এর জন্য এক পলকে মিলটি বের করা। Customer কতজন, বেছে নিন:</p>
+  <figure class="mem">
+    <div class="picks" id="sizes" role="group" aria-label="Customer কতজন"></div>
+    <div class="meters" id="work"></div>
+    <p class="verdict" id="took" aria-live="polite"></p>
+    <figcaption>জনপ্রতি পাঁচটি order, আর সেকেন্ডে এক কোটি ধাপ ধরে হিসাব।</figcaption>
+  </figure>
+  <p>নাম দুটি <strong>nested loop join</strong> আর <strong>hash join</strong>। এক দিকে অল্প কয়টি row আর অন্য দিকে index থাকলে nested loop-ও খুব দ্রুত। কোনটি চলবে তা database নিজে বাছে। আপনার কাজ শুধু যে column দিয়ে মেলাচ্ছেন, সেটিতে index রাখা।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ JOIN</h2>
+  <h3>INNER আর LEFT পাশাপাশি</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+for kind in ("INNER", "LEFT"):
+    rows = db.execute(f"""
+        SELECT c.name, o.item
+        FROM customers AS c
+        {kind} JOIN orders AS o ON o.customer_id = c.id
+        ORDER BY c.id, o.id
+    """).fetchall()
+    print(kind, rows)</code></pre><pre class="out" aria-label="Output">INNER [('Rina', 'pen'), ('Rina', 'book'), ('Karim', 'bag')]
+LEFT [('Rina', 'pen'), ('Rina', 'book'), ('Karim', 'bag'), ('Mita', None)]</pre></div>
+
+  <p>NULL এখানে <code>None</code> হয়ে এসেছে। <code>f"…"</code> দিয়ে জোড়া লাগানো চলছে শুধু এজন্য যে শব্দ দুটি আমাদের নিজের লেখা, বাইরের কারও নয়।</p>
+  <h3>যার কিছু নেই তাকে খোঁজা</h3>
+  <p>LEFT JOIN-এর সবচেয়ে কাজের ব্যবহার। মিল না পাওয়া row-তে ডান দিক NULL, তাই সেটিই খুঁজি:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name
+    FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    WHERE o.id IS NULL
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Mita',)]</pre></div>
+
+  <h3>তিনটি table</h3>
+  <p>এক ছাত্র অনেক course নেয়, এক course-এ অনেক ছাত্র। মাঝখানের table-টি শুধু জোড়াগুলো রাখে, তাই JOIN দুবার:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);
+    CREATE TABLE enrolled (student_id INTEGER, course_id INTEGER,
+                           PRIMARY KEY (student_id, course_id));
+    INSERT INTO students VALUES (1, 'Rina'), (2, 'Karim');
+    INSERT INTO courses VALUES (10, 'Networking'), (20, 'Database');
+    INSERT INTO enrolled VALUES (1, 10), (1, 20), (2, 20);
+""")
+for row in db.execute("""
+    SELECT s.name, c.title
+    FROM enrolled AS e
+    JOIN students AS s ON s.id = e.student_id
+    JOIN courses AS c ON c.id = e.course_id
+    ORDER BY s.name, c.title
+"""):
+    print(row)</code></pre><pre class="out" aria-label="Output">('Karim', 'Database')
+('Rina', 'Database')
+('Rina', 'Networking')</pre></div>
+
+  <h3>Hash join নিজের হাতে</h3>
+  <p>এক দিক dictionary-তে, অন্য দিক একবার ঘুরে আসা। দুটি আলাদা loop, একটির ভেতরে আরেকটি নয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>customers = [(1, "Rina"), (2, "Karim"), (3, "Mita")]
+orders = [(101, 1, "pen"), (102, 1, "book"), (103, 2, "bag"), (104, None, "cap")]
+
+names = {}
+for customer_id, name in customers:
+    names[customer_id] = name
+
+for order_id, customer_id, item in orders:
+    if customer_id in names:
+        print(names[customer_id], item)</code></pre><pre class="out" aria-label="Output">Rina pen
+Rina book
+Karim bag</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>ON লিখতে ভুলে যাওয়া</h3>
+  <p>শর্ত না থাকলে প্রতিটি row প্রতিটির সঙ্গে জোড়া লাগে। তিন আর চারে বারো। দুই দিকে এক লক্ষ করে হলে এক হাজার কোটি।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+rows = db.execute("SELECT c.name, o.item FROM customers AS c, orders AS o")
+print(len(rows.fetchall()))</code></pre><pre class="out" aria-label="Output">12</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+rows = db.execute("SELECT c.name, o.item FROM customers AS c "
+                  "JOIN orders AS o ON o.customer_id = c.id")
+print(len(rows.fetchall()))</code></pre><pre class="out" aria-label="Output">3</pre></div>
+
+  <h3>LEFT JOIN-এর পরে WHERE-এ ডান দিকের শর্ত</h3>
+  <p>চাই সবার নাম, সঙ্গে book কিনলে সেটি। WHERE-এ শর্ত দিলে NULL-ওয়ালা row বাদ পড়ে, LEFT JOIN আবার INNER হয়ে যায়। শর্তটি ON-এ থাকলে মেলানোর সময়েই কাজ সারে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, o.item FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    WHERE o.item = 'book'
+    ORDER BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 'book')]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, o.item FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id AND o.item = 'book'
+    ORDER BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 'book'), ('Karim', None), ('Mita', None)]</pre></div>
+
+  <h3>LEFT JOIN-এর পরে COUNT(*)</h3>
+  <p>Mita-র order নেই, তবু তার নামে একটি row আছে, তাই <code>COUNT(*)</code> দেয় 1। গুনতে হবে order-এর id, কারণ <code>COUNT</code> NULL গোনে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, COUNT(*) FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    GROUP BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 2), ('Karim', 1), ('Mita', 1)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, COUNT(o.id) FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    GROUP BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 2), ('Karim', 1), ('Mita', 0)]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>JOIN দুই table-এর row মেলায়, শর্ত থাকে ON-এ।</li>
+    <li>INNER রাখে শুধু মিল পাওয়াদের। LEFT রাখে বাঁ দিকের সবাইকে, ফাঁকা ঘরে NULL।</li>
+    <li>এক row-র কয়েকটি মিল থাকলে উত্তরে সে কয়েকবার আসে।</li>
+    <li>“কার কিছু নেই” জানতে LEFT JOIN আর IS NULL।</li>
+    <li>বড় table মেলাতে hash join, অথবা মেলানোর column-এ index।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> JOIN লেখার আগে আন্দাজ করুন উত্তরে কয়টি row আসবে। না মিললে ON আর JOIN-এর ধরন আবার দেখুন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Normalization</strong> (আসছে)। কোন তথ্য কোন table-এ যাবে, সেটি ঠিক করার নিয়ম।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="sql.html">SQL আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="join.js"></script>
+</body>
+</html>

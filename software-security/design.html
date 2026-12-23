@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Software Design · CSE ভিত্তি</title>
+<meta name="description" content="Software design কী, coupling, cohesion, single responsibility, DRY, KISS, YAGNI, dependency injection, refactoring আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Software Design</h1>
+    <p>প্রথম দিন সব code-ই ভালো লাগে। আসল পরীক্ষা ছয় মাস পরে, যেদিন একটি জিনিস বদলাতে হবে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">একটি বদল কত দূর যায়</a>
+  <a href="#split">কোন দিক দিয়ে ভাগ</a>
+  <a href="#rules">কয়েকটি কাজের কথা</a>
+  <a href="#python">Python-এ সাজানো</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দুটি রান্নাঘর। একটিতে লবণ, চামচ আর ওষুধ একই drawer-এ, তবু রাঁধুনি চালিয়ে নেন, কারণ সব তাঁর মুখস্থ। অন্যটিতে প্রতিটি জিনিসের নিজের জায়গা। আজকের রান্না দুটিতেই হবে। পার্থক্য ধরা পড়বে যেদিন নতুন কেউ রাঁধতে আসবে, বা চুলাটি বদলাতে হবে।</p>
+  <p>Software-ও লেখা হয় একবার, কিন্তু পড়া আর বদলানো হয় বহু বছর। তাই ভালো design-এর মাপকাঠি “কাজ করে কি না” নয়, সেটি তো করতেই হবে। মাপকাঠি হলো, <strong>কাল একটি জিনিস বদলাতে হলে কত জায়গায় হাত দিতে হবে</strong>।</p>
+  <ul>
+    <li><strong>Coupling</strong>: এক অংশ আরেক অংশের ওপর কতটা নির্ভর করে। কম ভালো।</li>
+    <li><strong>Cohesion</strong>: এক অংশের ভেতরের জিনিসগুলো একে অন্যের কতটা আপন। বেশি ভালো।</li>
+  </ul>
+</section>
+
+<section id="steps">
+  <h2>একটি বদল কত দূর যায়</h2>
+  <p>একটি দোকানের app-এর ছয়টি অংশ। তীর মানে “একে ব্যবহার করি”। যেকোনো অংশে চাপ দিয়ে ধরুন সেটি বদলালেন। হলুদ ঘেরা অংশগুলো আবার দেখতে হবে:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন design"></div>
+    <svg id="web" viewBox="0 0 340 290" role="group" aria-label="app-এর ছয়টি অংশ আর তাদের নির্ভরতা"></svg>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">আবার দেখতে হবে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>গোছানোটিতে তীরগুলোর দিক খেয়াল করুন। Order আর database-কে চেনে না। Order শুধু বলে দেয় তার কী চাই, যেমন “এটি রেখে দেওয়ার কেউ”। Database সেই কথা মেনে নিজেকে বসিয়ে দেয়। কাল অন্য database বসালেও Order জানবেই না। এই কৌশলের নাম <strong>dependency inversion</strong>।</p>
+</section>
+
+<section id="split">
+  <h2>কোন দিক দিয়ে ভাগ</h2>
+  <p>তিন রকমের payment, প্রতিটির তিনটি কাজ, মোট নয় টুকরো code। ভাগ করা যায় দুভাবে। নতুন চাহিদা এলে কোনটিতে কী হয় দেখুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="splits" role="group" aria-label="কীভাবে ভাগ"></div>
+    <div class="picks words" id="needs" role="group" aria-label="নতুন চাহিদা"></div>
+    <div class="files" id="files"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>কোনোটিই সব সময় ভালো নয়। প্রশ্ন হলো, <strong>আপনার program-এ কোনটি বেশি আসে, নতুন ধরন, না নতুন কাজ?</strong> যেটি বেশি আসে, সেটি যেন সহজ হয়। Design মানেই এমন হিসাব করা, মুখস্থ নিয়ম মানা নয়।</p>
+</section>
+
+<section id="rules">
+  <h2>কয়েকটি কাজের কথা</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">মানে</th><th scope="col">নিজেকে প্রশ্ন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Single Responsibility</th><td class="plain">এক অংশ, এক দায়িত্ব</td><td>এটি কী করে, “আর” ছাড়া এক বাক্যে বলতে পারি?</td></tr>
+      <tr><th scope="row">DRY</th><td class="plain">একই নিয়ম এক জায়গায়</td><td>নিয়মটি বদলালে কত জায়গায় খুঁজতে হবে?</td></tr>
+      <tr><th scope="row">KISS</th><td class="plain">যত সহজে চলে, তত সহজ</td><td>নতুন কেউ পড়ে বুঝবে?</td></tr>
+      <tr><th scope="row">YAGNI</th><td class="plain">যা এখন লাগে না, তা এখন নয়</td><td>কে চেয়েছে এটি?</td></tr>
+      <tr><th scope="row">Open/Closed</th><td class="plain">নতুন কিছু যোগ হোক, পুরোনো না ভেঙে</td><td>নতুন ধরন এলে পুরোনো code খুলতে হবে?</td></tr>
+    </tbody>
+  </table>
+  <p>প্রথম তিনটি প্রতিদিনের। শেষেরটি সেখানে, যেখানে বদল সত্যিই বারবার আসে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ সাজানো</h2>
+  <h3>যাকে লাগবে, তাকে হাতে ধরিয়ে দেওয়া</h3>
+  <p><code>place_order</code> জানে না খবর যাবে SMS-এ, না পর্দায়। যে ডাকছে সে ঠিক করে দেয়। এর নাম <strong>dependency injection</strong>, শুনতে ভারী, আসলে একটি parameter:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def place_order(name, total, notify):
+    # ... order রাখার কাজ ...
+    notify(f"{name}, আপনার order হয়েছে: {total} টাকা")
+
+def sms(text):
+    print("SMS গেল:", text)
+
+place_order("Rina", 450, notify=sms)
+
+sent = []                                   # পরীক্ষার সময় SMS পাঠাব না
+place_order("Karim", 200, notify=sent.append)
+print(sent)</code></pre><pre class="out" aria-label="Output">SMS গেল: Rina, আপনার order হয়েছে: 450 টাকা
+['Karim, আপনার order হয়েছে: 200 টাকা']</pre></div>
+
+  <h3>লম্বা if-এর জায়গায় একটি তালিকা</h3>
+  <p>নতুন এলাকা যোগ হলে code নয়, শুধু তথ্য বদলায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>DELIVERY = {"ঢাকা": 60, "চট্টগ্রাম": 100}
+
+def delivery_fee(area):
+    return DELIVERY.get(area, 130)
+
+print(delivery_fee("ঢাকা"), delivery_fee("রংপুর"))</code></pre><pre class="out" aria-label="Output">60 130</pre></div>
+
+  <h3>হিসাব আর দেখানো আলাদা</h3>
+  <p>যে অংশ হিসাব করে সে যেন কিছু না দেখায়, যে দেখায় সে যেন হিসাব না করে। তাহলে একই হিসাব পর্দায়, PDF-এ আর পরীক্ষায় কাজে লাগে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def summary(marks):
+    return {"count": len(marks), "average": sum(marks) / len(marks)}
+
+def as_text(s):
+    return f"{s['count']} জন, গড় {s['average']}"
+
+print(as_text(summary([70, 80, 90])))</code></pre><pre class="out" aria-label="Output">3 জন, গড় 80.0</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>একই নিয়ম দুই জায়গায় লেখা</h3>
+  <p>ছাড়ের সীমা 1000 থেকে 500 হলো। একজন এক জায়গায় বদলাল, অন্যটির কথা জানতই না। এখন cart বলে এক দাম, রসিদ বলে আরেক।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def cart_total(amount):
+    return amount * 0.9 if amount >= 500 else amount
+
+def receipt_total(amount):
+    return amount * 0.9 if amount >= 1000 else amount
+
+print(cart_total(800), receipt_total(800))</code></pre><pre class="out" aria-label="Output">720.0 800</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def after_discount(amount):
+    return amount * 0.9 if amount >= 500 else amount
+
+def cart_total(amount):
+    return after_discount(amount)
+
+def receipt_total(amount):
+    return after_discount(amount)
+
+print(cart_total(800), receipt_total(800))</code></pre><pre class="out" aria-label="Output">720.0 720.0</pre></div>
+
+  <h3>রহস্যময় সংখ্যা</h3>
+  <p>3 মানে কী? যে লিখেছিল সে চাকরি ছেড়ে গেছে। নাম দিলে প্রশ্নটিই থাকে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>order = {"id": 7, "status": 3}
+if order["status"] == 3:
+    print("ফেরত নেওয়া যাবে না")</code></pre><pre class="out" aria-label="Output">ফেরত নেওয়া যাবে না</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from enum import Enum
+
+class Status(Enum):
+    PLACED = 1
+    SENT = 2
+    DELIVERED = 3
+
+order = {"id": 7, "status": Status.DELIVERED}
+if order["status"] == Status.DELIVERED:
+    print("ফেরত নেওয়া যাবে না")</code></pre><pre class="out" aria-label="Output">ফেরত নেওয়া যাবে না</pre></div>
+
+  <h3>“পরে লাগতে পারে” ভেবে বাড়তি স্তর</h3>
+  <p>Design শেখার পরের অসুখ এটি। দুই লাইনের কাজে চারটি class। যেদিন সত্যিই দ্বিতীয় ধরন আসবে, সেদিন ভাগ করাই যথেষ্ট।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Greeter:
+    def greet(self, name):
+        raise NotImplementedError
+
+class BanglaGreeter(Greeter):
+    def greet(self, name):
+        return f"স্বাগতম, {name}"
+
+class GreeterFactory:
+    def create(self):
+        return BanglaGreeter()
+
+print(GreeterFactory().create().greet("Mita"))</code></pre><pre class="out" aria-label="Output">স্বাগতম, Mita</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def greet(name):
+    return f"স্বাগতম, {name}"
+
+print(greet("Mita"))</code></pre><pre class="out" aria-label="Output">স্বাগতম, Mita</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>ভালো design মানে বদল সস্তা হওয়া।</li>
+    <li>অংশগুলো একে অন্যকে যত কম চেনে, তত ভালো।</li>
+    <li>একটি নিয়ম, একটি জায়গা। একটি অংশ, একটি দায়িত্ব।</li>
+    <li>হিসাব, দেখানো আর বাইরের জগৎ আলাদা রাখুন।</li>
+    <li>আগে সহজটি লিখুন, দরকার হলে ভাগ করুন।</li>
+  </ul>
+  <p>কাজ একই রেখে শুধু ভেতরটা গোছানোর নাম <strong>refactoring</strong>। একদিনে বড় করে নয়, প্রতিদিন একটু একটু করে।</p>
+  <p><strong>অভ্যাস করুন:</strong> নিজের পুরোনো একটি program খুলুন। সবচেয়ে লম্বা function-টি এক বাক্যে বোঝান। বাক্যে যতগুলো “আর” এলো, ততগুলো ভাগে ভাঙুন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Git</strong> (আসছে)। গোছাতে গিয়ে যদি সব ভেঙে যায়? গতকালের অবস্থায় ফেরার বোতাম আছে কি?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="oop.html">OOP আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="design.js"></script>
+</body>
+</html>

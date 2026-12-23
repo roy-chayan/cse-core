@@ -1048,3 +1048,26 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .path .rest{border-style:dashed}
 .path .rest h4,.path .rest p{color:var(--ink-2)}
 @media (max-width:640px){.path{grid-template-columns:1fr;gap:26px}.path li+li::before{content:"↓";top:-14px;left:50%;transform:translate(-50%,-50%)}.things .tags{gap:4px}.duo.sides .things p{font-size:13.5px}}
+
+/* ---------- software design ---------- */
+#web{display:block;width:100%;max-width:440px;margin:10px auto 14px}
+#web marker path{fill:#C6D1F8}
+#web .use{fill:none;stroke:var(--blue-line);stroke-width:2}
+#web .live{stroke:var(--amber);stroke-width:3}
+#web .part{cursor:pointer}
+#web .part rect{fill:var(--blue-deep);stroke:var(--blue-line);stroke-width:2;transition:fill .2s}
+#web .part text{fill:#fff;font:600 16px var(--sans);text-anchor:middle}
+#web .hit rect{stroke:var(--amber);stroke-width:3}
+#web .now rect{fill:var(--amber);stroke:var(--amber)}
+#web .now text{fill:var(--amber-ink)}
+#web .part:focus-visible{outline:none}
+#web .part:focus-visible rect{stroke:#fff;stroke-width:4}
+.files{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-height:190px;margin:22px 0 4px}
+.files>div{align-self:start;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px}
+.files .fresh{border-color:var(--draw);background:var(--band)}
+.files h4{margin:0 0 6px;font:600 16px/1.6 var(--mono),var(--sans)}
+.mem .files ul{margin:0;padding:0;list-style:none}
+.mem .files li{margin:0 0 3px;padding:3px 8px;border-radius:5px;font-size:16px}
+.mem .files li.now{background:var(--amber);color:var(--amber-ink)}
+#verdict b{font-weight:600}
+@media (max-width:640px){.files{grid-template-columns:1fr 1fr;min-height:352px;align-content:start}}

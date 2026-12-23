@@ -682,3 +682,12 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   #calls{gap:6px}
   #calls button{padding:6px 9px;font-size:14px}
 }
+
+/* ---------- https ---------- */
+.secrets .range{grid-template-columns:150px 1fr}
+.secrets .range output{font-family:var(--sans)}
+.secrets+.duo{margin-top:4px}
+.duo .sent{color:#fff;background:var(--blue-deep)}
+.kept.short{min-height:0}
+#proof p{grid-template-columns:1.1fr 1.3fr 64px}
+@media (max-width:640px){.secrets .range{grid-template-columns:116px 1fr;gap:10px}.secrets .range output{font-size:16px}.kept.short{min-height:0}#proof p{grid-template-columns:.9fr 1.2fr 44px}#proof b{font-size:14px}}

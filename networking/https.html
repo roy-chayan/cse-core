@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HTTPS · CSE ভিত্তি</title>
+<meta name="description" content="HTTPS কী, TLS, Diffie-Hellman, certificate, public আর private key, HTTPS কী লুকায় না, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>HTTPS</h1>
+    <p>Password লিখে Enter চাপলেন। পথে কত অচেনা router, তবু কেউ সেটি পড়তে পারল না। অথচ key-টি ঠিক হয়েছিল ওই অচেনা সবার সামনেই।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">সবার সামনে গোপন key</a>
+  <a href="#cert">ওপাশে আসলেই কে</a>
+  <a href="#two">দুই রকম তালা</a>
+  <a href="#hide">কী লুকায়, কী লুকায় না</a>
+  <a href="#python">Python-এ HTTPS</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p><a href="http.html">HTTP</a>-তে পাঠানো মানে postcard লেখা। ডাকপিয়ন থেকে শুরু করে পথের প্রত্যেকে পড়তে পারে, চাইলে কলম দিয়ে দুটি শব্দ বদলেও দিতে পারে। Network-এ সেই পথের লোক হলো একই Wi-Fi-এর কেউ, router-এর মালিক, ISP।</p>
+  <p><strong>HTTPS</strong> আলাদা কোনো ভাষা নয়, একই HTTP, শুধু একটি তালা দেওয়া নলের ভেতর দিয়ে। নলটির নাম <strong>TLS</strong>। সে তিনটি কথা দেয়:</p>
+  <ul>
+    <li><strong>গোপন:</strong> মাঝের কেউ পড়তে পারবে না।</li>
+    <li><strong>অক্ষত:</strong> মাঝের কেউ কিছু বদলালে ধরা পড়বে।</li>
+    <li><strong>আসল:</strong> ওপাশে সত্যিই example.com, অন্য কেউ সেজে বসে নেই।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>সবার সামনে গোপন key</h2>
+  <p>তালা দিতে দুজনের একই key লাগবে। কিন্তু প্রথম দেখাতেই সেটি পাঠাবেন কীভাবে? পথের লোক তো key-টিও দেখে ফেলবে। সমাধানটি প্রায় জাদুর মতো, নাম <strong>Diffie–Hellman</strong>। দুজনের গোপন সংখ্যা বদলে দেখুন:</p>
+  <div class="play">
+    <div class="secrets">
+      <label class="range"><output id="mine"></output><input id="a" type="range" min="2" max="20" value="6" aria-label="আপনার গোপন সংখ্যা"></label>
+      <label class="range"><output id="theirs"></output><input id="b" type="range" min="2" max="20" value="15" aria-label="Server-এর গোপন সংখ্যা"></label>
+    </div>
+    <div class="duo" id="sides"></div>
+    <div class="kept short" id="seen"></div>
+    <div class="controls"><button class="go" type="button" id="crack">সব চেষ্টা করে ভাঙুন</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">দুজনের key <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>গোপন সংখ্যা দুটি কেউ পাঠায়নি, তবু দুজনের key এক। কারণ 5-এর ঘাত আগে a পরে b, নাকি আগে b পরে a, ফল একই।</p>
+  <p>পথের লোক 5, 23 আর পাঠানো দুটি সংখ্যা দেখেছে। সেখান থেকে গোপন সংখ্যা বের করতে তাকে এক এক করে চেষ্টা করতে হয়। এখানে সংখ্যা ছোট বলে সহজ। আসল TLS-এ সংখ্যাগুলো এত বড় যে আজকের সব computer মিলেও পারবে না। এখন সাধারণত এর একটি দ্রুত রূপ চলে, elliptic curve দিয়ে।</p>
+</section>
+
+<section id="cert">
+  <h2>ওপাশে আসলেই কে</h2>
+  <p>গোপন key হলো, কিন্তু কার সঙ্গে? মাঝের লোক যদি নিজেই server সেজে key বানিয়ে নেয়? তাই server-কে পরিচয়পত্র দেখাতে হয়, <strong>certificate</strong>। তাতে লেখা থাকে নাম আর server-এর public key, আর নিচে স্বাক্ষর করে একটি <strong>certificate authority</strong> (CA), যাদের browser আর OS আগে থেকে চেনে।</p>
+  <p>Browser তিনটি জিনিস দেখে। একটিও না মিললে থামে:</p>
+  <figure class="mem">
+    <div class="picks words" id="cards" role="group" aria-label="Certificate বেছে নিন"></div>
+    <div class="rules" id="proof"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>এরপর server প্রমাণ দেয় যে certificate-এর public key-র জোড়া <strong>private key</strong>-টি তার কাছেই আছে। Certificate তো যে কেউ copy করতে পারে, private key পারে না। Certificate এখন বিনা পয়সায় পাওয়া যায়, যেমন Let's Encrypt থেকে।</p>
+</section>
+
+<section id="two">
+  <h2>দুই রকম তালা</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">গতি</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Symmetric</th><td>খুব দ্রুত</td><td>একই key দিয়ে তালা দেওয়া আর খোলা, যেমন AES। আসল data এভাবেই যায়</td></tr>
+      <tr><th scope="row">Asymmetric</th><td>ধীর</td><td>দুটি key: public সবার জন্য, private শুধু নিজের। পরিচয় প্রমাণ আর স্বাক্ষরের জন্য</td></tr>
+    </tbody>
+  </table>
+  <p>TLS দুটিকেই কাজে লাগায়। শুরুতে ধীরটি দিয়ে পরিচয় যাচাই হয়, আর Diffie–Hellman-এ তৈরি হয় একটি key। তারপর সব data যায় দ্রুতটি দিয়ে। পুরোটা মিলে TLS handshake:</p>
+  <ol>
+    <li>Browser: “আমি এই এই তালা চিনি, আর এই আমার Diffie–Hellman সংখ্যা।”</li>
+    <li>Server: “এটি ব্যবহার করি। এই আমার সংখ্যা, এই certificate, এই প্রমাণ।”</li>
+    <li>Browser certificate যাচাই করে। দুজনের কাছেই এখন একই key।</li>
+    <li>এবার সাধারণ HTTP request, তবে তালা দেওয়া।</li>
+  </ol>
+  <p>TLS 1.3-এ এতে বাড়তি লাগে মাত্র একবার যাওয়া-আসার সময়। প্রতিবার নতুন key হয়, কাজ শেষে ফেলে দেওয়া হয়। তাই কেউ আজকের সব packet জমিয়ে রেখে পরে server-এর private key চুরি করলেও পুরোনো কথা পড়তে পারে না। এর নাম <strong>forward secrecy</strong>।</p>
+</section>
+
+<section id="hide">
+  <h2>কী লুকায়, কী লুকায় না</h2>
+  <p>আপনি <code>https://example.com/notes?q=pen</code> খুললেন। পথের লোক কী জানল?</p>
+  <table class="versus">
+    <thead><tr><th scope="col"></th><th scope="col">HTTP</th><th scope="col">HTTPS</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Server-এর IP</th><td data-in="HTTP">দেখে</td><td data-in="HTTPS">দেখে</td></tr>
+      <tr><th scope="row">Site-এর নাম</th><td data-in="HTTP">দেখে</td><td data-in="HTTPS">সাধারণত দেখে</td></tr>
+      <tr><th scope="row">কোন page, কী খুঁজছেন</th><td data-in="HTTP">দেখে</td><td data-in="HTTPS">দেখে না</td></tr>
+      <tr><th scope="row">Password, cookie, লেখা</th><td data-in="HTTP">দেখে</td><td data-in="HTTPS">দেখে না</td></tr>
+      <tr><th scope="row">মোটামুটি কত data</th><td data-in="HTTP">দেখে</td><td data-in="HTTPS">দেখে</td></tr>
+    </tbody>
+  </table>
+  <p>আর সবচেয়ে দরকারি কথা: <strong>তালা মানে সৎ নয়</strong>। তালা বলে, আপনি সত্যিই এই নামের site-এর সঙ্গে গোপনে কথা বলছেন। কিন্তু <code>examp1e.com</code> খুলে কেউ প্রতারণা করলে তার certificate-ও একদম ঠিক থাকতে পারে। নামটি নিজের চোখে পড়তে হবে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ HTTPS</h2>
+  <h3>Diffie–Hellman</h3>
+  <p>তিন ঘরের <code>pow</code> ঘাত আর ভাগশেষ একসঙ্গে করে, বিশাল সংখ্যাতেও দ্রুত:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>p, g = 23, 5                                # সবাই জানে
+a, b = 6, 15                                # যার যার গোপন
+
+sent_a = pow(g, a, p)                       # এ দুটি পথে যায়
+sent_b = pow(g, b, p)
+print("পথে দেখা যায়:", sent_a, sent_b)
+print("আপনার key:", pow(sent_b, a, p))
+print("server-এর key:", pow(sent_a, b, p))</code></pre><pre class="out" aria-label="Output">পথে দেখা যায়: 8 19
+আপনার key: 2
+server-এর key: 2</pre></div>
+
+  <h3>একই key দিয়ে বন্ধ আর খোলা</h3>
+  <p>Symmetric তালার ধারণাটি বোঝার জন্য খেলনা একটি। আসল কাজে কখনো নিজের বানানো তালা নয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def lock(data, key):                        # আবার চালালে খুলে যায়
+    stream = hashlib.sha256(key).digest()
+    return bytes(d ^ s for d, s in zip(data, stream))
+
+key = b"2"
+closed = lock(b"password: 1234", key)
+print(closed.hex())
+print(lock(closed, key))
+print(lock(closed, b"3") == b"password: 1234")</code></pre><pre class="out" aria-label="Output">a4122d495131648ada1f6843b8af
+b'password: 1234'
+False</pre></div>
+
+  <h3>Python নিজে কী যাচাই করে</h3>
+  <p>আসল কাজে <code>ssl</code> module সব করে দেয়। Default context নাম আর স্বাক্ষর দুটিই দেখে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ssl
+
+context = ssl.create_default_context()
+print(context.verify_mode.name)
+print("নাম মেলায়:", context.check_hostname)</code></pre><pre class="out" aria-label="Output">CERT_REQUIRED
+নাম মেলায়: True</pre></div>
+
+  <p><code>urllib.request.urlopen</code>-এ কোনো https ঠিকানা দিলে এগুলো নিজে থেকেই ব্যবহার হয়।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Certificate-এর error দেখে যাচাই বন্ধ করা</h3>
+  <p>Internet-এ খুঁজলে এই “সমাধান” অনেক পাবেন। এতে error যায়, সঙ্গে HTTPS-এর অর্ধেক কাজও যায়: ওপাশে যে কেউ বসে থাকতে পারে। আসল কারণটি ঠিক করুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import ssl
+
+context = ssl.create_default_context()
+context.check_hostname = False
+context.verify_mode = ssl.CERT_NONE         # যে কাউকে বিশ্বাস
+print(context.verify_mode.name)</code></pre><pre class="out" aria-label="Output">CERT_NONE</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import ssl
+
+context = ssl.create_default_context()      # নিজেদের CA থাকলে cafile= দিন
+print(context.verify_mode.name)</code></pre><pre class="out" aria-label="Output">CERT_REQUIRED</pre></div>
+
+  <h3>গোপন জিনিস <code>random</code> দিয়ে বানানো</h3>
+  <p><code>random</code> খেলার জন্য। শুরুটা আন্দাজ করতে পারলে বাকি সব বের করা যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import random
+
+random.seed(1766448000)                     # server চালুর সময়
+token = random.getrandbits(64)
+
+random.seed(1766448000)                     # অন্য কেউ আন্দাজ করল
+print("ধরা পড়ল:", random.getrandbits(64) == token)</code></pre><pre class="out" aria-label="Output">ধরা পড়ল: True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import secrets
+
+token = secrets.token_hex(16)
+print(len(token), token != secrets.token_hex(16))</code></pre><pre class="out" aria-label="Output">32 True</pre></div>
+
+  <h3>লুকালেই নিরাপদ ভাবা</h3>
+  <p>পড়তে না পারলেও কেউ বদলে দিতে পারে। এখানে key না জেনেই 1-কে 9 বানানো হলো। তাই সঙ্গে একটি সিল লাগে, যা key ছাড়া বানানো যায় না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import hashlib
+
+def lock(data, key):
+    return bytes(d ^ s for d, s in zip(data, hashlib.sha256(key).digest()))
+
+closed = bytearray(lock(b"pay 100", b"key"))
+closed[4] ^= ord("1") ^ ord("9")            # পথের লোক, key জানে না
+print(lock(closed, b"key"))</code></pre><pre class="out" aria-label="Output">b'pay 900'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import hashlib, hmac
+
+def lock(data, key):
+    return bytes(d ^ s for d, s in zip(data, hashlib.sha256(key).digest()))
+
+def seal(data):
+    return hmac.new(b"seal key", data, "sha256").digest()
+
+closed = bytearray(lock(b"pay 100", b"key"))
+stamp = seal(closed)
+closed[4] ^= ord("1") ^ ord("9")
+print("সিল ঠিক আছে:", hmac.compare_digest(stamp, seal(closed)))</code></pre><pre class="out" aria-label="Output">সিল ঠিক আছে: False</pre></div>
+
+  <p>TLS দুটি কাজ একসঙ্গেই করে, আপনাকে আলাদা করে ভাবতে হয় না। নিজে তালা বানাতে গেলেই এই ফাঁকগুলো থেকে যায়।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>HTTPS মানে TLS-এর ভেতরে HTTP। কথা থাকে গোপন, অক্ষত, আর আসল লোকের সঙ্গে।</li>
+    <li>Diffie–Hellman দিয়ে সবার সামনে কথা বলেও দুজন একটি গোপন key বানাতে পারে।</li>
+    <li>Certificate বলে ওপাশে কে। Browser দেখে নাম, মেয়াদ আর স্বাক্ষর।</li>
+    <li>পরিচয়ের জন্য asymmetric, আসল data-র জন্য symmetric তালা।</li>
+    <li>কোন site-এ গেলেন তা সাধারণত লুকায় না। আর তালা মানেই site-টি সৎ নয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> browser-এ site-এর নামের পাশের চিহ্নে চাপ দিয়ে certificate দেখা: কার নামে, কে দিয়েছে, কবে শেষ।</p>
+  <div class="after">
+    <p>Networking শেষ। একটি বার্তাকে খামে ভরা থেকে শুরু করে address, router, TCP, DNS আর HTTP হয়ে তালা পর্যন্ত এলেন। এখন জানেন, একটি link-এ চাপ দিলে কী কী ঘটে। এর পরের বিষয়: <strong>Database</strong> (আসছে)। Server এত data রাখে কোথায়, আর এত দ্রুত খুঁজে পায় কীভাবে?</p>
+    <a href="../index.html#subjects-h">সব বিষয় দেখুন</a>
+    <a class="also" href="http.html">HTTP আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="https.js"></script>
+</body>
+</html>

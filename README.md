@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Data Structures, Algorithms and Operating System (complete), Networking (in progress).
+- **Subjects so far:** Data Structures, Algorithms, Operating System and Networking (complete).
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -47,6 +47,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `networking/tcp-udp.html`, `tcp-udp.js` | The TCP and UDP lesson and its visuals |
 | `networking/dns.html`, `dns.js` | The DNS lesson and its visuals |
 | `networking/http.html`, `http.js` | The HTTP lesson and its visuals |
+| `networking/https.html`, `https.js` | The HTTPS lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

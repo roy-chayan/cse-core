@@ -979,3 +979,12 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .given .off b{color:var(--ink-2)}
 #verdict code{white-space:normal}
 @media (max-width:640px){.given{gap:6px}.given p{padding:8px}.given small{font-size:14px}.frames{min-height:226px}}
+
+/* ---------- memory ---------- */
+.sides #names{margin-bottom:12px}
+#nested{margin:22px 0 4px}
+.mem .arrows circle{fill:var(--draw)}
+.sides.six .lines{min-height:220px}
+.pick-title{margin:18px 0 6px;color:var(--ink-2)}
+.pick-title:first-child{margin-top:0}
+@media (max-width:640px){.sides.six .lines{min-height:202px}}

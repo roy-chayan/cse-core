@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Memory · CSE ভিত্তি</title>
+<meta name="description" content="Python-এ reference, aliasing, mutable আর immutable, shallow copy আর deep copy, is আর ==, garbage collection, mutable default argument। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Memory</h1>
+    <p>একটি list, দুটি নাম। একটি ধরে বদলালে অন্যটিতেও বদলায়। এটি bug নয়, নিয়ম।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">তীর ধরে দেখা</a>
+  <a href="#kinds">কোনগুলো বদলানো যায়</a>
+  <a href="#depth">copy কত গভীর</a>
+  <a href="#python">Python-এ যাচাই</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি Google Doc-এর link বন্ধুকে পাঠালেন। বন্ধু একটি লাইন মুছল। আপনার কাছেও লাইনটি নেই, কারণ document একটিই, link দুটি। কিন্তু যদি document-টি download করে file পাঠাতেন? তখন বন্ধু যা খুশি করুক, আপনারটি অক্ষত।</p>
+  <p>Python-এ variable হলো সেই link। <a href="variable.html">Variable lesson-এ</a> দেখেছেন, variable কোনো বাক্স নয়, একটি নাম। সংখ্যার বেলায় এতে কোনো ঝামেলা হয় না। List-এর বেলায় হয়, কারণ <strong>list-কে জায়গায় রেখেই বদলানো যায়</strong>।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>a = [1, 2]
+b = a
+b.append(3)
+print(a)</code></pre><pre class="out" aria-label="Output">[1, 2, 3]</pre></div>
+
+  <p>একই জিনিসের একাধিক নাম থাকাকে বলে <strong>aliasing</strong>। শুরুর দিকের সবচেয়ে রহস্যময় bug-গুলোর বেশির ভাগই আসে এখান থেকে।</p>
+</section>
+
+<section id="steps">
+  <h2>তীর ধরে দেখা</h2>
+  <p>চারটি program, প্রায় একই রকম দেখতে। প্রতিটির শেষে <code>print(a)</code> কী দেখাবে, আগে ভাবুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন program"></div>
+    <div class="duo sides short six">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>নাম আর list</h4><svg class="arrows" id="names" viewBox="0 0 340 104" role="img" aria-label="কোন নাম কোন list-এর"></svg><h4>Output</h4><pre class="printed one" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">list আছে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>মনে রাখার উপায়: নতুন নাম দেওয়া মানে নতুন জিনিস নয়। <code>=</code> কখনো কিছু copy করে না।</p>
+  <p>কোনো জিনিসের শেষ নামটিও চলে গেলে তাকে আর পাওয়ার উপায় থাকে না। Python তখন নিজেই জায়গাটি খালি করে নেয়, নাম <strong>garbage collection</strong>। C-তে এই কাজটি নিজের হাতে করতে হয়।</p>
+</section>
+
+<section id="kinds">
+  <h2>কোনগুলো বদলানো যায়</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">বদলানো যায়</th><th scope="col">বদলানো যায় না</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">নাম</th><td class="plain">mutable</td><td>immutable</td></tr>
+      <tr><th scope="row">কোনগুলো</th><td class="plain"><code>list</code>, <code>dict</code>, <code>set</code></td><td><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>tuple</code></td></tr>
+      <tr><th scope="row">বদলাতে চাইলে</th><td class="plain">একই জিনিস বদলায়</td><td>নতুন জিনিস তৈরি হয়</td></tr>
+      <tr><th scope="row">দুটি নাম থাকলে</th><td class="plain">সাবধান</td><td>কোনো চিন্তা নেই</td></tr>
+      <tr><th scope="row">dict-এর key হতে পারে</th><td class="plain">না</td><td>হ্যাঁ, tuple-এর ভেতরে list না থাকলে</td></tr>
+    </tbody>
+  </table>
+  <p>তাই <code>name.upper()</code> লিখলে <code>name</code> বদলায় না, নতুন একটি লেখা ফেরত আসে। সেটি রাখতে চাইলে নাম দিতে হবে: <code>name = name.upper()</code>।</p>
+</section>
+
+<section id="depth">
+  <h2>copy কত গভীর</h2>
+  <p>List-এর ভেতরে list থাকলে বাইরেরটির ঘরে আসলে থাকে ভেতরেরগুলোর ঠিকানা। <code>copy()</code> শুধু বাইরেরটি নতুন বানায়, ঠিকানাগুলো হুবহু তুলে আনে। শুরুতে <code>a = [[1, 2], [3, 4]]</code>। মিলিয়ে দেখুন:</p>
+  <figure class="mem">
+    <p class="pick-title">b বানানো হলো</p>
+    <div class="picks" id="ways" role="group" aria-label="কীভাবে copy"></div>
+    <p class="pick-title">তারপর বদলানো হলো</p>
+    <div class="picks" id="changes" role="group" aria-label="কোন বদল"></div>
+    <svg class="arrows" id="nested" viewBox="0 0 340 204" role="img"></svg>
+    <div class="answer"><p><span>a</span><b id="result"></b></p><p><span>b</span><b id="resultb"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>শুধু বাইরেরটি copy করাকে বলে <strong>shallow copy</strong>, সবকিছু করলে <strong>deep copy</strong>। Deep copy পাওয়া যায় <code>from copy import deepcopy</code> লিখে। ভেতরে শুধু সংখ্যা বা লেখা থাকলে <code>copy()</code>-ই যথেষ্ট, আর অনেক দ্রুত।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ যাচাই</h2>
+  <h3>is আর ==</h3>
+  <p><code>==</code> জিজ্ঞেস করে দেখতে এক কি না, <code>is</code> জিজ্ঞেস করে জিনিসটি একই কি না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>a = [1, 2]
+b = a
+c = [1, 2]
+print(a == c, a is c)
+print(a == b, a is b)</code></pre><pre class="out" aria-label="Output">True False
+True True</pre></div>
+
+  <p><code>is</code> লাগে প্রায় শুধু এক জায়গায়, <code>if x is None</code>। বাকি সবখানে <code>==</code>।</p>
+  <h3>বদলানো, নাকি নতুন ফেরত দেওয়া</h3>
+  <p>Python-এর নিজের দুটি function এই পার্থক্যের সেরা উদাহরণ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>marks = [70, 90, 80]
+print(sorted(marks), marks)                 # নতুন list, আসলটি অক্ষত
+marks.sort()                                # আসলটিই বদলায়
+print(marks)</code></pre><pre class="out" aria-label="Output">[70, 80, 90] [70, 90, 80]
+[70, 80, 90]</pre></div>
+
+  <p>নিজের function-ও যেকোনো একটি করুক, দুটি একসঙ্গে নয়। সন্দেহ হলে নতুনটি ফেরত দিন, যে ডাকছে তার list-এ হাত দেবেন না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def with_bonus(marks, bonus):
+    return [m + bonus for m in marks]
+
+old = [70, 90, 80]
+print(with_bonus(old, 5))
+print(old)</code></pre><pre class="out" aria-label="Output">[75, 95, 85]
+[70, 90, 80]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Default মান হিসেবে ফাঁকা list</h3>
+  <p>Default মানটি তৈরি হয় একবার, def লাইন চলার সময়। এরপর প্রতি ডাকে সেই একই list, আগের জিনিসসহ।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def add(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add("চাল"))
+print(add("ডাল"))</code></pre><pre class="out" aria-label="Output">['চাল']
+['চাল', 'ডাল']</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def add(item, basket=None):
+    if basket is None:
+        basket = []
+    basket.append(item)
+    return basket
+
+print(add("চাল"))
+print(add("ডাল"))</code></pre><pre class="out" aria-label="Output">['চাল']
+['ডাল']</pre></div>
+
+  <h3>গুণ করে ছক বানানো</h3>
+  <p>বাইরের <code>* 3</code> তিনটি সারি বানায় না, একই সারির ঠিকানা তিনবার রাখে। একটি ঘর বদলালে তিনটিতেই বদলায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>grid = [[0] * 3] * 3
+grid[0][0] = 1
+print(grid)</code></pre><pre class="out" aria-label="Output">[[1, 0, 0], [1, 0, 0], [1, 0, 0]]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>grid = [[0] * 3 for row in range(3)]
+grid[0][0] = 1
+print(grid)</code></pre><pre class="out" aria-label="Output">[[1, 0, 0], [0, 0, 0], [0, 0, 0]]</pre></div>
+
+  <h3>যা জায়গায় বদলায়, তার ফলকে নাম দেওয়া</h3>
+  <p><code>sort</code>, <code>append</code>, <code>reverse</code> আসলটিকে বদলায় আর ফেরত দেয় None। List-টি এভাবেই হারিয়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>marks = [70, 90, 80]
+marks = marks.sort()
+print(marks)</code></pre><pre class="out" aria-label="Output">None</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>marks = [70, 90, 80]
+marks.sort()
+print(marks)</code></pre><pre class="out" aria-label="Output">[70, 80, 90]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li><code>=</code> কখনো copy করে না, শুধু আরেকটি নাম দেয়।</li>
+    <li>list, dict, set জায়গায় রেখে বদলানো যায়, সংখ্যা আর লেখা যায় না।</li>
+    <li>Function-এ list পাঠালে যায় আসলটিই।</li>
+    <li><code>copy()</code> শুধু বাইরের স্তর, <code>deepcopy</code> সব স্তর।</li>
+    <li><code>==</code> দেখে মান এক কি না, <code>is</code> দেখে জিনিস এক কি না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> <code>a = [1, 2]</code>, <code>b = [a, a]</code>, তারপর <code>a.append(3)</code>। <code>b</code> এখন কী? খাতায় তীর এঁকে উত্তর দিন, তারপর চালিয়ে মেলান।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Recursion</strong> (আসছে)। একটি function কি নিজেকেই ডাকতে পারে? পারলে থামবে কখন?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="function.html">Function আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="memory.js"></script>
+</body>
+</html>

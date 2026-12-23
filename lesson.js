@@ -64,16 +64,16 @@ window.Lesson = {
     objects.forEach(function (o, i) { places[i] = o && { x: o.column ? 262 : 118, y: middle(o.row) }; });
     objects.forEach(function (o, i) {
       if (!o) return;
-      var x = places[i].x, y = places[i].y;
+      var x = places[i].x, y = places[i].y, ties = "";
       html += '<g class="thing ' + (o.cls || "") + '">';
       (o.cells.length ? o.cells : [""]).forEach(function (c, k) {
         var w = width(c), hot = o.hot && o.hot.indexOf(k) >= 0 ? ' class="now"' : "";
         html += '<rect x="' + x + '" y="' + (y - 17) + '" width="' + w + '" height="34"' + hot + '/><text x="' + (x + w / 2) + '" y="' + (y + 6) + '"' + hot + ">" + c + "</text>";
-        if (o.to && k in o.to) html += arrow(x + w / 2 + 6, y, places[o.to[k]], "");
+        if (o.to && k in o.to) ties += '<circle cx="' + (x + w / 2) + '" cy="' + (y - 8 + 16 * k) + '" r="4"/>' + arrow(x + w / 2, y - 8 + 16 * k, places[o.to[k]], "");
         x += w;
       });
       if (o.type) html += '<text class="kind" x="' + (x + 8) + '" y="' + (y + 5) + '">' + o.type + "</text>";
-      html += "</g>";
+      html += ties + "</g>";
     });
     names.forEach(function (n, i) {
       var y = middle(i), hot = n[2] ? ' class="' + n[2] + '"' : "";

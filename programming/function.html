@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Function · CSE ভিত্তি</title>
+<meta name="description" content="Python function, parameter, argument, return, default argument, keyword argument, scope, call stack আর সাধারণ ভুল। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Function</h1>
+    <p>কাজটি একবার বুঝিয়ে দিন, একটি নাম দিন। এরপর শুধু নাম ধরে ডাকলেই হলো।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">ডাকলে কী হয়</a>
+  <a href="#parameters">কোন মান কার কাছে</a>
+  <a href="#python">Python-এ function</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>চায়ের দোকানে গিয়ে বলেন, “দুই কাপ চা, চিনি কম”। পানি কতক্ষণ ফুটবে, পাতা কখন পড়বে, সেসব বলেন না। দোকানি কাজটি জানেন, আপনি শুধু নাম ধরে চান আর কয়েকটি তথ্য দেন। কিছুক্ষণ পর হাতে আসে চা।</p>
+  <p><strong>Function</strong> ঠিক এই ব্যবস্থা। কয়েকটি লাইনের একটি নাম, তাকে দেওয়া যায় কিছু মান, আর সে ফেরত দেয় একটি মান।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def tea(cups, sugar):
+    return f"{cups} কাপ চা, চিনি {sugar} চামচ"
+
+print(tea(2, 1))
+print(tea(1, 0))</code></pre><pre class="out" aria-label="Output">2 কাপ চা, চিনি 1 চামচ
+1 কাপ চা, চিনি 0 চামচ</pre></div>
+
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">মানে</th><th scope="col">এখানে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">parameter</th><td class="plain">function-এর ভেতরে মান রাখার নাম</td><td><code>cups</code>, <code>sugar</code></td></tr>
+      <tr><th scope="row">argument</th><td class="plain">ডাকার সময় যে মান দিলেন</td><td><code>2</code>, <code>1</code></td></tr>
+      <tr><th scope="row">call</th><td class="plain">নাম আর বন্ধনী দিয়ে ডাকা</td><td><code>tea(2, 1)</code></td></tr>
+      <tr><th scope="row">return</th><td class="plain">উত্তরটি ফেরত দেওয়া, আর কাজ শেষ</td><td><code>return ...</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="steps">
+  <h2>ডাকলে কী হয়</h2>
+  <p>প্রতিবার ডাকলে function পায় সম্পূর্ণ নিজের একটি ঘর, ভেতরের সব নাম থাকে সেখানে। কাজ শেষে ঘরটি মুছে যায়। ঘরগুলো দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন program"></div>
+    <div class="duo sides">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>কার ঘরে কী নাম</h4><div class="frames" id="frames"></div><h4>Output</h4><pre class="printed one" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">খোলা ঘর <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>কোন নাম কোথা থেকে দেখা যায়, তাকে বলে <strong>scope</strong>। ভেতরের নাম বাইরে থেকে দেখা যায় না। এ কারণেই অন্যের লেখা function নিশ্চিন্তে ব্যবহার করা যায়, তার ভেতরের <code>total</code> আপনার <code>total</code>-কে ছোঁবে না।</p>
+  <p>ঘরগুলো জমে একটির ওপর একটি, শেষেরটি আগে সরে। এটি একটি <a href="../data-structures/stack.html">Stack</a>, নাম <strong>call stack</strong>।</p>
+</section>
+
+<section id="parameters">
+  <h2>কোন মান কার কাছে</h2>
+  <p>কিছু parameter-এর মান আগে থেকেই ঠিক করে রাখা যায়, না দিলে সেটিই চলবে। আবার ডাকার সময় নাম ধরেও মান দেওয়া যায়। ধরুন লেখা আছে:</p>
+  <p><code>def tea(cups, sugar=1, milk=True):</code></p>
+  <figure class="mem">
+    <div class="picks" id="calls" role="group" aria-label="কীভাবে ডাকা"></div>
+    <div class="given" id="given"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p><code>tea(2, 3, False)</code> পড়ে 3 আর False কী, বোঝার উপায় নেই। <code>tea(2, sugar=3, milk=False)</code> পড়লেই বোঝা যায়। True, False বা একাধিক সংখ্যা দিলে নাম ধরে দিন।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ function</h2>
+  <h3>একাধিক মান ফেরত</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def spread(marks):
+    """সবচেয়ে কম আর সবচেয়ে বেশি নম্বর।"""
+    return min(marks), max(marks)
+
+low, high = spread([72, 45, 88])
+print(low, high)</code></pre><pre class="out" aria-label="Output">45 88</pre></div>
+
+  <p>তিন quote-এর ভেতরের লেখাটি <strong>docstring</strong>, function-টি কী করে তার পরিচয়।</p>
+  <h3>ছোট ছোট function জোড়া দেওয়া</h3>
+  <p>প্রতিটি একটিই কাজ করে, নামেই বোঝা যায় কী কাজ। শেষেরটি পড়ুন, প্রায় সাধারণ বাক্যের মতো:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def total(prices):
+    return sum(prices)
+
+def discount(amount):
+    return amount * 0.1 if amount >= 500 else 0
+
+def to_pay(prices):
+    amount = total(prices)
+    return amount - discount(amount)
+
+print(to_pay([200, 150]))
+print(to_pay([400, 200]))</code></pre><pre class="out" aria-label="Output">350
+540.0</pre></div>
+
+  <h3>Function-ও একটি মান</h3>
+  <p>তার নাম অন্য function-কে দেওয়া যায়। বন্ধনী ছাড়া, কারণ এখনই ডাকছি না, শুধু চিনিয়ে দিচ্ছি:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def last_letter(word):
+    return word[-1]
+
+words = ["banana", "kiwi", "mango"]
+print(sorted(words, key=len))
+print(sorted(words, key=last_letter))</code></pre><pre class="out" aria-label="Output">['kiwi', 'mango', 'banana']
+['banana', 'kiwi', 'mango']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>return-এর জায়গায় print</h3>
+  <p>print মানুষকে দেখায়, return program-কে দেয়। পর্দায় 5 দেখা গেলেও হাতে কিছু আসেনি।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def add(a, b):
+    print(a + b)
+
+result = add(2, 3)
+print("result:", result)</code></pre><pre class="out" aria-label="Output">5
+result: None</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def add(a, b):
+    return a + b
+
+result = add(2, 3)
+print("result:", result)</code></pre><pre class="out" aria-label="Output">result: 5</pre></div>
+
+  <h3>return ভুল জায়গায় সরানো</h3>
+  <p>return মানেই function শেষ। Loop-এর ভেতরে থাকলে প্রথম পাকেই বেরিয়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def total(prices):
+    amount = 0
+    for p in prices:
+        amount += p
+        return amount
+
+print(total([40, 60, 50]))</code></pre><pre class="out" aria-label="Output">40</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def total(prices):
+    amount = 0
+    for p in prices:
+        amount += p
+    return amount
+
+print(total([40, 60, 50]))</code></pre><pre class="out" aria-label="Output">150</pre></div>
+
+  <h3>বন্ধনী ভুলে যাওয়া</h3>
+  <p>বন্ধনী ছাড়া নামটি function-টিকেই বোঝায়, তার উত্তরকে নয়। আর function <a href="condition.html#truth-value">ফাঁকা কিছু নয়</a>, তাই সবসময় সত্য।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def is_raining():
+    return False
+
+if is_raining:
+    print("ছাতা নিন")
+else:
+    print("ছাতা লাগবে না")</code></pre><pre class="out" aria-label="Output">ছাতা নিন</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def is_raining():
+    return False
+
+if is_raining():
+    print("ছাতা নিন")
+else:
+    print("ছাতা লাগবে না")</code></pre><pre class="out" aria-label="Output">ছাতা লাগবে না</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Function মানে একটি কাজের নাম, একবার লেখা, বারবার ডাকা।</li>
+    <li>প্রতি ডাকে নতুন ঘর, কাজ শেষে ঘর মুছে যায়।</li>
+    <li>return মান ফেরত দেয় আর সঙ্গে সঙ্গে শেষ করে। না লিখলে ফেরে None।</li>
+    <li>Default মান থাকলে argument না দিলেও চলে।</li>
+    <li>একটি function, একটি কাজ, একটি পরিষ্কার নাম।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> <code>is_prime(n)</code> লিখুন, যা মৌলিক সংখ্যা হলে True ফেরত দেয়। তারপর সেটি ব্যবহার করে <code>primes(limit)</code> লিখুন। <code>primes(20)</code> দেবে আটটি সংখ্যা।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Memory</strong> (আসছে)। একটি function-কে list দিলেন, সে ভেতরে বদলাল। বাইরেরটি কি বদলাবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="loop.html">Loop আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="function.js"></script>
+</body>
+</html>

@@ -1165,3 +1165,21 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 #code-number{padding:0 10px;border-radius:6px;background:var(--band)}
 #code-number.now{background:var(--amber);color:var(--amber-ink)}
 @media (max-width:640px){.built p{font-size:14.5px}}
+
+/* ---------- minimum spanning tree ---------- */
+#arr .link.kept{stroke:#fff;stroke-width:7}
+#arr .link.kept.fresh{stroke:var(--amber)}
+#arr .link.lost{stroke-dasharray:5 7;opacity:.5}
+#arr .link.lost.fresh{opacity:1}
+.lite .item rect{rx:24px}
+.lite .weight rect{stroke:none}
+.lite .weight text{font-size:18px}
+.lite .link.kept{stroke-width:7;opacity:1}
+.lite .link.refused{stroke:var(--ink);stroke-width:4;stroke-dasharray:5 7;opacity:1}
+.lite+.picks{margin-top:14px}
+.picks small{margin-left:4px;color:var(--ink-2);font:inherit}
+.chiefs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:400px;margin-top:18px;text-align:center}
+.chiefs small{display:block;color:var(--ink-2);font:14px/1.7 var(--mono)}
+.chiefs b{display:grid;place-items:center;height:42px;border:2px solid var(--draw);border-radius:6px;font:600 18px var(--mono)}
+.chiefs .now b{background:var(--amber);color:var(--amber-ink)}
+@media (max-width:640px){.lite .weight text{font-size:21px}.lite .item text{font-size:23px}}

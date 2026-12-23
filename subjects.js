@@ -4,7 +4,7 @@
    art         = the small line drawing, as SVG shapes on a 96 x 64 canvas.
                  class "f" fills a shape with the highlight colour. */
 window.CORE_SUBJECTS = [
-  { id: "programming", name: "Programming Basics", about: "Variable, memory, function ও recursion",
+  { id: "programming", name: "Programming Basics", about: "Variable, memory, function ও recursion", href: "programming/index.html",
     art: '<path d="M2 2h92v60H2zM14 10h68v44H14zM26 18h44v28H26z"/><path class="f" d="M38 26h20v12H38z"/>' },
   { id: "data-structures", name: "Data Structures", about: "Array, linked list, stack, queue, tree, graph ও hash table", next: true, href: "data-structures/index.html",
     art: '<path d="M48 10 24 32M48 10l24 22M24 32 12 54M24 32l12 22M72 32 60 54M72 32l12 22"/><g class="n"><circle cx="48" cy="10" r="7"/><circle cx="24" cy="32" r="7"/><circle cx="12" cy="54" r="7"/><circle cx="36" cy="54" r="7"/><circle cx="84" cy="54" r="7"/></g><circle class="f" cx="72" cy="32" r="7"/><circle class="f" cx="60" cy="54" r="7"/>' },

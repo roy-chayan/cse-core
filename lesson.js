@@ -48,6 +48,39 @@ window.Lesson = {
     $("reset").addEventListener("click", function () { load(frames); });
     return load;
   },
+  // Code as numbered lines, with one line marked. Line numbers start at 1; 0 marks none.
+  lines: function (code, now) {
+    return code.map(function (l, i) {
+      return '<p class="' + (i + 1 === now ? "now" : "") + '"><small>' + (i + 1) + "</small>" + (l.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " ") + "</p>";
+    }).join("");
+  },
+  // Draws names on the left with arrows to the values they stand for.
+  // names: [name, index of its object, class]. objects: { row, column, cells, type, cls, to: { cell: index of another object } }, or null.
+  arrows: function (svg, names, objects) {
+    var tip = svg.id + "-tip", places = [], html = "";
+    function middle(row) { return 26 + 50 * row; }
+    function width(text) { return Math.max(34, 10 * String(text).length + 16); }
+    function arrow(x, y, to, cls) { return '<path class="tie ' + cls + '" marker-end="url(#' + tip + ')" d="M' + x + " " + y + "C" + (x + 24) + " " + y + " " + (to.x - 34) + " " + to.y + " " + (to.x - 9) + " " + to.y + '"/>'; }
+    objects.forEach(function (o, i) { places[i] = o && { x: o.column ? 262 : 118, y: middle(o.row) }; });
+    objects.forEach(function (o, i) {
+      if (!o) return;
+      var x = places[i].x, y = places[i].y;
+      html += '<g class="thing ' + (o.cls || "") + '">';
+      (o.cells.length ? o.cells : [""]).forEach(function (c, k) {
+        var w = width(c), hot = o.hot && o.hot.indexOf(k) >= 0 ? ' class="now"' : "";
+        html += '<rect x="' + x + '" y="' + (y - 17) + '" width="' + w + '" height="34"' + hot + '/><text x="' + (x + w / 2) + '" y="' + (y + 6) + '"' + hot + ">" + c + "</text>";
+        if (o.to && k in o.to) html += arrow(x + w / 2 + 6, y, places[o.to[k]], "");
+        x += w;
+      });
+      if (o.type) html += '<text class="kind" x="' + (x + 8) + '" y="' + (y + 5) + '">' + o.type + "</text>";
+      html += "</g>";
+    });
+    names.forEach(function (n, i) {
+      var y = middle(i), hot = n[2] ? ' class="' + n[2] + '"' : "";
+      html += '<g class="name"><rect x="2" y="' + (y - 17) + '" width="66" height="34" rx="17"' + hot + '/><text x="35" y="' + (y + 6) + '"' + hot + ">" + n[0] + "</text></g>" + arrow(70, y, places[n[1]], n[2] || "");
+    });
+    svg.innerHTML = '<defs><marker id="' + tip + '" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0l8 4-8 4z"/></marker></defs>' + html;
+  },
   // A small database table as HTML. mark(row, column) may give a class for a cell; row numbers start at 0.
   sheet: function (title, head, rows, mark) {
     function line(cells, role, r) {

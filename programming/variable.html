@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Variable · CSE ভিত্তি</title>
+<meta name="description" content="Python variable কী, নাম আর মান, assignment, int, float, str, bool, type বদলানো, input, operator, ভালো নাম, আর সাধারণ ভুল। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Variable</h1>
+    <p>সব program-এর শুরু এখানে: একটি মান রাখা, আর তাকে ডাকার মতো একটি নাম দেওয়া।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#labels">নাম কাকে দেখাচ্ছে</a>
+  <a href="#types">মানের ধরন</a>
+  <a href="#naming">ভালো নাম</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বাজারের থলের গায়ে কাগজ সেঁটে লিখলেন “চাল”। এরপর আর থলে খুলে দেখতে হয় না, নাম ধরে বললেই হয়। কাগজটি তুলে অন্য থলেতেও লাগানো যায়। তখন “চাল” বললে নতুন থলেটি বোঝায়।</p>
+  <p>Program-এ <strong>variable</strong> হলো সেই কাগজ, একটি <strong>নাম</strong>। আর থলে হলো <strong>মান</strong>: একটি সংখ্যা, একটি লেখা, যা-ই হোক। <code>age = 20</code> মানে “20-এর নাম দিলাম age”।</p>
+  <p>গণিতের সমান চিহ্নের সঙ্গে গুলিয়ে ফেলবেন না। এখানে <code>=</code> একটি কাজ: <strong>ডান দিকটি আগে হিসাব করো, তারপর বাঁ দিকের নামটি তাতে লাগাও</strong>। তাই <code>age = age + 1</code> গণিতে অসম্ভব, code-এ রোজকার ব্যাপার।</p>
+  <h3>Code চালাবেন কোথায়</h3>
+  <p>python.org থেকে Python নামিয়ে নিন, <code>hello.py</code> নামে একটি file-এ লিখুন, তারপর terminal-এ <code>python3 hello.py</code> (Windows-এ <code>python hello.py</code>)। কিছু না বসিয়েই শুরু করতে চাইলে browser-এ “online Python” খুঁজলেই চলবে। পড়ার সঙ্গে সঙ্গে নিজে লিখে চালান, শেখার এটিই সবচেয়ে ছোট পথ।</p>
+</section>
+
+<section id="labels">
+  <h2>নাম কাকে দেখাচ্ছে</h2>
+  <p>বাঁয়ে নাম, ডানে মান। লাইন ধরে ধরে চালান:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন code"></div>
+    <div class="duo sides short">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>নাম আর মান</h4><svg class="arrows" id="names" viewBox="0 0 340 160" role="img" aria-label="কোন নাম কোন মানকে দেখাচ্ছে, নিচে লেখা আছে"></svg></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">নাম আছে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>সবচেয়ে দরকারি কথাটি প্রথম উদাহরণেই। <code>old = age</code> লেখার পর age বদলালেও old বদলায় না। নামটি সরে, মান নয়। যে মানের আর কোনো নাম থাকে না, Python তাকে নিজেই মুছে জায়গা খালি করে।</p>
+</section>
+
+<section id="types">
+  <h2>মানের ধরন</h2>
+  <p>প্রতিটি মানের একটি <strong>type</strong> আছে। শুরুতে চারটি চিনলেই হয়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">উদাহরণ</th><th scope="col">কী</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">int</th><td>42, -7</td><td>পূর্ণ সংখ্যা</td></tr>
+      <tr><th scope="row">float</th><td>3.5, 2.0</td><td>দশমিক সংখ্যা</td></tr>
+      <tr><th scope="row">str</th><td>"ঢাকা", "42"</td><td>লেখা, সবসময় quote-এর ভেতরে</td></tr>
+      <tr><th scope="row">bool</th><td>True, False</td><td>সত্য বা মিথ্যা</td></tr>
+    </tbody>
+  </table>
+  <p>একই চিহ্ন আলাদা type-এ আলাদা কাজ করে। কোনটিতে চাপ দেবেন, আগে মনে মনে উত্তর ভাবুন:</p>
+  <figure class="mem">
+    <div class="picks" id="tries" role="group" aria-label="কোন হিসাব"></div>
+    <div class="answer" id="answer"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>গুণ-ভাগ আগে, যোগ-বিয়োগ পরে, গণিতের মতোই। সন্দেহ থাকলে বন্ধনী দিন, পাঠকেরও সুবিধা হয়।</p>
+</section>
+
+<section id="naming">
+  <h2>ভালো নাম</h2>
+  <p>নামে থাকতে পারে অক্ষর, সংখ্যা আর <code>_</code>। শুরু সংখ্যা দিয়ে নয়, মাঝে ফাঁকা নয়, আর <code>if</code> বা <code>for</code>-এর মতো Python-এর নিজের শব্দ নয়। <code>age</code> আর <code>Age</code> আলাদা নাম।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">এড়ান</th><th scope="col">লিখুন</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">x</th><td>price</td><td>ছয় মাস পরে x মানে কী, নিজেও ভুলে যাবেন</td></tr>
+      <tr><th scope="row">pricePerKg</th><td>price_per_kg</td><td>Python-এ ছোট হাতের অক্ষর আর _ দিয়ে লেখাই চল</td></tr>
+      <tr><th scope="row">d</th><td>days_left</td><td>কয়েকটি অক্ষর বাঁচিয়ে লাভ নেই</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>হিসাব আর দেখানো</h3>
+  <p><code>print</code> পর্দায় দেখায়। Quote-এর আগে <code>f</code> দিলে <code>{}</code>-এর ভেতরে নাম বসানো যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>price = 60
+kilos = 2.5
+total = price * kilos
+print(total)
+print(f"{kilos} কেজি চালের দাম {total} টাকা")</code></pre><pre class="out" aria-label="Output">150.0
+2.5 কেজি চালের দাম 150.0 টাকা</pre></div>
+
+  <h3>ধরন দেখা আর বদলানো</h3>
+  <p><code>input()</code> দিয়ে ব্যবহারকারীর কাছ থেকে যা-ই নিন, আসে <strong>লেখা</strong> হয়ে। তাই হিসাবের আগে বদলে নিতে হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>typed = "19"                                # ধরুন input() থেকে এল
+print(type(typed))
+age = int(typed)
+print(type(age), age + 1)
+print(float("3.5"), str(42) + "!")</code></pre><pre class="out" aria-label="Output">&lt;class 'str'>
+&lt;class 'int'> 20
+3.5 42!</pre></div>
+
+  <h3>ছোট করে লেখা</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>score = 10
+score += 5                                  # score = score + 5
+score *= 2
+print(score)</code></pre><pre class="out" aria-label="Output">30</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>লেখাকে সংখ্যা ভাবা</h3>
+  <p>কোনো error আসে না, তাই ভুলটি আরও বিপজ্জনক।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>first, second = "10", "20"                  # input() থেকে
+print(first + second)</code></pre><pre class="out" aria-label="Output">1020</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>first, second = "10", "20"
+print(int(first) + int(second))</code></pre><pre class="out" aria-label="Output">30</pre></div>
+
+  <h3>একটি নাম বদলালে অন্যটিও বদলাবে ভাবা</h3>
+  <p>total হিসাব হয়েছে আগের দামে। Code ওপর থেকে নিচে চলে, পেছনে ফিরে কিছু ঠিক করে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>price = 50
+total = price * 3
+price = 60
+print(total)                                # চেয়েছিলাম 180</code></pre><pre class="out" aria-label="Output">150</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>price = 50
+price = 60
+total = price * 3
+print(total)</code></pre><pre class="out" aria-label="Output">180</pre></div>
+
+  <h3>Python-এর নিজের নাম নিয়ে নেওয়া</h3>
+  <p>sum নামে variable বানালে আসল <code>sum()</code> আর পাওয়া যায় না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>sum = 5 + 7
+try:
+    print(sum([1, 2, 3]))
+except TypeError as error:
+    print("Error:", error)</code></pre><pre class="out" aria-label="Output">Error: 'int' object is not callable</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>total = 5 + 7
+print(sum([1, 2, 3]))</code></pre><pre class="out" aria-label="Output">6</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Variable একটি নাম, যা একটি মানকে দেখায়।</li>
+    <li><code>=</code> মানে আগে ডান দিক হিসাব, তারপর নাম লাগানো।</li>
+    <li>নাম সরালে অন্য নামের কিছু হয় না।</li>
+    <li>Type মানের, নামের নয়। int, float, str, bool।</li>
+    <li>input() সবসময় লেখা দেয়, সংখ্যা চাইলে int() বা float()।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নিজের বয়স একটি variable-এ রেখে, আনুমানিক কত দিন বেঁচে আছেন তা হিসাব করে একটি পুরো বাক্যে দেখান।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Condition</strong> (আসছে)। মান রাখা শিখলেন। এবার মান দেখে সিদ্ধান্ত নেওয়া।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="variable.js"></script>
+</body>
+</html>

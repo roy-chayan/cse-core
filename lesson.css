@@ -909,3 +909,29 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .keys .split-part{background:color-mix(in srgb,var(--draw) 50%,var(--page))}
 .amdahl b{font:600 17px var(--mono);text-align:right}
 @media (max-width:640px){.amdahl p{grid-template-columns:66px 1fr 54px;gap:8px}}
+
+/* ---------- programming basics, used by every lesson of the subject ---------- */
+.arrows{display:block;width:100%;max-width:460px}
+.arrows rect{fill:#fff;stroke:var(--blue);stroke-width:1.5}
+.arrows text{font:600 16px var(--mono),var(--sans);text-anchor:middle;fill:#17309A}
+.arrows .kind{font-size:14px;font-weight:500;text-anchor:start;fill:var(--on-blue-2)}
+.arrows .name rect{fill:var(--blue-deep);stroke:var(--blue-line)}
+.arrows .name text{fill:#fff}
+.arrows .tie{fill:none;stroke:#C6D1F8;stroke-width:2.5}
+.arrows .tie.now{stroke:var(--amber)}
+.arrows marker path{fill:#C6D1F8}
+.arrows rect.now,.arrows .name rect.now{fill:var(--amber);stroke:var(--amber)}
+.arrows text.now,.arrows .name text.now{fill:var(--amber-ink)}
+.arrows .lost{opacity:.4}
+.mem .arrows rect{fill:var(--page);stroke:var(--draw)}
+.mem .arrows text{fill:var(--ink)}
+.mem .arrows .name rect{fill:var(--band);stroke:var(--line)}
+.mem .arrows .tie{stroke:var(--draw)}
+.mem .arrows marker path{fill:var(--draw)}
+.mem .arrows rect.now{fill:var(--amber);stroke:var(--amber)}
+.mem .arrows text.now{fill:var(--amber-ink)}
+.sides.short .lines{min-height:190px}
+.answer{display:flex;flex-wrap:wrap;gap:10px 44px;margin-top:20px}
+.answer span{display:block;color:var(--ink-2)}
+.answer b{font:600 24px/1.5 var(--mono)}
+@media (max-width:640px){.sides.short .lines{min-height:138px}}

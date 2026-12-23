@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Routing · CSE ভিত্তি</title>
+<meta name="description" content="Routing কী, routing table, longest prefix match, default route, OSPF, BGP, TTL আর traceroute, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Routing</h1>
+    <p>আপনার packet কোন পথে যাবে, তা কেউ আগে থেকে ঠিক করে দেয় না। প্রতিটি router শুধু পরের ধাপটি জানে, তাতেই packet পৃথিবীর ওপাশে পৌঁছায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">রাস্তা কেটে দেখুন</a>
+  <a href="#match">কোন নিয়মটি খাটবে</a>
+  <a href="#learn">Table কীভাবে তৈরি হয়</a>
+  <a href="#ttl">Packet যেন চিরকাল না ঘোরে</a>
+  <a href="#python">Python-এ routing</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>অচেনা এলাকায় গাড়ি চালাচ্ছেন, হাতে map নেই। তবে প্রতিটি মোড়ে সাইনবোর্ড আছে: “ঢাকা, ডানে”। আপনি ডানে গেলেন, পরের মোড়ে আবার সাইনবোর্ড দেখলেন। পুরো পথ কেউ বলে দিল না, তবু পৌঁছে গেলেন।</p>
+  <p>Router হলো সেই মোড়, আর সাইনবোর্ডটি তার <strong>routing table</strong>। সেখানে লেখা কোন network-এ যেতে হলে পরের router কোনটি। Router পুরো পথ ঠিক করে না, শুধু <strong>পরের ধাপটি</strong>। এক router থেকে আরেক router-এ যাওয়াকে বলে একটি <strong>hop</strong>।</p>
+  <p>দুটি কাজ আলাদা করে চিনুন। Table দেখে packet এগিয়ে দেওয়া <strong>forwarding</strong>, প্রতি packet-এ হয়, খুব দ্রুত। আর সেই table বানানো <strong>routing</strong>, চলে পেছনে।</p>
+</section>
+
+<section id="run">
+  <h2>রাস্তা কেটে দেখুন</h2>
+  <p>ছয়টি router, রাস্তার ওপর লেখা খরচ। Packet যাবে A থেকে F-এ। কোনো রাস্তার নম্বরে চাপ দিয়ে সেটি কেটে দিন, দেখুন পথ কীভাবে বদলায়। কোনো router-এ চাপ দিলে তার table দেখাবে:</p>
+  <div class="play">
+    <svg id="arr" class="round compact" viewBox="0 0 480 320" role="group" aria-label="ছয়টি router আর তাদের রাস্তা"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="send">Packet পাঠান</button>
+      <button class="reset" type="button" id="reset">সব রাস্তা ঠিক করুন</button>
+    </div>
+    <p class="lane" id="whose"></p>
+    <div class="facts" id="table"></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">মোট খরচ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>A থেকে C-র সরাসরি রাস্তা আছে, খরচ 4। তবু A সেটি নেয় না, কারণ B ঘুরে গেলে লাগে 2। খরচ সাধারণত ঠিক হয় রাস্তার গতি দেখে: দ্রুত link-এর খরচ কম।</p>
+</section>
+
+<section id="match">
+  <h2>কোন নিয়মটি খাটবে</h2>
+  <p>Internet-এ কোটি কোটি address। প্রতিটির জন্য আলাদা লাইন রাখা অসম্ভব, তাই table-এ থাকে <a href="ip-address.html">network</a>। একটি address কয়েকটি লাইনের সঙ্গে মিলতে পারে। তখন জেতে যার prefix সবচেয়ে লম্বা, মানে যে সবচেয়ে নির্দিষ্ট করে বলছে। এর নাম <strong>longest prefix match</strong>।</p>
+  <figure class="mem">
+    <div class="picks" id="targets" role="group" aria-label="গন্তব্য"></div>
+    <div class="rules" id="rules"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p><code>0.0.0.0/0</code> সবকিছুর সঙ্গে মেলে, কিন্তু prefix 0 বলে জেতে একেবারে শেষে। এটি <strong>default route</strong>: আর কিছু না মিললে এদিকে। আপনার বাড়ির router-এর table-এ প্রায় এটুকুই থাকে।</p>
+</section>
+
+<section id="learn">
+  <h2>Table কীভাবে তৈরি হয়</h2>
+  <p>ছোট network-এ মানুষ হাতে লিখে দিতে পারে, <strong>static routing</strong>। কিন্তু রাস্তা কাটলে কেউ রাত তিনটায় উঠে table বদলাবে না। তাই router-রা নিজেরা কথা বলে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">উপায়</th><th scope="col">উদাহরণ</th><th scope="col">কীভাবে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Distance vector</th><td>RIP</td><td>প্রতিবেশীকে জানায়, “আমি কোথায় কত খরচে যেতে পারি”। শুনে শুনে সবাই শেখে</td></tr>
+      <tr><th scope="row">Link state</th><td>OSPF</td><td>প্রত্যেকে পুরো map জানে, নিজে <a href="../algorithms/shortest-path.html">Dijkstra</a> চালিয়ে পথ বের করে</td></tr>
+      <tr><th scope="row">Path vector</th><td>BGP</td><td>বড় বড় প্রতিষ্ঠানের network-এর মধ্যে। পুরো পথের তালিকা জানায়</td></tr>
+    </tbody>
+  </table>
+  <p>Internet আসলে হাজার হাজার আলাদা network-এর জোট। প্রতিটির নাম <strong>autonomous system</strong>, যেমন একটি ISP বা বড় কোম্পানি। ভেতরে তারা OSPF-এর মতো কিছু চালায়, নিজেদের মধ্যে চালায় <strong>BGP</strong>। সেখানে সবচেয়ে ছোট পথই সবসময় জেতে না, চুক্তি আর টাকার হিসাবও থাকে।</p>
+</section>
+
+<section id="ttl">
+  <h2>Packet যেন চিরকাল না ঘোরে</h2>
+  <p>রাস্তা বদলানোর সময় কিছুক্ষণের জন্য table-গুলো না-ও মিলতে পারে। A বলছে B-তে যাও, B বলছে A-তে। Packet তখন দুজনের মধ্যে ঘুরতেই থাকবে।</p>
+  <p>এ জন্য প্রতিটি packet-এ একটি সংখ্যা থাকে, <strong>TTL</strong>, শুরুতে সাধারণত 64। প্রতিটি router এক কমায়। শূন্য হলে packet ফেলে দেয়, আর যে পাঠিয়েছে তাকে খবর দেয়।</p>
+  <p><code>traceroute</code> এই খবরটিই কাজে লাগায়। প্রথমে TTL 1 দিয়ে পাঠায়, প্রথম router জানায় “এখানে শেষ”। তারপর 2, তারপর 3। এভাবে পথের router-গুলোর নাম বেরিয়ে আসে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ routing</h2>
+  <h3>সবচেয়ে লম্বা prefix</h3>
+  <p>যেগুলো মেলে তাদের মধ্যে যার <code>prefixlen</code> সবচেয়ে বড়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+table = {
+    ip_network("0.0.0.0/0"): "ISP",
+    ip_network("10.0.0.0/8"): "Router A",
+    ip_network("10.1.0.0/16"): "Router B",
+    ip_network("10.1.2.0/24"): "Router C",
+}
+
+def next_hop(ip):
+    matches = [net for net in table if ip_address(ip) in net]
+    return table[max(matches, key=lambda net: net.prefixlen)]
+
+for ip in ["10.1.2.7", "10.1.9.9", "10.200.0.1", "8.8.8.8"]:
+    print(ip, "->", next_hop(ip))</code></pre><pre class="out" aria-label="Output">10.1.2.7 -> Router C
+10.1.9.9 -> Router B
+10.200.0.1 -> Router A
+8.8.8.8 -> ISP</pre></div>
+
+  <h3>শুনে শুনে শেখা</h3>
+  <p>Distance vector। ওপরের ছয়টি router। শুরুতে প্রত্যেকে শুধু নিজেকে চেনে। প্রতি round-এ সবাই প্রতিবেশীর table শোনে, কম খরচের পথ পেলে লিখে রাখে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>links = {"AB": 1, "AC": 4, "BC": 1, "BD": 5, "CE": 2, "DE": 1, "DF": 2, "EF": 5}
+table = {r: {r: (0, r)} for r in "ABCDEF"}  # গন্তব্য: (খরচ, পরের router)
+
+rounds, changed = 0, True
+while changed:
+    changed = False
+    heard = {r: dict(table[r]) for r in table}
+    for (a, b), cost in links.items():
+        for me, other in [(a, b), (b, a)]:
+            for target, (far, _) in heard[other].items():
+                if target not in table[me] or cost + far &lt; table[me][target][0]:
+                    table[me][target] = (cost + far, other)
+                    changed = True
+    rounds += changed
+
+print(rounds, "round পরে A-র table:")
+for target, (cost, via) in sorted(table["A"].items()):
+    print(target, cost, via)</code></pre><pre class="out" aria-label="Output">5 round পরে A-র table:
+A 0 A
+B 1 B
+C 2 B
+D 5 B
+E 4 B
+F 7 B</pre></div>
+
+  <h3>TTL আর traceroute</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>next_hop = {"A": "B", "B": "C", "C": "E", "E": "D", "D": "F"}
+
+def send(ttl, at="A", target="F"):
+    while at != target:
+        at = next_hop[at]
+        ttl -= 1
+        if ttl == 0:
+            return at                       # এখানে শেষ, খবর পাঠাল
+    return at
+
+for ttl in range(1, 6):
+    print(ttl, send(ttl))
+
+next_hop["C"] = "A"                         # ভুল table: A, B, C ঘুরছে
+print("64 hop পরে ফেলে দিল", send(64))</code></pre><pre class="out" aria-label="Output">1 B
+2 C
+3 E
+4 D
+5 F
+64 hop পরে ফেলে দিল B</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>প্রথম যেটি মেলে সেটিই নেওয়া</h3>
+  <p>Table-এ কোনটি আগে লেখা, তাতে কিছু যায় আসে না। সবচেয়ে নির্দিষ্টটি জেতে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+table = [("10.0.0.0/8", "Router A"), ("10.1.2.0/24", "Router C")]
+
+def next_hop(ip):
+    for net, via in table:
+        if ip_address(ip) in ip_network(net):
+            return via
+
+print(next_hop("10.1.2.7"))</code></pre><pre class="out" aria-label="Output">Router A</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+table = [("10.0.0.0/8", "Router A"), ("10.1.2.0/24", "Router C")]
+
+def next_hop(ip):
+    matches = [(ip_network(net).prefixlen, via) for net, via in table
+               if ip_address(ip) in ip_network(net)]
+    return max(matches)[1]
+
+print(next_hop("10.1.2.7"))</code></pre><pre class="out" aria-label="Output">Router C</pre></div>
+
+  <h3>কম hop মানেই দ্রুত ভাবা</h3>
+  <p>একটি ধীর রাস্তা তিনটি দ্রুত রাস্তার চেয়েও বেশি সময় নিতে পারে। গুনতে হয় খরচ, মোড় নয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>paths = {"সরাসরি": [90], "ঘুরে": [10, 15, 10]}        # প্রতি hop-এ ms
+
+best = min(paths, key=lambda name: len(paths[name]))
+print(best, sum(paths[best]), "ms")</code></pre><pre class="out" aria-label="Output">সরাসরি 90 ms</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>paths = {"সরাসরি": [90], "ঘুরে": [10, 15, 10]}        # প্রতি hop-এ ms
+
+best = min(paths, key=lambda name: sum(paths[name]))
+print(best, sum(paths[best]), "ms")</code></pre><pre class="out" aria-label="Output">ঘুরে 35 ms</pre></div>
+
+  <h3>Default route না রাখা</h3>
+  <p>নিজের network-এর ভেতরে সব চলে, কিন্তু internet চলে না। এমন হলে আগে দেখুন default gateway ঠিক আছে কি না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>table = {"192.168.1.0/24": "সরাসরি"}
+print(table.get("8.8.8.0/24", "পথ জানা নেই"))</code></pre><pre class="out" aria-label="Output">পথ জানা নেই</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>table = {"192.168.1.0/24": "সরাসরি", "0.0.0.0/0": "192.168.1.1"}
+print(table.get("8.8.8.0/24", table["0.0.0.0/0"]))</code></pre><pre class="out" aria-label="Output">192.168.1.1</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Router শুধু পরের hop ঠিক করে, পুরো পথ নয়।</li>
+    <li>কয়েকটি লাইন মিললে সবচেয়ে লম্বা prefix জেতে। কিছুই না মিললে default route।</li>
+    <li>Router-রা নিজেরা কথা বলে table বানায়, তাই রাস্তা কাটলে পথ নিজে থেকেই বদলায়।</li>
+    <li>প্রতিষ্ঠানের ভেতরে OSPF-এর মতো কিছু, প্রতিষ্ঠানগুলোর মধ্যে BGP।</li>
+    <li>TTL থাকায় কোনো packet চিরকাল ঘোরে না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> <code>traceroute</code> (Windows-এ <code>tracert</code>) দিয়ে প্রিয় কোনো site-এর পথ দেখা, আর কোথায় সময় হঠাৎ বাড়ে তা খোঁজা।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>TCP ও UDP</strong> (আসছে)। Router packet হারিয়ে ফেলতে পারে, ক্রমও উল্টে যেতে পারে। তাহলে file ঠিকঠাক পৌঁছায় কীভাবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="ip-address.html">IP Address আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="routing.js"></script>
+</body>
+</html>

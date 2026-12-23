@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sequence DP · CSE ভিত্তি</title>
+<meta name="description" content="Longest common subsequence আর edit distance, table ভরে দুটি লেখার মিল আর পার্থক্য বের করা, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Sequence DP</h1>
+    <p>“manggo” লিখলে phone বোঝে আপনি mango লিখতে চেয়েছেন। দুটি শব্দ কতটা কাছাকাছি, সেটি মাপা যায় কীভাবে?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Table ভরা</a>
+  <a href="#rules">নিয়ম দুটি</a>
+  <a href="#spell">বানান ধরা</a>
+  <a href="#cost">কত খরচ</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দুটি লেখা পাশাপাশি রেখে দুটি প্রশ্ন করা যায়:</p>
+  <ul>
+    <li><strong>মিল কতটুকু?</strong> দুটিতেই একই ক্রমে আছে, এমন সবচেয়ে লম্বা অক্ষরের সারি। মাঝে ফাঁক থাকতে পারে। নাম <strong>longest common subsequence</strong> বা LCS।</li>
+    <li><strong>পার্থক্য কতটুকু?</strong> একটিকে অন্যটি বানাতে সবচেয়ে কম কয়টি বদল লাগে। একটি অক্ষর যোগ, মোছা বা পাল্টানো, প্রতিটি একটি বদল। নাম <strong>edit distance</strong>।</li>
+  </ul>
+  <p>সব সম্ভাবনা দেখতে গেলে সংখ্যাটি হয় বিশাল। কিন্তু <strong>শেষ অক্ষর দুটির</strong> দিকে তাকান। এক হলে সে দুটি মিটে গেল, বাকিটুকু ছোট একটি সমস্যা। আলাদা হলে কোনো একটিকে বাদ দিয়ে দেখুন, সেটিও ছোট সমস্যা। একই ছোট সমস্যা বারবার ফিরে আসে, তাই এটি <a href="dynamic-programming.html">dynamic programming</a>।</p>
+  <p>এবার ঘর লাগে দুই দিকে। সারি i আর কলাম j-এর ঘরে থাকে <strong>প্রথমটির প্রথম i অক্ষর আর দ্বিতীয়টির প্রথম j অক্ষরের উত্তর</strong>।</p>
+</section>
+
+<section id="run">
+  <h2>নিজে table ভরুন</h2>
+  <p>দুটি শব্দ দিন, ইংরেজিতে, সাত অক্ষর পর্যন্ত। হলুদ ঘরটি এখন ভরা হচ্ছে, আর দাগ দেওয়া ঘরগুলো থেকে উত্তরটি আসছে।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোনটি বের করবেন">
+      <button type="button" data-op="lcs">LCS</button>
+      <button type="button" data-op="edit">Edit distance</button>
+    </div>
+    <div class="typed pair">
+      <label>প্রথম শব্দ <input id="first" maxlength="7" value="kitten" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>দ্বিতীয় শব্দ <input id="second" maxlength="7" value="sitting" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+    <div class="board" id="board" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ভরা ঘর <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রতিটি ঘর তাকায় মাত্র তিনটি ঘরের দিকে: ওপরে, বাঁয়ে আর কোনাকুনি। শেষ উত্তর একদম নিচে ডানে। সেখান থেকে <strong>উল্টো হাঁটলে</strong> জানা যায় উত্তরটি এল কীভাবে। শেষ ধাপে হলুদ ঘরগুলো তারই ফল: LCS-এ মিলে যাওয়া অক্ষর, edit distance-এ পুরো পথ।</p>
+</section>
+
+<section id="rules">
+  <h2>দুটি নিয়ম, একই table</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অক্ষর দুটি</th><th scope="col">LCS</th><th scope="col">Edit distance</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">এক</th><td data-in="LCS">কোনাকুনি + 1</td><td data-in="Edit distance">কোনাকুনি, কিছু যোগ হয় না</td></tr>
+      <tr><th scope="row">আলাদা</th><td data-in="LCS">max(ওপর, বাঁ)</td><td data-in="Edit distance">1 + min(ওপর, বাঁ, কোনাকুনি)</td></tr>
+      <tr><th scope="row">একটি লেখা খালি</th><td data-in="LCS">0</td><td data-in="Edit distance">অন্যটির দৈর্ঘ্য</td></tr>
+    </tbody>
+  </table>
+  <p>Edit distance-এ তিনটি ঘরের তিনটি মানে। <strong>ওপর:</strong> প্রথম শব্দের অক্ষরটি মুছলাম। <strong>বাঁ:</strong> দ্বিতীয় শব্দের অক্ষরটি যোগ করলাম। <strong>কোনাকুনি:</strong> একটিকে অন্যটিতে পাল্টালাম।</p>
+</section>
+
+<section id="spell">
+  <h2>বানান ধরা</h2>
+  <p>Edit distance-এর সবচেয়ে চেনা কাজ এটি। ভুল বানানে একটি ফল লিখুন। অভিধানের প্রতিটি শব্দের দূরত্ব মেপে সবচেয়ে কাছেরগুলো আগে দেখানো হবে।</p>
+  <figure class="mem">
+    <div class="keyin"><label for="typo">লিখুন</label> <input id="typo" maxlength="10" value="manggo" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="near" id="near"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>কত খরচ, কোথায় লাগে</h2>
+  <p>n আর m দুটি লেখার দৈর্ঘ্য। ঘর n × m-টি, প্রতি ঘরে কাজ সামান্য।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">কী চাই</th><th scope="col">সময়</th><th scope="col">Memory</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">উত্তর আর পথ</th><td data-in="সময়">O(n × m)</td><td data-in="Memory">O(n × m)</td><td>উল্টো হাঁটতে পুরো table লাগে।</td></tr>
+      <tr><th scope="row">শুধু সংখ্যাটি</th><td data-in="সময়">O(n × m)</td><td data-in="Memory">O(m)</td><td>প্রতিটি সারির জন্য শুধু আগের সারিটি লাগে।</td></tr>
+    </tbody>
+  </table>
+  <p>দশ হাজার অক্ষরের দুটি লেখায় ঘর দশ কোটি। তাই লম্বা লেখায় অক্ষরের বদলে <strong>লাইন</strong> ধরে মেলানো হয়।</p>
+  <h3>কোথায় আছে</h3>
+  <ul>
+    <li><strong><a href="../software-security/git.html">Git</a> diff:</strong> যে লাইনগুলো দুটিতেই আছে, তারাই LCS। বাকিগুলো যোগ বা মোছা। Git একই প্রশ্নের একটি দ্রুততর algorithm ব্যবহার করে।</li>
+    <li><strong>DNA:</strong> দুটি প্রাণীর gene কতটা কাছাকাছি, মাপা হয় edit distance-এর মতো নিয়মে।</li>
+    <li><strong>নকল ধরা:</strong> দুটি লেখায় একই ক্রমে কতটা মিল।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>LCS</h3>
+  <p>প্রথমে table, তারপর শেষ ঘর থেকে উল্টো হেঁটে অক্ষরগুলো তোলা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def lcs(a, b):
+    best = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                best[i][j] = best[i - 1][j - 1] + 1
+            else:
+                best[i][j] = max(best[i - 1][j], best[i][j - 1])
+
+    common, i, j = [], len(a), len(b)
+    while i > 0 and j > 0:
+        if a[i - 1] == b[j - 1]:
+            common.append(a[i - 1])
+            i, j = i - 1, j - 1
+        elif best[i - 1][j] >= best[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    return common[::-1]
+
+print(lcs("kitten", "sitting"))
+print(lcs(["চাল", "ডাল", "তেল"], ["চাল", "ডিম", "তেল"]))    # list-ও চলে</code></pre><pre class="out" aria-label="Output">['i', 't', 't', 'n']
+['চাল', 'তেল']</pre></div>
+  <h3>Edit distance</h3>
+  <p>শুধু সংখ্যাটি চাই, তাই দুটি সারিই যথেষ্ট:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def distance(a, b):
+    above = list(range(len(b) + 1))         # খালি লেখা থেকে b বানানো
+    for i, x in enumerate(a, 1):
+        row = [i]                           # a-র i-টি অক্ষর মুছে খালি করা
+        for j, y in enumerate(b, 1):
+            if x == y:
+                row.append(above[j - 1])
+            else:
+                row.append(1 + min(above[j], row[j - 1], above[j - 1]))
+        above = row
+    return above[-1]
+
+print(distance("kitten", "sitting"))
+fruits = ["orange", "banana", "mango", "guava", "papaya"]
+print(min(fruits, key=lambda fruit: distance("manggo", fruit)))</code></pre><pre class="out" aria-label="Output">3
+mango</pre></div>
+  <h3>ছোট একটি diff</h3>
+  <p>LCS-এ যে লাইন আছে, সেটি থাকল। না থাকলে পুরোনোটির লাইন মোছা হয়েছে, নতুনটির লাইন যোগ হয়েছে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def diff(old, new):
+    n, m = len(old), len(new)
+    best = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):          # শেষ থেকে, যাতে পরে সামনে হাঁটা যায়
+        for j in range(m - 1, -1, -1):
+            if old[i] == new[j]:
+                best[i][j] = best[i + 1][j + 1] + 1
+            else:
+                best[i][j] = max(best[i + 1][j], best[i][j + 1])
+    i = j = 0
+    while i &lt; n or j &lt; m:
+        if i &lt; n and j &lt; m and old[i] == new[j]:
+            print("  " + old[i])
+            i, j = i + 1, j + 1
+        elif j == m or (i &lt; n and best[i + 1][j] >= best[i][j + 1]):
+            print("- " + old[i])
+            i += 1
+        else:
+            print("+ " + new[j])
+            j += 1
+
+diff(["x = 1", "y = 2", "print(x)"], ["x = 1", "y = 3", "print(x)", "print(y)"])</code></pre><pre class="out" aria-label="Output">  x = 1
+- y = 2
++ y = 3
+  print(x)
++ print(y)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>সামনে যা মেলে, তাই নিয়ে নেওয়া</h3>
+  <p>এটি <a href="greedy.html">greedy</a>। প্রথমেই x মেলাতে গিয়ে দ্বিতীয় লেখার শেষে চলে যেতে হয়, abc আর ধরা যায় না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def common(a, b):
+    found, at = "", 0
+    for letter in a:
+        where = b.find(letter, at)
+        if where >= 0:
+            found += letter
+            at = where + 1
+    return found
+
+print(common("xabc", "abcx"))</code></pre><pre class="out" aria-label="Output">x</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from functools import cache
+
+@cache
+def common(a, b):
+    if not a or not b:
+        return ""
+    if a[0] == b[0]:
+        return a[0] + common(a[1:], b[1:])
+    return max(common(a[1:], b), common(a, b[1:]), key=len)
+
+print(common("xabc", "abcx"))</code></pre><pre class="out" aria-label="Output">abc</pre></div>
+  <h3>একই সারি বারবার বসানো</h3>
+  <p><code>[[0] * 3] * 2</code> দুটি সারি বানায় না, <strong>একই সারিকে</strong> দুবার দেখায়। একটিতে লিখলে দুটিতেই লেখা হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>table = [[0] * 3] * 2
+table[0][1] = 7
+print(table)</code></pre><pre class="out" aria-label="Output">[[0, 7, 0], [0, 7, 0]]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>table = [[0] * 3 for _ in range(2)]
+table[0][1] = 7
+print(table)</code></pre><pre class="out" aria-label="Output">[[0, 7, 0], [0, 0, 0]]</pre></div>
+  <h3>Edit distance-এর প্রথম সারি শূন্য রাখা</h3>
+  <p>খালি লেখা থেকে “cat” বানাতে তিনটি অক্ষর যোগ করতে হয়, শূন্যটি নয়। LCS-এর শুরু এখানে চলে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def distance(a, b):
+    above = [0] * (len(b) + 1)
+    for i, x in enumerate(a, 1):
+        row = [0]
+        for j, y in enumerate(b, 1):
+            row.append(above[j - 1] if x == y else 1 + min(above[j], row[-1], above[j - 1]))
+        above = row
+    return above[-1]
+
+print(distance("", "cat"), distance("scat", "cat"))</code></pre><pre class="out" aria-label="Output">0 0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def distance(a, b):
+    above = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        row = [i]
+        for j, y in enumerate(b, 1):
+            row.append(above[j - 1] if x == y else 1 + min(above[j], row[-1], above[j - 1]))
+        above = row
+    return above[-1]
+
+print(distance("", "cat"), distance("scat", "cat"))</code></pre><pre class="out" aria-label="Output">3 1</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>দুটি লেখার DP-তে ঘর হয় দুই দিকে: একদিকে প্রথমটি, অন্যদিকে দ্বিতীয়টি।</li>
+    <li>LCS মাপে মিল, edit distance মাপে পার্থক্য।</li>
+    <li>প্রতিটি ঘর আসে ওপর, বাঁ আর কোনাকুনি ঘর থেকে।</li>
+    <li>খরচ O(n × m)। শুধু সংখ্যাটি চাইলে memory O(m)।</li>
+    <li>শেষ ঘর থেকে উল্টো হাঁটলে আসল মিল বা বদলগুলো পাওয়া যায়।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> কী কী এক আছে জানতে LCS। কত কাছাকাছি জানতে edit distance।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Shortest Path</strong>। Dijkstra দিয়ে map-এ সবচেয়ে কম দূরত্বের পথ খোঁজা।</p>
+    <a href="shortest-path.html">Shortest Path পড়ুন</a>
+    <a class="also" href="dynamic-programming.html">Dynamic Programming আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="sequence-dp.js"></script>
+</body>
+</html>

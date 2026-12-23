@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#run">একই কাজ বারবার</a>
   <a href="#table">Table ভরা</a>
   <a href="#steps">নিজে বানাবেন যেভাবে</a>
+  <a href="#kadane">টানা সবচেয়ে বেশি</a>
   <a href="#cost">কত খরচ কমে</a>
   <a href="#python">Python-এ DP</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -112,6 +113,36 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </ul>
 </section>
 
+<section id="kadane">
+  <h2>টানা সবচেয়ে বেশি: Kadane</h2>
+  <p>একটি দোকানের আট দিনের লাভ-ক্ষতি আছে। <strong>পরপর কোন দিনগুলোতে</strong> মোট লাভ সবচেয়ে বেশি? সব শুরু আর সব শেষ মিলিয়ে দেখলে O(n²)। DP-তে একবার পড়লেই হয়।</p>
+  <p>ঘরটি বোঝায়: <strong>ঠিক এই দিনে শেষ হলে</strong> সবচেয়ে বেশি কত। পছন্দ মাত্র দুটি। আগের দিনের যোগফলের সঙ্গে চলুন, নয়তো আজ থেকে নতুন করে শুরু করুন। আগের যোগফল ঋণাত্মক হলে সেটি টেনে আনার মানে নেই।</p>
+  <figure class="mem">
+    <div class="picks words" id="days-set" role="group" aria-label="কোন দোকান">
+      <button type="button" data-v="0">লাভ-ক্ষতি মেশানো</button>
+      <button type="button" data-v="1">সব দিনেই ক্ষতি</button>
+    </div>
+    <div class="cells days" id="days" role="group" aria-label="দিনের লাভ আর চলমান যোগফল"></div>
+    <div class="guess after-cells">
+      <button class="step" type="button" id="day-next">পরের দিন</button>
+      <button class="plain" type="button" id="day-clear">আবার শুরু</button>
+    </div>
+    <p class="verdict" id="day-verdict" aria-live="polite"></p>
+  </figure>
+  <p>ওপরের সংখ্যাটি সেদিনের লাভ, ঘরের ভেতরেরটি চলমান যোগফল। হালকা রঙের ঘরগুলো এখনকার টানা দিন। শেষ হলে ওপরের হলুদ সংখ্যাগুলোই সেরা টানা দিন। এই পদ্ধতির নাম <strong>Kadane's algorithm</strong>। প্রতিটি ঘরে শুধু আগের ঘরটি লাগে, তাই পুরো table রাখারও দরকার নেই, দুটি সংখ্যাই যথেষ্ট:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def best_run(days):
+    here = best = days[0]
+    for profit in days[1:]:
+        here = max(profit, here + profit)   # নতুন শুরু, নাকি সঙ্গে চলা
+        best = max(best, here)
+    return best
+
+print(best_run([3, -5, 4, -1, 2, 1, -8, 5]))
+print(best_run([-4, -2, -7, -1, -5, -3, -6, -9]))</code></pre><pre class="out" aria-label="Output">6
+-1</pre></div>
+  <p>একটি পরিচিত ভুল: <code>best = 0</code> দিয়ে শুরু করা। সব দিনেই ক্ষতি হলে তখন উত্তর আসে 0, অথচ এমন কোনো দিনই নেই। শুরু করুন প্রথম দিনটি দিয়ে।</p>
+</section>
+
 <section id="cost">
   <h2>কত খরচ কমে</h2>
   <p>DP-র খরচ বের করা সহজ: <strong>কয়টি ঘর × প্রতি ঘরে কত কাজ</strong>।</p>
@@ -120,8 +151,9 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <tbody>
       <tr><th scope="row">Fibonacci</th><td data-in="সব দেখলে">O(2ⁿ)</td><td data-in="DP">O(n)</td><td>n-টি ঘর, প্রতিটিতে একটি যোগ।</td></tr>
       <tr><th scope="row">ভাঙতি</th><td data-in="সব দেখলে">O(kⁿ)</td><td data-in="DP">O(n × k)</td><td>n টাকা, k রকম নোট। প্রতি ঘরে k-টি সম্ভাবনা।</td></tr>
+      <tr><th scope="row">টানা সবচেয়ে বেশি</th><td data-in="সব দেখলে">O(n²)</td><td data-in="DP">O(n)</td><td>n-টি ঘর, প্রতিটিতে দুটি পছন্দ।</td></tr>
       <tr><th scope="row">0/1 knapsack</th><td data-in="সব দেখলে">O(2ⁿ)</td><td data-in="DP">O(n × W)</td><td>n-টি জিনিস, ব্যাগে ধরে W কেজি।</td></tr>
-      <tr><th scope="row">দুটি লেখার মিল</th><td data-in="সব দেখলে">O(2ⁿ)</td><td data-in="DP">O(n × m)</td><td>Longest common subsequence। দুটি file-এর পার্থক্য দেখাতে লাগে।</td></tr>
+      <tr><th scope="row"><a href="sequence-dp.html">দুটি লেখার মিল</a></th><td data-in="সব দেখলে">O(2ⁿ)</td><td data-in="DP">O(n × m)</td><td>Longest common subsequence। দুটি file-এর পার্থক্য দেখাতে লাগে।</td></tr>
     </tbody>
   </table>
 
@@ -275,8 +307,8 @@ print(best[10])</code></pre><pre class="out" aria-label="Output">600</pre></div>
   </ul>
   <p><strong>কখন নেবেন:</strong> যখন একই ছোট সমস্যা বারবার আসে, আর greedy সঠিক কি না নিশ্চিত নন। ছোট সমস্যাগুলো আলাদা আলাদা হলে, যেমন merge sort-এ, DP-র দরকার নেই।</p>
   <div class="after">
-    <p>এর পরের lesson: <strong>Shortest Path</strong>। Dijkstra দিয়ে map-এ সবচেয়ে কম দূরত্বের পথ খোঁজা।</p>
-    <a href="shortest-path.html">Shortest Path পড়ুন</a>
+    <p>এর পরের lesson: <strong>Sequence DP</strong>। দুই দিকের table দিয়ে দুটি লেখার মিল আর পার্থক্য মাপা।</p>
+    <a href="sequence-dp.html">Sequence DP পড়ুন</a>
     <a class="also" href="greedy.html">Greedy আবার পড়ুন</a>
   </div>
 </section>

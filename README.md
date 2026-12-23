@@ -61,6 +61,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `architecture/logic-gate.html`, `logic-gate.js` | The Logic Gate lesson and its visuals |
 | `architecture/cpu.html`, `cpu.js` | The CPU lesson and its visuals |
 | `architecture/assembly.html`, `assembly.js` | The Assembly lesson and its visuals |
+| `architecture/pipeline.html`, `pipeline.js` | The Pipeline lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

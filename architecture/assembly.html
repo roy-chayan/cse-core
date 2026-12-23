@@ -107,7 +107,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </table>
   <p>Compile করা file এক ISA-র জন্য বানানো, তাই x86-এর app সরাসরি ARM-এ চলে না। Python-এর একই file সবখানে চলে, কারণ প্রতিটি যন্ত্রে সেখানকার interpreter আছে। দাম হলো গতি।</p>
   <h3>RISC আর CISC</h3>
-  <p><strong>RISC</strong>-এ নির্দেশ অল্প, ছোট, আর সব সমান মাপের। যেমন ARM, RISC-V। <strong>CISC</strong>-এ এক নির্দেশে অনেক কাজ, মাপও একেক রকম। যেমন x86। আজকের x86 CPU অবশ্য ভেতরে ঢুকিয়েই বড় নির্দেশকে ছোট ছোট টুকরোয় ভেঙে নেয়, কারণ ছোট নির্দেশ pipeline-এ ভালো চলে।</p>
+  <p><strong>RISC</strong>-এ নির্দেশ অল্প, ছোট, আর সব সমান মাপের। যেমন ARM, RISC-V। <strong>CISC</strong>-এ এক নির্দেশে অনেক কাজ, মাপও একেক রকম। যেমন x86। আজকের x86 CPU অবশ্য ভেতরে ঢুকিয়েই বড় নির্দেশকে ছোট ছোট টুকরোয় ভেঙে নেয়, কারণ ছোট নির্দেশ <a href="pipeline.html">pipeline</a>-এ ভালো চলে।</p>
 </section>
 
 <section id="python">
@@ -217,8 +217,8 @@ print(registers["s0"] + registers["a0"])</code></pre><pre class="out" aria-label
   </ul>
   <p><strong>অভ্যাস করুন:</strong> Compiler Explorer নামের site-এ ছোট একটি C function লিখে দেখুন তার assembly কেমন হয়। সব না বুঝলেও loop আর if ঠিকই চিনবেন।</p>
   <div class="after">
-    <p>এর পরের lesson: <strong>Pipeline</strong> (আসছে)। এক তালে এক নির্দেশের তিন-চার ধাপ শেষ হয় না। তবু CPU প্রতি তালে একটি করে শেষ করে। কীভাবে?</p>
-    <a href="index.html">সব lesson দেখুন</a>
+    <p>এর পরের lesson: <strong>Pipeline</strong>। এক তালে এক নির্দেশের তিন-চার ধাপ শেষ হয় না। তবু CPU প্রতি তালে একটি করে শেষ করে। কীভাবে?</p>
+    <a href="pipeline.html">Pipeline পড়ুন</a>
     <a class="also" href="cpu.html">CPU আবার পড়ুন</a>
   </div>
 </section>

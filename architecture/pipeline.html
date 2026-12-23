@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pipeline · CSE ভিত্তি</title>
+<meta name="description" content="CPU pipeline কী, IF, ID, EX, MEM, WB, data hazard, forwarding, load-use hazard, branch prediction, superscalar, out-of-order, Spectre, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Pipeline</h1>
+    <p>একটি নির্দেশ শেষ হতে পাঁচ তাল লাগে, তবু CPU প্রতি তালে একটি করে শেষ করে। রহস্যটি কাপড় ধোয়ার মতোই সহজ।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#stages5">তালে তালে</a>
+  <a href="#hazards">তিন রকম বাধা</a>
+  <a href="#guess-next">আন্দাজ করা</a>
+  <a href="#more">আরও এগিয়ে</a>
+  <a href="#python">Python-এ হিসাব</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>তিন বালতি কাপড়। ধোয়া, শুকানো, ভাঁজ করা, প্রতিটিতে এক ঘণ্টা। প্রথম বালতি পুরো শেষ করে দ্বিতীয়টি ধরলে লাগে নয় ঘণ্টা। কিন্তু প্রথমটি যখন শুকাচ্ছে, ধোয়ার মেশিন তো খালি। তখনই দ্বিতীয়টি চাপালে সব শেষ পাঁচ ঘণ্টায়।</p>
+  <p>কোনো বালতির নিজের সময় কিন্তু কমেনি, তিন ঘণ্টাই লেগেছে। কমেছে সব মিলিয়ে সময়, কারণ কেউ বসে নেই। CPU-তে এই কৌশলের নাম <strong>pipeline</strong>।</p>
+  <p>একটি <a href="assembly.html">নির্দেশ</a>কে সাধারণত পাঁচ ধাপে ভাগ করে দেখানো হয়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধাপ</th><th scope="col">পুরো নাম</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">IF</th><td class="plain">Instruction Fetch</td><td>নির্দেশ আনা</td></tr>
+      <tr><th scope="row">ID</th><td class="plain">Instruction Decode</td><td>বোঝা, আর register থেকে মান নেওয়া</td></tr>
+      <tr><th scope="row">EX</th><td class="plain">Execute</td><td>হিসাব</td></tr>
+      <tr><th scope="row">MEM</th><td class="plain">Memory</td><td>Data আনা বা রাখা, লাগলে</td></tr>
+      <tr><th scope="row">WB</th><td class="plain">Write Back</td><td>ফল register-এ লেখা</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="stages5">
+  <h2>তালে তালে</h2>
+  <p>প্রতিটি সারি একটি নির্দেশ, প্রতিটি ঘর এক তাল। প্রথমে বাধা ছাড়া দেখুন, তারপর বাকি তিনটি:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন অবস্থা"></div>
+    <div class="lanes5" id="lanes5"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+      <button type="button" id="forward"></button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">তাল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রথমটি বের হতে পাঁচ তাল লাগে, এরপর প্রতি তালে একটি। তাই n টি নির্দেশে n + 4 তাল, 5 × n নয়। n যত বড়, লাভ তত পাঁচ গুণের কাছে।</p>
+</section>
+
+<section id="hazards">
+  <h2>তিন রকম বাধা</h2>
+  <p>যা কিছু এই ছন্দ ভাঙে, তার নাম <strong>hazard</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Hazard</th><th scope="col">কেন</th><th scope="col">উপায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Data</th><td class="plain">আগের নির্দেশের ফল লাগবে, সে এখনো শেষ করেনি</td><td><strong>Forwarding</strong>: লেখার অপেক্ষা না করে EX থেকেই সোজা পরেরজনের হাতে</td></tr>
+      <tr><th scope="row">Control</th><td class="plain">লাফ হবে কি না জানার আগেই পরেরটি আনতে হবে</td><td><strong>Branch prediction</strong>: আন্দাজ করে এগোনো, ভুল হলে ফেলে দেওয়া</td></tr>
+      <tr><th scope="row">Structural</th><td class="plain">দুজনের একই যন্ত্র একই তালে চাই</td><td>যন্ত্র দুটি রাখা, যেমন নির্দেশ আর data-র আলাদা cache</td></tr>
+    </tbody>
+  </table>
+  <p>ওপরে “load-এর পরেই” দেখুন, forwarding চালু থাকলেও এক তাল বসতে হয়। কারণ load-এর ফল আসে MEM-এর শেষে, এক তাল পরে। এর নাম <strong>load-use hazard</strong>। Compiler অনেক সময় মাঝখানে অন্য একটি কাজ বসিয়ে ফাঁকটি ভরে দেয়।</p>
+</section>
+
+<section id="guess-next">
+  <h2>আন্দাজ করা</h2>
+  <p>গড়ে পাঁচ-ছয়টি নির্দেশ পরপর একটি branch আসে। প্রতিবার থামলে pipeline-এর লাভই থাকত না। তাই CPU আগের ঘটনা দেখে আন্দাজ করে। কোন নিয়ম কোথায় ভালো, দেখুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="patterns" role="group" aria-label="branch কেমন"></div>
+    <div class="picks words" id="ways" role="group" aria-label="কীভাবে আন্দাজ"></div>
+    <div class="branches" id="branches"></div>
+    <p class="verdict" id="score" aria-live="polite"></p>
+    <figcaption>লম্বা pipeline-এ একটি ভুলের দাম প্রায় 15 তাল ধরে।</figcaption>
+  </figure>
+  <p><strong>2-bit</strong> নিয়মে একবার ভুল হলেই মত বদলায় না, পরপর দুবার লাগে। তাই loop শেষের একটি “না” তাকে টলায় না। আজকের CPU আরও লম্বা ইতিহাস মনে রাখে, এক বাদে এক ধরনের নকশাও ধরে ফেলে, আর সাধারণত 95 শতাংশের বেশি ঠিক হয়। শুধু সত্যিকারের এলোমেলোর সামনে সবাই অসহায়।</p>
+</section>
+
+<section id="more">
+  <h2>আরও এগিয়ে</h2>
+  <ul>
+    <li><strong>Superscalar</strong>: পাশাপাশি কয়েকটি pipeline, এক তালে কয়েকটি নির্দেশ শেষ।</li>
+    <li><strong>Out-of-order</strong>: একজন আটকে গেলে পেছনের যার সব তৈরি, সে আগে চলে যায়। ফল অবশ্য লেখা হয় আসল ক্রমেই।</li>
+    <li><strong>Speculation</strong>: আন্দাজের ওপর ভর করে আগেই কাজ করে রাখা। 2018 সালে দেখা গেল, ফেলে দেওয়া কাজও cache-এ চিহ্ন রেখে যায়, আর তা দিয়ে গোপন তথ্য বের করা যায়। সেই দুর্বলতার নাম <strong>Spectre</strong>।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ হিসাব</h2>
+  <h3>কত গুণ লাভ</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def speedup(count, stages=5):
+    return count * stages / (stages + count - 1)
+
+for count in (1, 5, 100, 1_000_000):
+    print(count, round(speedup(count), 2))</code></pre><pre class="out" aria-label="Output">1 1.0
+5 2.78
+100 4.81
+1000000 5.0</pre></div>
+
+  <h3>2-bit predictor</h3>
+  <p>একটি সংখ্যা, 0 থেকে 3। হ্যাঁ হলে বাড়ে, না হলে কমে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def wrong_guesses(outcomes):
+    count, wrong = 3, 0                     # 0, 1 মানে না। 2, 3 মানে হ্যাঁ
+    for taken in outcomes:
+        if (count >= 2) != taken:
+            wrong += 1
+        count = min(3, count + 1) if taken else max(0, count - 1)
+    return wrong
+
+loop = ([True] * 9 + [False]) * 100         # দশবার ঘোরে, একশোবার ডাকা
+print(wrong_guesses(loop), "ভুল,", len(loop), "বারে")</code></pre><pre class="out" aria-label="Output">100 ভুল, 1000 বারে</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>পাঁচ ধাপ মানে পাঁচ গুণ ধরে নেওয়া</h3>
+  <p>ভরতে সময় লাগে, আর আটকে যাওয়াও আছে। নির্দেশের এক-পঞ্চমাংশ branch, তার 5 শতাংশে ভুল, আর প্রতি ভুলে 15 তাল ধরলে:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>instructions = 1_000_000
+print("তাল লাগবে", instructions)</code></pre><pre class="out" aria-label="Output">তাল লাগবে 1000000</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>instructions = 1_000_000
+wrong = instructions * 0.20 * 0.05
+print("তাল লাগবে", round(instructions + 4 + wrong * 15))</code></pre><pre class="out" aria-label="Output">তাল লাগবে 1150004</pre></div>
+
+  <h3>এলোমেলো data-তে loop-এর ভেতরে if</h3>
+  <p>C বা Java-তে একই loop সাজানো data-তে কয়েক গুণ দ্রুত চলতে দেখা যায়। কাজ একই, তফাত শুধু আন্দাজে। Python-এ নিজের বাড়তি কাজ এত বেশি যে তফাতটি চোখে পড়ে না, তাই এখানে সরাসরি ভুল গুনছি:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import random
+
+def wrong_guesses(outcomes):
+    count, wrong = 3, 0                     # 0, 1 মানে না। 2, 3 মানে হ্যাঁ
+    for taken in outcomes:
+        if (count >= 2) != taken:
+            wrong += 1
+        count = min(3, count + 1) if taken else max(0, count - 1)
+    return wrong
+
+random.seed(1)
+data = [random.randrange(256) for _ in range(10_000)]
+print("ভুল আন্দাজ", wrong_guesses(x >= 128 for x in data))</code></pre><pre class="out" aria-label="Output">ভুল আন্দাজ 4973</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import random
+
+def wrong_guesses(outcomes):
+    count, wrong = 3, 0                     # 0, 1 মানে না। 2, 3 মানে হ্যাঁ
+    for taken in outcomes:
+        if (count >= 2) != taken:
+            wrong += 1
+        count = min(3, count + 1) if taken else max(0, count - 1)
+    return wrong
+
+random.seed(1)
+data = sorted(random.randrange(256) for _ in range(10_000))
+print("ভুল আন্দাজ", wrong_guesses(x >= 128 for x in data))</code></pre><pre class="out" aria-label="Output">ভুল আন্দাজ 4</pre></div>
+
+  <h3>Load করেই সঙ্গে সঙ্গে ব্যবহার</h3>
+  <p>একই চারটি কাজ, শুধু ক্রম আলাদা। ফল একই, এক তাল কম। Compiler এটি নিজে করে, তাই হাতে করার দরকার খুব কম হয়, কিন্তু কেন করে তা জানা থাকুক।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def ticks(program):
+    last, before = 0, None                  # last: কততম তালে শেষটি বের হলো
+    for name, target, *needs in program:
+        wait = 1 if before and before[0] == "load" and before[1] in needs else 0
+        last = last + 1 + wait if before else 5
+        before = (name, target)
+    return last
+
+print(ticks([("load", "x1", "x2"), ("add", "x3", "x1", "x4"),
+             ("sub", "x5", "x6", "x7"), ("or", "x8", "x6", "x9")]))</code></pre><pre class="out" aria-label="Output">9</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def ticks(program):
+    last, before = 0, None                  # last: কততম তালে শেষটি বের হলো
+    for name, target, *needs in program:
+        wait = 1 if before and before[0] == "load" and before[1] in needs else 0
+        last = last + 1 + wait if before else 5
+        before = (name, target)
+    return last
+
+print(ticks([("load", "x1", "x2"), ("sub", "x5", "x6", "x7"),
+             ("add", "x3", "x1", "x4"), ("or", "x8", "x6", "x9")]))</code></pre><pre class="out" aria-label="Output">8</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Pipeline একটি নির্দেশকে দ্রুত করে না, একসঙ্গে অনেকগুলো চালায়।</li>
+    <li>পাঁচ ধাপে n টি নির্দেশ, সবচেয়ে ভালো হলে n + 4 তাল।</li>
+    <li>Data hazard কমায় forwarding, তবু load-এর পরে এক তাল ফাঁক।</li>
+    <li>Branch-এ CPU আন্দাজ করে। ভুল হলে আনা কাজ ফেলে দিতে হয়।</li>
+    <li>যে শর্ত আগে থেকে আঁচ করা যায়, সেটি সস্তা।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> forwarding বন্ধ করে “আগের ফল লাগে” চালান, তারপর খাতায় নিজে ছকটি আঁকুন। মিলে গেলে pipeline বুঝে গেছেন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Cache</strong> (আসছে)। MEM ধাপটিকে এক তাল ধরলাম। কিন্তু RAM থেকে data আসতে লাগে কয়েকশো তাল। তাহলে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="assembly.html">Assembly আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="pipeline.js"></script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scaling · CSE ভিত্তি</title>
+<meta name="description" content="Database scaling কী, cache, replication, replication lag, failover, sharding, rendezvous hashing, NoSQL, CAP theorem, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Scaling</h1>
+    <p>ব্যবহারকারী একশো থেকে এক কোটি হলো, আর একটি computer-এ কুলায় না। Copy করে রাখা, ভাগ করে রাখা, আর তার দাম কী, সব এখানে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#replicas">একই data কয়েক জায়গায়</a>
+  <a href="#sharding">Data ভাগ করে রাখা</a>
+  <a href="#others">SQL ছাড়া অন্য database</a>
+  <a href="#python">Python-এ দেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি চায়ের দোকান, একজন দোকানি। ভিড় বাড়লে প্রথমে বড় কেটলি আসে। তাতেও না হলে পাশে আরেকজন দাঁড়ায়। তাতেও না হলে আরেক মোড়ে আরেকটি দোকান।</p>
+  <p>Database-ও তা-ই। বড় computer কেনার নাম <strong>vertical scaling</strong>, সহজ কিন্তু এক সময় আর বড় পাওয়া যায় না। কয়েকটি computer-এ ভাগ করার নাম <strong>horizontal scaling</strong>, সীমা অনেক দূরে, কিন্তু ঝামেলাও অনেক।</p>
+  <p>তাই ক্রম মেনে চলা ভালো। প্রতিটি ধাপ আগেরটির চেয়ে কঠিন, আর বেশির ভাগ site দ্বিতীয় বা তৃতীয়টিতেই থেমে যায়:</p>
+  <ol>
+    <li>ধীর query খুঁজে <a href="indexing.html">index</a> দেওয়া।</li>
+    <li>বারবার চাওয়া উত্তর <strong>cache</strong>-এ রাখা।</li>
+    <li>আরও বড় computer।</li>
+    <li>পড়ার চাপ ভাগ করতে <strong>replica</strong>।</li>
+    <li>লেখার চাপ বা data না কুলালে <strong>sharding</strong>।</li>
+  </ol>
+</section>
+
+<section id="replicas">
+  <h2>একই data কয়েক জায়গায়</h2>
+  <p>বেশির ভাগ site-এ লেখার চেয়ে পড়া অনেক বেশি। তাই একটি server, <strong>leader</strong>, সব লেখা নেয়। বাকিরা, <strong>replica</strong>, তার copy রাখে আর পড়ার উত্তর দেয়। Copy পৌঁছাতে একটু সময় লাগে, মজাটা সেখানেই:</p>
+  <div class="play">
+    <div class="servers" id="servers"></div>
+    <div class="controls">
+      <button class="go" type="button" id="write">Post লিখুন</button>
+      <button class="reset" type="button" id="read">পড়ুন</button>
+      <button class="reset" type="button" id="copy">Copy পৌঁছাক</button>
+      <button class="reset" type="button" id="crash">Leader বন্ধ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">সবচেয়ে পিছিয়ে, post <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>এই পিছিয়ে থাকার নাম <strong>replication lag</strong>। আর replica-কে leader বানানোর নাম <strong>failover</strong>।</p>
+  <p>চাইলে leader “হয়েছে” বলার আগে অন্তত একটি replica-র সাড়ার জন্য বসে থাকতে পারে, নাম <strong>synchronous replication</strong>। তখন সেই replica-ই leader হলে কিছু হারায় না, কিন্তু প্রতিটি লেখা একটু ধীর।</p>
+  <p>Replica কিন্তু <strong>backup</strong> নয়। ভুল করে সব মুছলে সেই মোছাও সবখানে পৌঁছে যায়।</p>
+</section>
+
+<section id="sharding">
+  <h2>Data ভাগ করে রাখা</h2>
+  <p>প্রতিটি replica-তে পুরো data থাকে, তাই তাতে লেখার চাপ বা জায়গার অভাব কমে না। তখন data-কেই টুকরো করতে হয়। এক টুকরোর নাম <strong>shard</strong>। কোন row কোথায় যাবে তা ঠিক করে একটি column, নাম <strong>shard key</strong>।</p>
+  <p>আসল পরীক্ষা নতুন server যোগ করার দিন। হলুদগুলো জায়গা বদলেছে:</p>
+  <figure class="mem">
+    <div class="picks words" id="ways" role="group" aria-label="কোন নিয়মে"></div>
+    <div class="picks" id="grow" role="group" aria-label="কয়টি server"></div>
+    <div class="shards" id="shards"></div>
+    <p class="verdict" id="moved" aria-live="polite"></p>
+  </figure>
+  <p><strong>Rendezvous hashing</strong>-এ প্রতিটি key প্রতিটি server-এর জন্য একটি নম্বর হিসাব করে, আর যার নম্বর সবচেয়ে বড় সেখানেই যায়। নতুন server এলে যে key-গুলোর কাছে তার নম্বরই সবচেয়ে বড়, শুধু তারাই সরে। একই কাজের আরেকটি পরিচিত উপায় <strong>consistent hashing</strong>।</p>
+  <p>Sharding-এর দাম আছে। দুই shard-এর মধ্যে <a href="join.html">JOIN</a> আর <a href="transaction.html">transaction</a> কঠিন হয়ে যায়। তাই এটি সবার শেষে।</p>
+</section>
+
+<section id="others">
+  <h2>SQL ছাড়া অন্য database</h2>
+  <p>কোনো কোনো database শুরু থেকেই অনেক server-এ ছড়ানোর জন্য, বা অন্য আকারের data-র জন্য বানানো। একসঙ্গে ডাকা হয় <strong>NoSQL</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কেমন</th><th scope="col">কাজে লাগে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Key-value</th><td class="plain">একটি key, একটি মান। যেমন Redis</td><td>Cache, login session</td></tr>
+      <tr><th scope="row">Document</th><td class="plain">JSON-এর মতো পুরো একটি বস্তু। যেমন MongoDB</td><td>যার একেকটির গঠন একেক রকম</td></tr>
+      <tr><th scope="row">Wide-column</th><td class="plain">অনেক server-এ ছড়ানো বিশাল table। যেমন Cassandra</td><td>প্রতি সেকেন্ডে প্রচুর লেখা, যেমন sensor</td></tr>
+      <tr><th scope="row">Graph</th><td class="plain">বিন্দু আর সম্পর্ক। যেমন Neo4j</td><td>বন্ধুর বন্ধু, <a href="../data-structures/graph.html">graph</a> ধরে খোঁজা</td></tr>
+    </tbody>
+  </table>
+  <h3>CAP</h3>
+  <p>দুই server-এর মাঝের তার কেটে গেল। এখন একটিতে কেউ প্রশ্ন করলে পথ দুটি। হয় বলুন “এখন পারছি না”, যাতে ভুল উত্তর না যায় (<strong>consistency</strong>)। নয় যা আছে তা-ই দিন, পুরোনো হতে পারে জেনেও (<strong>availability</strong>)। দুটি একসঙ্গে হয় না, এটিই <strong>CAP theorem</strong>। ব্যাংক প্রথমটি নেয়, like-এর সংখ্যা দ্বিতীয়টি।</p>
+  <p>নতুন কাজে কোনটি নেবেন জানা না থাকলে PostgreSQL-এর মতো একটি সাধারণ SQL database দিয়েই শুরু করুন।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ দেখা</h2>
+  <h3>Cache</h3>
+  <p>একই প্রশ্ন বারবার এলে database পর্যন্ত যাওয়ারই দরকার নেই। তবে লেখা বদলালে পুরোনো উত্তরটি ফেলে দিতে হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>table = {1: "Rina", 2: "Karim"}             # আসল database ধরে নিন
+cache = {}
+trips = 0
+
+def read(key):
+    global trips
+    if key not in cache:
+        trips += 1
+        cache[key] = table[key]
+    return cache[key]
+
+def write(key, value):
+    table[key] = value
+    cache.pop(key, None)                    # পুরোনো উত্তর ফেলে দিলাম
+
+for _ in range(1000):
+    read(1)
+print(trips)
+write(1, "Rina Akter")
+print(read(1), trips)</code></pre><pre class="out" aria-label="Output">1
+Rina Akter 2</pre></div>
+
+  <h3>কতগুলো key সরে</h3>
+  <p>ওপরের পরীক্ষাটি দশ হাজার key দিয়ে, 10 থেকে 11 server:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def number(text):
+    return int(hashlib.sha256(text.encode()).hexdigest(), 16)
+
+def by_remainder(key, servers):
+    return number(key) % servers
+
+def rendezvous(key, servers):
+    return max(range(servers), key=lambda s: number(f"{key}:{s}"))
+
+keys = [f"user{i}" for i in range(10_000)]
+for choose in (by_remainder, rendezvous):
+    moved = sum(choose(k, 10) != choose(k, 11) for k in keys)
+    print(f"{choose.__name__}: {moved / len(keys):.0%}")</code></pre><pre class="out" aria-label="Output">by_remainder: 91%
+rendezvous: 9%</pre></div>
+
+  <p>এগারো server-এর একটি নতুন, তাই এগারো ভাগের এক ভাগ, মানে 9%, সরানোই সবচেয়ে কম।</p>
+  <h3>সব shard মিলিয়ে উত্তর</h3>
+  <p>সবচেয়ে বড় তিনটি চাই, কিন্তু কোন shard-এ আছে জানি না। প্রত্যেকের কাছ থেকে তার সেরা তিনটি আনুন, তারপর মেলান:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+shards = [[120, 900, 60], [450, 80, 700], [300, 250, 40]]
+best_of_each = [heapq.nlargest(3, shard) for shard in shards]
+print(heapq.nlargest(3, (x for best in best_of_each for x in best)))</code></pre><pre class="out" aria-label="Output">[900, 700, 450]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>নিজের লেখা replica থেকে পড়া</h3>
+  <p>নাম বদলে save দিলেন, পাতা খুলতেই পুরোনো নাম। ব্যবহারকারী ভাবে save হয়নি। যে এইমাত্র লিখল, তার পড়া কিছুক্ষণ leader থেকে দিন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Store:
+    def __init__(self):
+        self.leader, self.replica = {}, {}
+
+    def write(self, key, value):
+        self.leader[key] = value            # replica-তে পৌঁছাবে একটু পরে
+
+store = Store()
+store.write("name", "Rina")
+print(store.replica.get("name", "নেই"))</code></pre><pre class="out" aria-label="Output">নেই</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Store:
+    def __init__(self):
+        self.leader, self.replica = {}, {}
+
+    def write(self, key, value):
+        self.leader[key] = value            # replica-তে পৌঁছাবে একটু পরে
+
+    def read(self, key, just_wrote=False):
+        source = self.leader if just_wrote else self.replica
+        return source.get(key, "নেই")
+
+store = Store()
+store.write("name", "Rina")
+print(store.read("name", just_wrote=True))</code></pre><pre class="out" aria-label="Output">Rina</pre></div>
+
+  <h3>Shard বাছতে Python-এর hash()</h3>
+  <p>লেখার <code>hash()</code> প্রতিবার program চালু হলে বদলায়। আজ যে shard-এ রাখলেন, কাল খুঁজবেন অন্যটিতে। <code>hashlib</code> সবসময় একই উত্তর দেয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import subprocess, sys
+
+def start_program(code, seed):              # Python প্রতিবার চালু হলে নিজেই নতুন seed নেয়
+    done = subprocess.run([sys.executable, "-c", code], env={"PYTHONHASHSEED": seed},
+                          capture_output=True, text=True)
+    return done.stdout.strip()
+
+code = "print(hash('rina') % 4)"
+print("আজ shard", start_program(code, "1"), "আর কাল shard", start_program(code, "2"))</code></pre><pre class="out" aria-label="Output">আজ shard 2 আর কাল shard 1</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import subprocess, sys
+
+def start_program(code, seed):              # Python প্রতিবার চালু হলে নিজেই নতুন seed নেয়
+    done = subprocess.run([sys.executable, "-c", code], env={"PYTHONHASHSEED": seed},
+                          capture_output=True, text=True)
+    return done.stdout.strip()
+
+code = "import hashlib; print(hashlib.sha256(b'rina').digest()[0] % 4)"
+print("আজ shard", start_program(code, "1"), "আর কাল shard", start_program(code, "2"))</code></pre><pre class="out" aria-label="Output">আজ shard 0 আর কাল shard 0</pre></div>
+
+  <h3>তারিখ দিয়ে shard</h3>
+  <p>শুনতে গোছানো, কিন্তু আজকের সব order যায় একটিই server-এ, বাকিরা বসে থাকে। এর নাম <strong>hot shard</strong>। Key এমন হোক যার মান অনেক রকম, আর চাপ ছড়িয়ে পড়ে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import Counter
+
+today = [{"day": 23, "customer": n} for n in range(1, 1001)]
+print(Counter(order["day"] % 4 for order in today))</code></pre><pre class="out" aria-label="Output">Counter({3: 1000})</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from collections import Counter
+
+today = [{"day": 23, "customer": n} for n in range(1, 1001)]
+print(Counter(order["customer"] % 4 for order in today))</code></pre><pre class="out" aria-label="Output">Counter({1: 250, 2: 250, 3: 250, 0: 250})</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>আগে index আর cache, তারপর বড় computer, তারপর replica, সবার শেষে sharding।</li>
+    <li>Replica পড়ার চাপ কমায়, তবে একটু পিছিয়ে থাকতে পারে।</li>
+    <li>Sharding data আর লেখার চাপ দুটিই ভাগ করে, কিন্তু JOIN আর transaction কঠিন করে।</li>
+    <li>Server বাড়ালে যেন অল্প key সরে, সেজন্য rendezvous বা consistent hashing।</li>
+    <li>যোগাযোগ কেটে গেলে বাছতে হয়: ঠিক উত্তর, নাকি সবসময় উত্তর।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নতুন server যোগ করার আগে লিখুন, এখন ঠিক কোনটি কম পড়ছে: পড়া, লেখা, নাকি জায়গা। উত্তর অনুযায়ী ওষুধ আলাদা।</p>
+  <div class="after">
+    <p>Database শেষ। Table আর key থেকে শুরু করে SQL, JOIN, normalization, index আর transaction হয়ে অনেক server পর্যন্ত এলেন। এখন জানেন, একটি app তার data রাখে কোথায়, খুঁজে পায় কীভাবে, আর হারায় না কেন। বাকি বিষয়গুলো একে একে আসছে।</p>
+    <a href="../index.html#subjects-h">সব বিষয় দেখুন</a>
+    <a class="also" href="transaction.html">Transaction আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="scaling.js"></script>
+</body>
+</html>

@@ -756,3 +756,18 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 #accounts{min-height:136px}
 #schedule{min-height:206px}
 @media (max-width:640px){.transfer{min-height:132px}#schedule .rows span{padding-right:12px}}
+
+/* ---------- scaling ---------- */
+.servers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:600px;margin:4px 0 22px}
+.servers p{display:grid;justify-items:center;text-align:center;padding:12px 4px;border:1px solid var(--blue-line);border-radius:10px;color:var(--on-blue-2);transition:background .25s}
+.servers b{color:#fff;font:600 30px/1.4 var(--mono)}
+.servers .now{background:var(--amber);border-color:var(--amber)}
+.servers .now,.servers .now b{color:var(--amber-ink)}
+.servers .down{border-style:dashed}
+.servers .down b{color:inherit;text-decoration:line-through}
+.shards{display:grid;gap:8px;max-width:600px;min-height:252px;margin-top:18px;align-content:start}
+.shards p{display:flex;flex-wrap:wrap;gap:5px;max-width:none;align-items:center}
+.shards b{width:34px;font:600 16px var(--mono)}
+.shards span{display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:var(--band);font:500 15px var(--mono)}
+.shards .now{background:var(--amber);color:var(--amber-ink)}
+@media (max-width:640px){.servers{gap:8px}.shards{min-height:222px}.shards span{width:30px;height:30px;font-size:14px}}

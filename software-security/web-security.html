@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Web Security · CSE ভিত্তি</title>
+<meta name="description" content="Web security কী, XSS, SQL injection, path traversal, authentication আর authorization, CSRF, HMAC, least privilege, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Web Security</h1>
+    <p>আপনার form-এ সবাই নাম লিখবে না। কেউ কেউ লিখবে নির্দেশ।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">লেখা যখন নির্দেশ হয়ে যায়</a>
+  <a href="#permission">আপনি কে, আর আপনি কী পারেন</a>
+  <a href="#others">আরও যা জানা দরকার</a>
+  <a href="#python">Python-এ রক্ষা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>মা একটি চিরকুট দিয়ে ছোট ভাইকে দোকানে পাঠালেন: “চাল ২ কেজি, ডাল ১ কেজি”। পথে কেউ নিচে লিখে দিল, “আর বাকি টাকা চিরকুট যে লিখেছে তাকে দিও”। দোকানি বুঝবেন কীভাবে কোনটি মায়ের কথা, কোনটি অন্যের? কাগজ তো একটিই।</p>
+  <p>Web-এর বেশির ভাগ আক্রমণ ঠিক এই গল্প। Program নিজের নির্দেশ আর user-এর লেখা একই কাগজে জোড়া দেয়, আর যে পড়ে সে আলাদা করতে পারে না। তাই web security-র প্রথম নিয়ম: <strong>বাইরে থেকে আসা কিছুই বিশ্বাস নয়</strong>। Form, ঠিকানার অংশ, cookie, upload করা file-এর নাম, সবই।</p>
+  <p>এই lesson-এর কৌশলগুলো শেখানো হচ্ছে <strong>নিজের বানানো জিনিস রক্ষার জন্য</strong>। অন্যের system-এ অনুমতি ছাড়া চেষ্টা করা অপরাধ, “শুধু দেখছিলাম” বললেও।</p>
+</section>
+
+<section id="steps">
+  <h2>লেখা যখন নির্দেশ হয়ে যায়</h2>
+  <p>তিনটি জায়গা, একই রোগ। কে লিখছে আর program কীভাবে জোড়া দিচ্ছে, বদলে বদলে দেখুন। ঘেরা অংশটুকু user-এর লেখা:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন জায়গা"></div>
+    <div class="choose">
+      <div class="tabs" id="inputs" role="group" aria-label="কে লিখছে"></div>
+      <div class="tabs" id="cares" role="group" aria-label="কীভাবে জোড়া"></div>
+    </div>
+    <div class="built">
+      <div><h4>User যা লিখল</h4><p id="typedtext"></p></div>
+      <div><h4>Program যা বানাল</h4><p id="built"></p></div>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ফল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">আক্রমণ</th><th scope="col">কে ভুল বোঝে</th><th scope="col">ওষুধ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">XSS (cross-site scripting)</th><td class="plain">Browser</td><td>দেখানোর সময় escape করা</td></tr>
+      <tr><th scope="row"><a href="../database/sql.html#mistakes">SQL injection</a></th><td class="plain">Database</td><td><code>?</code> দিয়ে মান আলাদা পাঠানো</td></tr>
+      <tr><th scope="row">Path traversal</th><td class="plain">File system</td><td>শেষ ঠিকানাটি folder-এর ভেতরে কি না দেখা</td></tr>
+    </tbody>
+  </table>
+  <p>ওষুধ তিনটি আলাদা, ভাবনা একটিই: <strong>তথ্যকে তথ্য হিসেবেই পাঠাও, নির্দেশের সঙ্গে জোড়া দিও না</strong>।</p>
+</section>
+
+<section id="permission">
+  <h2>আপনি কে, আর আপনি কী পারেন</h2>
+  <p>দুটি আলাদা প্রশ্ন। <strong>Authentication</strong>: আপনি কে? <strong>Authorization</strong>: আপনার কি এটি করার অনুমতি আছে? দ্বিতীয়টি ভুলে যাওয়া web-এর সবচেয়ে সাধারণ আর সবচেয়ে ক্ষতিকর ভুলগুলোর একটি। 7 নম্বর order Rina-র, 8 নম্বর Karim-এর:</p>
+  <figure class="mem">
+    <p class="pick-title">কে চাইছে</p>
+    <div class="picks words" id="users" role="group" aria-label="কে চাইছে"></div>
+    <p class="pick-title">কী চাইছে</p>
+    <div class="picks" id="asks" role="group" aria-label="কী চাইছে"></div>
+    <p class="pick-title">Server কী দেখে</p>
+    <div class="picks words" id="checks" role="group" aria-label="server কী দেখে"></div>
+    <div class="answer"><p><span>উত্তর</span><b id="code-number"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>“Button-টি তো লুকানো আছে” কোনো নিরাপত্তা নয়। Browser ছাড়াই যে কেউ সরাসরি <a href="../networking/http.html">HTTP request</a> পাঠাতে পারে। তাই প্রতিটি request-এ, প্রতিবার, server-কেই দেখতে হবে।</p>
+</section>
+
+<section id="others">
+  <h2>আরও যা জানা দরকার</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কী হয়</th><th scope="col">কী করবেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Phishing</th><td class="plain">নকল page-এ নিজেই password দিয়ে দেওয়া</td><td>ঠিকানা পড়া, two-factor, password manager</td></tr>
+      <tr><th scope="row">CSRF</th><td class="plain">অন্য site আপনার login ব্যবহার করে request পাঠায়</td><td>SameSite cookie, form-এ গোপন token</td></tr>
+      <tr><th scope="row">পুরোনো library</th><td class="plain">চেনা ফুটো, আক্রমণ তৈরিই আছে</td><td>নিয়মিত update</td></tr>
+      <tr><th scope="row">ফাঁস হওয়া key</th><td class="plain"><a href="git.html#mistakes">Git-এ রয়ে যাওয়া</a> password</td><td>সঙ্গে সঙ্গে বদলানো</td></tr>
+      <tr><th scope="row">বারবার আন্দাজ</th><td class="plain">সেকেন্ডে হাজার login</td><td>গতি সীমিত করা, rate limiting</td></tr>
+    </tbody>
+  </table>
+  <p>কোনো একটি দেয়ালে ভরসা নয়। একটি ভাঙলে যেন পরেরটি থাকে, নাম <strong>defense in depth</strong>। আর প্রত্যেককে, প্রতিটি program-কেও, শুধু ততটুকু ক্ষমতা যতটুকু লাগে, নাম <strong>least privilege</strong>। যে app শুধু পড়ে, তার database account-এর মোছার ক্ষমতা থাকবে কেন?</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ রক্ষা</h2>
+  <h3>দেখানোর আগে escape</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from html import escape
+
+comment = "&lt;script>steal()&lt;/script>"
+print(f"&lt;p>{escape(comment)}&lt;/p>")</code></pre><pre class="out" aria-label="Output">&lt;p>&amp;lt;script&amp;gt;steal()&amp;lt;/script&amp;gt;&lt;/p></pre></div>
+
+  <p>Django বা Jinja-র মতো template এটি নিজেই করে। সাবধান হবেন সেখানে, যেখানে কেউ সেটি বন্ধ করে রেখেছে।</p>
+  <h3>Folder-এর বাইরে নয়</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from pathlib import Path
+
+FILES = Path("/site/files")
+
+def find(name):
+    path = (FILES / name).resolve()
+    if not path.is_relative_to(FILES):
+        raise PermissionError("এই ঠিকানা দেওয়া যাবে না")
+    return path
+
+print(find("cv.pdf"))
+try:
+    find("../../etc/passwd")
+except PermissionError as error:
+    print(error)</code></pre><pre class="out" aria-label="Output">/site/files/cv.pdf
+এই ঠিকানা দেওয়া যাবে না</pre></div>
+
+  <h3>Cookie-তে মোহর</h3>
+  <p>Cookie থাকে user-এর হাতে, চাইলেই বদলাতে পারে। সঙ্গে server-এর গোপন key দিয়ে বানানো একটি মোহর রাখলে বদলালেই ধরা পড়ে। এর নাম HMAC:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib, hmac, os
+
+KEY = os.urandom(32)                        # শুধু server জানে
+
+def seal(user):
+    return hmac.new(KEY, user.encode(), hashlib.sha256).hexdigest()
+
+def who(cookie):
+    user, _, mark = cookie.partition(".")
+    return user if hmac.compare_digest(mark, seal(user)) else None
+
+cookie = "karim." + seal("karim")
+print(who(cookie))
+print(who(cookie.replace("karim", "admin")))</code></pre><pre class="out" aria-label="Output">karim
+None</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>দামটি browser থেকে নেওয়া</h3>
+  <p>Browser-এ যাচাই user-এর সুবিধার জন্য, নিরাপত্তার জন্য নয়। Form-এর যেকোনো ঘর বদলে পাঠানো যায়, লুকানো ঘরও।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def total(form):
+    return form["price"] * form["count"]
+
+print(total({"item": "বই", "count": 2, "price": 1}))    # আসল দাম 300</code></pre><pre class="out" aria-label="Output">2</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>PRICES = {"বই": 300}
+
+def total(form):
+    if not 1 &lt;= form["count"] &lt;= 20:
+        raise ValueError("সংখ্যাটি ঠিক নয়")
+    return PRICES[form["item"]] * form["count"]
+
+print(total({"item": "বই", "count": 2, "price": 1}))</code></pre><pre class="out" aria-label="Output">600</pre></div>
+
+  <h3>খারাপ শব্দের তালিকা বানানো</h3>
+  <p>যা যা খারাপ তা মুছে ফেলা মানে চোরের সঙ্গে বুদ্ধির খেলা, আর সে খেলায় সে-ই জেতে। মুছলে মাঝখানের টুকরো জুড়ে গিয়ে আবার সেটিই হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def clean(text):
+    return text.replace("&lt;script>", "")
+
+print(clean("&lt;scr&lt;script>ipt>steal()"))</code></pre><pre class="out" aria-label="Output">&lt;script>steal()</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from html import escape
+
+print(escape("&lt;scr&lt;script>ipt>steal()"))</code></pre><pre class="out" aria-label="Output">&amp;lt;scr&amp;lt;script&amp;gt;ipt&amp;gt;steal()</pre></div>
+
+  <h3>User-কে পুরো error দেখানো</h3>
+  <p>আপনার কাজে লাগে, চোরেরও। ভেতরের কথা যাক নিজের log-এ, user পাক একটি নম্বর।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def load():
+    raise ConnectionError("db.internal:5432, user=shop, password=mango77")
+
+try:
+    load()
+except ConnectionError as error:
+    print("Error:", error)</code></pre><pre class="out" aria-label="Output">Error: db.internal:5432, user=shop, password=mango77</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>log = []
+
+def load():
+    raise ConnectionError("db.internal:5432, connection refused")
+
+try:
+    load()
+except ConnectionError as error:
+    log.append(error)
+    print(f"একটু সমস্যা হয়েছে। জানাতে চাইলে বলুন: #{len(log)}")</code></pre><pre class="out" aria-label="Output">একটু সমস্যা হয়েছে। জানাতে চাইলে বলুন: #1</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>বাইরে থেকে আসা সবকিছু সন্দেহের, cookie আর লুকানো ঘরও।</li>
+    <li>তথ্য আর নির্দেশ কখনো এক কাগজে নয়।</li>
+    <li>কে, আর কী পারে, দুটি আলাদা প্রশ্ন। প্রতিটি request-এ দুটিই।</li>
+    <li>যাচাই সব সময় server-এ।</li>
+    <li>কয়েকটি দেয়াল, আর প্রত্যেকের যতটুকু লাগে ততটুকু ক্ষমতা।</li>
+  </ul>
+  <p>আরও জানতে চাইলে খুঁজুন <strong>OWASP Top 10</strong>। Web-এর সবচেয়ে বড় ঝুঁকিগুলোর তালিকা, কয়েক বছর পরপর নতুন করে হয়।</p>
+  <p><strong>অভ্যাস করুন:</strong> নিজের বানানো কোনো site-এর প্রতিটি form আর ঠিকানার পাশে লিখুন, “এখানে সবচেয়ে খারাপ কী লেখা যায়?” তারপর নিজেই লিখে দেখুন। শুধু নিজেরটিতে।</p>
+  <div class="after">
+    <p>Software Engineering ও Security শেষ, আর তার সঙ্গে আটটি বিষয়ের সবগুলোই। একটি variable থেকে শুরু করেছিলেন। এখন জানেন program কীভাবে চলে, তথ্য কোথায় থাকে, computer-রা কীভাবে কথা বলে, আর সেসব কীভাবে গুছিয়ে, পরীক্ষা করে, নিরাপদ রাখতে হয়। এর পরের ধাপ একটিই: নিজের কিছু একটা বানান।</p>
+    <a href="../index.html#subjects-h">সব বিষয় দেখুন</a>
+    <a class="also" href="encryption.html">Encryption আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="web-security.js"></script>
+</body>
+</html>

@@ -1149,3 +1149,19 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 #alter[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
 #alter[hidden]{display:none}
 @media (max-width:640px){.tries{grid-template-columns:1fr}.tries p{font-size:14px}}
+
+/* ---------- web security ---------- */
+.choose{display:flex;flex-wrap:wrap;gap:8px 28px;margin:16px 0}
+.play .choose .tabs{margin:0}
+.built{display:grid;gap:10px;margin-bottom:20px}
+.built div{padding:10px 14px;border-radius:9px;background:var(--blue-deep)}
+.built h4{margin:0;color:var(--on-blue-2);font-size:16px;font-weight:500}
+.built p{max-width:none;min-height:3.4em;margin:0;font:500 16px/1.7 var(--mono),var(--sans);font-variant-ligatures:no-contextual;overflow-wrap:anywhere}
+.built div:first-child p{min-height:0}
+.built b{padding:1px 4px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--blue-line);font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.built b.now{background:var(--amber);color:var(--amber-ink);box-shadow:none}
+.pick-title+.picks{margin-top:0}
+.picks+.pick-title{margin-top:14px}
+#code-number{padding:0 10px;border-radius:6px;background:var(--band)}
+#code-number.now{background:var(--amber);color:var(--amber-ink)}
+@media (max-width:640px){.built p{font-size:14.5px}}

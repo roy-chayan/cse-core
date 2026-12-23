@@ -120,7 +120,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <ul>
     <li><strong>Superscalar</strong>: পাশাপাশি কয়েকটি pipeline, এক তালে কয়েকটি নির্দেশ শেষ।</li>
     <li><strong>Out-of-order</strong>: একজন আটকে গেলে পেছনের যার সব তৈরি, সে আগে চলে যায়। ফল অবশ্য লেখা হয় আসল ক্রমেই।</li>
-    <li><strong>Speculation</strong>: আন্দাজের ওপর ভর করে আগেই কাজ করে রাখা। 2018 সালে দেখা গেল, ফেলে দেওয়া কাজও cache-এ চিহ্ন রেখে যায়, আর তা দিয়ে গোপন তথ্য বের করা যায়। সেই দুর্বলতার নাম <strong>Spectre</strong>।</li>
+    <li><strong>Speculation</strong>: আন্দাজের ওপর ভর করে আগেই কাজ করে রাখা। 2018 সালে দেখা গেল, ফেলে দেওয়া কাজও <a href="cache.html">cache</a>-এ চিহ্ন রেখে যায়, আর তা দিয়ে গোপন তথ্য বের করা যায়। সেই দুর্বলতার নাম <strong>Spectre</strong>।</li>
   </ul>
 </section>
 
@@ -226,8 +226,8 @@ print(ticks([("load", "x1", "x2"), ("sub", "x5", "x6", "x7"),
   </ul>
   <p><strong>অভ্যাস করুন:</strong> forwarding বন্ধ করে “আগের ফল লাগে” চালান, তারপর খাতায় নিজে ছকটি আঁকুন। মিলে গেলে pipeline বুঝে গেছেন।</p>
   <div class="after">
-    <p>এর পরের lesson: <strong>Cache</strong> (আসছে)। MEM ধাপটিকে এক তাল ধরলাম। কিন্তু RAM থেকে data আসতে লাগে কয়েকশো তাল। তাহলে?</p>
-    <a href="index.html">সব lesson দেখুন</a>
+    <p>এর পরের lesson: <strong>Cache</strong>। MEM ধাপটিকে এক তাল ধরলাম। কিন্তু RAM থেকে data আসতে লাগে কয়েকশো তাল। তাহলে?</p>
+    <a href="cache.html">Cache পড়ুন</a>
     <a class="also" href="assembly.html">Assembly আবার পড়ুন</a>
   </div>
 </section>

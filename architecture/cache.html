@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cache · CSE ভিত্তি</title>
+<meta name="description" content="CPU cache কী, L1, L2, L3, locality, cache line, block, tag, direct-mapped আর set-associative, hit আর miss, AMAT, write-back, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Cache</h1>
+    <p>CPU এক পলকে হিসাব করে, তারপর RAM-এর জন্য বসে থাকে। সেই অপেক্ষা ঘোচাতে হাতের কাছে রাখা হয় ছোট একটি তাক।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#far">কে কত দূরে</a>
+  <a href="#inside">একটি ছোট cache</a>
+  <a href="#walk-table">সারি ধরে, না কলাম ধরে</a>
+  <a href="#average">গড়ে কত সময়</a>
+  <a href="#python">Python-এ একটি cache</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>Library-তে বসে লিখছেন। একটি বই লাগল, উঠে গিয়ে আলমারি থেকে আনলেন। আবার সেটি লাগবে, তাই ফেরত না দিয়ে টেবিলেই রাখলেন। আর আনার সময় পাশের দুটি বইও তুলে নিলেন, কারণ একই বিষয়ের বই পাশাপাশিই থাকে।</p>
+  <p>টেবিলটি ছোট, কিন্তু হাতের কাছে। CPU-র এই টেবিলের নাম <strong>cache</strong>। RAM হলো আলমারি। দুটি অভ্যাসের ওপর পুরো ব্যাপারটি দাঁড়িয়ে:</p>
+  <ul>
+    <li><strong>Temporal locality</strong>: যা এইমাত্র লেগেছে, একটু পরে আবার লাগবে।</li>
+    <li><strong>Spatial locality</strong>: যা লেগেছে, তার পাশেরটিও লাগবে।</li>
+  </ul>
+</section>
+
+<section id="far">
+  <h2>কে কত দূরে</h2>
+  <p>L1-এ যাওয়াকে এক সেকেন্ড ধরলে বাকিগুলো কেমন লাগে, দেখুন:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">জায়গা</th><th scope="col">সময়</th><th scope="col">L1 এক সেকেন্ড হলে</th><th scope="col">মোটামুটি মাপ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Register</th><td>0.3 ns</td><td>চোখের পলক</td><td>কয়েকশো byte</td></tr>
+      <tr><th scope="row">L1 cache</th><td>1 ns</td><td>1 সেকেন্ড</td><td>32 থেকে 64 KB</td></tr>
+      <tr><th scope="row">L2 cache</th><td>4 ns</td><td>4 সেকেন্ড</td><td>1 MB-র আশেপাশে</td></tr>
+      <tr><th scope="row">L3 cache</th><td>20 ns</td><td>20 সেকেন্ড</td><td>কয়েক দশ MB</td></tr>
+      <tr><th scope="row">RAM</th><td>100 ns</td><td>দেড় মিনিটের বেশি</td><td>8 থেকে 64 GB</td></tr>
+      <tr><th scope="row">SSD</th><td>0.1 ms</td><td>এক দিনের বেশি</td><td>কয়েকশো GB</td></tr>
+      <tr><th scope="row">Hard disk</th><td>10 ms</td><td>প্রায় চার মাস</td><td>কয়েক TB</td></tr>
+    </tbody>
+  </table>
+  <p>যা দ্রুত তা দামি, তাই ছোট। Cache বানানো হয় <strong>SRAM</strong> দিয়ে, এক bit-এ ছয়টি transistor। RAM হলো <strong>DRAM</strong>, এক bit-এ একটি transistor আর একটি ছোট চার্জের ঘর, যা একটু পরপর আবার ভরতে হয়।</p>
+</section>
+
+<section id="inside">
+  <h2>একটি ছোট cache</h2>
+  <p>এখানে RAM-এ 32টি ঘর, আর cache-এ চারটি <strong>line</strong>। RAM থেকে একটি ঘর কখনো একা আসে না, আসে চারটির পুরো <strong>block</strong>। চাপ দিয়ে দেখুন:</p>
+  <div class="play">
+    <div class="presets" id="runs" role="group" aria-label="তৈরি পথ"></div>
+    <div class="shelf2">
+      <div><h4>RAM</h4><div id="ram"></div></div>
+      <div><h4>Cache</h4><div id="lines"></div></div>
+    </div>
+    <div class="split" id="split"></div>
+    <div class="facts">
+      <p>Hit <b id="hits"></b></p>
+      <p>Miss <b id="misses"></b></p>
+    </div>
+    <div class="controls">
+      <button class="reset" type="button" id="reset">Cache ফাঁকা করুন</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">মোট সময়, ns <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>কোন block কোথায় বসবে, তা ঠিকানা থেকেই জানা যায়, খুঁজতে হয় না। <a href="binary.html">Binary</a>-তে লেখা ঠিকানার শেষ দুই bit বলে block-এর কোন ঘর, মাঝের দুই bit বলে কোন line। বাকিটুকু <strong>tag</strong>, যা দেখে বোঝা যায় এখন সেখানে আসলে কে বসে আছে।</p>
+  <p>এক block-এর জায়গা একটিই হলে নাম <strong>direct-mapped</strong>। “0 আর 16” তখন মারামারি করে। তাই সত্যিকারের cache-এ সাধারণত আট বা তার বেশি জায়গার যেকোনোটিতে বসা যায়, নাম <strong>set-associative</strong>। জায়গা না থাকলে সাধারণত সবচেয়ে বেশি দিন না ছোঁয়াটি সরে, অনেকটা <a href="../operating-system/paging.html">paging</a>-এর LRU-র মতো। আর সত্যিকারের এক block 64 byte।</p>
+</section>
+
+<section id="walk-table">
+  <h2>সারি ধরে, না কলাম ধরে</h2>
+  <p>8 × 8 একটি table, memory-তে সারির পর সারি রাখা। সব ঘর একবার করে পড়ব, শুধু ক্রম আলাদা। হলুদ মানে miss:</p>
+  <figure class="mem">
+    <div class="picks words" id="ways" role="group" aria-label="কোন ক্রমে">
+      <button type="button" data-v="row">সারি ধরে</button>
+      <button type="button" data-v="column">কলাম ধরে</button>
+    </div>
+    <div class="picks words" id="room" role="group" aria-label="Cache কত বড়">
+      <button type="button" data-v="4">4 block-এর cache</button>
+      <button type="button" data-v="8">8 block-এর cache</button>
+    </div>
+    <div class="walk" id="table"></div>
+    <p class="verdict" id="walked" aria-live="polite"></p>
+  </figure>
+  <p>এ কারণেই একই Big-O-র দুটি loop-এর একটি কয়েক গুণ ধীর হতে পারে। আর এ কারণেই <a href="../data-structures/array.html">array</a> ঘুরে আসা <a href="../data-structures/linked-list.html">linked list</a>-এর চেয়ে দ্রুত। Array-র পরের জন পাশেই থাকে, linked list-এর পরের জন যেকোনো জায়গায়।</p>
+</section>
+
+<section id="average">
+  <h2>গড়ে কত সময়</h2>
+  <p class="formula">গড় = hit-এর সময় + miss-এর হার × বাড়তি সময়</p>
+  <p>নাম <strong>AMAT</strong>, average memory access time। Hit 1 ns, আর miss হলে বাড়তি 100 ns ধরলে, 95 শতাংশ hit-এ গড় 1 + 0.05 × 100 = 6 ns। Miss-এর হার খুব ছোট একটি সংখ্যা, কিন্তু গুণ হয় বিরাট একটির সঙ্গে।</p>
+  <h3>লেখার সময়</h3>
+  <p>CPU কিছু বদলালে RAM-এ কখন যাবে? সঙ্গে সঙ্গে গেলে <strong>write-through</strong>, সহজ কিন্তু ধীর। Line-টি সরানোর সময় একবারে গেলে <strong>write-back</strong>, দ্রুত, আর আজকের প্রায় সব CPU এটিই করে। তবে মাঝের সময়টুকু RAM-এর কথা পুরোনো। এক CPU-তে সমস্যা নেই। কয়েকটি থাকলে আছে, সে গল্প Multicore-এ।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ একটি cache</h2>
+  <p>ওপরের cache-টিই, আর তিনটি পথ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+paths = {
+    "পরপর": range(16),
+    "লাফিয়ে": range(0, 32, 4),
+    "পালা করে": [0, 16] * 4,
+}
+for name, path in paths.items():
+    cache = Cache()
+    for address in path:
+        cache.visit(address)
+    print(name, "hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">পরপর hit 12 miss 4
+লাফিয়ে hit 0 miss 8
+পালা করে hit 0 miss 8</pre></div>
+
+  <h3>গড় সময়</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def average_time(hit_time, miss_rate, penalty):
+    return hit_time + miss_rate * penalty
+
+for hit_percent in (90, 95, 99):
+    print(hit_percent, round(average_time(1, 1 - hit_percent / 100, 100), 1), "ns")</code></pre><pre class="out" aria-label="Output">90 11.0 ns
+95 6.0 ns
+99 2.0 ns</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>ভেতরের loop-এ সারি বদলানো</h3>
+  <p>100 × 100 table, আর সত্যিকারের মতো বড় cache: 64 line, প্রতিটিতে 8 ঘর। দুটি loop-এর জায়গা বদলালেই miss কমে প্রায় ছয় ভাগের এক ভাগ।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for column in range(100):
+    for row in range(100):
+        cache.visit(row * 100 + column)
+print("miss", cache.misses)</code></pre><pre class="out" aria-label="Output">miss 7900</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for row in range(100):
+    for column in range(100):
+        cache.visit(row * 100 + column)
+print("miss", cache.misses)</code></pre><pre class="out" aria-label="Output">miss 1250</pre></div>
+
+  <h3>97 আর 99 শতাংশকে কাছাকাছি ভাবা</h3>
+  <p>পরীক্ষার নম্বরে দুটি প্রায় এক। Cache-এ দেখতে হয় উল্টো দিকটি, miss 1 থেকে 3 শতাংশ হলো, মানে তিন গুণ।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print("ধীর হলো", round((99 / 97 - 1) * 100), "শতাংশ")</code></pre><pre class="out" aria-label="Output">ধীর হলো 2 শতাংশ</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def average_time(hit_rate):
+    return 1 + (1 - hit_rate) * 100
+
+print("ধীর হলো", round((average_time(0.97) / average_time(0.99) - 1) * 100), "শতাংশ")</code></pre><pre class="out" aria-label="Output">ধীর হলো 100 শতাংশ</pre></div>
+
+  <h3>2-এর ঘাত মাপের লাফ</h3>
+  <p>প্রতিটি সারি ঠিক 512 ঘর। কলাম ধরে নামলে সবাই একই line-এ এসে পড়ে, বাকি cache ফাঁকা। প্রতি সারিতে কয়েকটি বাড়তি ঘর রাখলেই ছড়িয়ে যায়। নাম <strong>padding</strong>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for again in range(10):
+    for row in range(32):
+        cache.visit(row * 512)
+print("hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">hit 0 miss 320</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for again in range(10):
+    for row in range(32):
+        cache.visit(row * (512 + 8))
+print("hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">hit 288 miss 32</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>RAM CPU-র তুলনায় শতগুণ ধীর। মাঝের ফাঁক ভরে cache।</li>
+    <li>কাজ করে কারণ আমরা একই জিনিস, আর তার পাশের জিনিস, বারবার ছুঁই।</li>
+    <li>RAM থেকে আসে পুরো block, সাধারণত 64 byte।</li>
+    <li>ঠিকানার bit-ই বলে দেয় কোন line, কোন ঘর, আর tag মিলিয়ে দেখা হয় কে আছে।</li>
+    <li>গড় সময় ঠিক করে miss-এর হার, hit-এর নয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> দুই স্তরের loop লিখলে দেখুন ভেতরেরটি পাশাপাশি ঘরে হাঁটছে কি না।</p>
+  <div class="after">
+    <p>এই বিষয়ের শেষ lesson: <strong>Multicore</strong> (আসছে)। একটি CPU যত দ্রুত করা যায়, করা হলো। এবার পাশে আরেকটি বসাই।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="pipeline.html">Pipeline আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="cache.js"></script>
+</body>
+</html>

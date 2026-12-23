@@ -896,3 +896,16 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .walk i:nth-child(8n+5){grid-column:6}
 .walk .now{background:var(--amber)}
 @media (max-width:640px){.shelf2{gap:14px}.shelf2 button,.shelf2 i{height:33px;font-size:14.5px}.shelf2 div>div{gap:3px}.split{gap:2px 18px;min-height:56px}}
+
+/* ---------- multicore ---------- */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;max-width:600px;margin-bottom:14px}
+.acts button{min-height:46px;border:1px solid var(--blue-line);border-radius:9px;color:#fff}
+.acts button:hover{background:var(--blue-deep)}
+.amdahl{display:grid;gap:10px;max-width:600px;margin-top:20px}
+.amdahl p{display:grid;grid-template-columns:76px 1fr 64px;align-items:center;gap:12px;max-width:none}
+.amdahl .track{display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--band)}
+.amdahl i{background:color-mix(in srgb,var(--draw) 50%,var(--page));transition:width .25s var(--ease)}
+.amdahl .alone,.keys .alone{background:var(--draw)}
+.keys .split-part{background:color-mix(in srgb,var(--draw) 50%,var(--page))}
+.amdahl b{font:600 17px var(--mono);text-align:right}
+@media (max-width:640px){.amdahl p{grid-template-columns:66px 1fr 54px;gap:8px}}

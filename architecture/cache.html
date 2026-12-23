@@ -127,7 +127,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <p class="formula">গড় = hit-এর সময় + miss-এর হার × বাড়তি সময়</p>
   <p>নাম <strong>AMAT</strong>, average memory access time। Hit 1 ns, আর miss হলে বাড়তি 100 ns ধরলে, 95 শতাংশ hit-এ গড় 1 + 0.05 × 100 = 6 ns। Miss-এর হার খুব ছোট একটি সংখ্যা, কিন্তু গুণ হয় বিরাট একটির সঙ্গে।</p>
   <h3>লেখার সময়</h3>
-  <p>CPU কিছু বদলালে RAM-এ কখন যাবে? সঙ্গে সঙ্গে গেলে <strong>write-through</strong>, সহজ কিন্তু ধীর। Line-টি সরানোর সময় একবারে গেলে <strong>write-back</strong>, দ্রুত, আর আজকের প্রায় সব CPU এটিই করে। তবে মাঝের সময়টুকু RAM-এর কথা পুরোনো। এক CPU-তে সমস্যা নেই। কয়েকটি থাকলে আছে, সে গল্প Multicore-এ।</p>
+  <p>CPU কিছু বদলালে RAM-এ কখন যাবে? সঙ্গে সঙ্গে গেলে <strong>write-through</strong>, সহজ কিন্তু ধীর। Line-টি সরানোর সময় একবারে গেলে <strong>write-back</strong>, দ্রুত, আর আজকের প্রায় সব CPU এটিই করে। তবে মাঝের সময়টুকু RAM-এর কথা পুরোনো। এক CPU-তে সমস্যা নেই। কয়েকটি থাকলে আছে, সে গল্প <a href="multicore.html">Multicore</a>-এ।</p>
 </section>
 
 <section id="python">
@@ -274,8 +274,8 @@ print("hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria
   </ul>
   <p><strong>অভ্যাস করুন:</strong> দুই স্তরের loop লিখলে দেখুন ভেতরেরটি পাশাপাশি ঘরে হাঁটছে কি না।</p>
   <div class="after">
-    <p>এই বিষয়ের শেষ lesson: <strong>Multicore</strong> (আসছে)। একটি CPU যত দ্রুত করা যায়, করা হলো। এবার পাশে আরেকটি বসাই।</p>
-    <a href="index.html">সব lesson দেখুন</a>
+    <p>এই বিষয়ের শেষ lesson: <strong>Multicore</strong>। একটি CPU যত দ্রুত করা যায়, করা হলো। এবার পাশে আরেকটি বসাই।</p>
+    <a href="multicore.html">Multicore পড়ুন</a>
     <a class="also" href="pipeline.html">Pipeline আবার পড়ুন</a>
   </div>
 </section>

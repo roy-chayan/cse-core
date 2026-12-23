@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multicore · CSE ভিত্তি</title>
+<meta name="description" content="Multicore কী, core, cache coherence, MESI, Amdahl's law, Gustafson's law, SIMD, SMT, GPU, false sharing, আর Python multiprocessing code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Multicore</h1>
+    <p>একটি CPU আর দ্রুত হয় না, তাই পাশে বসল আরও কয়েকটি। কাজ কতটা এগোয়, আর কোথায় গিয়ে আটকায়, দেখা যাক।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#same">সবার কাছে একই মান</a>
+  <a href="#law">কত দূর লাভ</a>
+  <a href="#kinds">একসঙ্গে করার নানা পথ</a>
+  <a href="#python">Python-এ অনেক core</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>এক রাঁধুনি যত দ্রুত পারেন, করছেন। আরও দ্রুত করতে গেলে হাত পুড়বে। তাই রান্নাঘরে দ্বিতীয় রাঁধুনি এলেন। কিন্তু এক হাঁড়ি ভাত দুজনে মিলেও অর্ধেক সময়ে সেদ্ধ হয় না। আর দুজনের হাতে দুটি আলাদা ফর্দ থাকলে, একজন কিছু কেটে দিলে অন্যজন জানেন কীভাবে?</p>
+  <p>CPU-তেও তা-ই হয়েছে। <a href="cpu.html">GHz বাড়ানো</a> তাপের কারণে থেমে গেলে এক চিপে কয়েকটি পুরো CPU বসানো শুরু হলো। প্রতিটির নাম <strong>core</strong>। প্রতিটির নিজের register, নিজের L1 আর L2 cache, আর সবার জন্য একটি L3 আর RAM।</p>
+  <p>তাতে দুটি নতুন প্রশ্ন আসে: সবার কাছে data একই থাকবে কীভাবে, আর core বাড়ালে লাভ কত দূর।</p>
+</section>
+
+<section id="same">
+  <h2>সবার কাছে একই মান</h2>
+  <p>দুই core-এর <a href="cache.html">cache</a>-এ একই x-এর copy। একজন বদলালে অন্যজনের copy পুরোনো হয়ে যায়। Core-রা তাই একে অন্যকে খবর দেয়। চাপ দিয়ে দেখুন:</p>
+  <div class="play">
+    <div class="servers" id="caches"></div>
+    <div class="acts" id="acts" role="group" aria-label="কে কী করবে">
+      <button type="button" data-core="0" data-write="0">Core 1 পড়ুক</button>
+      <button type="button" data-core="1" data-write="0">Core 2 পড়ুক</button>
+      <button type="button" data-core="0" data-write="1">Core 1-এ 1 যোগ</button>
+      <button type="button" data-core="1" data-write="1">Core 2-এ 1 যোগ</button>
+    </div>
+    <div class="controls">
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">খবর আদান-প্রদান <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>এর নাম <strong>cache coherence</strong>। চার অবস্থার প্রথম অক্ষর মিলিয়ে নিয়মটির নাম <strong>MESI</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অবস্থা</th><th scope="col">মানে</th><th scope="col">লিখতে চাইলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Modified</th><td class="plain">শুধু আমার কাছে, আর RAM-এরটি পুরোনো</td><td>সোজা লিখি</td></tr>
+      <tr><th scope="row">Exclusive</th><td class="plain">শুধু আমার কাছে, RAM-এর সঙ্গে মেলে</td><td>সোজা লিখি</td></tr>
+      <tr><th scope="row">Shared</th><td class="plain">অন্যদের কাছেও আছে</td><td>আগে বাকিদেরটি বাতিল করাই</td></tr>
+      <tr><th scope="row">Invalid</th><td class="plain">আমারটি আর চলবে না</td><td>আগে নতুন করে আনি</td></tr>
+    </tbody>
+  </table>
+  <p>দুই core পালা করে লিখতে থাকলে প্রতিবার খবর দিতে হয়, x দুজনের মধ্যে ছোটাছুটি করে। সবাই শুধু পড়লে একবার আনলেই চলে। তাই ভাগ করা জিনিস যত কম লেখা যায়, তত ভালো।</p>
+  <p>একটি ভুল বোঝা এড়ান: coherence থাকলেই দুজনে একসঙ্গে <code>x = x + 1</code> নিরাপদ হয় না। পড়া আর লেখার মাঝখানে অন্যজন ঢুকে পড়তে পারে। সেজন্য লাগে <a href="../operating-system/synchronization.html">lock</a>।</p>
+</section>
+
+<section id="law">
+  <h2>কত দূর লাভ</h2>
+  <p>কোনো কাজের এক অংশ ভাগ করা যায়, বাকিটুকু একাই করতে হয়। যেমন file পড়া, বা শেষে সব ফল জোড়া দেওয়া। কতটুকু ভাগ হয়, বদলে দেখুন:</p>
+  <figure class="mem">
+    <label class="range"><output id="shareout" for="share"></output><input type="range" id="share" min="50" max="100" value="90" aria-label="কাজের কত শতাংশ ভাগ করা যায়"></label>
+    <div class="amdahl" id="amdahl"></div>
+    <div class="keys"><span><i class="alone"></i>একাই করতে হয়</span><span><i class="split-part"></i>ভাগ হয়</span></div>
+    <p class="verdict" id="limit" aria-live="polite"></p>
+  </figure>
+  <p>নিয়মটির নাম <strong>Amdahl's law</strong>। শিক্ষাটি সোজা, core কেনার আগে একা করার অংশটি ছোট করুন।</p>
+  <p>আশার কথাও আছে। Core বাড়লে মানুষ একই কাজ দ্রুত করার চেয়ে সাধারণত আরও বড় কাজ ধরে, আর বড় কাজে একা করার অংশটি তুলনায় ছোট হয়ে যায়। এই দেখার নাম <strong>Gustafson's law</strong>।</p>
+</section>
+
+<section id="kinds">
+  <h2>একসঙ্গে করার নানা পথ</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পথ</th><th scope="col">কীভাবে</th><th scope="col">কাজে লাগে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SIMD</th><td class="plain">এক নির্দেশে পাশাপাশি 4, 8 বা 16টি সংখ্যা</td><td>ছবি, শব্দ, NumPy-র হিসাব</td></tr>
+      <tr><th scope="row">SMT</th><td class="plain">এক core দুটি <a href="../operating-system/thread.html">thread</a> ধরে রাখে, একজন RAM-এর জন্য বসলে অন্যজন চলে</td><td>অনেক অপেক্ষা আছে এমন কাজ</td></tr>
+      <tr><th scope="row">Multicore</th><td class="plain">কয়েকটি পুরো CPU, প্রত্যেকে আলাদা কাজ করতে পারে</td><td>Server, একসঙ্গে কয়েকটি app</td></tr>
+      <tr><th scope="row">GPU</th><td class="plain">হাজার হাজার সরল core, সবাই প্রায় একই কাজ করে</td><td>3D ছবি, AI</td></tr>
+    </tbody>
+  </table>
+  <p>CPU যেন কয়েকজন পাকা রাঁধুনি, যেকোনো রান্না পারেন। GPU যেন হাজারজন, সবাই শুধু আলু কাটতে জানেন। এক লক্ষ আলু কাটতে হলে দ্বিতীয় দল, একটি জটিল পদ রাঁধতে প্রথম দল।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ অনেক core</h2>
+  <h3>Amdahl's law</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def speedup(share, cores):
+    return 1 / ((1 - share) + share / cores)
+
+for cores in (2, 8, 64, 1_000_000):
+    print(cores, round(speedup(0.90, cores), 2))</code></pre><pre class="out" aria-label="Output">2 1.82
+8 4.71
+64 8.77
+1000000 10.0</pre></div>
+
+  <h3>কাজ ভাগ করে দেওয়া</h3>
+  <p>CPU-র ভারী কাজে সাধারণ Python-এর <a href="../operating-system/thread.html">thread</a> একসঙ্গে চলে না, তাই আলাদা process লাগে। সীমাকে চার ভাগ করে চার জনকে দেওয়া, শেষে যোগ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from concurrent.futures import ProcessPoolExecutor
+
+def count_primes(limits):
+    low, high = limits
+    return sum(n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+               for n in range(low, high))
+
+if __name__ == "__main__":
+    parts = [(0, 5000), (5000, 10000), (10000, 15000), (15000, 20000)]
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        found = list(pool.map(count_primes, parts))
+    print(found, sum(found))</code></pre><pre class="out" aria-label="Output">[669, 560, 525, 508] 2262</pre></div>
+
+  <p>ছোট কাজে উল্টো ধীর হতে পারে, কারণ process বানানো আর data পাঠানোরও দাম আছে। মেপে দেখুন।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>8 core মানে 8 গুণ ধরে নেওয়া</h3>
+  <p>কাজের 80 শতাংশ ভাগ হয়, এক core-এ লাগে 100 সেকেন্ড।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print("লাগবে", 100 / 8, "সেকেন্ড")</code></pre><pre class="out" aria-label="Output">লাগবে 12.5 সেকেন্ড</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print("লাগবে", 20 + 80 / 8, "সেকেন্ড")</code></pre><pre class="out" aria-label="Output">লাগবে 30.0 সেকেন্ড</pre></div>
+
+  <h3>আলাদা জিনিস, কিন্তু একই line-এ</h3>
+  <p>দুই core দুটি আলাদা counter বাড়াচ্ছে, কেউ কারওটি ছোঁয় না। কিন্তু খবর যায় পুরো 64 byte-এর line নিয়ে। পাশাপাশি থাকলে তাই অকারণে টানাটানি। নাম <strong>false sharing</strong>। C, Java বা Go-তে এটি সত্যিই কয়েক গুণ ধীর করে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def messages(address_a, address_b, rounds=1000, line=64):
+    owner, count = {}, 0                    # কোন line এখন কার কাছে
+    for _ in range(rounds):
+        for core, address in (("A", address_a), ("B", address_b)):
+            if owner.get(address // line) != core:
+                owner[address // line] = core
+                count += 1
+    return count
+
+print("খবর", messages(0, 8), "বার")          # একই line-এ</code></pre><pre class="out" aria-label="Output">খবর 2000 বার</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def messages(address_a, address_b, rounds=1000, line=64):
+    owner, count = {}, 0                    # কোন line এখন কার কাছে
+    for _ in range(rounds):
+        for core, address in (("A", address_a), ("B", address_b)):
+            if owner.get(address // line) != core:
+                owner[address // line] = core
+                count += 1
+    return count
+
+print("খবর", messages(0, 64), "বার")         # আলাদা line-এ</code></pre><pre class="out" aria-label="Output">খবর 2 বার</pre></div>
+
+  <h3>সমান সংখ্যক, কিন্তু অসমান কাজ</h3>
+  <p>বড় সংখ্যার কাজ বেশি, আর একজন পেল সব বড়গুলো। বাকিরা শেষ করে বসে থাকে, মোট সময় সবচেয়ে ধীরজনের সময়। তাস বাঁটার মতো পালা করে দিন, বা ছোট ছোট ভাগে দিন, যে শেষ করবে সে পরেরটি নেবে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>work = list(range(1, 101))                  # n নম্বর কাজে n সেকেন্ড
+parts = [work[i:i + 25] for i in range(0, 100, 25)]
+print("শেষ হবে", max(sum(p) for p in parts), "সেকেন্ডে")</code></pre><pre class="out" aria-label="Output">শেষ হবে 2200 সেকেন্ডে</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>work = list(range(1, 101))
+parts = [work[i::4] for i in range(4)]
+print("শেষ হবে", max(sum(p) for p in parts), "সেকেন্ডে")</code></pre><pre class="out" aria-label="Output">শেষ হবে 1300 সেকেন্ডে</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>GHz থেমে যাওয়ায় বাড়ছে core।</li>
+    <li>প্রতিটি core-এর নিজের cache, তাই মান এক রাখতে coherence লাগে। চলতি নিয়ম MESI।</li>
+    <li>ভাগ করা জিনিসে লেখা দামি, পড়া সস্তা।</li>
+    <li>একা করার অংশই ঠিক করে সর্বোচ্চ কত গুণ লাভ।</li>
+    <li>একই কাজ বিপুল data-তে হলে GPU, নানা রকম কাজে CPU।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> কোনো কাজ parallel করার আগে লিখুন, এর কোন অংশ কোনোভাবেই ভাগ হবে না। তারপর Amdahl দিয়ে সর্বোচ্চ লাভটি হিসাব করুন।</p>
+  <div class="after">
+    <p>Computer Architecture শেষ। একটি bit থেকে শুরু করে gate, CPU, assembly, pipeline আর cache হয়ে অনেক core পর্যন্ত এলেন। এখন জানেন, code চালালে যন্ত্রের ভেতরে কী ঘটে। এর পরের বিষয়: <strong>Operating System</strong>। এই যন্ত্রটি এতগুলো program-এর মধ্যে ভাগ করে দেয় কে?</p>
+    <a href="../operating-system/index.html">Operating System শুরু করুন</a>
+    <a class="also" href="cache.html">Cache আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="multicore.js"></script>
+</body>
+</html>

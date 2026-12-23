@@ -771,3 +771,13 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .shards span{display:grid;place-items:center;width:34px;height:34px;border-radius:6px;background:var(--band);font:500 15px var(--mono)}
 .shards .now{background:var(--amber);color:var(--amber-ink)}
 @media (max-width:640px){.servers{gap:8px}.shards{min-height:222px}.shards span{width:30px;height:30px;font-size:14px}}
+
+/* ---------- binary ---------- */
+.byte{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;max-width:600px;margin:18px 0 20px;text-align:center}
+.byte small{color:var(--on-blue-2);font:500 15px/1.8 var(--mono)}
+.byte button{display:block;width:100%;height:56px;padding:0;border:2px solid var(--blue-line);border-radius:8px;color:var(--on-blue-2);font:600 24px var(--mono);transition:background .15s}
+.byte button:hover{border-color:#fff}
+.byte [aria-pressed="true"]{border-color:#fff;background:#fff;color:#17309A}
+.byte .now{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+.digits{min-height:2em;margin-top:18px;font:600 20px/1.7 var(--mono);overflow-wrap:anywhere}
+@media (max-width:640px){.byte{gap:4px}.byte button{height:48px;font-size:21px}.byte small{font-size:14px}.digits{font-size:17px}}

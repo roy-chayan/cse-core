@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Data Structures, Algorithms, Operating System, Networking and Database (all complete).
+- **Subjects so far:** Data Structures, Algorithms, Operating System, Networking and Database (complete), Computer Architecture (in progress).
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -56,6 +56,8 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `database/indexing.html`, `indexing.js` | The Index lesson and its visuals |
 | `database/transaction.html`, `transaction.js` | The Transaction lesson and its visuals |
 | `database/scaling.html`, `scaling.js` | The Scaling lesson and its visuals |
+| `architecture/index.html` | List of Computer Architecture lessons |
+| `architecture/binary.html`, `binary.js` | The Binary lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

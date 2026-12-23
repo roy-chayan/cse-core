@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Binary · CSE ভিত্তি</title>
+<meta name="description" content="Binary কী, bit আর byte, hexadecimal, two's complement, overflow, floating point, ASCII, Unicode, UTF-8, সাধারণ ভুল, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Binary</h1>
+    <p>Computer চেনে মাত্র দুটি জিনিস, 0 আর 1। তা দিয়েই লেখা হয় সব সংখ্যা, সব অক্ষর, সব ছবি।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#switches">আটটি switch, একটি সংখ্যা</a>
+  <a href="#hexadecimal">Hex, ছোট করে লেখা</a>
+  <a href="#negative">ঋণাত্মক সংখ্যা</a>
+  <a href="#fraction-part">ভগ্নাংশ কেন মেলে না</a>
+  <a href="#text">লেখা</a>
+  <a href="#python">Python-এ bit</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দেয়ালে একটি switch। হয় জ্বালানো, নয় নেভানো। একটি switch দিয়ে দুটি কথা বলা যায়, “আছি” আর “নেই”। পাশাপাশি দুটি থাকলে চারটি কথা, তিনটি থাকলে আটটি। প্রতিটি নতুন switch কথার সংখ্যা দ্বিগুণ করে।</p>
+  <p>Computer-এর ভেতরে আছে শুধু এমন switch। জ্বালানো মানে <strong>1</strong>, নেভানো মানে <strong>0</strong>। এক switch-এর তথ্যের নাম <strong>bit</strong>, আর আটটি bit মিলে এক <strong>byte</strong>। ছবি, গান, এই লেখাটিও শেষ পর্যন্ত তা-ই।</p>
+  <p>দশের বদলে দুই কেন? কারণ বিদ্যুৎ আছে কি নেই, এটুকু চেনা সহজ। দশ রকম মাত্রা আলাদা করতে গেলে সামান্য গোলমালেই ভুল হতো।</p>
+</section>
+
+<section id="switches">
+  <h2>আটটি switch, একটি সংখ্যা</h2>
+  <p>আমাদের চেনা 65 মানে ছয়টি দশ আর পাঁচটি এক। Binary-তেও একই নিয়ম, শুধু ঘরের দাম দশ গুণ নয়, দ্বিগুণ করে বাড়ে। Bit-এ চাপ দিন:</p>
+  <div class="play">
+    <div class="presets" id="presets" role="group" aria-label="তৈরি সংখ্যা">
+      <button type="button" data-v="65">65</button>
+      <button type="button" data-v="127">127</button>
+      <button type="button" data-v="200">200</button>
+      <button type="button" data-v="255">255</button>
+    </div>
+    <div class="byte" id="byte" role="group" aria-label="আটটি bit"></div>
+    <div class="controls">
+      <button class="go" type="button" id="plus">1 যোগ</button>
+      <button class="reset" type="button" id="flip">সব উল্টান</button>
+    </div>
+    <div class="facts">
+      <p>চিহ্ন ছাড়া <b id="plain"></b></p>
+      <p>চিহ্নসহ <b id="signed"></b></p>
+      <p>Hex <b id="hex"></b></p>
+      <p>অক্ষর হিসেবে <b id="letter"></b></p>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <p>একই আটটি bit চার রকম অর্থ দিচ্ছে। Bit নিজে জানে না সে সংখ্যা না অক্ষর। কী ভেবে পড়া হচ্ছে, অর্থ সেখানেই।</p>
+</section>
+
+<section id="hexadecimal">
+  <h2>Hex, ছোট করে লেখা</h2>
+  <p>01000001 পড়তে চোখ ধরে যায়। তাই চারটি করে bit এক অক্ষরে লেখা হয়, 0 থেকে 9, তারপর A থেকে F। এর নাম <strong>hexadecimal</strong>, সামনে থাকে <code>0x</code>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">দশমিক</th><th scope="col">Binary</th><th scope="col">Hex</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">5</th><td>0000 0101</td><td>05</td></tr>
+      <tr><th scope="row">10</th><td>0000 1010</td><td>0A</td></tr>
+      <tr><th scope="row">65</th><td>0100 0001</td><td>41</td></tr>
+      <tr><th scope="row">200</th><td>1100 1000</td><td>C8</td></tr>
+      <tr><th scope="row">255</th><td>1111 1111</td><td>FF</td></tr>
+    </tbody>
+  </table>
+  <p>রঙের code <code>#2142C7</code>, memory address <code>0x7ffe</code>, <a href="../networking/network-model.html">MAC address</a>, সব এই নিয়মেই লেখা।</p>
+</section>
+
+<section id="negative">
+  <h2>ঋণাত্মক সংখ্যা</h2>
+  <p>বিয়োগ চিহ্নের জন্য আলাদা কোনো switch নেই। বুদ্ধিটি হলো, সবচেয়ে বাঁ দিকের ঘরের দাম 128-এর বদলে <strong>-128</strong> ধরা। তাহলে 1111 1111 মানে -128 + 127, অর্থাৎ -1। নাম <strong>two's complement</strong>।</p>
+  <p>কোনো সংখ্যাকে ঋণাত্মক করতে সব bit উল্টে 1 যোগ করুন। ওপরে 65 বেছে “সব উল্টান”, তারপর “1 যোগ” চেপে দেখুন, চিহ্নসহ ঘরে আসবে -65।</p>
+  <p>এর আসল লাভ হলো, 5 - 3 করতে আলাদা যন্ত্র লাগে না। 5 + (-3) করলেই চলে, যোগের যন্ত্র একটিই। আট bit-এ চিহ্নসহ ধরে -128 থেকে 127। আর n bit-এ চিহ্ন ছাড়া 0 থেকে 2ⁿ - 1।</p>
+</section>
+
+<section id="fraction-part">
+  <h2>ভগ্নাংশ কেন মেলে না</h2>
+  <p>বিন্দুর পরে ঘরের দাম অর্ধেক করে কমে: ½, ¼, ⅛। 0.625 হলো ½ + ⅛, একদম ঠিক। কিন্তু 0.1 এভাবে কখনো শেষ হয় না, যেমন দশমিকে ⅓ শেষ হয় না। Bit বাড়িয়ে দেখুন:</p>
+  <figure class="mem">
+    <div class="picks" id="values" role="group" aria-label="কোন সংখ্যা"></div>
+    <label class="range"><output id="placesout" for="places"></output><input type="range" id="places" min="1" max="24" value="8" aria-label="বিন্দুর পরে কয়টি bit"></label>
+    <p class="digits" id="digits"></p>
+    <p class="verdict" id="fraction" aria-live="polite"></p>
+  </figure>
+  <p>Python-এর <code>float</code> মোট 64 bit। তার 1টি চিহ্ন, 11টি বলে বিন্দু কোথায় বসবে, 52টি অঙ্কগুলো রাখে। বিন্দু সরে বসে বলেই নাম <strong>floating point</strong>। তফাত খুব ছোট, কিন্তু শূন্য নয়।</p>
+</section>
+
+<section id="text">
+  <h2>লেখা</h2>
+  <p>অক্ষরের জন্য শুধু একটি তালিকা লাগে, কোন সংখ্যা মানে কোন অক্ষর। পুরোনো তালিকা <strong>ASCII</strong>, তাতে ইংরেজি আর কিছু চিহ্ন। আজকের তালিকা <strong>Unicode</strong>, পৃথিবীর প্রায় সব লিপি, emoji-ও। সেই সংখ্যা byte-এ সাজানোর সবচেয়ে চলতি নিয়ম <strong>UTF-8</strong>। ইংরেজি অক্ষর 1 byte, বাংলা অক্ষর 3 byte, emoji সাধারণত 4।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ bit</h2>
+  <h3>এক রূপ থেকে আরেক রূপ</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>print(bin(65), hex(65), chr(65))
+print(int("01000001", 2), int("41", 16), ord("A"))
+print(f"{200:08b}")                         # আট ঘর, সামনে 0 দিয়ে ভরা</code></pre><pre class="out" aria-label="Output">0b1000001 0x41 A
+65 65 65
+11001000</pre></div>
+
+  <h3>নিজের হাতে binary</h3>
+  <p>দুই দিয়ে ভাগ করতে থাকুন, ভাগশেষগুলো উল্টো দিক থেকে পড়লেই binary:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def to_binary(n):
+    digits = ""
+    while n > 0:
+        digits = str(n % 2) + digits
+        n //= 2
+    return digits or "0"
+
+print(to_binary(65), to_binary(200), to_binary(0))</code></pre><pre class="out" aria-label="Output">1000001 11001000 0</pre></div>
+
+  <h3>আট bit-এ আটকে রাখা</h3>
+  <p>Python-এর <code>int</code> যত খুশি বড় হয়, তাই overflow হয় না। কিন্তু file, network বা C-তে ঘর নির্দিষ্ট। <code>&amp; 255</code> শেষের আট bit রেখে বাকি ফেলে দেয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def as_signed(byte):
+    return byte - 256 if byte > 127 else byte
+
+print((255 + 1) &amp; 255)
+print(as_signed((127 + 1) &amp; 255))
+print(as_signed((~65 + 1) &amp; 255))           # উল্টে 1 যোগ</code></pre><pre class="out" aria-label="Output">0
+-128
+-65</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>ভগ্নাংশে সমান চিহ্ন</h3>
+  <p>টাকার হিসাবে তো আরও বিপদ। তুলনায় সামান্য ছাড় দিন, আর টাকা রাখুন পয়সায়, পূর্ণ সংখ্যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(0.1 + 0.2 == 0.3)
+print(0.1 + 0.2)</code></pre><pre class="out" aria-label="Output">False
+0.30000000000000004</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import math
+
+print(math.isclose(0.1 + 0.2, 0.3))
+print(10 + 20 == 30)                        # পয়সায়</code></pre><pre class="out" aria-label="Output">True
+True</pre></div>
+
+  <h3>ঘাত বোঝাতে ^</h3>
+  <p>Python-এ <code>^</code> মানে XOR, দুই সংখ্যার bit মিলিয়ে যেখানে আলাদা সেখানে 1। Error আসে না, শুধু উত্তর ভুল।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(2 ^ 8)</code></pre><pre class="out" aria-label="Output">10</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print(2 ** 8)</code></pre><pre class="out" aria-label="Output">256</pre></div>
+
+  <h3>অক্ষর গুনে byte ধরা</h3>
+  <p>ইংরেজিতে দুটি সমান, তাই ভুলটি ধরা পড়ে বাংলা লেখা এলে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>name = "ঢাকা"
+print("জায়গা লাগবে", len(name), "byte")</code></pre><pre class="out" aria-label="Output">জায়গা লাগবে 4 byte</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>name = "ঢাকা"
+print("জায়গা লাগবে", len(name.encode("utf-8")), "byte")</code></pre><pre class="out" aria-label="Output">জায়গা লাগবে 12 byte</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Bit হলো 0 বা 1, আটটি মিলে byte। প্রতিটি bit বাড়লে ধরে দ্বিগুণ।</li>
+    <li>Hex-এর এক অক্ষর মানে চার bit।</li>
+    <li>ঋণাত্মক সংখ্যা রাখা হয় two's complement-এ: সব উল্টে 1 যোগ।</li>
+    <li>ঘর শেষ হলে overflow, সংখ্যা ঘুরে আসে।</li>
+    <li>0.1 binary-তে ঠিক লেখা যায় না, তাই float-এ সমান চিহ্ন নয়।</li>
+    <li>একই bit সংখ্যা, অক্ষর বা রং হতে পারে। অর্থ দেয় পাঠক।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> 2-এর ঘাতগুলো 1024 পর্যন্ত মুখস্থ করে ফেলুন। এরপর প্রায় সব lesson-এ কাজে লাগবে।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Logic Gate</strong> (আসছে)। Switch দিয়ে সংখ্যা লেখা গেল। এবার switch-কে দিয়েই যোগ করাব।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="../algorithms/big-o.html">Big-O আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="binary.js"></script>
+</body>
+</html>

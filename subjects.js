@@ -10,7 +10,7 @@ window.CORE_SUBJECTS = [
     art: '<path d="M48 10 24 32M48 10l24 22M24 32 12 54M24 32l12 22M72 32 60 54M72 32l12 22"/><g class="n"><circle cx="48" cy="10" r="7"/><circle cx="24" cy="32" r="7"/><circle cx="12" cy="54" r="7"/><circle cx="36" cy="54" r="7"/><circle cx="84" cy="54" r="7"/></g><circle class="f" cx="72" cy="32" r="7"/><circle class="f" cx="60" cy="54" r="7"/>' },
   { id: "algorithms", name: "Algorithms", about: "Big-O, searching, sorting, greedy ও dynamic programming", href: "algorithms/index.html",
     art: '<path d="M2 50h12v12H2zM18 42h12v20H18zM34 32h12v30H34zM66 12h12v50H66zM82 2h12v60H82z"/><path class="f" d="M50 22h12v40H50z"/>' },
-  { id: "architecture", name: "Computer Architecture", about: "Binary, CPU, cache ও memory",
+  { id: "architecture", name: "Computer Architecture", about: "Binary, CPU, cache ও memory", href: "architecture/index.html",
     art: '<g transform="translate(-14 0)"><path d="M26 12h44v40H26zM36 2v10M48 2v10M60 2v10M36 52v10M48 52v10M60 52v10M16 22h10M16 32h10M16 42h10M70 22h10M70 32h10M70 42h10"/><path class="f" d="M39 24h18v16H39z"/></g>' },
   { id: "operating-system", name: "Operating System", about: "Process, thread, scheduling, deadlock ও paging", href: "operating-system/index.html",
     art: '<path d="M2 6h28v12H2zM62 6h18v12H62zM30 26h16v12H30zM80 26h14v12H80zM2 62h92"/><path class="f" d="M46 46h16v12H46z"/>' },

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HTTP · CSE ভিত্তি</title>
+<meta name="description" content="HTTP কী, request আর response, GET, POST, PUT, DELETE, status code, cookie, cache, HTTP/2 আর HTTP/3, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>HTTP</h1>
+    <p>Web-এর প্রতিটি page, ছবি আর app-এর পেছনে একই সরল কথোপকথন: “এটি দাও”, “এই নাও”। লেখাটি এত সাধারণ যে নিজের চোখেই পড়া যায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Request পাঠিয়ে দেখুন</a>
+  <a href="#methods">কোন কাজে কোন method</a>
+  <a href="#answers">উত্তরের নম্বর</a>
+  <a href="#memory">Server আপনাকে মনে রাখে না</a>
+  <a href="#python">Python-এ HTTP</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>সরকারি অফিসে গেলে মুখে বললে হয় না, একটি form পূরণ করতে হয়। ওপরে কী চান, নিচে নাম, ঠিকানা, দরকারি তথ্য। অফিস একটি form-ই ফেরত দেয়, ওপরে সিল: “মঞ্জুর”, “পাওয়া যায়নি”, “আমাদের server নষ্ট”। Form-এর ছক সবার জানা, তাই যে কেউ যে কারও সঙ্গে কাজ করতে পারে।</p>
+  <p><strong>HTTP</strong> হলো web-এর সেই ছক। Client পাঠায় একটি <strong>request</strong>, server ফেরত দেয় একটি <strong>response</strong>। একটি প্রশ্ন, একটি উত্তর। Browser, phone-এর app, আপনার Python script, সবাই এই একই ভাষায় কথা বলে।</p>
+</section>
+
+<section id="run">
+  <h2>Request পাঠিয়ে দেখুন</h2>
+  <p>এই server-এ কিছু note রাখা আছে। বোতাম চেপে request পাঠান। দুই পাশে ঠিক সেই লেখাই দেখবেন, যা network দিয়ে যায়। একই বোতাম দুবার চেপে তফাতটাও দেখুন:</p>
+  <div class="play">
+    <div class="presets" id="calls" role="group" aria-label="কোন request পাঠাবেন"></div>
+    <div class="talk">
+      <div><h4>Request</h4><pre id="request"></pre></div>
+      <div><h4>Response</h4><pre id="response"></pre></div>
+    </div>
+    <div class="controls"><button class="reset" type="button" id="reset">Server শুরু থেকে</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Server-এ note <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>দুটির গঠন একই রকম:</p>
+  <ul>
+    <li><strong>প্রথম লাইন:</strong> request-এ কী করতে চান আর কোথায়, response-এ কী হলো।</li>
+    <li><strong>Header:</strong> বাড়তি তথ্য, প্রতি লাইনে একটি। যেমন body কোন ধরনের, কত byte।</li>
+    <li><strong>ফাঁকা লাইন:</strong> header শেষ।</li>
+    <li><strong>Body:</strong> আসল data, থাকতেও পারে, না-ও পারে।</li>
+  </ul>
+</section>
+
+<section id="methods">
+  <h2>কোন কাজে কোন method</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Method</th><th scope="col">দুবার পাঠালে</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">GET</th><td>একই ফল</td><td>কিছু চাওয়া। Server-এ কিছু বদলানোর কথা নয়</td></tr>
+      <tr><th scope="row">POST</th><td>দুটি তৈরি হয়</td><td>নতুন কিছু তৈরি বা জমা দেওয়া</td></tr>
+      <tr><th scope="row">PUT</th><td>একই ফল</td><td>পুরোটা বদলে এই রূপ দেওয়া</td></tr>
+      <tr><th scope="row">DELETE</th><td>একই ফল</td><td>মুছে ফেলা</td></tr>
+    </tbody>
+  </table>
+  <p>দুবার পাঠালেও server-এর অবস্থা একবারের মতোই থাকলে তাকে বলে <strong>idempotent</strong>। ওপরে DELETE দুবার চাপলে দ্বিতীয়বার 404 আসে, কিন্তু note তো একবারই গেছে, তাই এটিও idempotent।</p>
+  <p>এটি শুধু বইয়ের কথা নয়। <a href="tcp-udp.html">উত্তর হারিয়ে গেলে</a> আপনি জানেন না কাজটি হয়েছে কি না। GET বা PUT হলে নিশ্চিন্তে আবার পাঠান। POST হলে হয়তো দুবার টাকা কাটল।</p>
+</section>
+
+<section id="answers">
+  <h2>উত্তরের নম্বর</h2>
+  <p>Response-এর প্রথম লাইনে তিন অঙ্কের <strong>status code</strong>। প্রথম অঙ্কটি দেখলেই মোটামুটি বোঝা যায় দোষ কার:</p>
+  <figure class="mem">
+    <div class="picks" id="codes" role="group" aria-label="Status code"></div>
+    <div class="rules" id="families"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="memory">
+  <h2>Server আপনাকে মনে রাখে না</h2>
+  <p>HTTP <strong>stateless</strong>: প্রতিটি request আলাদা, server আগেরটির কথা জানে না। এতে সুবিধা আছে, একই কাজ দশটি server-এর যেকোনোটি করতে পারে। কিন্তু তাহলে login করে থাকেন কীভাবে?</p>
+  <p>উত্তর <strong>cookie</strong>। Login-এর পর server একটি লম্বা এলোমেলো লেখা দেয়, <code>Set-Cookie</code> header-এ। Browser এরপর থেকে ওই site-এর প্রতিটি request-এর সঙ্গে সেটি নিজে থেকেই পাঠায়। Server খাতা মিলিয়ে চেনে, এটি আপনি। Cookie কারও হাতে গেলে সে-ও “আপনি” হয়ে যায়, তাই এটি password-এর মতোই দামি।</p>
+
+  <h3>একই জিনিস বারবার না আনা</h3>
+  <p>একটি ছবি প্রতিবার নামানোর মানে হয় না। Server <code>Cache-Control: max-age=3600</code> লিখলে browser এক ঘণ্টা নিজের কপি ব্যবহার করে। মেয়াদ ফুরালে সে জিজ্ঞেস করতে পারে, “আমার কাছে এই version আছে, বদলেছে কি?” না বদলালে উত্তর <code>304</code>, কোনো body ছাড়া।</p>
+
+  <h3>HTTP/1.1, 2 আর 3</h3>
+  <p>অর্থ একই, বদলেছে পাঠানোর উপায়:</p>
+  <ul>
+    <li><strong>HTTP/1.1:</strong> সাধারণ লেখা। এক connection-এ একটির উত্তর শেষ হলে তবে পরেরটি, তাই browser কয়েকটি connection খোলে।</li>
+    <li><strong>HTTP/2:</strong> এক connection-এ অনেক request একসঙ্গে, ছোট ছোট টুকরোয় মিশিয়ে।</li>
+    <li><strong>HTTP/3:</strong> TCP-র বদলে QUIC। একটি packet হারালে শুধু সেই ছবিটি থামে, বাকিগুলো চলে।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ HTTP</h2>
+  <h3>Request খুলে পড়া</h3>
+  <p>HTTP/1.1-এর লেখা এত সরল যে কয়েক লাইনেই পড়া যায়। লাইন শেষ হয় <code>\r\n</code> দিয়ে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>raw = (
+    "POST /notes HTTP/1.1\r\n"
+    "Host: example.com\r\n"
+    "Content-Length: 14\r\n"
+    "\r\n"
+    '{"text":"pen"}'
+)
+
+head, body = raw.split("\r\n\r\n", 1)
+first, *lines = head.split("\r\n")
+method, path, version = first.split(" ")
+headers = dict(line.split(": ", 1) for line in lines)
+
+print(method, path)
+print(headers)
+print(body)</code></pre><pre class="out" aria-label="Output">POST /notes
+{'Host': 'example.com', 'Content-Length': '14'}
+{"text":"pen"}</pre></div>
+
+  <h3>ছোট একটি server, আর তাকে প্রশ্ন</h3>
+  <p>Python-এর সঙ্গে আসা module দিয়েই হয়। Server আলাদা thread-এ চলছে, নিজের computer-এর ভেতরে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import json, threading
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class Notes(BaseHTTPRequestHandler):
+    def do_GET(self):
+        found = self.path == "/notes"
+        body = json.dumps(["milk", "book"] if found else "not found").encode()
+        self.send_response(200 if found else 404)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass                                # প্রতি request ছাপানো বন্ধ
+
+server = HTTPServer(("127.0.0.1", 0), Notes)
+threading.Thread(target=server.serve_forever).start()
+
+for path in ["/notes", "/nai"]:
+    link = HTTPConnection("127.0.0.1", server.server_port)
+    link.request("GET", path)
+    reply = link.getresponse()
+    print(reply.status, reply.reason, json.loads(reply.read()))
+    link.close()
+
+server.shutdown()
+server.server_close()</code></pre><pre class="out" aria-label="Output">200 OK ['milk', 'book']
+404 Not Found not found</pre></div>
+
+  <p>এই server শেখার জন্য। আসল site-এর জন্য Flask, Django বা FastAPI-র মতো কিছু লাগে।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>হাতে জোড়া দিয়ে URL বানানো</h3>
+  <p>URL-এ <code>&amp;</code>, <code>+</code>, ফাঁকা জায়গার আলাদা মানে আছে। না ঢাকলে server অন্য কিছু পড়ে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from urllib.parse import parse_qs
+
+query = "q=" + "C++ &amp; Java"
+print(parse_qs(query))                      # server যা বুঝল</code></pre><pre class="out" aria-label="Output">{'q': ['C   ']}</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from urllib.parse import parse_qs, urlencode
+
+query = urlencode({"q": "C++ &amp; Java"})
+print(query)
+print(parse_qs(query))</code></pre><pre class="out" aria-label="Output">q=C%2B%2B+%26+Java
+{'q': ['C++ &amp; Java']}</pre></div>
+
+  <h3>Status না দেখেই body ব্যবহার করা</h3>
+  <p>ভুলের উত্তরও একটি উত্তর, তারও body থাকে। আগে নম্বরটি দেখুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>status, body = 500, {"error": "database down"}
+
+print("আপনার balance:", body.get("balance", 0))         # ভয় পাইয়ে দিল</code></pre><pre class="out" aria-label="Output">আপনার balance: 0</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>status, body = 500, {"error": "database down"}
+
+if status == 200:
+    print("আপনার balance:", body["balance"])
+else:
+    print("এখন দেখানো যাচ্ছে না, একটু পরে চেষ্টা করুন")</code></pre><pre class="out" aria-label="Output">এখন দেখানো যাচ্ছে না, একটু পরে চেষ্টা করুন</pre></div>
+
+  <h3>POST চোখ বন্ধ করে আবার পাঠানো</h3>
+  <p>প্রথমটির কাজ হয়ে গেছে, শুধু উত্তর হারিয়েছিল। প্রতিটি কাজের একটি নিজস্ব নম্বর দিলে server চিনতে পারে, এটি আগেই হয়েছে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>payments = []
+
+def pay(amount):
+    payments.append(amount)
+
+pay(500)                                    # উত্তর হারিয়ে গেল
+pay(500)                                    # তাই আবার
+print("কাটা গেল", sum(payments))</code></pre><pre class="out" aria-label="Output">কাটা গেল 1000</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>payments = {}
+
+def pay(key, amount):
+    payments.setdefault(key, amount)        # এই নম্বর আগে এলে কিছু করে না
+
+pay("order-81", 500)
+pay("order-81", 500)
+print("কাটা গেল", sum(payments.values()))</code></pre><pre class="out" aria-label="Output">কাটা গেল 500</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>HTTP মানে একটি request, একটি response। দুটিতেই প্রথম লাইন, header, ফাঁকা লাইন, body।</li>
+    <li>GET চায়, POST তৈরি করে, PUT বদলায়, DELETE মোছে। POST ছাড়া বাকি তিনটি আবার পাঠানো নিরাপদ।</li>
+    <li>2xx হয়েছে, 3xx অন্য কোথাও দেখুন, 4xx আপনার ভুল, 5xx server-এর ভুল।</li>
+    <li>Server কিছু মনে রাখে না। Login চেনা যায় cookie দিয়ে।</li>
+    <li>HTTP/2 আর HTTP/3 একই কথা আরও দ্রুত পাঠায়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> browser-এ F12 চেপে Network tab খোলা। যেকোনো site-এর প্রতিটি request, header আর status সেখানে দেখা যায়।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>HTTPS</strong> (আসছে)। এতক্ষণ যা দেখলেন সব খোলা লেখা, পথের যে কেউ পড়তে পারে। Password তাহলে পাঠাই কীভাবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="dns.html">DNS আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="http.js"></script>
+</body>
+</html>

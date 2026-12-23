@@ -665,3 +665,20 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .kept{padding:10px 12px;min-height:190px}
   .kept p{font-size:14px}
 }
+
+/* ---------- http ---------- */
+.talk{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.talk h4{margin:0 0 6px;font-size:17px;font-weight:600}
+.talk>div{min-width:0}
+.talk pre{min-height:196px;margin:0;padding:14px 16px;border-radius:8px;background:var(--blue-deep);color:#fff;font:500 15px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.talk em{font-style:normal;margin:0 -6px;padding:2px 6px;border-radius:4px;background:var(--amber);color:var(--amber-ink);font-weight:600}
+#calls button{font:500 15px/1.6 var(--mono)}
+#families p{grid-template-columns:70px 1fr 50px}
+@media (max-width:640px){
+  .talk{grid-template-columns:1fr;gap:12px}
+  .talk pre{min-height:0;padding:10px 12px;font-size:14px}
+  .talk>:first-child pre{min-height:122px}
+  .talk>:last-child pre{min-height:145px}
+  #calls{gap:6px}
+  #calls button{padding:6px 9px;font-size:14px}
+}

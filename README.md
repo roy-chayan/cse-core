@@ -46,6 +46,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `networking/routing.html`, `routing.js` | The Routing lesson and its visuals |
 | `networking/tcp-udp.html`, `tcp-udp.js` | The TCP and UDP lesson and its visuals |
 | `networking/dns.html`, `dns.js` | The DNS lesson and its visuals |
+| `networking/http.html`, `http.js` | The HTTP lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

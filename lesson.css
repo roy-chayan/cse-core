@@ -504,3 +504,45 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .paging h4{font-size:16px}
   .evict{gap:12px}
 }
+
+/* ---------- file system ---------- */
+.disk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:680px;margin-bottom:22px;text-align:center}
+.disk small{display:block;color:var(--on-blue-2);font:500 14px/1.6 var(--mono)}
+.disk b{display:grid;place-items:center;height:42px;border:2px solid #fff;border-radius:5px;background:#fff;color:#17309A;font:600 18px var(--mono);transition:background .2s,border-color .2s}
+.disk .empty{background:none;border:2px dashed var(--blue-line)}
+.disk .ghost{background:none;border:2px dashed var(--blue-line);color:var(--on-blue-2)}
+.disk .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.filelist{display:grid;gap:10px;max-width:680px;margin-bottom:18px}
+.filelist div{display:grid;grid-template-columns:120px 1fr auto auto;align-items:center;gap:6px 12px}
+.filelist p{font:500 16px/1.5 var(--mono);color:var(--on-blue-2)}
+.filelist button{padding:7px 12px;border:1px solid var(--blue-line);border-radius:8px;color:#fff;font-size:16px}
+.filelist button:hover{background:var(--blue-deep)}
+.filelist button:disabled{opacity:.45;cursor:default;background:none}
+.filelist .file{font:600 16px/1.5 var(--mono);text-align:left}
+.filelist [aria-pressed="true"]{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+.route{margin-top:18px;font:600 19px/1.8 var(--mono);color:var(--ink-2)}
+.route span{margin:0 3px;padding:3px 6px;border-radius:5px}
+.route span:first-child{margin-left:-6px}
+.prose td a{color:var(--draw);text-underline-offset:4px}
+.route .past{color:var(--ink)}
+.route .now{background:var(--amber);color:var(--amber-ink)}
+.level{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:600px;margin-top:12px}
+.level>div{min-width:0;min-height:176px;padding:12px 14px;border:2px solid var(--draw);border-radius:10px}
+.level h4{margin:0 0 8px;font-size:17px;font-weight:600}
+.level p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:4px 8px;border-radius:5px;font:500 16px/1.6 var(--mono),var(--sans)}
+.level p span{color:var(--ink-2);font-family:var(--sans)}
+.level .now{background:var(--amber);color:var(--amber-ink)}
+@media (max-width:640px){
+  .disk{grid-template-columns:repeat(6,1fr)}
+  .filelist div{grid-template-columns:1fr 100px 62px;gap:2px 8px}
+  .filelist button{padding:7px 4px}
+  .filelist .file{padding:7px 12px}
+  .filelist p{grid-area:2/1/3/4}
+  .level{gap:8px}
+  .level>div{padding:10px 6px}
+  .level h4{padding:0 6px;font-size:16px}
+  .level p{padding:4px 6px;font-size:15px}
+  .route{font-size:16px}
+  .route span{margin:0;padding:3px 4px}
+  .route span:first-child{margin-left:-4px}
+}

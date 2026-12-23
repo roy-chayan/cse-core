@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>File System · CSE ভিত্তি</title>
+<meta name="description" content="File system কী, block, inode, directory, path খোঁজা, hard link, fragmentation, journaling, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>File System</h1>
+    <p>Disk নিজে file বা folder চেনে না, চেনে শুধু নম্বর দেওয়া ঘর। সেই ঘরগুলো থেকে নাম, folder আর file বানিয়ে দেখায় file system।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Block ভাগ করা</a>
+  <a href="#path">Path ধরে খোঁজা</a>
+  <a href="#store">Block-এর হিসাব রাখা</a>
+  <a href="#crash">মাঝপথে বিদ্যুৎ গেলে</a>
+  <a href="#python">Python-এ file system</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>লাইব্রেরিতে একটি বড় বই কয়েক খণ্ডে এসেছে। তাকে যেখানে ফাঁকা ছিল, খণ্ডগুলো সেখানেই রাখা হয়েছে। একটি কার্ডে লেখা আছে কোন খণ্ড কোন তাকে। আর দরজার পাশের খাতায় শুধু বইয়ের নাম আর তার কার্ডের নম্বর।</p>
+  <p>File system-ও এভাবেই চলে। তিনটি জিনিস চিনলেই বাকিটা সহজ:</p>
+  <ul>
+    <li><strong>Block:</strong> তাকের একটি ঘর। Disk সমান মাপের block-এ ভাগ করা, সাধারণত 4 KB। File-এর data থাকে এখানে।</li>
+    <li><strong>Inode:</strong> সেই কার্ড। File-এর মাপ, মালিক, অনুমতি, সময়, আর কোন কোন block-এ data আছে।</li>
+    <li><strong>Directory:</strong> সেই খাতা। প্রতিটি নামের পাশে একটি inode নম্বর। আমরা একে folder বলি।</li>
+  </ul>
+  <p>খেয়াল করুন, file-এর নাম তার inode-এ লেখা থাকে না, থাকে directory-তে। এর ফল একটু পরেই দেখবেন।</p>
+  <p>Inode নামটি Linux আর macOS-এর জগতের। Windows-এর NTFS একই ধরনের তথ্য রাখে অন্য নামে।</p>
+</section>
+
+<section id="run">
+  <h2>Block ভাগ করা</h2>
+  <p>এই ছোট disk-এ 24টি block। File বড় করুন, মুছুন, নতুন file বানান। খেয়াল রাখুন, নতুন data কোথায় গিয়ে বসে, আর মোছার পর block-গুলোতে কী থাকে।</p>
+  <div class="play">
+    <div class="disk" id="disk"></div>
+    <div class="filelist" id="files"></div>
+    <div class="controls"><button class="reset" type="button" id="reset">শুরু থেকে</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">খালি block <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>দুটি জিনিস চোখে পড়ার কথা।</p>
+  <ul>
+    <li><strong>File ছড়িয়ে যায়।</strong> পাশের ঘর অন্যের হলে নতুন অংশ দূরে গিয়ে বসে। এটি <strong>fragmentation</strong>। Hard disk-এ এতে গতি কমে, কারণ মাথাটিকে ঘুরে ঘুরে যেতে হয়। SSD-তে তেমন সমস্যা নয়, সেখানে নড়ার কিছু নেই।</li>
+    <li><strong>মোছা মানে মুছে ফেলা নয়।</strong> শুধু লেখা হয়, এই block-গুলো এখন খালি। পুরোনো data থেকে যায়, যতক্ষণ না অন্য কিছু তার ওপর বসে। হারানো file ফেরানোর software এই সুযোগটিই নেয়। তবে SSD-কে সাধারণত জানিয়ে দেওয়া হয় কোন block আর লাগবে না, তাই সেখানে ফেরানো বেশ কঠিন।</li>
+  </ul>
+  <p>কোন block খালি, তার হিসাব থাকে <strong>bitmap</strong>-এ: প্রতি block-এর জন্য একটি করে bit, 0 হলে খালি, 1 হলে ভরা।</p>
+</section>
+
+<section id="path">
+  <h2>Path ধরে খোঁজা</h2>
+  <p><code>/home/rina/notes.txt</code> খুলতে গেলে OS শুরু করে একেবারে গোড়া থেকে। Root directory-র inode নম্বর তার আগে থেকেই জানা, এখানে 2। তারপর এক এক করে নাম মিলিয়ে এগোয়:</p>
+  <figure class="mem">
+    <div class="picks" id="paths" role="group" aria-label="কোন path খুঁজবেন">
+      <button type="button" data-v="0">/home/rina/notes.txt</button>
+      <button type="button" data-v="1">/home/karim/khata.txt</button>
+      <button type="button" data-v="2">/home/rina/boi.txt</button>
+    </div>
+    <p class="route" id="route"></p>
+    <div class="level" id="level"></div>
+    <div class="belt"><span>Disk থেকে পড়া হলো <b id="reads"></b> block</span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess">
+      <button class="step" type="button" id="walk">পরের ধাপ</button>
+      <button class="plain" type="button" id="again">শুরু থেকে</button>
+    </div>
+  </figure>
+  <p>একটি ছোট file খুলতেই এতবার পড়া! তাই OS সম্প্রতি দেখা directory আর inode RAM-এ রেখে দেয়, দ্বিতীয়বার প্রায় সঙ্গে সঙ্গে পাওয়া যায়।</p>
+
+  <h3>এক file, দুই নাম</h3>
+  <p>প্রথম দুটি path শেষ পর্যন্ত একই inode-এ পৌঁছায়। মানে file একটিই, নাম দুটি। এর নাম <strong>hard link</strong>। Inode মনে রাখে তার কয়টি নাম আছে। একটি নাম মুছলে সংখ্যাটি এক কমে, শূন্য হলে তবেই block-গুলো খালি হয়।</p>
+  <p><strong>Symbolic link</strong> আলাদা জিনিস। সেটি ছোট একটি file, যার ভেতরে শুধু আরেকটি path লেখা, shortcut-এর মতো। আসলটি মুছে গেলে link পড়ে থাকে, কিন্তু কোথাও পৌঁছায় না।</p>
+</section>
+
+<section id="store">
+  <h2>Block-এর হিসাব রাখা</h2>
+  <p>কোন file কোন কোন block-এ, তা রাখার তিনটি পুরোনো উপায়। তফাত বোঝা যায় file-এর মাঝখানের একটি block চাইলে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">উপায়</th><th scope="col">n নম্বর block পাওয়া</th><th scope="col">কেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">একটানা (contiguous)</th><td>O(1)</td><td><a href="../data-structures/array.html">Array</a>-র মতো। পড়া সবচেয়ে দ্রুত, কিন্তু বড় হতে গেলে পাশে জায়গা না-ও থাকতে পারে</td></tr>
+      <tr><th scope="row">Linked</th><td>O(n)</td><td><a href="../data-structures/linked-list.html">Linked list</a>-এর মতো, প্রতিটি থেকে পরেরটির নম্বর জানা যায়। FAT এভাবে চলে</td></tr>
+      <tr><th scope="row">Indexed</th><td>O(1)</td><td>সব নম্বর এক জায়গায়, inode-এ। বড় হওয়াও সহজ</td></tr>
+    </tbody>
+  </table>
+  <p>কিন্তু inode তো ছোট, বিশাল file-এর সব নম্বর আঁটবে কীভাবে? পুরোনো Unix-এর সমাধানটি সুন্দর। প্রথম 12টি block-এর নম্বর সরাসরি inode-এ। তারপর একটি নম্বর এমন block-এর, যার ভেতরে শুধু আরও নম্বর। এর পরেরটি আরও এক স্তর গভীর।</p>
+  <ul>
+    <li>সরাসরি: 12 × 4 KB = 48 KB</li>
+    <li>এক স্তর: 1,024 × 4 KB = আরও 4 MB</li>
+    <li>দুই স্তর: 1,024 × 1,024 × 4 KB = আরও 4 GB</li>
+  </ul>
+  <p>বেশির ভাগ file ছোট, তাদের জন্য বাড়তি কিছু পড়তেই হয় না। এখনকার ext4 আরও সংক্ষেপে লেখে: “100 থেকে টানা 500টি”। এমন একটি টুকরোর নাম <strong>extent</strong>।</p>
+</section>
+
+<section id="crash">
+  <h2>মাঝপথে বিদ্যুৎ গেলে</h2>
+  <p>File-এ একটি block যোগ করতে অন্তত তিনটি জায়গায় লিখতে হয়: bitmap-এ, inode-এ, আর data block-এ। একটি লেখা হলো, বাকি দুটির আগেই বিদ্যুৎ গেল। এখন bitmap বলছে block-টি ভরা, অথচ সেটি কারও নয়।</p>
+  <p>সমাধান <strong>journaling</strong>। কাজ শুরুর আগে disk-এর একটি আলাদা জায়গায় লিখে রাখা, কী কী বদলাতে যাচ্ছি। তারপর আসল কাজ। Computer আবার চালু হলে সেই খাতা দেখা হয়: পুরো লেখা থাকলে কাজটি আবার করা হয়, অর্ধেক লেখা থাকলে বাদ। তাই file system হয় আগের অবস্থায় থাকে, নয় পরের অবস্থায়, মাঝামাঝি নয়। সাধারণত journal রাখা হয় শুধু এই হিসাবগুলোর, file-এর ভেতরের data-র নয়, কারণ তাতে সবকিছু দুবার লিখতে হতো।</p>
+
+  <h3>“Save” হওয়া মানেই disk-এ যাওয়া নয়</h3>
+  <p>Disk ধীর, তাই OS লেখাটি আগে RAM-এ রাখে, একটু পরে একসঙ্গে disk-এ পাঠায়। Program কিন্তু সঙ্গে সঙ্গেই এগিয়ে যায়। Pendrive হঠাৎ খুলে নিলে file নষ্ট হয় এ কারণেই। এখনই পাঠাতে চাইলে OS-কে বলতে হয়, Python-এ তার নাম <code>os.fsync</code>।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ file system</h2>
+  <h3>ছোট একটি disk</h3>
+  <p>প্রতি block-এ 4টি অক্ষর। <code>delete</code> করার পর <code>blocks</code>-এর ভেতরটা দেখুন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Disk:
+    def __init__(self, count):
+        self.blocks = [""] * count
+        self.free = [True] * count
+        self.files = {}                     # নাম: block-এর নম্বরগুলো
+
+    def write(self, name, text):
+        parts = [text[i:i + 4] for i in range(0, len(text), 4)]
+        places = [i for i, free in enumerate(self.free) if free][:len(parts)]
+        if len(places) &lt; len(parts):
+            raise OSError("disk-এ জায়গা নেই")
+        for place, part in zip(places, parts):
+            self.blocks[place] = part
+            self.free[place] = False
+        self.files[name] = places
+
+    def read(self, name):
+        return "".join(self.blocks[i] for i in self.files[name])
+
+    def delete(self, name):
+        for i in self.files.pop(name):
+            self.free[i] = True             # data ছোঁয়াই হলো না
+
+disk = Disk(5)
+disk.write("a", "ABCDEFGH")
+disk.write("b", "IJKL")
+disk.delete("a")
+print(disk.blocks)
+
+disk.write("c", "123456789")
+print(disk.files)
+print(disk.blocks)
+print(disk.read("c"))</code></pre><pre class="out" aria-label="Output">['ABCD', 'EFGH', 'IJKL', '', '']
+{'b': [2], 'c': [0, 1, 3]}
+['1234', '5678', 'IJKL', '9', '']
+123456789</pre></div>
+  <h3>Path থেকে inode</h3>
+  <p>প্রতিটি directory একটি dictionary, নাম থেকে inode নম্বর। বাকিটা শুধু এক এক করে এগোনো:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>inodes = {
+    2: {"home": 5},
+    5: {"rina": 8, "karim": 9},
+    8: {"notes.txt": 12},
+    9: {"khata.txt": 12},
+    12: "আজ paging পড়লাম",
+}
+
+def find(path):
+    number = 2                              # root
+    for name in path.strip("/").split("/"):
+        number = inodes[number][name]
+    return number
+
+print(find("/home/rina/notes.txt"), find("/home/karim/khata.txt"))
+print(inodes[find("/home/rina/notes.txt")])</code></pre><pre class="out" aria-label="Output">12 12
+আজ paging পড়লাম</pre></div>
+  <h3>আসল inode</h3>
+  <p><code>os.stat</code> দিয়ে নিজের computer-এর inode-ও দেখা যায়। এখানে এক file-এর দুই নাম দিয়ে একটি মুছে ফেলছি:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # আলাদা ফাঁকা folder
+
+with open("notes.txt", "w") as f:
+    f.write("paging")
+os.link("notes.txt", "khata.txt")           # hard link
+
+one, two = os.stat("notes.txt"), os.stat("khata.txt")
+print("একই inode:", one.st_ino == two.st_ino)
+print("কয়টি নাম:", one.st_nlink)
+
+os.remove("notes.txt")
+print("কয়টি নাম:", os.stat("khata.txt").st_nlink)
+with open("khata.txt") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">একই inode: True
+কয়টি নাম: 2
+কয়টি নাম: 1
+paging</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>যোগ করতে গিয়ে আগেরটি মুছে ফেলা</h3>
+  <p><code>"w"</code> দিয়ে খুললেই file ফাঁকা হয়ে যায়, কিছু লেখার আগেই। শেষে যোগ করতে চাইলে <code>"a"</code>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # আলাদা ফাঁকা folder
+
+for day in ["শনি", "রবি"]:
+    with open("diary.txt", "w", encoding="utf-8") as f:
+        f.write(day + " ")
+
+with open("diary.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">রবি </pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # আলাদা ফাঁকা folder
+
+for day in ["শনি", "রবি"]:
+    with open("diary.txt", "a", encoding="utf-8") as f:
+        f.write(day + " ")
+
+with open("diary.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">শনি রবি </pre></div>
+  <h3>File বন্ধ না করেই কাজ শেষ ভাবা</h3>
+  <p><code>write</code> লেখাটি আগে Python-এর নিজের কাছে জমায়। বন্ধ না করা পর্যন্ত file-এ না-ও থাকতে পারে। <code>with</code> নিজে থেকেই বন্ধ করে, মাঝখানে error হলেও।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # আলাদা ফাঁকা folder
+
+f = open("notes.txt", "w")
+f.write("paging")
+print(os.path.getsize("notes.txt"), "byte")
+f.close()</code></pre><pre class="out" aria-label="Output">0 byte</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # আলাদা ফাঁকা folder
+
+with open("notes.txt", "w") as f:
+    f.write("paging")
+print(os.path.getsize("notes.txt"), "byte")</code></pre><pre class="out" aria-label="Output">6 byte</pre></div>
+  <h3>দরকারি file-এর ওপরেই সরাসরি লেখা</h3>
+  <p>মাঝপথে program থামলে পুরোনোটিও গেল, নতুনটিও অর্ধেক। আগে পাশে আরেকটি file-এ লিখুন, শেষ হলে <code>os.replace</code> দিয়ে নাম বদলান। নাম বদল হয় পুরোটা, নয়তো একেবারেই না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # আলাদা ফাঁকা folder
+
+with open("marks.txt", "w") as f:
+    f.write("old 1, old 2")
+
+def save():
+    with open("marks.txt", "w") as f:
+        f.write("new 1, ")
+        raise RuntimeError("মাঝপথে থেমে গেল")
+
+try:
+    save()
+except RuntimeError as error:
+    print(error)
+with open("marks.txt") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">মাঝপথে থেমে গেল
+new 1, </pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # আলাদা ফাঁকা folder
+
+with open("marks.txt", "w") as f:
+    f.write("old 1, old 2")
+
+def save():
+    with open("marks.tmp", "w") as f:       # আসলটি ছোঁয়া হলো না
+        f.write("new 1, ")
+        raise RuntimeError("মাঝপথে থেমে গেল")
+    os.replace("marks.tmp", "marks.txt")    # সব ঠিক থাকলে তবেই
+
+try:
+    save()
+except RuntimeError as error:
+    print(error)
+with open("marks.txt") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">মাঝপথে থেমে গেল
+old 1, old 2</pre></div>
+  <p>বিদ্যুৎ চলে যাওয়ার কথাও ভাবলে নাম বদলের আগে <code>f.flush()</code> আর <code>os.fsync(f.fileno())</code> ডাকতে হয়।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Disk মানে নম্বর দেওয়া block। File-এর data সেখানে ছড়িয়ে থাকতে পারে।</li>
+    <li>Inode-এ থাকে file-এর সব তথ্য আর block-এর নম্বর, শুধু নামটি ছাড়া। নাম থাকে directory-তে।</li>
+    <li>Path খোঁজা মানে root থেকে শুরু করে এক এক করে নাম মেলানো।</li>
+    <li>মুছলে block খালি বলে চিহ্নিত হয়, data সঙ্গে সঙ্গে যায় না।</li>
+    <li>Journaling-এর কারণে মাঝপথে বিদ্যুৎ গেলেও file system এলোমেলো হয় না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> File সবসময় <code>with</code> দিয়ে খোলা, আর দরকারি file বদলানোর আগে পাশে নতুনটি পুরো লিখে নেওয়া।</p>
+  <div class="after">
+    <p>Operating System শেষ। Process থেকে শুরু করে thread, scheduling, lock, deadlock আর paging হয়ে এখানে এলেন। এতদিন ছিলাম একটি computer-এর ভেতরে। এর পরের বিষয়: <strong>Networking</strong> (আসছে)। সেখানে দেখব, দুটি computer কথা বলে কীভাবে।</p>
+    <a href="../index.html#subjects-h">সব বিষয় দেখুন</a>
+    <a class="also" href="paging.html">Paging আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="file-system.js"></script>
+</body>
+</html>

@@ -988,3 +988,18 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .pick-title{margin:18px 0 6px;color:var(--ink-2)}
 .pick-title:first-child{margin-top:0}
 @media (max-width:640px){.sides.six .lines{min-height:202px}}
+
+/* ---------- recursion ---------- */
+.frames.thin{min-height:250px}
+.frames.thin>div{padding:7px 12px}
+.frames.thin h5{color:#fff}
+.frames.thin h5 span{color:var(--on-blue-2);white-space:nowrap}
+#tower{display:block;width:100%;max-width:480px;margin:6px 0 12px}
+#tower .peg{fill:none;stroke:var(--ink-2);stroke-width:3;stroke-linecap:round}
+#tower rect{fill:var(--draw)}
+#tower .now{fill:var(--amber)}
+#tower text{fill:var(--ink);font:600 15px var(--mono);text-anchor:middle}
+.mem .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:680px;margin:0 0 16px;padding:0;list-style:none}
+.mem .stages li{margin:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;transition:background .2s}
+.mem .stages .now{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+@media (max-width:640px){.mem .stages{grid-template-columns:1fr}.mem .stages li{padding:6px 12px}.duo.sides.tight .lines p{font-size:13.5px}}

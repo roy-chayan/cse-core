@@ -733,3 +733,8 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 /* ---------- join ---------- */
 #tables{min-height:264px;align-content:flex-start}
 @media (max-width:640px){#tables{min-height:446px}}
+
+/* ---------- normalization ---------- */
+.forms#tables{min-height:250px}
+#trouble{min-height:206px}
+@media (max-width:640px){.forms#tables{min-height:440px}#trouble{min-height:200px}}

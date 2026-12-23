@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Normalization · CSE ভিত্তি</title>
+<meta name="description" content="Normalization কী, 1NF, 2NF, 3NF, functional dependency, update, insert আর delete anomaly, denormalization, সাধারণ ভুল, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Normalization</h1>
+    <p>একই কথা চার জায়গায় লেখা মানে চার জায়গায় ভুল হওয়ার সুযোগ। Table কোথায় ভাগ করতে হবে, তার কয়েকটি সহজ নিয়ম আছে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#split">ধাপে ধাপে ভাগ</a>
+  <a href="#rules">তিনটি নিয়ম</a>
+  <a href="#trouble-kinds">না করলে কী হয়</a>
+  <a href="#back">ইচ্ছা করে আবার এক করা</a>
+  <a href="#python">Python-এ যাচাই</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>এক বন্ধুর নতুন নম্বর পেলেন। নম্বরটি লেখা আছে ফোনে, ডায়েরিতে, দেয়ালের কাগজে আর মায়ের খাতায়। চার জায়গায় বদলাতে হবে। একটি বাদ পড়লে কয়েক মাস পরে কেউ পুরোনো নম্বরে ফোন করবে, আর কেউ জানবে না কোনটি ঠিক।</p>
+  <p>নম্বরটি এক জায়গায় থাকলে এই ঝামেলাই হতো না। <strong>Normalization</strong> মানে table এমনভাবে ভাগ করা, যেন <strong>প্রতিটি তথ্য ঠিক এক জায়গায়</strong> থাকে। বাকিরা শুধু key দিয়ে সেদিকে দেখায়।</p>
+</section>
+
+<section id="split">
+  <h2>ধাপে ধাপে ভাগ</h2>
+  <p>কে কোন course নিয়েছে, কে পড়ান, তাঁর ফোন কত। হলুদ ঘরগুলোতে আছে Karim-এর ফোন। প্রতিটি রূপে নম্বরটি বদলে 019 করে দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন রূপ"></div>
+    <div class="sheets forms" id="tables"></div>
+    <div class="controls">
+      <button class="go" type="button" id="change">এক জায়গায় বদলান</button>
+      <button class="reset" type="button" id="undo">আগের মতো</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ফোনটি লেখা, জায়গায় <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>কোনো তথ্য হারায়নি। <a href="join.html">JOIN</a> করলে প্রথম table-টি হুবহু ফিরে আসে।</p>
+</section>
+
+<section id="rules">
+  <h2>তিনটি নিয়ম</h2>
+  <p>মূল প্রশ্ন একটিই: <strong>এই তথ্যটি আসলে কার?</strong> roll আর course জানলে grade জানা যায়, তাই grade এই জোড়ার। কিন্তু ফোন জানতে শুধু teacher জানলেই চলে। একটি জানলে আরেকটি নিশ্চিত জানা যায়, এই সম্পর্কের নাম <strong>functional dependency</strong>। লেখা হয় <code>teacher → phone</code>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">রূপ</th><th scope="col">নিয়ম</th><th scope="col">ভাঙে যখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1NF</th><td class="plain">এক ঘরে একটিই মান</td><td>ঘরে লেখা “NET, DB”</td></tr>
+      <tr><th scope="row">2NF</th><td class="plain">তথ্য পুরো key-র, key-র অংশের নয়</td><td>Key যেখানে roll আর course, সেখানে teacher শুধু course-এর</td></tr>
+      <tr><th scope="row">3NF</th><td class="plain">তথ্য সরাসরি key-র, মাঝখানে আর কেউ নেই</td><td>course → teacher → phone</td></tr>
+    </tbody>
+  </table>
+  <p>প্রতিটি রূপে আগেরগুলোর নিয়মও মানতে হয়। তিনটি একসঙ্গে মনে রাখার কথা: প্রতিটি column নির্ভর করবে key-র ওপর, পুরো key-র ওপর, আর key ছাড়া কিছুর ওপর নয়।</p>
+  <p>এরপর আরও কড়া রূপ আছে, যেমন <strong>BCNF</strong>। বেশির ভাগ কাজে 3NF-ই লক্ষ্য।</p>
+</section>
+
+<section id="trouble-kinds">
+  <h2>না করলে কী হয়</h2>
+  <p>একটি table-এ সব রাখলে তিন রকম বিপদ আসে। নাম <strong>anomaly</strong>:</p>
+  <figure class="mem">
+    <div class="picks words" id="troubles" role="group" aria-label="কোন কাজ"></div>
+    <div class="sheets" id="trouble"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="back">
+  <h2>ইচ্ছা করে আবার এক করা</h2>
+  <p>ভাগ করলে লেখা নিরাপদ হয়, কিন্তু পড়তে JOIN লাগে। কোনো পাতা সেকেন্ডে হাজার বার খুললে আর তাতে পাঁচটি JOIN থাকলে, কেউ কেউ কিছু তথ্য জেনেশুনে দুবার রাখেন। যেমন post-এর পাশেই তার like-এর সংখ্যা। একে বলে <strong>denormalization</strong>।</p>
+  <p>দাম হলো, দুই জায়গা মিলিয়ে রাখার দায়িত্ব এখন আপনার code-এর। তাই ক্রমটি হোক এমন: আগে 3NF, তারপর মেপে দেখা, সত্যিই ধীর হলে তবে denormalize। Index দিলেই অনেক সময় আর দরকার পড়ে না।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ যাচাই</h2>
+  <h3>কে কার ওপর নির্ভর করে</h3>
+  <p>বাঁ দিকের মান একই হয়েও ডান দিক আলাদা হলে সম্পর্কটি নেই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>rows = [
+    {"roll": 1, "course": "NET", "teacher": "Karim", "phone": "017", "grade": "A"},
+    {"roll": 1, "course": "DB", "teacher": "Karim", "phone": "017", "grade": "B"},
+    {"roll": 2, "course": "NET", "teacher": "Karim", "phone": "017", "grade": "B"},
+    {"roll": 3, "course": "OS", "teacher": "Mita", "phone": "018", "grade": "A"},
+    {"roll": 3, "course": "NET", "teacher": "Karim", "phone": "017", "grade": "A"},
+]
+
+def depends(rows, left, right):
+    seen = {}
+    for row in rows:
+        key = tuple(row[c] for c in left)
+        if seen.setdefault(key, row[right]) != row[right]:
+            return False
+    return True
+
+print("teacher -> phone", depends(rows, ["teacher"], "phone"))
+print("course -> teacher", depends(rows, ["course"], "teacher"))
+print("course -> grade", depends(rows, ["course"], "grade"))
+print("roll, course -> grade", depends(rows, ["roll", "course"], "grade"))</code></pre><pre class="out" aria-label="Output">teacher -> phone True
+course -> teacher True
+course -> grade False
+roll, course -> grade True</pre></div>
+
+  <p>সাবধান, data দেখে শুধু “নেই” প্রমাণ করা যায়। “আছে” কি না, তা ঠিক করে বাস্তবের নিয়ম। আজ দুজনের grade মিলে গেছে বলে সেটি নিয়ম হয়ে যায় না।</p>
+  <h3>ভাগ করা, তারপর ফিরিয়ে আনা</h3>
+  <p>Set একই জিনিস দুবার রাখে না, তাই বাড়তি লেখা নিজে থেকেই ঝরে যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>rows = [
+    {"roll": 1, "course": "NET", "teacher": "Karim", "phone": "017", "grade": "A"},
+    {"roll": 1, "course": "DB", "teacher": "Karim", "phone": "017", "grade": "B"},
+    {"roll": 2, "course": "NET", "teacher": "Karim", "phone": "017", "grade": "B"},
+    {"roll": 3, "course": "OS", "teacher": "Mita", "phone": "018", "grade": "A"},
+    {"roll": 3, "course": "NET", "teacher": "Karim", "phone": "017", "grade": "A"},
+]
+
+taken = {(r["roll"], r["course"], r["grade"]) for r in rows}
+courses = {(r["course"], r["teacher"]) for r in rows}
+teachers = {(r["teacher"], r["phone"]) for r in rows}
+print(len(taken), len(courses), len(teachers))
+
+teacher_of, phone_of = dict(courses), dict(teachers)
+again = {(roll, course, teacher_of[course], phone_of[teacher_of[course]], grade)
+         for roll, course, grade in taken}
+print(again == {tuple(r.values()) for r in rows})</code></pre><pre class="out" aria-label="Output">5 3 2
+True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>এক ঘরে comma দিয়ে তালিকা</h3>
+  <p>DB খুঁজতে গিয়ে DBA-ও চলে আসে। Index কাজে লাগে না, foreign key-ও বসানো যায় না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE students (roll INTEGER, courses TEXT)")
+db.execute("INSERT INTO students VALUES (1, 'NET,DB'), (2, 'DBA,OS')")
+print(db.execute("SELECT roll FROM students WHERE courses LIKE '%DB%'").fetchall())</code></pre><pre class="out" aria-label="Output">[(1,), (2,)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE taken (roll INTEGER, course TEXT, PRIMARY KEY (roll, course))")
+db.execute("INSERT INTO taken VALUES (1, 'NET'), (1, 'DB'), (2, 'DBA'), (2, 'OS')")
+print(db.execute("SELECT roll FROM taken WHERE course = 'DB'").fetchall())</code></pre><pre class="out" aria-label="Output">[(1,)]</pre></div>
+
+  <h3>phone1, phone2, phone3</h3>
+  <p>Column-এর নামে সংখ্যা দেখলে থামুন। খুঁজতে প্রতিটি column আলাদা করে লিখতে হয়, আর চতুর্থ ফোনের জন্য table বদলাতে হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone1 TEXT, phone2 TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017', '018'), ('Karim', '019', NULL)")
+print(db.execute("SELECT name FROM person WHERE phone1 = '018'").fetchall())   # Rina বাদ পড়ল</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE phones (name TEXT, phone TEXT, PRIMARY KEY (name, phone))")
+db.execute("INSERT INTO phones VALUES ('Rina', '017'), ('Rina', '018'), ('Karim', '019')")
+print(db.execute("SELECT name FROM phones WHERE phone = '018'").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina',)]</pre></div>
+
+  <h3>পুরোনো order-এ আজকের দাম</h3>
+  <p>দাম products-এ আছে বলে order-এ রাখলাম না, এটি বেশি normalize করা। কেনার দিনের দাম আর আজকের দাম দুটি আলাদা তথ্য, শুধু দেখতে এক।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE products (id INTEGER PRIMARY KEY, price INTEGER);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, product_id INTEGER);
+    INSERT INTO products VALUES (1, 50);
+    INSERT INTO orders VALUES (101, 1);
+    UPDATE products SET price = 80 WHERE id = 1;
+""")
+print(db.execute("SELECT o.id, p.price FROM orders AS o "
+                 "JOIN products AS p ON p.id = o.product_id").fetchall())</code></pre><pre class="out" aria-label="Output">[(101, 80)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE products (id INTEGER PRIMARY KEY, price INTEGER);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, product_id INTEGER, paid INTEGER);
+    INSERT INTO products VALUES (1, 50);
+    INSERT INTO orders VALUES (101, 1, 50);
+    UPDATE products SET price = 80 WHERE id = 1;
+""")
+print(db.execute("SELECT id, paid FROM orders").fetchall())</code></pre><pre class="out" aria-label="Output">[(101, 50)]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>লক্ষ্য একটিই: প্রতিটি তথ্য ঠিক এক জায়গায়।</li>
+    <li>1NF: এক ঘরে এক মান। 2NF: পুরো key-র ওপর নির্ভর। 3NF: key ছাড়া কিছুর ওপর নয়।</li>
+    <li>না মানলে বদলানো, যোগ করা, মোছা, তিনটিতেই বিপদ।</li>
+    <li>ভাগ করা তথ্য JOIN-এ আবার পুরো ফিরে আসে।</li>
+    <li>Denormalize করুন মেপে দেখে, আন্দাজে নয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> প্রতিটি column দেখে জিজ্ঞেস করুন, “এই তথ্যটি আসলে কার?” উত্তর এই table-এর key না হলে সেটির ঘর অন্য কোথাও।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Index</strong> (আসছে)। Table তো সুন্দর করে সাজানো হলো। এবার দশ লক্ষ row থেকে একটি খুঁজে পাওয়ার পালা।</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="join.html">JOIN আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="normalization.js"></script>
+</body>
+</html>

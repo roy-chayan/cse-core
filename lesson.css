@@ -1071,3 +1071,25 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .mem .files li.now{background:var(--amber);color:var(--amber-ink)}
 #verdict b{font-weight:600}
 @media (max-width:640px){.files{grid-template-columns:1fr 1fr;min-height:352px;align-content:start}}
+
+/* ---------- git ---------- */
+#graph{display:block;width:100%;max-width:460px}
+#graph .line{fill:none;stroke:var(--blue-line);stroke-width:3}
+#graph circle{fill:#fff}
+#graph text{fill:#17309A;font:600 16px var(--mono);text-anchor:middle}
+#graph .now circle{fill:var(--amber)}
+#graph .commit.now text{fill:var(--amber-ink)}
+#graph .branch rect{fill:var(--blue-deep);stroke:var(--blue-line);stroke-width:1.5}
+#graph .branch text{fill:#fff}
+#graph .branch.now rect{fill:var(--amber);stroke:var(--amber)}
+#graph .branch.now text{fill:var(--amber-ink)}
+.sides.nine .lines{min-height:326px}
+.places{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 14px}
+.places>div{padding:12px;border:1.5px solid var(--line);border-radius:8px}
+.places h4{margin:0;font-size:18px;font-weight:600}
+.places small{display:block;margin-bottom:8px;color:var(--ink-2);font-size:15px}
+.places p{display:flex;justify-content:space-between;gap:8px;margin:0 0 4px;padding:4px 10px;border-radius:5px;font:500 15px/1.6 var(--mono)}
+.places .now{background:var(--amber);color:var(--amber-ink)}
+.short{min-height:74px;margin:0;padding:10px 14px;border-radius:8px;background:var(--band);color:var(--ink);font:500 15px/1.7 var(--mono),var(--sans);white-space:pre}
+.short-title{margin:0 0 4px;color:var(--ink-2)}
+@media (max-width:640px){.sides.nine .lines{min-height:290px}.places{grid-template-columns:1fr}}

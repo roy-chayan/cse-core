@@ -75,6 +75,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `software-security/index.html` | List of Software Engineering and Security lessons |
 | `software-security/oop.html`, `oop.js` | The OOP lesson and its visuals |
 | `software-security/design.html`, `design.js` | The Software Design lesson and its visuals |
+| `software-security/git.html`, `git.js` | The Git lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

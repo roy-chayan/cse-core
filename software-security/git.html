@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Git · CSE ভিত্তি</title>
+<meta name="description" content="Git কী, commit, branch, merge, fast-forward, staging area, merge conflict, revert, .gitignore, GitHub আর pull request। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Git</h1>
+    <p>project_final_v2_asol_final.zip আর নয়। প্রতিটি বদল, তার কারণ আর ফেরার পথ, সব এক জায়গায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">ইতিহাস বাড়ে কীভাবে</a>
+  <a href="#places-of-a-file">তিনটি জায়গা</a>
+  <a href="#commands">প্রতিদিনের command</a>
+  <a href="#conflict">দুজনে একই লাইন বদলালে</a>
+  <a href="#python">ভেতরে আসলে hash</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>চেনা দৃশ্য: <code>project_final.zip</code>, <code>project_final2.zip</code>, <code>project_final_asol.zip</code>। কোনটিতে কী বদলেছিল, কেউ জানে না। দুজন একসঙ্গে কাজ করলে তো কথাই নেই।</p>
+  <p><strong>Git</strong> এই সমস্যার সমাধান। যখনই বলবেন, সে পুরো project-এর একটি ছবি তুলে রাখে, সঙ্গে কে, কখন, কেন। এই ছবির নাম <strong>commit</strong>। প্রতিটি commit জানে তার আগেরটি কে, তাই সব মিলে একটি <a href="../data-structures/linked-list.html">শিকল</a>। যেকোনো দিনের ছবিতে ফেরা যায়, আর দুজনের কাজ মেলানো যায়।</p>
+  <p>Git চলে আপনার নিজের computer-এ, internet ছাড়াই। <strong>GitHub</strong> হলো সেই ইতিহাস রাখার আর ভাগাভাগির একটি website। দুটি এক জিনিস নয়।</p>
+</section>
+
+<section id="steps">
+  <h2>ইতিহাস বাড়ে কীভাবে</h2>
+  <p>গোল ঘরগুলো commit, লম্বা নামগুলো <strong>branch</strong>। হলুদ নামটি যেখানে, আপনি এখন সেখানে, এর নাম <strong>HEAD</strong>:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন গল্প"></div>
+    <div class="duo sides nine">
+      <div><h4>Terminal</h4><div class="lines" id="code"></div></div>
+      <div><h4>ইতিহাস</h4><svg id="graph" viewBox="0 0 340 200" role="img" aria-label="commit আর branch-এর ছবি"></svg></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">commit <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Branch কোনো folder-এর copy নয়, একটি commit-এর গায়ে লাগানো একটি নাম মাত্র। তাই branch বানাতে লাগে এক মুহূর্ত, আর তাই প্রতিটি নতুন কাজের জন্য আলাদা branch নেওয়াই নিয়ম।</p>
+</section>
+
+<section id="places-of-a-file">
+  <h2>তিনটি জায়গা</h2>
+  <p>শুরুতে সবচেয়ে বেশি বিভ্রান্তি এখানে। Save করা আর commit করা এক নয়, মাঝে আছে <strong>staging</strong>। এটি অনেকটা ছবি তোলার আগে কে কে দাঁড়াবে ঠিক করার মতো:</p>
+  <figure class="mem">
+    <div class="picks words" id="acts" role="group" aria-label="কী করবেন"></div>
+    <div class="places" id="places"></div>
+    <p class="short-title">git status --short</p>
+    <pre class="short" id="short"></pre>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>প্রথম ঘরের M মানে staging-এ নতুন কিছু আছে, দ্বিতীয় ঘরের M মানে folder-এ আরও নতুন কিছু আছে। কেন এই বাড়তি ধাপ? দুটি আলাদা কাজ একসঙ্গে করে ফেললেও যেন দুটি আলাদা commit করা যায়।</p>
+</section>
+
+<section id="commands">
+  <h2>প্রতিদিনের command</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Command</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">git status</th><td class="plain">এখন কী অবস্থা। সন্দেহ হলেই এটি</td></tr>
+      <tr><th scope="row">git diff</th><td class="plain">কোন লাইনগুলো বদলেছে</td></tr>
+      <tr><th scope="row">git add file</th><td class="plain">পরের commit-এ এটি থাকবে</td></tr>
+      <tr><th scope="row">git commit -m "..."</th><td class="plain">ছবি তোলা, সঙ্গে কারণ</td></tr>
+      <tr><th scope="row">git switch -c name</th><td class="plain">নতুন branch বানিয়ে সেখানে যাওয়া</td></tr>
+      <tr><th scope="row">git merge name</th><td class="plain">ওই branch-এর কাজ এখানে আনা</td></tr>
+      <tr><th scope="row">git pull</th><td class="plain">server থেকে অন্যদের কাজ আনা</td></tr>
+      <tr><th scope="row">git push</th><td class="plain">নিজের commit server-এ পাঠানো</td></tr>
+      <tr><th scope="row">git log --oneline</th><td class="plain">ইতিহাস, এক লাইনে একটি</td></tr>
+    </tbody>
+  </table>
+  <p>দলে কাজের ছন্দটি এমন: <code>pull</code>, নতুন branch, ছোট ছোট commit, <code>push</code>, তারপর <strong>pull request</strong>। মানে অন্যদের বলা, “আমার কাজটি দেখে main-এ নিন”। কেউ দেখে মত দেয়, একে বলে code review।</p>
+</section>
+
+<section id="conflict">
+  <h2>দুজনে একই লাইন বদলালে</h2>
+  <p>আলাদা জায়গার বদল Git নিজেই মিলিয়ে দেয়। কিন্তু একই লাইন দুজন দুভাবে বদলালে সে আন্দাজ করে না, আপনাকে জিজ্ঞেস করে। এর নাম <strong>merge conflict</strong>। File-এর ভেতরটা তখন এমন দেখায়:</p>
+  <div class="code "><pre class="py sh" tabindex="0"><code>git merge offer
+cat price.txt</code></pre><pre class="out" aria-label="Output">Auto-merging price.txt
+CONFLICT (content): Merge conflict in price.txt
+Automatic merge failed; fix conflicts and then commit the result.
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+চা ১২ টাকা
+=======
+চা ৮ টাকা
+>>>>>>> offer</pre></div>
+
+  <p>ওপরেরটি আপনার, নিচেরটি আসা branch-এর। যা থাকা উচিত তা রেখে তিনটি চিহ্নের লাইন মুছুন, তারপর <code>git add</code> আর <code>git commit</code>। এটি ভুল নয়, স্বাভাবিক একটি প্রশ্ন। ছোট commit আর ঘন ঘন <code>pull</code> করলে কম আসে।</p>
+</section>
+
+<section id="python">
+  <h2>ভেতরে আসলে hash</h2>
+  <p>Git প্রতিটি জিনিসের নাম দেয় তার ভেতরের লেখা থেকে হিসাব করে, hash দিয়ে। Python-এ একই হিসাব করলে হুবহু একই নাম মেলে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def git_name(content):
+    data = content.encode()
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+print(git_name("hello\n"))</code></pre><pre class="out" aria-label="Output">ce013625030ba8dba906f756967f9e9ca394464a</pre></div>
+<div class="code "><pre class="py sh" tabindex="0"><code>echo hello | git hash-object --stdin</code></pre><pre class="out" aria-label="Output">ce013625030ba8dba906f756967f9e9ca394464a</pre></div>
+
+  <p>Commit-এর নামও এভাবেই আসে, আর তার হিসাবে থাকে আগের commit-এর নাম। তাই পুরোনো একটি জিনিস চুপিচুপি বদলালে তার পরের সব নাম পাল্টে যায়, ধরা পড়বেই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def history(works):
+    name = ""
+    for work in works:
+        name = hashlib.sha1((name + work).encode()).hexdigest()[:7]
+        print(name, work)
+
+history(["page", "style", "search"])
+print("---")
+history(["pagE", "style", "search"])</code></pre><pre class="out" aria-label="Output">767013c page
+a784725 style
+9fe6a90 search
+---
+042557f pagE
+df2559b style
+443fee1 search</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>“update”, “fix”, “asdf”</h3>
+  <p>কী বদলেছে তা Git নিজেই জানে। আপনি লিখুন <strong>কেন</strong>। ছয় মাস পরের পাঠক সম্ভবত আপনি নিজেই।</p>
+  <div class="code bad"><pre class="py sh" tabindex="0"><code>git log --format=%s</code></pre><pre class="out" aria-label="Output">asdf
+fix again
+update</pre></div>
+<div class="code good"><pre class="py sh" tabindex="0"><code>git log --format=%s</code></pre><pre class="out" aria-label="Output">Stop double order on slow network
+Show total before delivery fee
+Add price list</pre></div>
+
+  <h3>Password commit করে ফেলা</h3>
+  <p>পরের commit-এ মুছলেও ইতিহাসে থেকে যায়, আর ইতিহাস সবাই পড়তে পারে। একবার push হয়ে গেলে একটিই পথ: password-টি বদলে ফেলা। আগেভাগে ঠেকায় <code>.gitignore</code>।</p>
+  <div class="code bad"><pre class="py sh" tabindex="0"><code>git rm -q secret.txt
+git commit -q -m "Remove password"
+git show HEAD~1:secret.txt                  # তবু পড়া যায়</code></pre><pre class="out" aria-label="Output">DB_PASSWORD=mango77</pre></div>
+<div class="code good"><pre class="py sh" tabindex="0"><code>echo "secret.txt" > .gitignore
+echo "DB_PASSWORD=mango77" > secret.txt
+git status --short                          # secret.txt দেখাই যাচ্ছে না</code></pre><pre class="out" aria-label="Output">?? .gitignore</pre></div>
+
+  <h3>Commit না করা কাজের ওপর reset --hard</h3>
+  <p>যা একবার commit হয়েছে, Git তা সহজে হারাতে দেয় না। কিন্তু যা কখনো commit-ই হয়নি, তার কোনো ছবি নেই। সরিয়ে রাখতে চাইলে <code>stash</code>।</p>
+  <div class="code bad"><pre class="py sh" tabindex="0"><code>echo "সারা দিনের কাজ" >> notes.txt
+git reset -q --hard
+cat notes.txt</code></pre><pre class="out" aria-label="Output">শুরু</pre></div>
+<div class="code good"><pre class="py sh" tabindex="0"><code>echo "সারা দিনের কাজ" >> notes.txt
+git stash -q                                # তুলে রাখা
+git stash pop -q                            # আবার ফেরত আনা
+cat notes.txt</code></pre><pre class="out" aria-label="Output">শুরু
+সারা দিনের কাজ</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Commit পুরো project-এর একটি ছবি, আর সে তার আগেরটিকে চেনে।</li>
+    <li>Branch শুধু একটি নাম, তাই সস্তা। নতুন কাজ, নতুন branch।</li>
+    <li>Folder, staging, commit, তিনটি আলাদা জায়গা।</li>
+    <li>Push করা ভুল ফেরাতে <code>revert</code>, ইতিহাস মুছে নয়।</li>
+    <li>গোপন জিনিস কখনো commit নয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি ফাঁকা folder-এ <code>git init</code> দিন। নিজেই একটি merge conflict তৈরি করুন, তারপর মেটান। একবার হাতে করলে আর কখনো ভয় লাগবে না।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Testing</strong> (আসছে)। পুরোনো অবস্থায় ফেরা গেল। কিন্তু নতুন বদলটি কিছু ভেঙেছে কি না, জানবেন কীভাবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="design.html">Software Design আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="git.js"></script>
+</body>
+</html>

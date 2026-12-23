@@ -102,6 +102,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <ul>
     <li><strong>Undo:</strong> প্রতিটি কাজ push হয়, Ctrl+Z চাপলে শেষ কাজটি pop হয়ে ফিরে যায়।</li>
     <li><strong>Browser-এর Back:</strong> শেষ দেখা পাতাটিতেই আগে ফেরে।</li>
+    <li><strong>হিসাব:</strong> কোন চিহ্ন আগে, কোনটি পরে, তা ঠিক হয় stack দিয়ে। এটি <a href="infix-postfix.html">পরের lesson-এ</a>।</li>
     <li><strong>Function call:</strong> যে function সবার পরে ডাকা হয়, সেটিই আগে শেষ হয়। এর হিসাব থাকে <strong>call stack</strong>-এ।</li>
   </ul>
 </section>
@@ -226,8 +227,8 @@ print(balanced("((x)"))</code></pre><pre class="out" aria-label="Output">False</
   </ul>
   <p><strong>কখন stack নেবেন:</strong> যখন শেষের জিনিসটি আগে দরকার, অথবা যে পথে এসেছেন উল্টো পথে ফিরতে হবে।</p>
   <div class="after">
-    <p>এর পরের lesson: <strong>Queue</strong>। নিয়মটি ঠিক উল্টো, যে আগে আসে সে আগে যায়।</p>
-    <a href="queue.html">Queue পড়ুন</a>
+    <p>এর পরের lesson: <strong>Infix ও Postfix</strong>। Stack দিয়ে computer কীভাবে 12 / (7 - 3) + 2 হিসাব করে।</p>
+    <a href="infix-postfix.html">Infix ও Postfix পড়ুন</a>
     <a class="also" href="linked-list.html">Linked List আবার পড়ুন</a>
   </div>
 </section>

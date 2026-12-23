@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, the others seven each.
+- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Data Structures eight, the others seven each.
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -20,6 +20,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `data-structures/array.html`, `array.js` | The Array lesson and its visuals |
 | `data-structures/linked-list.html`, `linked-list.js` | The Linked List lesson and its visuals |
 | `data-structures/stack.html`, `stack.js` | The Stack lesson and its visuals |
+| `data-structures/infix-postfix.html`, `infix-postfix.js` | The Infix and Postfix lesson and its visuals |
 | `data-structures/queue.html`, `queue.js` | The Queue lesson and its visuals |
 | `data-structures/hash-table.html`, `hash-table.js` | The Hash Table lesson and its visuals |
 | `data-structures/tree.html`, `tree.js` | The Tree lesson and its visuals |

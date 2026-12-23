@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paging · CSE ভিত্তি</title>
+<meta name="description" content="Paging কী, page table, virtual address থেকে physical address, page fault, FIFO আর LRU, TLB, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Paging</h1>
+    <p>প্রতিটি process ভাবে পুরো memory তার একার, আর সব সাজানো পাশাপাশি। আসলে তার data ছড়িয়ে আছে RAM-এর এখানে-সেখানে, কিছু হয়তো RAM-এই নেই।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Address কীভাবে বদলায়</a>
+  <a href="#why">কেন সমান টুকরো</a>
+  <a href="#evict">RAM ভরে গেলে</a>
+  <a href="#cost">কত সময় লাগে</a>
+  <a href="#python">Python-এ paging</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>হোটেলে ১৬ জনের একটি দল এসেছে। এক ঘরে চারজন করে, চারটি ঘর লাগবে, কিন্তু পাশাপাশি চারটি খালি নেই। Manager যেখানে খালি পেলেন সেখানেই দিলেন, আর খাতায় লিখে রাখলেন কোন চারজন কোন ঘরে। দল নিজেদের চেনে ১ থেকে ১৬ নম্বরে। কাউকে খুঁজতে হলে খাতা দেখলেই হয়।</p>
+  <p>Memory-তেও তা-ই। <a href="process.html">Process</a>-এর memory সমান টুকরোয় ভাগ করা হয়, প্রতিটি টুকরো একটি <strong>page</strong>। RAM-ও ঠিক ওই মাপে ভাগ করা, সেখানে প্রতিটি ঘর একটি <strong>frame</strong>। যেকোনো page যেকোনো frame-এ বসতে পারে। কোনটি কোথায়, তা লেখা থাকে <strong>page table</strong>-এ। প্রতিটি process-এর page table আলাদা।</p>
+</section>
+
+<section id="run">
+  <h2>Address কীভাবে বদলায়</h2>
+  <p>এখানে এক page-এ 4 byte, আর প্রতিটি process-এর 16 byte। বাঁ দিকের যেকোনো ঘরে চাপ দিন, দেখুন RAM-এর কোথায় সেটি আছে। তারপর অন্য process বেছে একই জায়গায় চাপ দিন। ভাঙা দাগের ঘরগুলো এখনো disk-এ, সেখানেও চাপ দিয়ে দেখুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন process">
+      <button type="button" data-op="0">Process 1</button>
+      <button type="button" data-op="1">Process 2</button>
+    </div>
+    <div class="paging">
+      <div><h4>Process যা দেখে</h4><div id="pages"></div></div>
+      <div><h4>Page table</h4><div id="ptable"></div></div>
+      <div class="ram"><h4>আসল RAM</h4><div id="ram"></div></div>
+    </div>
+    <div class="controls"><button class="reset" type="button" id="reset">শুরু থেকে</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Page fault <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Process যে address ব্যবহার করে সেটি <strong>virtual address</strong>, RAM-এর আসলটি <strong>physical address</strong>। হিসাব তিন ধাপের:</p>
+  <ol>
+    <li>Address-কে page-এর মাপ দিয়ে ভাগ করুন। ভাগফল <strong>page নম্বর</strong>, ভাগশেষ <strong>offset</strong>, মানে page-এর ভেতরে কত নম্বর ঘর।</li>
+    <li>Page table থেকে জানুন page-টি কোন frame-এ।</li>
+    <li>Physical address = frame × page-এর মাপ + offset।</li>
+  </ol>
+  <p>প্রতিবার memory ছোঁয়ার সময় কাজটি করে CPU-র ভেতরের একটি অংশ, নাম <strong>MMU</strong>। আপনার program কিছুই টের পায় না।</p>
+
+  <h3>Page fault কোনো ভুল নয়</h3>
+  <p>Page table বলছে page-টি RAM-এ নেই, এটিই <strong>page fault</strong>। তখন OS page-টি disk থেকে এনে একটি frame-এ বসায়, table ঠিক করে, আর একই নির্দেশ আবার চালায়। এ জন্যই RAM-এর চেয়ে বড় program-ও চলতে পারে।</p>
+  <p>কিন্তু address-টি যদি process-এর এলাকাতেই না পড়ে, OS তাকে থামিয়ে দেয়। C-তে যে <strong>segmentation fault</strong> দেখা যায়, সেটি এই ঘটনা।</p>
+</section>
+
+<section id="why">
+  <h2>কেন সমান টুকরো</h2>
+  <p>প্রতিটি process-কে একটানা একটি জায়গা দিলে কী হতো? Process আসে, যায়, মাঝে মাঝে ফাঁক পড়ে। একসময় দেখা যায় মোট 200 MB খালি, কিন্তু দুই জায়গায় 100 করে। 150 MB-র process ঢুকতে পারছে না। এর নাম <strong>external fragmentation</strong>। সব টুকরো সমান হলে এই সমস্যা থাকে না, যেকোনো খালি frame-ই চলে।</p>
+  <p>বদলে ছোট একটি অপচয় মানতে হয়। 5,000 byte রাখতে 4,096 byte-এর দুটি page লাগে, দ্বিতীয়টির 3,192 byte ফাঁকা পড়ে থাকে। এটি <strong>internal fragmentation</strong>।</p>
+  <p>Page table থেকে আরও কিছু সুবিধা এমনিতেই আসে:</p>
+  <ul>
+    <li><strong>নিরাপত্তা:</strong> অন্যের frame আপনার table-এ লেখা নেই, তাই সেখানে পৌঁছানোর রাস্তাও নেই।</li>
+    <li><strong>ভাগ করা:</strong> দশটি program একই library ব্যবহার করলে RAM-এ একটি কপিই যথেষ্ট। দশটি table একই frame দেখায়।</li>
+    <li><strong>অনুমতি:</strong> কোন page শুধু পড়া যাবে, কোনটিতে লেখাও যাবে, তা table-এই লেখা থাকে।</li>
+  </ul>
+
+  <h3>Page table নিজেই কত বড়</h3>
+  <p>32-bit address আর 4 KB page হলে page হয় 10,48,576টি। প্রতিটির জন্য 4 byte ধরলে শুধু table-ই 4 MB, তা-ও প্রতি process-এ। 64-bit computer-এ এভাবে রাখা অসম্ভব। তাই table-কেও ভাগ করা হয় <a href="../data-structures/tree.html">tree</a>-র মতো স্তরে, <strong>multi-level page table</strong>। যে এলাকা ব্যবহারই হয়নি, তার জন্য নিচের স্তর বানানো হয় না।</p>
+</section>
+
+<section id="evict">
+  <h2>RAM ভরে গেলে</h2>
+  <p>নতুন page আনতে হবে, কিন্তু খালি frame নেই। কাউকে সরাতে হবে। কাকে?</p>
+  <ul>
+    <li><strong>FIFO:</strong> যে সবার আগে এসেছে সে যাবে, <a href="../data-structures/queue.html">queue</a>-র মতো।</li>
+    <li><strong>LRU</strong> (least recently used): যাকে সবচেয়ে বেশি সময় ধরে কেউ ছোঁয়নি সে যাবে।</li>
+  </ul>
+  <p>Frame মাত্র 3টি। যে page লাগবে তাতে চাপ দিন, দুই নিয়ম পাশাপাশি চলবে:</p>
+  <figure class="mem">
+    <div class="picks" id="want-page" role="group" aria-label="কোন page লাগবে">
+      <button type="button" data-v="1">1</button>
+      <button type="button" data-v="2">2</button>
+      <button type="button" data-v="3">3</button>
+      <button type="button" data-v="4">4</button>
+      <button type="button" data-v="5">5</button>
+    </div>
+    <div class="evict" id="rules"></div>
+    <p class="asked" id="asked"></p>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess" id="evict-run">
+      <button class="step" type="button" id="demo">উদাহরণ চালান</button>
+      <button class="plain" type="button" id="clear">শুরু থেকে</button>
+    </div>
+  </figure>
+  <p>LRU সাধারণত ভালো করে, কারণ program একটু আগে যা ছুঁয়েছে তা-ই আবার ছোঁয়। Loop একই code বারবার চালায়, একই list-এ বারবার হাত দেয়। এই স্বভাবের নাম <strong>locality</strong>।</p>
+  <p>কিন্তু প্রতিবার memory ছোঁয়ার হিসাব রাখা খুব খরচের। তাই OS হুবহু LRU চালায় না। প্রতিটি page-এর পাশে একটি চিহ্ন থাকে, সম্প্রতি ব্যবহার হয়েছে কি না। তা দেখে কাছাকাছি একটি সিদ্ধান্ত নেয়।</p>
+  <p>একসঙ্গে অনেক program চালালে আরেকটি বিপদ আসে। একটির page আনতে গিয়ে আরেকটিরটি সরাতে হয়, সেটি সঙ্গে সঙ্গেই আবার লাগে। Computer তখন কাজের চেয়ে page আনা-নেওয়াতেই ব্যস্ত। এর নাম <strong>thrashing</strong>।</p>
+</section>
+
+<section id="cost">
+  <h2>কত সময় লাগে</h2>
+  <p>Page table নিজেও থাকে RAM-এ। তাহলে তো প্রতিবার দুবার RAM-এ যেতে হবে: একবার table পড়তে, একবার data আনতে। তাই CPU সম্প্রতি দেখা ঠিকানাগুলো নিজের কাছে একটি ছোট, খুব দ্রুত খাতায় রাখে। তার নাম <strong>TLB</strong>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কী হলো</th><th scope="col">মোটামুটি সময়</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">TLB-তে পাওয়া গেল</th><td>100 ns</td><td>শুধু data আনতে একবার RAM-এ যাওয়া</td></tr>
+      <tr><th scope="row">TLB-তে নেই</th><td>200 ns</td><td>আগে page table, তারপর data। কয়েক স্তরের table হলে আরও বেশি</td></tr>
+      <tr><th scope="row">Page fault</th><td>1,00,000 ns</td><td>SSD থেকে page আনতে হয়, প্রায় 1,000 গুণ ধীর</td></tr>
+    </tbody>
+  </table>
+  <p>100 বারের মধ্যে 99 বার TLB-তে পেলে গড় সময় 0.99 × 100 + 0.01 × 200 = <strong>101 ns</strong>। মানে paging-এর খরচ প্রায় নেই, যতক্ষণ locality ভালো।</p>
+  <p>এক process থেকে আরেক process-এ গেলে page table-ও বদলায়, TLB-র পুরোনো লেখা আর কাজে লাগে না। একই process-এর <a href="thread.html">thread</a>-রা একই table ব্যবহার করে, তাই তাদের মধ্যে বদল সস্তা।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ paging</h2>
+  <h3>Virtual থেকে physical</h3>
+  <p>ওপরের Process 1-এর শুরুর page table। <code>divmod</code> একসঙ্গে ভাগফল আর ভাগশেষ দেয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>SIZE = 4
+table = {0: 5, 1: 2, 2: 7}                  # page: frame, page 3 এখনো disk-এ
+
+def translate(address):
+    page, offset = divmod(address, SIZE)
+    if page not in table:
+        return f"page fault, page {page} আনতে হবে"
+    return table[page] * SIZE + offset
+
+for address in [0, 6, 11, 13]:
+    print(address, "->", translate(address))</code></pre><pre class="out" aria-label="Output">0 -> 20
+6 -> 10
+11 -> 31
+13 -> page fault, page 3 আনতে হবে</pre></div>
+  <h3>আসল মাপে</h3>
+  <p>আসল page সাধারণত 4,096 byte, মানে 2<sup>12</sup>। দুইয়ের ঘাত বলে CPU-কে ভাগ করতেই হয় না, শেষ 12 bit আলাদা করলেই offset। Hexadecimal-এ সেটি শেষ তিনটি অঙ্ক:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>address = 0x1A2B3
+print(hex(address >> 12), hex(address &amp; 0xFFF))
+print(hex(address // 4096), hex(address % 4096))</code></pre><pre class="out" aria-label="Output">0x1a 0x2b3
+0x1a 0x2b3</pre></div>
+  <h3>FIFO আর LRU-তে কটি page fault</h3>
+  <p>দুই নিয়মের তফাত একটিই: page আবার লাগলে LRU তাকে সারির পেছনে পাঠায়, FIFO পাঠায় না।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def faults(pages, frames, lru):
+    ram, count = [], 0                      # সবার সামনেরটি আগে বাদ যাবে
+    for page in pages:
+        if page in ram:
+            if lru:
+                ram.remove(page)
+                ram.append(page)            # এইমাত্র লাগল, তাই পেছনে
+            continue
+        count += 1
+        if len(ram) == frames:
+            ram.pop(0)
+        ram.append(page)
+    return count
+
+pages = [1, 2, 3, 1, 4, 1, 2, 1, 5, 1, 2, 1]
+print("FIFO:", faults(pages, 3, lru=False))
+print("LRU: ", faults(pages, 3, lru=True))
+
+pages = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+print("FIFO, 3 frame:", faults(pages, 3, lru=False))
+print("FIFO, 4 frame:", faults(pages, 4, lru=False))</code></pre><pre class="out" aria-label="Output">FIFO: 7
+LRU:  6
+FIFO, 3 frame: 9
+FIFO, 4 frame: 10</pre></div>
+  <p>শেষ দুটি লাইন আবার দেখুন। Frame বাড়ালাম, তবু page fault <strong>বেড়ে গেল</strong>! FIFO-র এই অদ্ভুত আচরণের নাম <strong>Belady's anomaly</strong>। LRU-তে এমন কখনো হয় না।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>Frame নম্বরকেই address ভাবা</h3>
+  <p>Frame 2 মানে address 2 নয়। প্রতিটি frame-এ কয়েকটি byte থাকে, তাই আগে মাপ দিয়ে গুণ করতে হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>SIZE = 4
+frame, offset = 2, 2
+print(frame + offset)                       # এটি অন্য কারও ঘর</code></pre><pre class="out" aria-label="Output">4</pre></div><div class="code good"><pre class="py" tabindex="0"><code>SIZE = 4
+frame, offset = 2, 2
+print(frame * SIZE + offset)</code></pre><pre class="out" aria-label="Output">10</pre></div>
+  <h3>কয়টি page লাগবে, তার হিসাবে নিচে নামা</h3>
+  <p>একটু বাকি থাকলেও তার জন্য পুরো একটি page লাগে। তাই ভাগফল সবসময় ওপরের দিকে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>size = 5000
+pages = size // 4096
+print(pages, "page, জায়গা", pages * 4096)</code></pre><pre class="out" aria-label="Output">1 page, জায়গা 4096</pre></div><div class="code good"><pre class="py" tabindex="0"><code>size = 5000
+pages = (size + 4095) // 4096
+print(pages, "page, জায়গা", pages * 4096)</code></pre><pre class="out" aria-label="Output">2 page, জায়গা 8192</pre></div>
+  <h3>উল্টো দিকে হাঁটা</h3>
+  <p>C বা NumPy-তে বড় table-এর এক সারির সব ঘর পাশাপাশি থাকে। ধরুন এক সারি ঠিক এক page, RAM-এ জায়গা 8টির। একই 4,096টি ঘর পড়ছি, শুধু ক্রম আলাদা:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def faults(pages, frames=8):                # LRU
+    ram, count = [], 0
+    for page in pages:
+        if page in ram:
+            ram.remove(page)
+        else:
+            count += 1
+            if len(ram) == frames:
+                ram.pop(0)
+        ram.append(page)
+    return count
+
+N = 64
+print(faults(row for col in range(N) for row in range(N)))      # কলাম ধরে</code></pre><pre class="out" aria-label="Output">4096</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def faults(pages, frames=8):                # LRU
+    ram, count = [], 0
+    for page in pages:
+        if page in ram:
+            ram.remove(page)
+        else:
+            count += 1
+            if len(ram) == frames:
+                ram.pop(0)
+        ram.append(page)
+    return count
+
+N = 64
+print(faults(row for row in range(N) for col in range(N)))      # সারি ধরে</code></pre><pre class="out" aria-label="Output">64</pre></div>
+  <p>কলাম ধরে গেলে প্রতিটি ঘরেই page fault। বাস্তবে RAM যথেষ্ট থাকলেও একই কারণে TLB আর cache বারবার হাতছাড়া হয়, code ধীর হয়।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Process-এর memory ভাগ হয় page-এ, RAM ভাগ হয় একই মাপের frame-এ। যেকোনো page যেকোনো frame-এ বসতে পারে।</li>
+    <li>Address = page নম্বর আর offset। Page table বলে কোন frame, offset একই থাকে।</li>
+    <li>Page fault মানে page-টি RAM-এ নেই, OS এনে দেবে। এটি error নয়, তবে খুব ধীর।</li>
+    <li>RAM ভরে গেলে একটি page সরাতে হয়। LRU সাধারণত FIFO-র চেয়ে ভালো।</li>
+    <li>TLB আর locality মিলে paging-কে দ্রুত রাখে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> বড় data পড়ার সময় ভাবা, পাশাপাশি থাকা জিনিস পাশাপাশি সময়ে পড়ছি কি না।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>File System</strong> (আসছে)। বিদ্যুৎ গেলে RAM ফাঁকা হয়ে যায়, কিন্তু file থেকে যায়। Disk-এ সেগুলো কীভাবে সাজানো থাকে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="deadlock.html">Deadlock আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="paging.js"></script>
+</body>
+</html>

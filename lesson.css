@@ -473,3 +473,34 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
   .loans button{grid-column:2;justify-self:start}
 }
 td.plain{font:inherit;color:var(--ink);white-space:normal}
+
+/* ---------- paging ---------- */
+.paging{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;align-items:start;gap:20px;max-width:680px;margin:18px 0 22px}
+.prose ol{max-width:66ch;margin:16px 0;padding-left:26px}
+.paging h4{margin:0 0 8px;font-size:17px;font-weight:600}
+.paging p{display:flex;align-items:center;gap:3px;margin-top:6px}
+.paging small{width:22px;color:var(--on-blue-2);font:500 16px var(--mono)}
+.paging button,.paging i,.paging b{display:grid;place-items:center;width:40px;height:40px;padding:0;border:2px solid #fff;border-radius:4px;background:#fff;color:#17309A;font:600 18px var(--mono);transition:background .2s,border-color .2s}
+.paging button:hover{background:#DCE4FF}
+.paging .away{background:none;border:2px dashed var(--on-blue-2);color:#fff}
+.paging .away:hover{background:var(--blue-deep)}
+.paging b{width:72px;background:var(--blue-deep);border-color:var(--blue-line);color:#fff}
+.paging i.other{background:var(--blue-deep);border-color:var(--blue-line);color:var(--on-blue-2)}
+.paging i.empty{background:none;border:2px dashed var(--blue-line)}
+.paging .now{background:var(--amber)!important;border:2px solid var(--amber);color:var(--amber-ink)}
+.evict{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:600px;margin-top:20px}
+.evict h4{margin:0 0 8px;font-size:18px;font-weight:600}
+.evict p{margin-top:8px;color:var(--ink-2)}
+.evict p b{color:var(--ink);font:600 18px var(--mono)}
+.asked{min-height:2em;margin-top:16px;font:600 17px/1.8 var(--mono)}
+#want-page button:disabled,#evict-run button:disabled{opacity:.45;cursor:default}
+@media (max-width:640px){
+  .paging{grid-template-columns:auto auto;gap:18px 8px}
+  .paging .ram{grid-column:2;grid-row:1/3}
+  .paging button{width:33px}
+  .paging i{width:27px}
+  .paging small{width:15px}
+  .paging p{gap:2px}
+  .paging h4{font-size:16px}
+  .evict{gap:12px}
+}

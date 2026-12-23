@@ -58,6 +58,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `database/scaling.html`, `scaling.js` | The Scaling lesson and its visuals |
 | `architecture/index.html` | List of Computer Architecture lessons |
 | `architecture/binary.html`, `binary.js` | The Binary lesson and its visuals |
+| `architecture/logic-gate.html`, `logic-gate.js` | The Logic Gate lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

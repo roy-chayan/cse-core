@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Logic Gate · CSE ভিত্তি</title>
+<meta name="description" content="Logic gate কী, AND, OR, NOT, XOR, NAND, truth table, full adder, ALU, latch আর flip-flop, De Morgan's law, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Logic Gate</h1>
+    <p>ছোট্ট একটি নিয়ম, দুটি bit ঢুকবে, একটি বের হবে। এমন কয়েকটি জুড়ে দিলেই যন্ত্র যোগ করতে শেখে, এমনকি মনে রাখতেও।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#gates">পাঁচটি gate</a>
+  <a href="#add">Gate দিয়ে যোগ</a>
+  <a href="#remember">Gate দিয়ে মনে রাখা</a>
+  <a href="#python">Python-এ gate</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>সিঁড়ির বাতিটির কথা ভাবুন। নিচে একটি switch, ওপরে একটি। যেকোনো একটি টিপলেই বাতির অবস্থা বদলায়। দুটি switch এক রকম থাকলে নেভানো, আলাদা থাকলে জ্বালানো। তারের জোড়াতেই একটি নিয়ম লেখা আছে, কাউকে কিছু ভাবতে হচ্ছে না।</p>
+  <p><strong>Logic gate</strong> ঠিক এমনই ছোট একটি জোড়া। এক বা দুটি <a href="binary.html">bit</a> ঢোকে, নিয়ম মেনে একটি bit বের হয়। বানানো হয় <strong>transistor</strong> দিয়ে, যা আসলে বিদ্যুৎ দিয়ে চালানো একটি switch। আজকের একটি CPU-তে থাকে শত শত কোটি transistor।</p>
+</section>
+
+<section id="gates">
+  <h2>পাঁচটি gate</h2>
+  <p>Gate বাছুন, তারপর A আর B বদলে দেখুন:</p>
+  <figure class="mem">
+    <div class="picks" id="kinds" role="group" aria-label="কোন gate"></div>
+    <div class="gatebox">
+      <div>
+        <svg id="gate" viewBox="24 20 306 100" role="img" aria-label="Gate-এর ছবি, ফল নিচের টেবিলে"></svg>
+        <div class="picks"><button type="button" id="a"></button><button type="button" id="b"></button></div>
+      </div>
+      <div class="sheets" id="truth"></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>সব ফলের এই তালিকাটির নাম <strong>truth table</strong>। দুটি input হলে চার সারি, তিনটি হলে আট।</p>
+  <p>মজার কথা, শুধু <strong>NAND</strong> দিয়েই বাকি সব gate বানানো যায়। তাই একে বলে <strong>universal gate</strong>।</p>
+</section>
+
+<section id="add">
+  <h2>Gate দিয়ে যোগ</h2>
+  <p>হাতে যোগ করার সময় 7 + 5 = 12, লিখি 2, হাতে 1। Binary-তে আরও সহজ, কারণ এক ঘরে বড়জোর 1 + 1 + হাতের 1। দুটি সংখ্যার bit বদলান, তারপর চালান:</p>
+  <div class="play">
+    <div class="adder" id="adder"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ঘর যোগ হলো <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রতিটি ঘরের যন্ত্রটির নাম <strong>full adder</strong>, মাত্র পাঁচটি gate:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কী চাই</th><th scope="col">কীভাবে</th><th scope="col">মানে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">নিচের bit</th><td class="plain">A XOR B XOR হাতে</td><td>1 আছে বিজোড় সংখ্যক</td></tr>
+      <tr><th scope="row">পরের হাতে</th><td class="plain">(A AND B) OR (হাতে AND (A XOR B))</td><td>অন্তত দুটি 1</td></tr>
+    </tbody>
+  </table>
+  <p>চারটি জুড়ে চার bit, চৌষট্টিটি জুড়ে চৌষট্টি bit। কিন্তু খেয়াল করুন, বাঁ দিকের ঘরকে ডান দিকের হাতের জন্য বসে থাকতে হয়। তাই আসল CPU-তে হাতেরটি আগেভাগে হিসাব করার বাড়তি gate থাকে, নাম <strong>carry lookahead</strong>।</p>
+  <p>যোগ, বিয়োগ, তুলনা, AND, OR, এমন সব যন্ত্র এক জায়গায় রাখলে সেটিই CPU-র হিসাবঘর, <strong>ALU</strong>।</p>
+</section>
+
+<section id="remember">
+  <h2>Gate দিয়ে মনে রাখা</h2>
+  <p>এ পর্যন্ত input গেলে ফলও যায়। মনে রাখতে হলে gate-এর ফলকে ঘুরিয়ে তার নিজের input-এ ফেরত দিতে হয়। দুজন বন্ধু যেন একে অন্যকে সারাক্ষণ বলছে, “আমরা এখন 1”। বাইরে থেকে কেউ না বদলানো পর্যন্ত কথাটি টিকে থাকে।</p>
+  <p>এমন জোড়ার নাম <strong>latch</strong>। তার সঙ্গে একটি ঘড়ির তাল জুড়লে হয় <strong>flip-flop</strong>, যা শুধু তালের মুহূর্তে নতুন মান নেয়। চৌষট্টিটি flip-flop পাশাপাশি রাখলে একটি <strong>register</strong>। ঘড়িটির নাম <strong>clock</strong>, 3 GHz মানে সেকেন্ডে তিনশো কোটি তাল।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ gate</h2>
+  <h3>শুধু NAND দিয়ে সব</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def nand(a, b):
+    return 1 - (a &amp; b)
+
+def not_(a):
+    return nand(a, a)
+
+def and_(a, b):
+    return not_(nand(a, b))
+
+def or_(a, b):
+    return nand(not_(a), not_(b))
+
+def xor(a, b):
+    return and_(or_(a, b), nand(a, b))
+
+for a in (0, 1):
+    for b in (0, 1):
+        print(a, b, "|", and_(a, b), or_(a, b), xor(a, b))</code></pre><pre class="out" aria-label="Output">0 0 | 0 0 0
+0 1 | 0 1 1
+1 0 | 0 1 1
+1 1 | 1 1 0</pre></div>
+
+  <h3>Adder</h3>
+  <p>কোথাও <code>+</code> নেই, শুধু bit-এর ওপর AND, OR আর XOR:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def full_adder(a, b, carry):
+    half = a ^ b
+    return half ^ carry, (a &amp; b) | (carry &amp; half)
+
+def add(x, y, size=8):
+    result, carry = 0, 0
+    for k in range(size):
+        bit, carry = full_adder(x >> k &amp; 1, y >> k &amp; 1, carry)
+        result |= bit &lt;&lt; k
+    return result
+
+print(add(6, 7), add(100, 55))
+print(add(200, 100))                        # আট bit-এ ধরল না</code></pre><pre class="out" aria-label="Output">13 155
+44</pre></div>
+
+  <h3>Bit দিয়ে তালিকা</h3>
+  <p>কয়েকটি হ্যাঁ বা না একটিই সংখ্যায় রাখা যায়। File-এর অনুমতি এভাবেই থাকে। OR দিয়ে জ্বালানো, AND দিয়ে দেখা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>READ, WRITE, RUN = 4, 2, 1
+
+allowed = READ | WRITE
+print(allowed)
+print(bool(allowed &amp; WRITE), bool(allowed &amp; RUN))
+allowed &amp;= ~WRITE                           # WRITE নেভানো
+print(allowed)</code></pre><pre class="out" aria-label="Output">6
+True False
+4</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>একটি তুলনা দিয়ে দুটি বোঝানো</h3>
+  <p>মুখে বলি “দিনটি শুক্র বা শনি হলে”। Python পড়ে (day == "Fri") or "Sat", আর ফাঁকা নয় এমন যেকোনো লেখা সত্য।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>day = "Mon"
+if day == "Fri" or "Sat":
+    print(day, "ছুটি")</code></pre><pre class="out" aria-label="Output">Mon ছুটি</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>day = "Mon"
+if day == "Fri" or day == "Sat":
+    print(day, "ছুটি")
+else:
+    print(day, "ক্লাস")</code></pre><pre class="out" aria-label="Output">Mon ক্লাস</pre></div>
+
+  <h3>NOT ভেতরে নিতে গিয়ে AND, OR না বদলানো</h3>
+  <p>“বৃষ্টি বা ঝড় নেই” মানে বৃষ্টি নেই <strong>এবং</strong> ঝড় নেই। নিয়মটির নাম <strong>De Morgan's law</strong>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>rain, storm = True, False
+print("মাঠে যাব:", not rain or not storm)</code></pre><pre class="out" aria-label="Output">মাঠে যাব: True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>rain, storm = True, False
+print("মাঠে যাব:", not rain and not storm)
+print("একই কথা:", not (rain or storm))</code></pre><pre class="out" aria-label="Output">মাঠে যাব: False
+একই কথা: False</pre></div>
+
+  <h3>and-এর জায়গায় &amp;</h3>
+  <p><code>and</code> বাঁ দিক মিথ্যা হলে ডান দিক দেখেই না। <code>&amp;</code> দুই দিকই হিসাব করে, তাই পাহারাটি কাজ করে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def average_is_high(total, count):
+    try:
+        return (count > 0) &amp; (total / count > 50)
+    except ZeroDivisionError:
+        return "শূন্য দিয়ে ভাগ"
+
+print(average_is_high(0, 0))</code></pre><pre class="out" aria-label="Output">শূন্য দিয়ে ভাগ</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def average_is_high(total, count):
+    return count > 0 and total / count > 50
+
+print(average_is_high(0, 0))</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Gate এক বা দুই bit নিয়ে নিয়ম মেনে এক bit দেয়।</li>
+    <li>AND: দুটিই। OR: অন্তত একটি। XOR: ঠিক একটি। NOT: উল্টো।</li>
+    <li>শুধু NAND দিয়ে সব বানানো যায়।</li>
+    <li>পাঁচটি gate-এ এক ঘরের যোগ, পরপর জুড়লে যত bit চাই।</li>
+    <li>ফলকে নিজের input-এ ফেরালে gate মনে রাখতে পারে। সেখান থেকেই register।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> জটিল কোনো <code>if</code> লিখলে তার truth table খাতায় করে ফেলুন। কোন সারিতে কী হবে, নিজের চোখে দেখবেন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>CPU</strong> (আসছে)। হিসাবঘর আছে, মনে রাখার ঘর আছে। এবার কে বলে দেবে কোন কাজটি কখন?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="binary.html">Binary আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="logic-gate.js"></script>
+</body>
+</html>

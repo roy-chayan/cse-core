@@ -781,3 +781,26 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .byte .now{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
 .digits{min-height:2em;margin-top:18px;font:600 20px/1.7 var(--mono);overflow-wrap:anywhere}
 @media (max-width:640px){.byte{gap:4px}.byte button{height:48px;font-size:21px}.byte small{font-size:14px}.digits{font-size:17px}}
+
+/* ---------- logic gate ---------- */
+.gatebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 40px;margin-top:18px}
+.gatebox .sheets{min-height:206px;margin:0}
+.gatebox>div:first-child{flex:0 1 340px}
+#gate{display:block;width:100%}
+#gate .wire{fill:none;stroke:var(--line);stroke-width:5;transition:stroke .2s}
+#gate .wire.on{stroke:var(--draw)}
+#gate .body{fill:var(--page);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+#gate .lamp{fill:var(--page);stroke:var(--line);stroke-width:3}
+#gate .lamp.on{fill:var(--draw);stroke:var(--draw)}
+#gate text{font:600 18px var(--mono);text-anchor:middle;fill:var(--ink)}
+#gate text.on{fill:var(--page)}
+.adder{display:grid;gap:8px;max-width:520px;margin:4px 0 22px}
+.adder div{display:grid;grid-template-columns:92px repeat(5,1fr);align-items:center;gap:8px}
+.adder span{color:var(--on-blue-2)}
+.adder i,.adder button{display:grid;place-items:center;height:46px;padding:0;border:2px solid transparent;border-radius:8px;color:#fff;font:600 21px var(--mono);transition:background .2s}
+.adder button{border-color:var(--blue-line)}
+.adder button:hover{border-color:#fff}
+.adder [aria-pressed="true"]{border-color:#fff;background:#fff;color:#17309A}
+.adder .now,.adder .now[aria-pressed]{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+.adder div:last-child{padding-top:8px;border-top:2px solid var(--blue-line)}
+@media (max-width:640px){.adder div{grid-template-columns:62px repeat(5,1fr);gap:6px}.adder i,.adder button{height:42px}.gatebox .sheets{min-height:190px}}

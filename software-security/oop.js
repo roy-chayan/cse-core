@@ -1,0 +1,87 @@
+/* The two visuals of the OOP lesson: objects made from one class, and where Python looks for a name. */
+
+/* ---------- one class, two objects ---------- */
+(function () {
+  var CODE = ["class Account:", "    def __init__(self, owner):", "        self.owner = owner", "        self.balance = 0", "", "    def deposit(self, amount):", "        self.balance += amount", "",
+    'rina = Account("Rina")', 'karim = Account("Karim")', "rina.deposit(500)", "print(rina.balance)"];
+  // steps: line, the objects as [names that point at it, its fields], what happened, { arg, out, back }
+  var R0 = { owner: "'Rina'" }, R1 = { owner: "'Rina'", balance: 0 }, R2 = { owner: "'Rina'", balance: 500 }, K0 = { owner: "'Karim'" }, K1 = { owner: "'Karim'", balance: 0 };
+  var STEPS = [
+    [0, [], "একটি একটি করে লাইন চালান।"],
+    [1, [], "class মানে নকশা। নকশা চেনা হলো, কিন্তু এখনো কোনো account নেই।"],
+    [9, [], "নকশা ধরে একটি object বানাতে বলা হলো।"],
+    [3, [[["self"], R0]], "নতুন object তৈরি, আর __init__ তাকে সাজাচ্ছে। self মানে এই object-টি।", { arg: "owner = 'Rina'" }],
+    [4, [[["self"], R1]], "প্রতিটি account শুরু হয় 0 টাকা দিয়ে।", { arg: "owner = 'Rina'" }],
+    [9, [[["rina"], R1]], "সাজানো শেষ। বাইরে এর নাম হলো rina।", { back: true }],
+    [10, [[["rina"], R1]], "একই নকশা থেকে আরেকটি।"],
+    [3, [[["rina"], R1], [["self"], K0]], "এবার self মানে নতুনটি। একই code, অন্য object।", { arg: "owner = 'Karim'" }],
+    [4, [[["rina"], R1], [["self"], K1]], "এর নিজের আলাদা balance।", { arg: "owner = 'Karim'" }],
+    [11, [[["rina"], R1], [["karim"], K1]], "rina-র deposit ডাকা হলো। বিন্দুর আগে যে আছে, সে-ই হবে self।"],
+    [7, [[["rina", "self"], R2], [["karim"], K1]], "self এখন rina, তাই বদলাল শুধু rina-র balance।", { arg: "amount = 500" }],
+    [12, [[["rina"], R2], [["karim"], K1]], "karim-এর account যেমন ছিল তেমনই।", { out: "500" }]
+  ];
+  function $(id) { return document.getElementById(id); }
+  function card(o, old) {
+    if (!o) return '<div class="thing empty"><p>এখনো কিছু নেই</p></div>';
+    return '<div class="thing"><p class="tags">' + o[0].map(function (n) { return '<b class="' + (n === "self" ? "now" : "") + '">' + n + "</b>"; }).join("") + "</p>" +
+      ["owner", "balance"].map(function (k) {
+        return '<p class="field' + (k in o[1] && (!old || old[1][k] !== o[1][k]) ? " now" : "") + '"><span>' + k + "</span><b>" + (k in o[1] ? o[1][k] : "–") + "</b></p>";
+      }).join("") + "</div>";
+  }
+  var load = Lesson.stepper(2300, function (f) {
+    $("code").innerHTML = Lesson.lines(CODE, f.line);
+    $("things").innerHTML = card(f.objects[0], f.before[0]) + card(f.objects[1], f.before[1]);
+    $("things").dataset.back = f.back ? 1 : 0;
+    $("arg").textContent = f.arg || "নেই";
+    $("printed").textContent = f.out || "";
+    $("status").textContent = f.text;
+    $("opcost").textContent = f.objects.length;
+  });
+  load(STEPS.map(function (s, i) {
+    var more = s[3] || {};
+    return { line: s[0], objects: s[1], before: i ? STEPS[i - 1][1] : [], text: s[2], arg: more.arg, out: more.out, back: more.back };
+  }));
+})();
+
+/* ---------- where a name is found ---------- */
+(function () {
+  // what each place holds; an object lists its fields, then the classes from its own upward
+  var SHAPE = ["Shape", { name: "আকৃতি", area: 0, describe: null }];
+  var OBJECTS = [
+    ["Square(4)", { size: 4 }, ["Square", { name: "বর্গ", area: 16 }]],
+    ["Circle(2)", { size: 2 }, ["Circle", { name: "বৃত্ত", area: 12.56 }]],
+    ["Line()", {}, ["Line", { name: "রেখা" }]]
+  ];
+  var WANTED = ["size", "name", "area()", "describe()"];
+  var who = 0, what = 3;
+  function $(id) { return document.getElementById(id); }
+  function draw() {
+    var o = OBJECTS[who], key = WANTED[what].replace("()", ""), places = [["object নিজে", o[1]], ["class " + o[2][0], o[2][1]], ["class " + SHAPE[0], SHAPE[1]]];
+    var found = places.findIndex(function (p) { return key in p[1]; }), value = found < 0 ? "AttributeError" : places[found][1][key];
+    if (key === "describe") value = o[2][1].name + ": " + (o[2][1].area || 0);
+    $("path").innerHTML = places.map(function (p, i) {
+      var keys = Object.keys(p[1]);
+      return '<li class="' + (i === found ? "now" : found >= 0 && i > found ? "rest" : "past") + '"><h4>' + p[0] + "</h4><p>" + (keys.length ? keys.join(", ") : "ফাঁকা") + "</p><small>" +
+        (i === found ? "এখানে পাওয়া গেল" : found >= 0 && i > found ? "যাওয়াই লাগল না" : i === 2 ? "এখানেও নেই" : "নেই, ওপরে দেখি") + "</small></li>";
+    }).join("");
+    $("asked").textContent = o[0] + "." + WANTED[what];
+    $("made").textContent = value;
+    $("verdict").textContent = found < 0 ? "কোথাও নেই, তাই error। রেখার আকার বলে কিছু রাখাই হয়নি।" :
+      key === "describe" ? "describe লেখা আছে শুধু Shape-এ, কিন্তু সে যখন self.area() ডাকে, খোঁজা আবার শুরু হয় object থেকেই। " + (who === 2 ? "Line-এর নিজের area নেই, তাই Shape-এর 0।" : "তাই পায় " + o[2][0] + "-এর নিজের area।") :
+      found === 0 ? "এটি object-এর নিজের তথ্য, class পর্যন্ত যেতেই হলো না।" :
+      found === 1 ? "Shape-এও আছে, কিন্তু কাছেরটিই জেতে। একে বলে override।" : "নিজের class-এ নেই, তাই parent-এরটি চলল। এটিই inheritance।";
+    [["objects", who], ["wanted", what]].forEach(function (g) {
+      document.querySelectorAll("#" + g[0] + " button").forEach(function (b, i) { b.setAttribute("aria-pressed", i === g[1]); });
+    });
+  }
+  function buttons(id, list, pick) {
+    $(id).innerHTML = list.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + x + "</button>"; }).join("");
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (b) { pick(Number(b.dataset.i)); draw(); }
+    });
+  }
+  buttons("objects", OBJECTS.map(function (o) { return o[0]; }), function (i) { who = i; });
+  buttons("wanted", WANTED, function (i) { what = i; });
+  draw();
+})();

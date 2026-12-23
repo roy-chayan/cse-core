@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OOP · CSE ভিত্তি</title>
+<meta name="description" content="Object-Oriented Programming কী, class, object, self, attribute, method, inheritance, polymorphism, encapsulation, composition আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>OOP</h1>
+    <p>তথ্য এক জায়গায়, তার কাজ আরেক জায়গায় ছড়িয়ে থাকলে হারায়। দুটিকে এক মোড়কে রাখুন।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">self কে</a>
+  <a href="#lookup">যা আছে, তা আবার না লেখা</a>
+  <a href="#pillars">চারটি বড় শব্দ</a>
+  <a href="#python">Python-এ OOP</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বাড়ির নকশা আর বাড়ি এক জিনিস নয়। নকশা একটি কাগজ, তাতে লেখা কোথায় দরজা, কোথায় জানালা। সেই একই কাগজ ধরে দশটি বাড়ি বানানো যায়। প্রতিটির দরজা আলাদা রঙের হতে পারে, একটির দরজা খুললে অন্যটির খোলে না।</p>
+  <p>Program-এ নকশাটি হলো <strong>class</strong>, আর বানানো প্রতিটি বাড়ি একটি <strong>object</strong>। Object-এর থাকে নিজের তথ্য (<strong>attribute</strong>) আর নিজের কাজ (<strong>method</strong>)। এভাবে তথ্য আর তার কাজ এক মোড়কে রেখে program সাজানোর নাম <strong>Object-Oriented Programming</strong>, সংক্ষেপে OOP।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name}: ঘেউ!"
+
+tom = Dog("Tom")
+print(tom.speak())</code></pre><pre class="out" aria-label="Output">Tom: ঘেউ!</pre></div>
+
+  <p>আপনি আগে থেকেই object ব্যবহার করছেন। <code>"rina".upper()</code> বা <code>marks.append(90)</code>, দুটিই object-এর method ডাকা।</p>
+</section>
+
+<section id="steps">
+  <h2>self কে</h2>
+  <p>শেখার শুরুতে সবচেয়ে বেশি আটকায় <code>self</code>-এ। উত্তর ছোট: <strong>এই মুহূর্তে যে object-টির কাজ চলছে, self সে</strong>। হলুদ নামটি কোথায় বসছে দেখুন:</p>
+  <div class="play">
+    <div class="duo sides long tight">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Account object</h4><div class="things" id="things"></div><h4>Method-কে দেওয়া মান</h4><p class="air arg" id="arg"></p><h4>Output</h4><pre class="printed one" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">object <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p><code>rina.deposit(500)</code> আসলে <code>Account.deposit(rina, 500)</code>-এরই সুন্দর লেখা। বিন্দুর আগের জিনিসটি Python নিজেই প্রথম argument হিসেবে পাঠায়। তাই method লেখার সময় দুটি parameter, ডাকার সময় একটি argument।</p>
+</section>
+
+<section id="lookup">
+  <h2>যা আছে, তা আবার না লেখা</h2>
+  <p>বর্গ, বৃত্ত, রেখা, সবই আকৃতি। যা সবার এক, তা একবার লিখে রাখা যায় <code>Shape</code>-এ, বাকিরা সেখান থেকে পায়। একে বলে <strong>inheritance</strong>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Shape:
+    name = "আকৃতি"
+    def area(self):
+        return 0
+    def describe(self):
+        return f"{self.name}: {self.area()}"
+
+class Square(Shape):                        # Shape-এর সব পেল
+    name = "বর্গ"
+    def __init__(self, size):
+        self.size = size
+    def area(self):                         # শুধু এটি নিজের মতো
+        return self.size ** 2
+
+print(Square(4).describe())</code></pre><pre class="out" aria-label="Output">বর্গ: 16</pre></div>
+
+  <p>কোনো নাম চাইলে Python খোঁজে কাছ থেকে দূরে। Object আর নাম বেছে পথটি দেখুন:</p>
+  <figure class="mem">
+    <div class="picks" id="objects" role="group" aria-label="কোন object"></div>
+    <div class="picks" id="wanted" role="group" aria-label="কোন নাম"></div>
+    <ol class="path" id="path"></ol>
+    <div class="answer"><p><span>যা চাইলেন</span><b id="asked"></b></p><p><span>যা পেলেন</span><b id="made"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>একই <code>describe()</code>, অথচ একেক object-এ একেক ফল। যে ডাকছে তার জানারই দরকার নেই ভেতরে বর্গ না বৃত্ত। এর নাম <strong>polymorphism</strong>, আর OOP-র আসল শক্তি এখানেই।</p>
+</section>
+
+<section id="pillars">
+  <h2>চারটি বড় শব্দ</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">শব্দ</th><th scope="col">সোজা কথায়</th><th scope="col">এই lesson-এ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Encapsulation</th><td class="plain">তথ্যে হাত দেওয়ার পথ একটিই, method দিয়ে</td><td><code>deposit()</code></td></tr>
+      <tr><th scope="row">Abstraction</th><td class="plain">ভেতরে কী হচ্ছে না জেনেও ব্যবহার করা যায়</td><td><code>describe()</code></td></tr>
+      <tr><th scope="row">Inheritance</th><td class="plain">সবার যা এক, তা একবার লেখা</td><td><code>Square(Shape)</code></td></tr>
+      <tr><th scope="row">Polymorphism</th><td class="plain">একই ডাকে যার যার নিজের কাজ</td><td><code>area()</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ OOP</h2>
+  <h3>ভুল অবস্থায় যেতেই না দেওয়া</h3>
+  <p>Balance সরাসরি বদলানোর সুযোগ থাকলে একদিন কেউ তা ঋণাত্মক করবে। নিয়মটি method-এ রাখলে সবাই সেই দরজা দিয়েই ঢোকে। নামের আগে <code>_</code> মানে “এটি ভেতরের জিনিস, বাইরে থেকে ধরবেন না”:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Account:
+    def __init__(self):
+        self._balance = 0
+
+    @property
+    def balance(self):                      # পড়া যাবে, বদলানো নয়
+        return self._balance
+
+    def deposit(self, amount):
+        if amount &lt;= 0:
+            raise ValueError("পরিমাণ শূন্যের বেশি হতে হবে")
+        self._balance += amount
+
+a = Account()
+a.deposit(500)
+print(a.balance)
+try:
+    a.balance = 1000000
+except AttributeError:
+    print("এভাবে টাকা বানানো যায় না")</code></pre><pre class="out" aria-label="Output">500
+এভাবে টাকা বানানো যায় না</pre></div>
+
+  <h3>শুধু তথ্য রাখার class</h3>
+  <p>অনেক class-এর কাজ শুধু কয়েকটি তথ্য একসঙ্গে রাখা। <code>dataclass</code> বিরক্তিকর অংশটুকু নিজে লিখে দেয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from dataclasses import dataclass
+
+@dataclass
+class Book:
+    title: str
+    price: int
+
+a = Book("পথের পাঁচালী", 250)
+print(a)
+print(a == Book("পথের পাঁচালী", 250))</code></pre><pre class="out" aria-label="Output">Book(title='পথের পাঁচালী', price=250)
+True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>সবার list একটিই হয়ে যাওয়া</h3>
+  <p>Class-এর ভেতরে সরাসরি লেখা list থাকে নকশায়, বাড়িতে নয়। সব object সেটিই ভাগ করে, <a href="../programming/memory.html">একই list, অনেক নাম</a>। নিজের জিনিস বানান <code>__init__</code>-এ।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Cart:
+    items = []
+    def add(self, item):
+        self.items.append(item)
+
+rina, karim = Cart(), Cart()
+rina.add("চাল")
+print(karim.items)</code></pre><pre class="out" aria-label="Output">['চাল']</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Cart:
+    def __init__(self):
+        self.items = []
+    def add(self, item):
+        self.items.append(item)
+
+rina, karim = Cart(), Cart()
+rina.add("চাল")
+print(karim.items)</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+
+  <h3>self. লিখতে ভুলে যাওয়া</h3>
+  <p><code>self.</code> ছাড়া সেটি শুধু function-এর ভেতরের একটি নাম, কাজ শেষে মুছে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Counter:
+    def __init__(self):
+        self.count = 0
+    def click(self):
+        count = self.count + 1
+
+c = Counter()
+c.click()
+print(c.count)</code></pre><pre class="out" aria-label="Output">0</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Counter:
+    def __init__(self):
+        self.count = 0
+    def click(self):
+        self.count += 1
+
+c = Counter()
+c.click()
+print(c.count)</code></pre><pre class="out" aria-label="Output">1</pre></div>
+
+  <h3>“আছে”-কে “হয়” ভাবা</h3>
+  <p>Stack একটি list <strong>নয়</strong>, stack-এর ভেতরে একটি list <strong>আছে</strong>। Inherit করলে list-এর সব কাজও চলে আসে, আর যে কেউ মাঝখানে ঢুকিয়ে দিতে পারে। এমন ক্ষেত্রে ভেতরে রাখুন, নাম <strong>composition</strong>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Stack(list):
+    def push(self, x):
+        self.append(x)
+
+s = Stack()
+s.push(1)
+s.push(2)
+s.insert(0, 99)                             # stack-এ এটি হওয়ার কথা নয়
+print(s)</code></pre><pre class="out" aria-label="Output">[99, 1, 2]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Stack:
+    def __init__(self):
+        self._items = []
+    def push(self, x):
+        self._items.append(x)
+    def pop(self):
+        return self._items.pop()
+
+s = Stack()
+s.push(1)
+s.push(2)
+print(s.pop(), hasattr(s, "insert"))</code></pre><pre class="out" aria-label="Output">2 False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Class নকশা, object সেই নকশায় বানানো জিনিস, প্রতিটির তথ্য আলাদা।</li>
+    <li>self মানে এই মুহূর্তের object, বিন্দুর আগে যে আছে।</li>
+    <li>নাম খোঁজা হয় object, তার class, তারপর parent class-এ।</li>
+    <li>একই ডাকে আলাদা object আলাদা কাজ করে, এটিই polymorphism।</li>
+    <li>“হয়” হলে inheritance, “আছে” হলে composition। সন্দেহ হলে composition।</li>
+  </ul>
+  <p>সবকিছুতে class লাগে না। একটি তথ্য আর একটি কাজ? একটি <a href="../programming/function.html">function</a>-ই যথেষ্ট। Class ভালো, যখন একই তথ্য নিয়ে কয়েকটি কাজ বারবার করতে হয়।</p>
+  <p><strong>অভ্যাস করুন:</strong> <code>Triangle(Shape)</code> লিখুন, ভূমি আর উচ্চতা নিয়ে। তারপর তিন রকম আকৃতির একটি list বানিয়ে loop-এ <code>describe()</code> ডাকুন। Loop-এর ভেতরে কোনো <code>if</code> লাগল কি?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Software Design</strong> (আসছে)। Class বানাতে শিখলেন। কিন্তু কোন কাজ কোন class-এ যাবে, সেটি ঠিক করবেন কীভাবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="../programming/debugging.html">Error ও Debugging আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="oop.js"></script>
+</body>
+</html>

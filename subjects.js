@@ -18,6 +18,6 @@ window.CORE_SUBJECTS = [
     art: '<path d="M10 32 36 12M10 32l26 20M36 12h28M36 52h28M64 12l22 20M64 52l22-20M36 12l28 40"/><g class="n"><circle cx="10" cy="32" r="7"/><circle cx="36" cy="52" r="7"/><circle cx="64" cy="12" r="7"/><circle cx="64" cy="52" r="7"/><circle cx="86" cy="32" r="7"/></g><circle class="f" cx="36" cy="12" r="7"/>' },
   { id: "database", name: "Database", about: "SQL, normalization, index ও transaction", href: "database/index.html",
     art: '<path class="f" d="M2 32h92v15H2z"/><path d="M2 2h92v60H2zM2 17h92M2 32h92M2 47h92M30 2v60M62 2v60"/>' },
-  { id: "software-security", name: "Software Engineering ও Security", about: "OOP, design, testing ও encryption",
+  { id: "software-security", name: "Software Engineering ও Security", about: "OOP, design, testing ও encryption", href: "software-security/index.html",
     art: '<g transform="translate(-22 0)"><path d="M34 28V18a14 14 0 0 1 28 0v10M24 28h48v34H24z"/><path class="f" d="M44 38h8v14h-8z"/></g>' }
 ];

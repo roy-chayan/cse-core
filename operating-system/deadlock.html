@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deadlock · CSE ভিত্তি</title>
+<meta name="description" content="Deadlock কী, চারটি শর্ত, dining philosophers, lock ordering, banker's algorithm, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Deadlock</h1>
+    <p>কারও code-এ ভুল নেই, কোনো error নেই, CPU-ও ফাঁকা। তবু program চিরকালের জন্য থেমে আছে, কারণ সবাই অন্য কারও জন্য অপেক্ষা করছে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">পাঁচজন, পাঁচ চামচ</a>
+  <a href="#four">চারটি শর্ত</a>
+  <a href="#bank">আগেই সাবধান হওয়া</a>
+  <a href="#cost">সামলানোর উপায়</a>
+  <a href="#python">Python-এ deadlock</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দুই ভাই ছবি আঁকবে। একজন নিয়েছে খাতা, আরেকজন রং পেন্সিল। আঁকতে দুটিই লাগে। প্রথমজন বলে, “পেন্সিল দাও, তারপর খাতা দেব।” দ্বিতীয়জনও ঠিক তা-ই বলে। কেউ ছাড়বে না, কেউ আঁকবেও না।</p>
+  <p>Program-এ খাতা আর পেন্সিলের জায়গায় থাকে <a href="synchronization.html">lock</a>, file বা database-এর সারি। কয়েকটি process বা thread যখন <strong>গোল হয়ে একে অন্যের জন্য অপেক্ষা করে</strong>, আর নিজে থেকে কেউ কোনোদিন এগোতে পারে না, সেটিই <strong>deadlock</strong>।</p>
+</section>
+
+<section id="run">
+  <h2>পাঁচজন, পাঁচ চামচ</h2>
+  <p>গোল টেবিলে A থেকে E, পাঁচজন। প্রত্যেকের দুই পাশে একটি করে চামচ, মোট পাঁচটি। খেতে লাগে দুই পাশের <strong>দুটিই</strong>। কারও ওপর চাপ দিলে সে এক ধাপ এগোয়: একটি চামচ নেয়, তারপর আরেকটি, তারপর খেয়ে দুটিই রেখে দেয়। সবাইকে খাওয়াতে পারেন কি না দেখুন, তারপর চেষ্টা করুন আটকে দিতে।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন চামচ আগে নেবে">
+      <button type="button" data-op="left">বাঁ পাশেরটি আগে</button>
+      <button type="button" data-op="low">ছোট নম্বর আগে</button>
+    </div>
+    <svg id="arr" class="round dine" viewBox="68 0 400 310" role="group" aria-label="গোল টেবিলে পাঁচজন"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="all">সবাই একসঙ্গে</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">খাওয়া শেষ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রথম নিয়মে সবাই একসঙ্গে বাঁ চামচ তুললে প্রত্যেকের হাতে একটি, আর প্রত্যেকে পাশেরজনের দিকে তাকিয়ে। দ্বিতীয় নিয়মে শুধু একজনের আচরণ বদলায়: E-র দুই পাশে 5 আর 1, তাই সে আগে 1 চায়। তাতেই গোলটি আর সম্পূর্ণ হয় না।</p>
+  <p>এই বিখ্যাত সমস্যাটির নাম <strong>dining philosophers</strong>।</p>
+</section>
+
+<section id="four">
+  <h2>চারটি শর্ত</h2>
+  <p>Deadlock হতে চারটি শর্ত <strong>একসঙ্গে</strong> লাগে। যেকোনো একটি ভাঙতে পারলেই আর হয় না।</p>
+  <table>
+    <thead><tr><th scope="col">শর্ত</th><th scope="col">মানে</th><th scope="col">ভাঙার উপায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Mutual exclusion</th><td class="plain">একটি জিনিস একবারে একজনের</td><td>ভাগ করা যায় এমন করুন, যেমন সবাই শুধু পড়লে lock লাগে না। সবসময় সম্ভব নয়।</td></tr>
+      <tr><th scope="row">Hold and wait</th><td class="plain">একটি ধরে রেখে আরেকটি চাওয়া</td><td>সব একসঙ্গে চান। না পেলে একটিও ধরবেন না।</td></tr>
+      <tr><th scope="row">No preemption</th><td class="plain">জোর করে কেড়ে নেওয়া যায় না</td><td>বেশি দেরি হলে নিজেরটি ছেড়ে দিয়ে পরে আবার চেষ্টা করুন।</td></tr>
+      <tr><th scope="row">Circular wait</th><td class="plain">অপেক্ষার গোল চক্র</td><td>সব lock-এর একটি ক্রম ঠিক করুন, সবাই সেই ক্রমেই নেবে।</td></tr>
+    </tbody>
+  </table>
+  <p>নিজের code-এ সবচেয়ে সহজ আর কাজের উপায় শেষেরটি, <strong>lock ordering</strong>। টেবিলের দ্বিতীয় নিয়মটি ছিল এটিই।</p>
+</section>
+
+<section id="bank">
+  <h2>আগেই সাবধান হওয়া</h2>
+  <p>একজন ব্যাংকারের হাতে মোট 12 লাখ। তিন ব্যবসায়ী আগেই জানিয়েছেন সর্বোচ্চ কত লাগবে, আর কিছু করে নিয়েও ফেলেছেন। পুরোটা পেলে কাজ শেষ করে সব ফেরত দেবেন, না পেলে আটকে থাকবেন। ভরা ঘর মানে নেওয়া হয়েছে, ফাঁকা মানে আরও লাগবে। সবাইকে শেষ করান:</p>
+  <figure class="mem">
+    <div class="picks words" id="cases" role="group" aria-label="অবস্থা বেছে নিন">
+      <button type="button" data-v="0">এখনকার অবস্থা</button>
+      <button type="button" data-v="1">C-কে আরও 1 দিলে</button>
+    </div>
+    <div class="loans" id="loans"></div>
+    <div class="belt"><span>ব্যাংকে আছে <b id="cash"></b> লাখ</span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>অন্তত একটি ক্রম থাকলে, যাতে সবাই শেষ করতে পারে, সেটি <strong>safe state</strong>। না থাকলে unsafe: deadlock হবেই এমন নয়, তবে হতে পারে। <strong>Banker's algorithm</strong> কিছু দেওয়ার আগে হিসাব করে দেখে, দিলে অবস্থা safe থাকে কি না। C-কে ওই বাড়তি 1 সে দিত না, একটু অপেক্ষা করাত।</p>
+</section>
+
+<section id="cost">
+  <h2>সামলানোর উপায়</h2>
+  <ul>
+    <li><strong>Prevention:</strong> চার শর্তের একটি ভেঙে রাখা, যাতে কখনোই না হয়। Lock ordering এই দলে।</li>
+    <li><strong>Avoidance:</strong> প্রতিবার দেওয়ার আগে হিসাব, যেমন banker's algorithm। কিন্তু কার কত লাগবে আগে জানতে হয়, তাই সাধারণ OS-এ তেমন চলে না।</li>
+    <li><strong>Detection:</strong> হতে দেওয়া, তারপর খুঁজে বের করে একজনকে থামানো। Database এটি করে: একটি transaction বাতিল করে, বাকিরা এগোয়।</li>
+    <li><strong>কিছু না করা:</strong> শুনতে অদ্ভুত, কিন্তু Windows বা Linux সাধারণ program-এর deadlock নিয়ে মাথা ঘামায় না। খুব কম হয়, আর সারাক্ষণ পাহারা দেওয়া খরচের। Program আটকে গেলে আপনিই বন্ধ করেন।</li>
+  </ul>
+  <p>খোঁজার কাজটি আসলে <a href="../data-structures/graph.html">graph</a>-এ চক্র খোঁজা। কে কার জন্য অপেক্ষায়, তা এঁকে কোথাও গোল হয়ে ফিরে এলেই deadlock।</p>
+
+  <h3>কাছাকাছি দুটি সমস্যা</h3>
+  <ul>
+    <li><strong>Livelock:</strong> দুজন করিডরে মুখোমুখি, দুজনই একসঙ্গে একই দিকে সরছেন, বারবার। নড়ছেন, কিন্তু এগোচ্ছেন না।</li>
+    <li><strong>Starvation:</strong> বাকিরা এগোচ্ছে, শুধু একজনের পালা আসছে না। <a href="cpu-scheduling.html">CPU Scheduling</a>-এ দেখেছি।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ deadlock</h2>
+  <h3>ক্রম মেনে lock নেওয়া</h3>
+  <p>একজন A থেকে B-তে টাকা পাঠাচ্ছে, আরেকজন B থেকে A-তে, একই সময়ে। দুই lock-ই লাগবে। <code>id</code> যার ছোট, সবাই তারটি আগে নেয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+
+class Account:
+    def __init__(self, id, balance):
+        self.id, self.balance = id, balance
+        self.lock = threading.Lock()
+
+def transfer(source, target, amount):
+    first, second = sorted([source, target], key=lambda a: a.id)
+    with first.lock, second.lock:           # সবসময় একই ক্রমে
+        source.balance -= amount
+        target.balance += amount
+
+def many(source, target):
+    for _ in range(5000):
+        transfer(source, target, 1)
+
+a, b = Account(1, 1000), Account(2, 1000)
+team = [threading.Thread(target=many, args=(a, b)),
+        threading.Thread(target=many, args=(b, a))]
+for t in team: t.start()
+for t in team: t.join()
+print(a.balance, b.balance)</code></pre><pre class="out" aria-label="Output">1000 1000</pre></div>
+  <h3>চক্র খুঁজে বের করা</h3>
+  <p><code>waits["A"] = "B"</code> মানে A অপেক্ষা করছে B-এর জন্য। হাঁটতে হাঁটতে দেখা কারও কাছে ফিরে এলেই চক্র:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def find_deadlock(waits):
+    for start in waits:
+        path = [start]
+        while path[-1] in waits:
+            following = waits[path[-1]]
+            if following in path:
+                return path[path.index(following):]
+            path.append(following)
+    return None
+
+print(find_deadlock({"A": "B", "B": "C", "C": "B"}))
+print(find_deadlock({"A": "B", "B": "C"}))</code></pre><pre class="out" aria-label="Output">['B', 'C']
+None</pre></div>
+  <h3>Banker's algorithm</h3>
+  <p>যাকে এখনই শেষ করানো যায় তাকে খুঁজুন, তার সব ফেরত নিন, আবার খুঁজুন। ওপরের দুটি অবস্থাই এখানে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def safe_order(free, people):
+    left, order = dict(people), []
+    while left:
+        for name, (has, most) in left.items():
+            if most - has &lt;= free:          # একে শেষ করানো যায়
+                free += has
+                order.append(name)
+                del left[name]
+                break
+        else:
+            return None                     # কাউকেই না, unsafe
+    return order
+
+print(safe_order(3, {"A": (5, 10), "B": (2, 4), "C": (2, 9)}))
+print(safe_order(2, {"A": (5, 10), "B": (2, 4), "C": (3, 9)}))</code></pre><pre class="out" aria-label="Output">['B', 'A', 'C']
+None</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+
+  <h3>দুই জায়গায় দুই ক্রমে lock নেওয়া</h3>
+  <p>একজন নেয় a তারপর b, আরেকজন b তারপর a। আসল deadlock হলে program আর থামত না, তাই এখানে <code>timeout</code> দেওয়া। <code>Barrier</code> নিশ্চিত করে দুজনই প্রথমটি ধরে তবে দ্বিতীয়টি চায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+a, b = threading.Lock(), threading.Lock()
+both = threading.Barrier(2)
+results = []
+
+def work(first, second):
+    with first:
+        both.wait()                         # দুজনের হাতেই এখন একটি
+        got = second.acquire(timeout=0.2)
+        results.append("পেল" if got else "আটকে গেল")
+        both.wait()
+        if got:
+            second.release()
+
+team = [threading.Thread(target=work, args=(a, b)),
+        threading.Thread(target=work, args=(b, a))]
+for t in team: t.start()
+for t in team: t.join()
+print(results)</code></pre><pre class="out" aria-label="Output">['আটকে গেল', 'আটকে গেল']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+a, b = threading.Lock(), threading.Lock()
+results = []
+
+def work(first, second):
+    with first:
+        time.sleep(0.05)
+        got = second.acquire(timeout=0.2)
+        results.append("পেল" if got else "আটকে গেল")
+        if got:
+            second.release()
+
+team = [threading.Thread(target=work, args=(a, b)),
+        threading.Thread(target=work, args=(a, b))]     # একই ক্রম
+for t in team: t.start()
+for t in team: t.join()
+print(results)</code></pre><pre class="out" aria-label="Output">['পেল', 'পেল']</pre></div>
+  <h3>নিজেই নিজের জন্য আটকে যাওয়া</h3>
+  <p>Lock হাতে রেখে এমন function ডাকা, যে আবার একই lock চায়। একজনই যথেষ্ট, দ্বিতীয় কেউ লাগে না। <code>RLock</code> একই thread-কে আবার নিতে দেয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+
+def save():
+    got = lock.acquire(timeout=0.1)
+    print("save lock পেল:", got)
+
+with lock:
+    save()</code></pre><pre class="out" aria-label="Output">save lock পেল: False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.RLock()
+
+def save():
+    with lock:
+        print("save lock পেল: True")
+
+with lock:
+    save()</code></pre><pre class="out" aria-label="Output">save lock পেল: True</pre></div>
+  <h3>Lock হাতে নিয়ে অন্যের অপেক্ষা</h3>
+  <p>যার শেষ হওয়ার অপেক্ষা করছেন, তার যদি আপনার হাতের lock-টিই লাগে, দুজনই আটকে গেলেন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+
+def work():
+    with lock:
+        pass
+
+t = threading.Thread(target=work)
+with lock:
+    t.start()
+    t.join(timeout=0.2)                     # timeout না থাকলে চিরকাল
+    print("এখনো শেষ হয়নি:", t.is_alive())</code></pre><pre class="out" aria-label="Output">এখনো শেষ হয়নি: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+
+def work():
+    with lock:
+        pass
+
+t = threading.Thread(target=work)
+with lock:
+    t.start()
+t.join()                                    # lock ছেড়ে তারপর অপেক্ষা
+print("এখনো শেষ হয়নি:", t.is_alive())</code></pre><pre class="out" aria-label="Output">এখনো শেষ হয়নি: False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Deadlock মানে গোল হয়ে একে অন্যের জন্য অপেক্ষা, যা নিজে থেকে কাটে না।</li>
+    <li>চারটি শর্ত একসঙ্গে লাগে: mutual exclusion, hold and wait, no preemption, circular wait।</li>
+    <li>একটি ভাঙলেই চলে। সবচেয়ে সহজ, সব lock সবসময় একই ক্রমে নেওয়া।</li>
+    <li>Safe state মানে এমন একটি ক্রম আছে, যাতে সবাই শেষ করতে পারে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একসঙ্গে একটির বেশি lock না নেওয়া। নিতেই হলে ক্রম ঠিক রাখা, আর যত তাড়াতাড়ি পারা যায় ছেড়ে দেওয়া।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Paging</strong> (আসছে)। CPU ভাগ করা দেখলাম, এবার memory। প্রতিটি process কীভাবে ভাবে পুরো memory তার একার?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="synchronization.html">Synchronization আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="deadlock.js"></script>
+</body>
+</html>

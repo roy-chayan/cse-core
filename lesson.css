@@ -444,3 +444,32 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
   #turns button{padding:6px}
   #turns small{font-size:13.5px}
 }
+
+/* ---------- deadlock ---------- */
+#arr.dine{max-width:500px}
+#arr .plate{fill:var(--blue-deep);stroke:var(--blue-line);stroke-width:1.5}
+.fork{transition:transform .42s var(--ease)}
+.fork rect{fill:var(--blue);stroke:var(--blue-line);stroke-width:2;transition:fill .2s}
+#arr .fork text{font-size:16px;font-weight:600;fill:#fff}
+.fork.taken rect{fill:#fff;stroke:#fff}
+#arr .fork.taken text{fill:#17309A}
+#arr .want{stroke:var(--amber);stroke-width:3;stroke-dasharray:5 4;opacity:0}
+#arr .want.on{opacity:1}
+.loans{display:grid;gap:14px;max-width:600px;margin-top:18px}
+.loans div{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:6px 14px;min-height:46px}
+.loans b{font:600 19px var(--mono)}
+.loans p{display:flex;flex-wrap:wrap;gap:4px}
+.loans i{width:24px;height:30px;border:2px solid var(--draw);border-radius:4px}
+.loans i.has{background:var(--draw)}
+.loans .paid{opacity:.45}
+.loans button{min-width:124px;padding:9px 12px;border:1px solid var(--line);border-radius:8px}
+.loans button:hover{background:var(--band)}
+.loans button:disabled{opacity:.5;cursor:default;background:none}
+@media (max-width:640px){
+  #arr.dine text{font-size:20px}
+  #arr.dine .fork text{font-size:17px}
+  .loans div{grid-template-columns:20px 1fr;gap:6px 10px}
+  .loans i{width:22px}
+  .loans button{grid-column:2;justify-self:start}
+}
+td.plain{font:inherit;color:var(--ink);white-space:normal}

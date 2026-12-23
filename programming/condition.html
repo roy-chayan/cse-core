@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Condition · CSE ভিত্তি</title>
+<meta name="description" content="Python if, elif, else, condition, comparison operator, and, or, not, truthy আর falsy, indentation, early return, আর সাধারণ ভুল। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Condition</h1>
+    <p>একই program, একেকজনের জন্য একেক ফল। পার্থক্যটি গড়ে দেয় ছোট একটি শব্দ: if।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">সিঁড়ি বেয়ে নামা</a>
+  <a href="#compare">তুলনা আর জোড়া</a>
+  <a href="#truth-value">কোন মান সত্য</a>
+  <a href="#python">Python-এ সিদ্ধান্ত</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>সকালে জানালা দিয়ে তাকালেন। বৃষ্টি হলে ছাতা, নইলে রোদচশমা। এই “হলে” আর “নইলে” ছাড়া কোনো program-ই বুদ্ধিমান মনে হতো না, প্রতিবার হুবহু একই কাজ করত।</p>
+  <p>Python-এ “হলে” হলো <strong>if</strong>, “তা না হয়ে যদি” হলো <strong>elif</strong>, আর “নইলে” হলো <strong>else</strong>। if-এর পাশে থাকে একটি <strong>condition</strong>, যার উত্তর শুধু সত্য বা মিথ্যা।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>rain = True
+if rain:
+    print("ছাতা নিন")
+    print("একটু আগে বের হন")
+print("দরজা বন্ধ করুন")</code></pre><pre class="out" aria-label="Output">ছাতা নিন
+একটু আগে বের হন
+দরজা বন্ধ করুন</pre></div>
+
+  <p>প্রথম দুটি <code>print</code> একটু ভেতরে সরানো, চারটি ফাঁকা ঘর। ভেতরে মানে if-এর অধীনে। শেষেরটি বাইরে, তাই বৃষ্টি হোক না হোক চলবেই। এই সরানোর নাম <strong>indentation</strong>, Python-এ এটি সাজসজ্জা নয়, অর্থেরই অংশ।</p>
+</section>
+
+<section id="steps">
+  <h2>সিঁড়ি বেয়ে নামা</h2>
+  <p>নম্বর টেনে বদলান। দেখুন কোন শর্ত পর্যন্ত যাওয়া হলো, আর কোথায় ঢুকল। তারপর ক্রম উল্টে দিন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন ক্রমে"></div>
+    <label class="range"><output id="markout" for="mark"></output><input type="range" id="mark" min="0" max="100" value="74" aria-label="নম্বর"></label>
+    <div class="ladder" id="ladder"></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">grade <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>if, elif, else মিলে একটি সিঁড়ি। ওপর থেকে নিচে দেখা হয়, <strong>প্রথম সত্যটিতেই ঢুকে বেরিয়ে যাওয়া</strong>। তাই কড়া শর্ত আগে, ঢিলেঢালা পরে।</p>
+</section>
+
+<section id="compare">
+  <h2>তুলনা আর জোড়া</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">চিহ্ন</th><th scope="col">মানে</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">==</th><td class="plain">সমান কি না</td><td><code>age == 18</code></td></tr>
+      <tr><th scope="row">!=</th><td class="plain">আলাদা কি না</td><td><code>city != "Dhaka"</code></td></tr>
+      <tr><th scope="row">&lt;, &gt;</th><td class="plain">ছোট, বড়</td><td><code>mark &lt; 40</code></td></tr>
+      <tr><th scope="row">&lt;=, &gt;=</th><td class="plain">ছোট বা সমান, বড় বা সমান</td><td><code>mark &gt;= 40</code></td></tr>
+      <tr><th scope="row">in</th><td class="plain">ভেতরে আছে কি না</td><td><code>"a" in "Dhaka"</code></td></tr>
+    </tbody>
+  </table>
+  <p>কয়েকটি শর্ত জোড়া দিতে <strong>and</strong> (দুটিই), <strong>or</strong> (অন্তত একটি), <strong>not</strong> (উল্টো)। <code>and</code>-এ বাঁ দিক মিথ্যা হলে ডান দিক আর দেখাই হয় না। তাই পাহারা বসে বাঁয়ে: <code>count &gt; 0 and total / count &gt; 50</code>। এগুলোর ভেতরের গল্প <a href="../architecture/logic-gate.html">Logic Gate</a>-এ।</p>
+</section>
+
+<section id="truth-value">
+  <h2>কোন মান সত্য</h2>
+  <p>if-এর পাশে তুলনা না দিয়ে সরাসরি একটি মানও দেওয়া যায়। তখন নিয়ম একটিই: <strong>শূন্য আর ফাঁকা জিনিস মিথ্যা, বাকি সব সত্য</strong>। আগে আন্দাজ করুন, তারপর চাপ দিন:</p>
+  <figure class="mem">
+    <div class="picks" id="values" role="group" aria-label="কোন মান"></div>
+    <div id="branch"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>এ কারণেই <code>if len(items) &gt; 0</code>-এর বদলে শুধু <code>if items</code> লেখা চলে। তবে যেখানে 0 নিজেই একটি ঠিকঠাক উত্তর, সেখানে সাবধান।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ সিদ্ধান্ত</h2>
+  <h3>তিন পথ</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def ticket(age):
+    if age &lt; 5:
+        return 0
+    elif age &lt; 12:
+        return 50
+    else:
+        return 100
+
+print(ticket(3), ticket(11), ticket(12))</code></pre><pre class="out" aria-label="Output">0 50 100</pre></div>
+
+  <h3>দুই দিকের সীমা</h3>
+  <p>গণিতের মতোই পাশাপাশি লেখা যায়, অনেক ভাষায় যা পারা যায় না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>temperature = 24
+print(18 &lt;= temperature &lt;= 28)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+
+  <h3>আগে ফেরত, পরে কাজ</h3>
+  <p>if-এর ভেতরে if, তার ভেতরে if, এভাবে গেলে পড়া কঠিন। সমস্যাগুলো আগে সরিয়ে দিন, আসল কাজটি থাকুক সোজা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def withdraw(balance, amount):
+    if amount &lt;= 0:
+        return "পরিমাণ ঠিক নয়"
+    if amount > balance:
+        return "টাকা কম আছে"
+    return f"দেওয়া হলো {amount}, থাকল {balance - amount}"
+
+print(withdraw(500, -20))
+print(withdraw(500, 900))
+print(withdraw(500, 200))</code></pre><pre class="out" aria-label="Output">পরিমাণ ঠিক নয়
+টাকা কম আছে
+দেওয়া হলো 200, থাকল 300</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>elif-এর জায়গায় আলাদা আলাদা if</h3>
+  <p>আলাদা if মানে আলাদা প্রশ্ন, প্রতিটিই দেখা হয়। শেষেরটি আগেরগুলোর উত্তর মুছে দেয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>mark = 85
+if mark >= 80:
+    grade = "A+"
+if mark >= 70:
+    grade = "A"
+if mark >= 40:
+    grade = "C"
+print(grade)</code></pre><pre class="out" aria-label="Output">C</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>mark = 85
+if mark >= 80:
+    grade = "A+"
+elif mark >= 70:
+    grade = "A"
+elif mark >= 40:
+    grade = "C"
+print(grade)</code></pre><pre class="out" aria-label="Output">A+</pre></div>
+
+  <h3>সীমার সংখ্যাটি বাদ পড়া</h3>
+  <p>নিয়ম হলো 18 হলেই ভোট দেওয়া যায়। প্রতিটি শর্ত পরীক্ষা করুন তিনটি মান দিয়ে: সীমার ঠিক আগে, ঠিক সীমায়, ঠিক পরে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>for age in (17, 18, 19):
+    print(age, age > 18)</code></pre><pre class="out" aria-label="Output">17 False
+18 False
+19 True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>for age in (17, 18, 19):
+    print(age, age >= 18)</code></pre><pre class="out" aria-label="Output">17 False
+18 True
+19 True</pre></div>
+
+  <h3>সংখ্যা ভেবে লেখার তুলনা</h3>
+  <p>লেখা তুলনা হয় অভিধানের মতো, প্রথম অক্ষর দিয়ে। 9 তো 1-এর পরেই আসে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>typed = "9"                                 # input() থেকে
+print(typed > "10")</code></pre><pre class="out" aria-label="Output">True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>typed = "9"
+print(int(typed) > 10)</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>if, elif, else-এর মধ্যে চলে শুধু একটি পথ, প্রথম যেটি সত্য।</li>
+    <li>কড়া শর্ত ওপরে রাখুন।</li>
+    <li><code>==</code> তুলনা করে, <code>=</code> নাম দেয়।</li>
+    <li>শূন্য, ফাঁকা আর None মিথ্যা, বাকি সব সত্য।</li>
+    <li>Indentation বলে দেয় কোন লাইন কার অধীনে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি বছর leap year কি না বের করুন। 4 দিয়ে ভাগ যায়, কিন্তু 100 দিয়ে গেলে নয়, তবে 400 দিয়ে গেলে আবার হ্যাঁ। পরীক্ষা করুন 2024, 1900 আর 2000 দিয়ে।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Loop</strong> (আসছে)। একজনের grade বের হলো। এক হাজার জনের জন্য কি এক হাজার বার লিখবেন?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="variable.html">Variable আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="condition.js"></script>
+</body>
+</html>

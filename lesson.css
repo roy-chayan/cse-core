@@ -726,8 +726,8 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .query .past{color:#fff}
 .query .now{background:var(--amber);color:var(--amber-ink)}
 #stage{min-height:392px;align-content:flex-start}
-.query,.picks button,.duo p,.try,.rows,.code pre,.prose code{font-variant-ligatures:no-contextual}
-.prose td code{color:var(--ink);font:500 15.5px/1.6 var(--mono)}
+.query,.picks button,.duo p,.try,.rows,.code pre,.prose code,.prose p code,.prose li code{font-variant-ligatures:no-contextual}
+.prose td code{color:var(--ink);font:500 15.5px/1.6 var(--mono);font-variant-ligatures:no-contextual}
 @media (min-width:900px){.side{display:grid;grid-template-columns:auto 1fr;gap:44px}.side #stage,.side .query{margin-top:18px}.side .query{align-content:start}#stage{min-height:360px}}
 @media (max-width:640px){.query{font-size:14.5px}.query p{padding:3px 6px}#stage{min-height:366px}}
 
@@ -935,3 +935,13 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .answer span{display:block;color:var(--ink-2)}
 .answer b{font:600 24px/1.5 var(--mono)}
 @media (max-width:640px){.sides.short .lines{min-height:138px}}
+
+/* ---------- condition ---------- */
+.ladder{display:grid;gap:2px;max-width:560px;margin:4px 0 20px}
+.ladder p{display:flex;justify-content:space-between;gap:12px;padding:4px 12px;border-radius:5px;color:var(--on-blue-2);transition:background .2s}
+.play .ladder p code{font:500 16px/1.6 var(--mono);white-space:pre;font-variant-ligatures:no-contextual;background:none;padding:0;color:inherit}
+.ladder .past{color:#fff}
+.ladder .now{background:var(--amber);color:var(--amber-ink)}
+#branch .code{max-width:420px;margin-bottom:0}
+#branch .py{padding-top:18px;padding-bottom:18px}
+@media (max-width:640px){.ladder p{padding:3px 8px}.play .ladder p code{font-size:15px}}

@@ -726,7 +726,7 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .query .past{color:#fff}
 .query .now{background:var(--amber);color:var(--amber-ink)}
 #stage{min-height:392px;align-content:flex-start}
-.query,.picks button,.try,.rows,.code pre,.prose code{font-variant-ligatures:no-contextual}
+.query,.picks button,.duo p,.try,.rows,.code pre,.prose code{font-variant-ligatures:no-contextual}
 .prose td code{color:var(--ink);font:500 15.5px/1.6 var(--mono)}
 @media (min-width:900px){.side{display:grid;grid-template-columns:auto 1fr;gap:44px}.side #stage,.side .query{margin-top:18px}.side .query{align-content:start}#stage{min-height:360px}}
 @media (max-width:640px){.query{font-size:14.5px}.query p{padding:3px 6px}#stage{min-height:366px}}
@@ -825,4 +825,31 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .cellist b{font-size:13.5px}
   .cellist span{font-size:14px}
   .machine .code-side{min-height:372px}
+}
+
+/* ---------- assembly ---------- */
+.sides{margin-top:18px}
+.sides .lines{min-height:300px}
+.sides p{white-space:pre;color:#fff}
+.sides p small{display:inline-block;width:24px;color:var(--on-blue-2);font:inherit}
+.sides .tag{color:var(--on-blue-2)}
+.sides .now,.sides .now small{color:var(--amber-ink)}
+.regs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.regs p{padding:8px 12px;border-radius:8px;background:var(--blue-deep);transition:background .2s}
+.regs span{display:block;color:var(--on-blue-2);font-size:16px}
+.regs b{font:600 20px/1.4 var(--mono)}
+.regs .now{background:var(--amber)}
+.regs .now,.regs .now span{color:var(--amber-ink)}
+.fields{display:flex;flex-wrap:wrap;gap:8px 4px;margin-top:20px}
+.fields p{padding:8px 10px;border:2px solid var(--draw);border-radius:6px;text-align:center}
+.fields small{display:block;color:var(--ink-2);font-size:15px}
+.fields b{font:600 18px/1.6 var(--mono)}
+.fields .now{background:var(--amber);border-color:var(--amber)}
+.fields .now,.fields .now small{color:var(--amber-ink)}
+@media (max-width:640px){
+  .duo.sides{grid-template-columns:1fr}
+  .sides .lines{min-height:0}
+  .duo.sides p{font-size:15px}
+  .sides #high{min-height:166px}.sides #asm{min-height:260px}
+  .regs{gap:5px}.regs p{padding:7px 8px}.regs span{font-size:14.5px}
 }

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Assembly · CSE ভিত্তি</title>
+<meta name="description" content="Assembly আর machine code কী, ISA, RISC-V, register, if, loop আর function-এর assembly, compiler, interpreter, JIT, RISC আর CISC, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Assembly</h1>
+    <p>আপনি লেখেন for আর if, CPU বোঝে শুধু যোগ, আনা আর লাফ। মাঝখানের অনুবাদটি একবার দেখলে code আর আগের মতো দেখাবে না।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#beside">পাশাপাশি রেখে দেখা</a>
+  <a href="#bits">নির্দেশও শুধু সংখ্যা</a>
+  <a href="#path">কে অনুবাদ করে</a>
+  <a href="#python">Python-এ অনুবাদ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বিদেশে গিয়ে বললেন, “আমার জন্য এক কাপ চা বানান।” দোভাষী রান্নাঘরে গিয়ে বলল, “পানি নাও। চুলায় বসাও। ফুটলে পাতা দাও।” কথা একই, কিন্তু রান্নাঘর শুধু ছোট ছোট সোজা কথাই বোঝে।</p>
+  <p><a href="cpu.html">CPU</a>-ও তা-ই। সে যা বোঝে তা শুধু সংখ্যা, নাম <strong>machine code</strong>। সেই সংখ্যাগুলোর মানুষের পড়ার মতো নাম দিলে হয় <strong>assembly</strong>: add, load, jump। এক লাইন assembly মানে প্রায় এক নির্দেশ।</p>
+  <p>কোন CPU কোন কোন নির্দেশ বোঝে, তার তালিকার নাম <strong>ISA</strong>, instruction set architecture। ফোনে সাধারণত ARM, বেশির ভাগ laptop আর server-এ x86। এখানে ব্যবহার করব <strong>RISC-V</strong>, সবার জন্য খোলা আর শেখার জন্য সবচেয়ে পরিষ্কার।</p>
+</section>
+
+<section id="beside">
+  <h2>পাশাপাশি রেখে দেখা</h2>
+  <p>চারটি চেনা জিনিস কীভাবে ভাঙে, দেখুন। a0, a2, t0 হলো register-এর নাম:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন code"></div>
+    <div class="duo sides">
+      <div><h4>আপনার code</h4><div class="lines" id="high"></div></div>
+      <div><h4>Assembly</h4><div class="lines" id="asm"></div></div>
+    </div>
+    <div class="regs" id="regs"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের ধাপ</button>
+      <button class="reset" type="button" id="next">পরের ধাপ</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">নির্দেশ চলেছে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>দুটি জিনিস চোখে পড়ার মতো:</p>
+  <ul>
+    <li><strong>if উল্টে যায়।</strong> আপনি লেখেন “বড় হলে করো”। CPU পায় “বড় না হলে লাফ দাও”।</li>
+    <li><strong>Function-এ ফেরার ঠিকানা রাখতে হয়।</strong> সেটি থাকে ra-তে। Function-এর ভেতরে আরেক function ডাকলে ra মুছে যাবে, তাই আগে সেটি <a href="../data-structures/stack.html">stack</a>-এ তুলে রাখা হয়। Call stack নামটি এখান থেকেই।</li>
+  </ul>
+</section>
+
+<section id="bits">
+  <h2>নির্দেশও শুধু সংখ্যা</h2>
+  <p>RISC-V-তে সাধারণ এক নির্দেশ মানে ঠিক 32 <a href="binary.html">bit</a>। তার কোন অংশের কী কাজ, সেটি আগে থেকে ঠিক করা। একটি থেকে আরেকটিতে গিয়ে দেখুন কী বদলায়:</p>
+  <figure class="mem">
+    <div class="picks" id="codes" role="group" aria-label="কোন নির্দেশ"></div>
+    <div class="fields" id="fields"></div>
+    <p class="verdict" id="machine" aria-live="polite"></p>
+  </figure>
+  <p>x5 মানে পাঁচ নম্বর register। ওপরের a0 বা t0 এদেরই ডাকনাম। rd হলো ফল কোথায় যাবে, rs1 আর rs2 হলো কোথা থেকে নেব। প্রতিটির জন্য পাঁচ bit, তাই register ঠিক 32টি। যোগ থেকে বিয়োগে যেতে বদলায় মাত্র একটি bit।</p>
+</section>
+
+<section id="path">
+  <h2>কে অনুবাদ করে</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পথ</th><th scope="col">কীভাবে</th><th scope="col">যেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Compiler</th><td class="plain">চালানোর আগেই পুরোটা অনুবাদ করে file বানায়</td><td>C, C++, Rust, Go</td></tr>
+      <tr><th scope="row">Interpreter</th><td class="plain">চলার সময় একটি একটি করে পড়ে আর করে</td><td>Python, তার আগে নিজের <strong>bytecode</strong> বানিয়ে নেয়</td></tr>
+      <tr><th scope="row">JIT</th><td class="plain">চলতে চলতে যে অংশ বারবার লাগে, শুধু সেটি অনুবাদ করে</td><td>JavaScript, Java</td></tr>
+    </tbody>
+  </table>
+  <p>Compile করা file এক ISA-র জন্য বানানো, তাই x86-এর app সরাসরি ARM-এ চলে না। Python-এর একই file সবখানে চলে, কারণ প্রতিটি যন্ত্রে সেখানকার interpreter আছে। দাম হলো গতি।</p>
+  <h3>RISC আর CISC</h3>
+  <p><strong>RISC</strong>-এ নির্দেশ অল্প, ছোট, আর সব সমান মাপের। যেমন ARM, RISC-V। <strong>CISC</strong>-এ এক নির্দেশে অনেক কাজ, মাপও একেক রকম। যেমন x86। আজকের x86 CPU অবশ্য ভেতরে ঢুকিয়েই বড় নির্দেশকে ছোট ছোট টুকরোয় ভেঙে নেয়, কারণ ছোট নির্দেশ pipeline-এ ভালো চলে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ অনুবাদ</h2>
+  <h3>Python নিজে কী বানায়</h3>
+  <p><code>dis</code> দেখায় Python-এর bytecode। এটি CPU-র ভাষা নয়, Python-এর নিজের কল্পিত যন্ত্রের। নামগুলো Python-এর version ভেদে একটু আলাদা হয়, কিন্তু LOAD আর STORE থাকেই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import dis
+
+names = [step.opname for step in dis.get_instructions("total = price * 2 + fee")]
+print([n for n in names if n.startswith(("LOAD_NAME", "STORE"))])</code></pre><pre class="out" aria-label="Output">['LOAD_NAME', 'LOAD_NAME', 'STORE_NAME']</pre></div>
+
+  <h3>নিজের ছোট compiler</h3>
+  <p>একটি হিসাবকে <a href="../data-structures/tree.html">tree</a> বানিয়ে, নিচ থেকে ওপরে উঠতে উঠতে নির্দেশ লেখা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ast
+
+NAMES = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul"}
+
+def compile_line(text):
+    lines = []
+
+    def visit(node):
+        if isinstance(node, ast.Name):
+            return node.id                  # ধরে নিলাম মানটি register-এই আছে
+        left, right = visit(node.left), visit(node.right)
+        target = f"t{len(lines)}"
+        lines.append(f"{NAMES[type(node.op)]} {target}, {left}, {right}")
+        return target
+
+    visit(ast.parse(text, mode="eval").body)
+    return lines
+
+for line in compile_line("(a + b) * (a - c)"):
+    print(line)</code></pre><pre class="out" aria-label="Output">add t0, a, b
+sub t1, a, c
+mul t2, t0, t1</pre></div>
+
+  <h3>নির্দেশ থেকে সংখ্যা</h3>
+  <p>ওপরের ছবির কাজটিই, bit সরিয়ে সরিয়ে জায়গামতো বসানো:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def encode_add(rd, rs1, rs2):
+    return rs2 &lt;&lt; 20 | rs1 &lt;&lt; 15 | rd &lt;&lt; 7 | 0b0110011
+
+print(f"0x{encode_add(5, 6, 7):08X}")</code></pre><pre class="out" aria-label="Output">0x007302B3</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>কম লাইন মানে দ্রুত ভাবা</h3>
+  <p>এক লাইনের <code>in</code>-এর নিচে লুকিয়ে আছে পুরো একটি loop। CPU লাইন গোনে না, নির্দেশ গোনে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Counted(int):
+    looks = 0
+    def __eq__(self, other):
+        Counted.looks += 1
+        return int(self) == int(other)
+    __hash__ = int.__hash__
+
+numbers = [Counted(n) for n in range(10_000)]
+print(9_999 in numbers, Counted.looks, "বার তুলনা")</code></pre><pre class="out" aria-label="Output">True 10000 বার তুলনা</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Counted(int):
+    looks = 0
+    def __eq__(self, other):
+        Counted.looks += 1
+        return int(self) == int(other)
+    __hash__ = int.__hash__
+
+numbers = {Counted(n) for n in range(10_000)}
+print(9_999 in numbers, Counted.looks, "বার তুলনা")</code></pre><pre class="out" aria-label="Output">True 1 বার তুলনা</pre></div>
+
+  <h3>Shift-এর আগে-পরে গুলিয়ে ফেলা</h3>
+  <p>2 দিয়ে গুণের বদলে <code>&lt;&lt; 1</code> লেখেন অনেকে। কিন্তু যোগের জোর shift-এর চেয়ে বেশি, তাই আগে 1 + 1 হয়ে যায়। এই চালাকি compiler নিজেই করে, আপনি <code>* 2</code> লিখুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>x = 5
+print(x &lt;&lt; 1 + 1)                           # চেয়েছিলাম 11</code></pre><pre class="out" aria-label="Output">20</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>x = 5
+print(x * 2 + 1)</code></pre><pre class="out" aria-label="Output">11</pre></div>
+
+  <h3>Function ডাকার পরেও t0 আগের মতো ভাবা</h3>
+  <p>RISC-V-র নিয়মে t দিয়ে শুরু register যে কেউ বদলাতে পারে। রাখতে হলে s দিয়ে শুরু register-এ, বা stack-এ। নিয়মটির নাম <strong>calling convention</strong>।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>registers = {"t0": 0, "s0": 0, "a0": 0}
+
+def double():                               # নিজের কাজে t0 ব্যবহার করে
+    registers["t0"] = registers["a0"]
+    registers["a0"] += registers["t0"]
+
+registers["t0"] = 100                       # পরে লাগবে
+registers["a0"] = 7
+double()
+print(registers["t0"] + registers["a0"])    # চেয়েছিলাম 114</code></pre><pre class="out" aria-label="Output">21</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>registers = {"t0": 0, "s0": 0, "a0": 0}
+
+def double():
+    registers["t0"] = registers["a0"]
+    registers["a0"] += registers["t0"]
+
+registers["s0"] = 100
+registers["a0"] = 7
+double()
+print(registers["s0"] + registers["a0"])</code></pre><pre class="out" aria-label="Output">114</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>CPU বোঝে শুধু machine code। তার পড়ার মতো রূপ assembly।</li>
+    <li>ISA হলো কোন কোন নির্দেশ চলবে, তার তালিকা।</li>
+    <li>if আর loop ভেঙে হয় তুলনা আর লাফ।</li>
+    <li>Function ডাকা মানে ফেরার ঠিকানা রেখে লাফ দেওয়া।</li>
+    <li>Compiler আগে অনুবাদ করে, interpreter চলার সময়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> Compiler Explorer নামের site-এ ছোট একটি C function লিখে দেখুন তার assembly কেমন হয়। সব না বুঝলেও loop আর if ঠিকই চিনবেন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Pipeline</strong> (আসছে)। এক তালে এক নির্দেশের তিন-চার ধাপ শেষ হয় না। তবু CPU প্রতি তালে একটি করে শেষ করে। কীভাবে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="cpu.html">CPU আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="assembly.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Encryption · CSE ভিত্তি</title>
+<meta name="description" content="Encryption কী, Caesar cipher, AES, symmetric আর asymmetric key, RSA, digital signature, end-to-end encryption, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Encryption</h1>
+    <p>চিঠি যাবে শত্রুর হাত ঘুরে, তবু পড়তে পারবে শুধু একজন।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">দুই হাজার বছরের পুরোনো তালা</a>
+  <a href="#two-keys">দুই চাবির তালা</a>
+  <a href="#compare">কোনটি কখন</a>
+  <a href="#python">Python-এ encryption</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দূরের বন্ধুকে গয়নার বাক্স পাঠাবেন, পথে অনেক হাত বদল হবে। তালা দিলেন, বাক্স নিশ্চিন্তে গেল। কিন্তু চাবিটি পাঠাবেন কীভাবে? চাবি সঙ্গে দিলে তালার মানে থাকে না।</p>
+  <p><strong>Encryption</strong> হলো লেখার তালা। খোলা লেখা (<strong>plaintext</strong>) একটি <strong>key</strong> দিয়ে এমন হিজিবিজি (<strong>ciphertext</strong>) বানানো, যা key থাকলে আবার খোলা যায়, না থাকলে নয়। <a href="password.html">Hash</a> থেকে এখানেই পার্থক্য, হুবহু ফেরা যায়।</p>
+  <p>তালা দুই রকম। একটিই চাবি দিয়ে বন্ধ আর খোলা (<strong>symmetric</strong>), অথবা এক চাবিতে বন্ধ, অন্যটিতে খোলা (<strong>asymmetric</strong>)। চাবি পাঠানোর ধাঁধার উত্তর দ্বিতীয়টিতে।</p>
+</section>
+
+<section id="steps">
+  <h2>দুই হাজার বছরের পুরোনো তালা</h2>
+  <p>Julius Caesar প্রতিটি অক্ষর কয়েক ঘর সরিয়ে চিঠি লিখতেন। কত ঘর, সেটিই key। নিজে একটি ইংরেজি বাক্য লিখে বন্ধ করুন, তারপর key ছাড়াই ভাঙুন:</p>
+  <div class="play">
+    <div class="typed">
+      <label>ইংরেজিতে লিখুন<input type="text" id="text" value="meet me at the station at nine" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <button type="button" id="break"></button>
+    </div>
+    <label class="range"><output id="keyout" for="key"></output><input type="range" id="key" min="0" max="25" value="7" aria-label="key"></label>
+    <p class="cipher" id="secret"></p>
+    <div class="tries" id="tries" hidden></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">সম্ভাব্য key <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>দোষ দুটি। Key মাত্র 25টি, আর একই অক্ষর সব সময় একই অক্ষর হয়, তাই ভাষার ছাপ থেকে যায়। আজকের <strong>AES</strong>-এ key 2<sup>128</sup> বা 2<sup>256</sup>টি। পৃথিবীর সব computer মিলেও চেষ্টা করে শেষ করতে পারবে না, আর ছাপও থাকে না।</p>
+  <p>একটি বড় শিক্ষা: ধরে নিন চোর আপনার পদ্ধতিটি পুরো জানে। <strong>গোপন থাকবে শুধু key</strong>। AES-এর পদ্ধতি সবার জন্য খোলা, আর হাজারো মানুষ বছরের পর বছর ভাঙতে চেয়ে পারেনি। বিশ্বাস আসে সেখান থেকেই।</p>
+</section>
+
+<section id="two-keys">
+  <h2>দুই চাবির তালা</h2>
+  <p>ধরুন Karim সবাইকে খোলা তালা বিলিয়ে দিল, চাবি রাখল নিজের কাছে। যে কেউ তালা টিপে বন্ধ করতে পারে, খুলতে পারে শুধু Karim। এই তালা <strong>public key</strong>, আর চাবি <strong>private key</strong>। নিচে সত্যিকারের <strong>RSA</strong>-র হিসাব, শুধু সংখ্যাগুলো ছোট:</p>
+  <figure class="mem">
+    <div class="picks words" id="uses" role="group" aria-label="কী কাজে"></div>
+    <label class="range"><output id="letterout" for="letter"></output><input type="range" id="letter" min="1" max="26" value="18" aria-label="কোন অক্ষর"></label>
+    <ol class="path" id="road" aria-live="polite"></ol>
+    <button type="button" id="alter" hidden>পথে চোর অক্ষরটি বদলে দিক</button>
+  </figure>
+  <p>চোর আটকায় কোথায়? 7 থেকে 23 বের করতে জানা চাই 55 = 5 × 11। এখানে মুখে মুখেই হয়। আসল RSA-তে সংখ্যাটি ছয়শোর বেশি অঙ্কের, আর তাকে ভাঙার দ্রুত উপায় কেউ জানে না।</p>
+  <p>চাবি উল্টো ব্যবহার করলে হয় <strong>digital signature</strong>। এটি লুকায় না, প্রমাণ করে কে লিখেছে আর পথে বদলেছে কি না। App-এর update, website-এর <a href="../networking/https.html">certificate</a>, এমনকি <a href="git.html">Git commit</a>-ও এভাবে সই করা যায়।</p>
+</section>
+
+<section id="compare">
+  <h2>কোনটি কখন</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Symmetric</th><th scope="col">Asymmetric</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">চাবি</th><td class="plain">একটি, দুজনের কাছেই</td><td>দুটি, একটি সবার, একটি নিজের</td></tr>
+      <tr><th scope="row">গতি</th><td class="plain">খুব দ্রুত</td><td>শত শত গুণ ধীর</td></tr>
+      <tr><th scope="row">সমস্যা</th><td class="plain">চাবিটি পৌঁছাব কীভাবে</td><td>public key-টি আসলেই তার তো?</td></tr>
+      <tr><th scope="row">নাম</th><td class="plain">AES, ChaCha20</td><td>RSA, Elliptic Curve</td></tr>
+      <tr><th scope="row">কাজ</th><td class="plain">file, disk, পুরো কথাবার্তা</td><td>ছোট গোপন key ঠিক করা, সই</td></tr>
+    </tbody>
+  </table>
+  <p>বাস্তবে দুটিই একসঙ্গে চলে। ধীরটি দিয়ে নিরাপদে ঠিক হয় একটি ছোট key, তারপর দ্রুতটি দিয়ে সব কথা। <a href="../networking/https.html">HTTPS</a> ঠিক এভাবেই চলে।</p>
+  <p>Chat app-এ <strong>end-to-end encryption</strong> মানে key আছে শুধু দুই প্রান্তের দুটি phone-এ। মাঝের server কেবল হিজিবিজি বহন করে, চাইলেও পড়তে পারে না।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ encryption</h2>
+  <h3>RSA-র মূল হিসাব</h3>
+  <p>শেখার জন্য এটুকুই যথেষ্ট, <code>pow(a, b, n)</code> মানে a<sup>b</sup>-কে n দিয়ে ভাগের বাকি:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>p, q = 61, 53
+n = p * q                                   # সবাই জানে
+e = 17                                      # সবাই জানে
+d = pow(e, -1, (p - 1) * (q - 1))           # শুধু মালিক, p আর q জানা চাই
+
+secret = pow(1234, e, n)
+print("পথে:", secret)
+print("খুলে:", pow(secret, d, n))</code></pre><pre class="out" aria-label="Output">পথে: 2183
+খুলে: 1234</pre></div>
+
+  <h3>আসল কাজে তৈরি library</h3>
+  <p><code>pip install cryptography</code>। এর <code>Fernet</code> ভেতরে AES ব্যবহার করে, আর কেউ বদলালে ধরেও ফেলে। আপনার কাজ শুধু key-টি আগলে রাখা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from cryptography.fernet import Fernet
+
+key = Fernet.generate_key()                 # code-এ নয়, আলাদা নিরাপদ জায়গায়
+box = Fernet(key)
+
+locked = box.encrypt("গোপন কথা".encode())
+print(len(locked), "byte হিজিবিজি")
+print(box.decrypt(locked).decode())</code></pre><pre class="out" aria-label="Output">120 byte হিজিবিজি
+গোপন কথা</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>নিজের বানানো “গোপন” পদ্ধতি</h3>
+  <p>উল্টে লিখে Base64 করলে দেখতে ভয়ংকর লাগে। অথচ কোনো key-ই নেই, যে কেউ এক লাইনে খুলে ফেলে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import base64
+
+locked = base64.b64encode("mango77"[::-1].encode())
+print(locked)
+print(base64.b64decode(locked).decode()[::-1])      # চোরের এক লাইন</code></pre><pre class="out" aria-label="Output">b'NzdvZ25hbQ=='
+mango77</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from cryptography.fernet import Fernet, InvalidToken
+
+locked = Fernet(Fernet.generate_key()).encrypt(b"mango77")
+try:
+    Fernet(Fernet.generate_key()).decrypt(locked)   # চোরের আন্দাজ করা key
+except InvalidToken:
+    print("খুলল না")</code></pre><pre class="out" aria-label="Output">খুলল না</pre></div>
+
+  <h3>একই key-এর ধারা দুবার ব্যবহার</h3>
+  <p>অনেক cipher লেখার সঙ্গে এলোমেলো একটি ধারা <a href="../architecture/binary.html">XOR</a> করে। ধারাটি দুবার ব্যবহার হলে, একটি চিঠি জানা থাকলেই অন্যটি বেরিয়ে আসে, key ছাড়াই।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a, b))
+
+stream = os.urandom(10)
+first = xor(b"good night", stream)
+second = xor(b"bank 4455!", stream)         # একই ধারা আবার
+print(xor(xor(first, second), b"good night"))</code></pre><pre class="out" aria-label="Output">b'bank 4455!'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import os
+
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a, b))
+
+one, two = os.urandom(10), os.urandom(10)   # প্রতিবার নতুন
+first = xor(b"good night", one)
+second = xor(b"bank 4455!", two)
+print(xor(xor(first, second), b"good night") == b"bank 4455!")</code></pre><pre class="out" aria-label="Output">False</pre></div>
+
+  <h3>লুকানো মানেই অক্ষত ভাবা</h3>
+  <p>চোর পড়তে না পারলেও বদলাতে পারে। এখানে সে শুধু জানে টাকার অঙ্কটি পঞ্চম অক্ষর। Fernet-এর মতো জিনিস তাই সঙ্গে একটি মোহরও রাখে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+key = os.urandom(7)
+locked = bytearray(x ^ k for x, k in zip(b"pay 100", key))
+locked[4] ^= ord("1") ^ ord("9")            # key না জেনেই
+print(bytes(x ^ k for x, k in zip(locked, key)))</code></pre><pre class="out" aria-label="Output">b'pay 900'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from cryptography.fernet import Fernet, InvalidToken
+
+box = Fernet(Fernet.generate_key())
+locked = bytearray(box.encrypt(b"pay 100"))
+locked[30] = ord("A") if locked[30] != ord("A") else ord("B")
+try:
+    print(box.decrypt(bytes(locked)))
+except InvalidToken:
+    print("কেউ হাত দিয়েছে, ফেলে দিলাম")</code></pre><pre class="out" aria-label="Output">কেউ হাত দিয়েছে, ফেলে দিলাম</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Encryption ফেরানো যায় key দিয়ে, hash ফেরানো যায় না।</li>
+    <li>পদ্ধতি খোলা থাকুক, গোপন থাকবে শুধু key।</li>
+    <li>Public key দিয়ে বন্ধ, private key দিয়ে খোলা। উল্টোটি হলো সই।</li>
+    <li>দ্রুত কাজ symmetric-এ, key ঠিক করা asymmetric-এ।</li>
+    <li>নিজে cipher বানাবেন না, শেখার জন্য ছাড়া।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> Python-এ Caesar cipher লিখুন, <code>lock(text, key)</code>। তারপর key না জেনে ভাঙার function-টিও। একটি সূত্র: ইংরেজিতে সবচেয়ে বেশি আসে কোন অক্ষর?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Web Security</strong> (আসছে)। তালা মজবুত হলো। কিন্তু দরজার পাশের জানালাটি যদি খোলা থাকে?</p>
+    <a href="index.html">সব lesson দেখুন</a>
+    <a class="also" href="password.html">Password ও Hashing আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="encryption.js"></script>
+</body>
+</html>

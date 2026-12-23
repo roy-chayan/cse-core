@@ -1132,3 +1132,20 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .mem .picks+.range{margin-top:16px}
 #times b{font-family:var(--sans);font-size:21px}
 @media (max-width:640px){.hashes p{font-size:14px}.leak div{grid-template-columns:1fr auto}.leak code{grid-column:1/-1;grid-row:2;font-size:14px}#times{gap:6px}#times p{flex-basis:100%}}
+
+/* ---------- encryption ---------- */
+.cipher{margin:0 0 18px;padding:14px 18px;border-radius:9px;background:var(--blue-deep);font:600 20px/1.6 var(--mono),var(--sans);overflow-wrap:anywhere}
+.play p.cipher{max-width:none}
+.tries{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-bottom:18px}
+.tries[hidden]{display:none}
+.tries p{padding:3px 10px;border-radius:5px;color:var(--on-blue-2);font:500 15px/1.6 var(--mono);overflow-wrap:anywhere}
+.tries small{display:inline-block;width:32px;font:inherit}
+.tries .now{background:var(--amber);color:var(--amber-ink)}
+.typed+.range output{min-width:84px}
+#road{max-width:none}
+#road p{margin:4px 0;font-size:18px;font-weight:600}
+#road sup{font-size:.7em;line-height:0}
+#alter{margin-top:14px;padding:9px 18px;border:1.5px solid var(--draw);border-radius:8px;color:var(--ink);font-weight:600}
+#alter[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+#alter[hidden]{display:none}
+@media (max-width:640px){.tries{grid-template-columns:1fr}.tries p{font-size:14px}}

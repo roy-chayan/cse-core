@@ -78,6 +78,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `software-security/git.html`, `git.js` | The Git lesson and its visuals |
 | `software-security/testing.html`, `testing.js` | The Testing lesson and its visuals |
 | `software-security/password.html`, `password.js` | The Password and Hashing lesson and its visuals |
+| `software-security/encryption.html`, `encryption.js` | The Encryption lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

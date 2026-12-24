@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Operating System and Software Engineering and Security ten each, Data Structures, Networking and Database eight each, the others seven each.
+- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Operating System and Software Engineering and Security ten each, Data Structures, Computer Architecture, Networking and Database eight each, Programming Basics seven.
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -70,6 +70,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `architecture/index.html` | List of Computer Architecture lessons |
 | `architecture/binary.html`, `binary.js` | The Binary lesson and its visuals |
 | `architecture/logic-gate.html`, `logic-gate.js` | The Logic Gate lesson and its visuals |
+| `architecture/k-map.html`, `k-map.js` | The K-map and Multiplexer lesson and its visuals |
 | `architecture/cpu.html`, `cpu.js` | The CPU lesson and its visuals |
 | `architecture/assembly.html`, `assembly.js` | The Assembly lesson and its visuals |
 | `architecture/pipeline.html`, `pipeline.js` | The Pipeline lesson and its visuals |

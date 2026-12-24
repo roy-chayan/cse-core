@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Class Diagram · CSE ভিত্তি</title>
+<meta name="description" content="UML class diagram-এর ঘর, public ও private, association, aggregation, composition, inheritance, realization ও dependency, multiplicity, আর বর্ণনা থেকে diagram আঁকা। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Class Diagram</h1>
+    <p>কোন class-এ কী থাকবে, আর কে কার সঙ্গে কীভাবে বাঁধা, এক পাতায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#box">একটি ঘর</a>
+  <a href="#links">ছয় রকম দাগ</a>
+  <a href="#draw">গল্প থেকে ছবি</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি পরিবারের গল্প এক পাতায় আঁকা যায়: কে কার সন্তান, কার সঙ্গে কার বিয়ে, কার কয়টি ভাইবোন। নামের পাশে দু-একটি তথ্য, আর মানুষগুলোর মাঝে <strong>নানা রকম দাগ</strong>। দাগের ধরন দেখেই সম্পর্ক বোঝা যায়।</p>
+  <p><strong>Class diagram</strong> তা-ই, মানুষের জায়গায় <a href="oop.html">class</a>। ঘরে থাকে তিন তলা: <strong>নাম</strong>, <strong>data</strong> (attribute) আর <strong>কাজ</strong> (method)। ঘরের মাঝের দাগে থাকে সম্পর্ক।</p>
+</section>
+
+<section id="box">
+  <h2>একটি ঘরের ভেতরে</h2>
+  <figure class="mem">
+    <svg class="uml-class" id="onebox" viewBox="0 0 460 230" role="img" aria-label="Circle class: x, y, radius private; move, area, perimeter public"></svg>
+  </figure>
+  <p>সামনের চিহ্নটি বলে বাইরে থেকে ছোঁয়া যাবে কি না:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">চিহ্ন</th><th scope="col">নাম</th><th scope="col">কে ছুঁতে পারে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>+</code></th><td class="plain" data-in="নাম:">public</td><td class="plain" data-in="কে ছুঁতে পারে:">সবাই</td></tr>
+      <tr><th scope="row"><code>-</code></th><td class="plain" data-in="নাম:">private</td><td class="plain" data-in="কে ছুঁতে পারে:">শুধু এই class</td></tr>
+      <tr><th scope="row"><code>#</code></th><td class="plain" data-in="নাম:">protected</td><td class="plain" data-in="কে ছুঁতে পারে:">এই class আর তার সন্তানেরা</td></tr>
+      <tr><th scope="row"><code>~</code></th><td class="plain" data-in="নাম:">package</td><td class="plain" data-in="কে ছুঁতে পারে:">একই package-এর সবাই</td></tr>
+    </tbody>
+  </table>
+  <p>Data সাধারণত <code>-</code>, কাজ <code>+</code>। এটিই <a href="oop.html">encapsulation</a>।</p>
+</section>
+
+<section id="links">
+  <h2>ছয় রকম দাগ</h2>
+  <figure class="mem">
+    <div class="picks words" id="relations" role="group" aria-label="কোন সম্পর্ক"></div>
+    <svg class="uml-class" id="relation" viewBox="0 0 460 100" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Aggregation আর composition আলাদা করার প্রশ্ন একটিই: <strong>পুরোটি নষ্ট হলে অংশটি কি বেঁচে থাকে?</strong> Team ভাঙলে খেলোয়াড় থাকে, তাই aggregation। বাড়ি ভাঙলে ঘর থাকে না, তাই composition।</p>
+  <h3>কয়টি</h3>
+  <p>দাগের দুই মাথায় সংখ্যা লেখা হয়, নাম <strong>multiplicity</strong>: <code>1</code> ঠিক একটি, <code>0..1</code> থাকতেও পারে, <code>*</code> যত খুশি, <code>1..*</code> অন্তত একটি। Database-এর <a href="../database/er-diagram.html">এক-অনেক সম্পর্ক</a>-এর মতোই।</p>
+</section>
+
+<section id="draw">
+  <h2>গল্প থেকে ছবি</h2>
+  <p>একেকটি বাক্য পড়ুন, আর দেখুন ছবিতে কী যোগ হয়:</p>
+  <div class="play">
+    <div class="tabs" id="tales" role="group" aria-label="কোন গল্প"></div>
+    <svg class="uml-class" id="drawing" viewBox="0 0 460 330" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Class <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>কৌশলটি: <strong>বিশেষ্য</strong> থেকে class বা attribute, <strong>ক্রিয়া</strong> থেকে method। “আছে” বা “দিয়ে তৈরি” মানে aggregation বা composition, “এক ধরনের” মানে inheritance।</p>
+</section>
+
+<section id="python">
+  <h2>ছবি থেকে code</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>class Section:
+    def __init__(self, title): self.title = title
+
+class Chapter:
+    def __init__(self, title, *sections):
+        self.title = title
+        self.sections = [Section(s) for s in sections]     # নিজের ভেতরে বানায়: composition
+
+class Author:
+    def __init__(self, name): self.name = name
+
+class Book:
+    def __init__(self, title, author, *chapters):
+        self.title, self.author = title, author            # বাইরে থেকে পায়: aggregation
+        self.chapters = list(chapters)
+
+    def outline(self):
+        for i, c in enumerate(self.chapters, 1):
+            print(i, c.title, [s.title for s in c.sections])
+
+rima = Author("Rima")
+book = Book("CSE", rima, Chapter("Data", "Array", "Stack"), Chapter("Network", "IP"))
+book.outline()
+del book
+print(rima.name, "এখনও আছেন")                                # বই গেল, লেখক রইলেন</code></pre><pre class="out" aria-label="Output">1 Data ['Array', 'Stack']
+2 Network ['IP']
+Rima এখনও আছেন</pre></div>
+  <h3>Circle-টি নড়ানো</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from math import pi
+
+class Circle:
+    def __init__(self, x, y, radius):
+        self._x, self._y, self._radius = x, y, radius
+
+    def move(self, dx, dy):                                # বাইরে থেকে dx, dy আসে, ভেতরের x, y বদলায়
+        self._x += dx
+        self._y += dy
+
+    def area(self): return pi * self._radius ** 2
+    def perimeter(self): return 2 * pi * self._radius
+
+c = Circle(0, 0, 5)
+c.move(3, -2)
+print((c._x, c._y), round(c.area(), 2), round(c.perimeter(), 2))</code></pre><pre class="out" aria-label="Output">(3, -2) 78.54 31.42</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Inheritance-এর তীর parent থেকে child-এ</th><td class="plain" data-in="ঠিক:">Child থেকে parent-এ</td><td class="plain" data-in="কেন:">Child-ই parent-কে চেনে, parent জানে না কে তার সন্তান।</td></tr>
+      <tr><th scope="row">হীরার চিহ্ন অংশের দিকে</th><td class="plain" data-in="ঠিক:">পুরোটির দিকে</td><td class="plain" data-in="কেন:">যার <strong>ভেতরে</strong> আছে, চিহ্ন তার গায়ে।</td></tr>
+      <tr><th scope="row">“ছাত্রের একটি বই আছে”, তাই inheritance</th><td class="plain" data-in="ঠিক:">Association</td><td class="plain" data-in="কেন:">“আছে” মানে inheritance নয়। ছাত্র কি এক ধরনের বই?</td></tr>
+      <tr><th scope="row">সব class, সব method এক পাতায়</th><td class="plain" data-in="ঠিক:">যেটুকু বোঝাতে চান, সেটুকু</td><td class="plain" data-in="কেন:">৪০টি ঘরের ছবি কেউ পড়ে না।</td></tr>
+      <tr><th scope="row">ER diagram আর class diagram এক</th><td class="plain" data-in="ঠিক:">ER-এ শুধু data</td><td class="plain" data-in="কেন:">Class diagram-এ কাজও আছে, inheritance-ও।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>ঘরে তিন তলা: নাম, attribute, method। <code>+</code> public, <code>-</code> private, <code>#</code> protected।</li>
+    <li>ফাঁপা ত্রিভুজ inheritance, ভরা হীরা composition, ফাঁপা হীরা aggregation।</li>
+    <li>পুরোটি গেলে অংশও গেলে composition, না গেলে aggregation।</li>
+    <li>Multiplicity বলে কয়টির সঙ্গে কয়টি।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> “একটি ব্যাংকের অনেক শাখা। প্রতি শাখায় অনেক হিসাব। হিসাব দুই ধরনের: savings আর current। প্রতিটি হিসাবের মালিক একজন গ্রাহক, গ্রাহকের একাধিক হিসাব থাকতে পারে।” Diagram-টি আঁকুন, আর প্রতিটি দাগের পাশে লিখুন কেন ওই ধরন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Software Design</strong>। কী বানাবেন, তা জানা গেল। এবার ভেতরটা কীভাবে সাজাবেন, যাতে কাল বদলানো সহজ হয়?</p>
+    <a href="design.html">Software Design পড়ুন</a>
+    <a class="also" href="use-case.html">Use-case Diagram আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="class-diagram.js"></script>
+</body>
+</html>

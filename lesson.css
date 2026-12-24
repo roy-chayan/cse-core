@@ -1724,3 +1724,38 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .bits3 [aria-pressed="true"]{background:color-mix(in srgb,var(--draw) 20%,var(--page))}
 .bits3 b{display:block;margin-top:6px;text-align:center;font:600 21px var(--mono)}
 @media (max-width:640px){.bits3{justify-content:space-between;gap:10px}.bits3 button{width:34px}.rules-list p{font-size:15.5px;padding:9px 12px}.play:has(.rules-list) #status{min-height:5.1em}.bits3~#verdict{min-height:5.1em}}
+
+
+/* ---------- software quality and estimation ---------- */
+.points{display:grid;gap:5px;max-width:460px;margin:4px 0 22px}
+.points p{display:grid;grid-template-columns:1fr 80px 52px;gap:12px;max-width:none;padding:8px 14px;border:2px solid var(--blue-line);border-radius:8px;color:var(--on-blue-2)}
+.points span,.points b{font:600 18px/1.6 var(--mono);text-align:right}
+.points .past{border-color:#fff;color:#fff}
+.points .now{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+@media (max-width:640px){.play:has(.points) #status{min-height:5.1em}#kinds button{padding:7px 11px}}
+
+/* ---------- class diagram ---------- */
+.uml-class{display:block;width:100%;max-width:520px;margin:16px 0 14px}
+.play .uml-class{margin:16px auto 14px}
+.uml-class rect{fill:var(--page);stroke:var(--draw);stroke-width:2.5}
+.uml-class path{fill:none;stroke:var(--draw);stroke-width:2.5}
+.uml-class g path{stroke-width:1.5}
+.uml-class marker path{fill:var(--page);stroke-width:1.6}
+.uml-class .full path{fill:var(--draw)}
+.uml-class .open path{fill:none;stroke-width:2}
+.uml-class .realize,.uml-class .depend{stroke-dasharray:7 5}
+.uml-class text{font:600 17px var(--mono);fill:var(--ink)}
+.uml-class .name{text-anchor:middle}
+.uml-class .row{font-weight:500;font-size:16px}
+.uml-class .many{font:500 16px var(--mono),var(--sans);text-anchor:middle;fill:var(--ink-2)}
+.uml-class .side{font:500 16px var(--sans);fill:var(--ink-2)}
+.play .uml-class rect{fill:var(--blue-deep);stroke:var(--blue-line)}
+.play .uml-class path{stroke:var(--on-blue-2)}
+.play .uml-class marker path{fill:var(--blue)}
+.play .uml-class .full path{fill:var(--on-blue-2)}
+.play .uml-class .open path{fill:none}
+.play .uml-class text{fill:#fff}
+.play .uml-class .many{fill:var(--on-blue-2)}
+.play .uml-class .now rect{stroke:var(--amber);stroke-width:4}
+.play .uml-class .rel.now{stroke:var(--amber);stroke-width:4}
+@media (max-width:640px){.uml-class text{font-size:18px}.uml-class .many,.uml-class .side{font-size:18px}.play:has(.uml-class) #status{min-height:6.8em}#relation~#verdict{min-height:5.1em}}

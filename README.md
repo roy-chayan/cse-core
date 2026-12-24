@@ -104,9 +104,11 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `software-security/oop.html`, `oop.js` | The OOP lesson and its visuals |
 | `software-security/sdlc.html`, `sdlc.js` | The SDLC lesson and its visuals |
 | `software-security/use-case.html`, `use-case.js` | The Use-case Diagram lesson and its visuals |
+| `software-security/class-diagram.html`, `class-diagram.js` | The Class Diagram lesson and its visuals |
 | `software-security/design.html`, `design.js` | The Software Design lesson and its visuals |
 | `software-security/git.html`, `git.js` | The Git lesson and its visuals |
 | `software-security/testing.html`, `testing.js` | The Testing lesson and its visuals |
+| `software-security/quality.html`, `quality.js` | The Software Quality and Estimation lesson and its visuals |
 | `software-security/security-basics.html`, `security-basics.js` | The Security Basics lesson and its visuals |
 | `software-security/password.html`, `password.js` | The Password and Hashing lesson and its visuals |
 | `software-security/encryption.html`, `encryption.js` | The Encryption lesson and its visuals |

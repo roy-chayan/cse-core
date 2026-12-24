@@ -1911,3 +1911,26 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 #three input{width:70px}
 .prose .plain-code{font-family:var(--mono),var(--sans);background:none}
 @media (max-width:640px){.flow text{font-size:19px}.flow .tag{font-size:18px}.play:has(.flow) #status{min-height:5.1em}#three{gap:8px}#three input{width:58px}}
+
+/* ---------- long words and long code on a narrow screen ---------- */
+@media (max-width:640px){
+  td:nth-child(2),td[data-in]{white-space:normal}
+  .prose p code,.prose li code,.prose td code{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .lessons li{column-gap:16px;grid-template-columns:minmax(0,1fr) auto}
+  .lessons h2{overflow-wrap:break-word}
+}
+@media (max-width:350px){
+  .title h1{font-size:38px}
+  .title p{overflow-wrap:anywhere}
+  .baskets p{flex-wrap:wrap}
+  .paging{column-gap:4px}
+  .paging button{width:28px}
+  .paging i{width:21px}
+  .filelist div{grid-template-columns:minmax(0,1fr) 88px 58px}
+  .filelist .file{padding:7px 6px;font-size:14px}
+  .rules p{grid-template-columns:1.1fr 1fr auto;gap:6px;padding:8px 6px;font-size:15px}
+  .rules b{font-size:14.5px}
+  .read .lines p{padding:2px 4px;font-size:12px}
+  .read .lines small{width:18px}
+  .duo.sides.long p{font-size:13.5px}
+}

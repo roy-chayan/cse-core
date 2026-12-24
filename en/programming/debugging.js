@@ -37,7 +37,7 @@
   function draw(f) {
     $("code").innerHTML = Lesson.lines(f.code, f.line);
     $("vars").innerHTML = ["text", "n", "share"].map(function (n) {
-      return '<p class="' + (f.vars[n] !== f.before[n] ? "now" : "") + '"><span>' + n + "</span><b>" + (n in f.vars ? f.vars[n] : "none yet") + "</b></p>";
+      return '<p class="' + (f.vars[n] !== f.before[n] ? "now" : "") + '"><span>' + n + "</span><b>" + (n in f.vars ? f.vars[n] : "–") + "</b></p>";
     }).join("");
     $("air").textContent = f.error || "none";
     $("air").className = "air" + (f.error ? " now" : "");

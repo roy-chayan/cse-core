@@ -116,12 +116,12 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <table class="versus tall">
     <thead><tr><th scope="col"></th><th scope="col">Virtual machine</th><th scope="col">Container</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Kernel</th><td class="plain" data-in="VM:">প্রত্যেকের নিজের</td><td data-in="Container:">সবার একটিই, host-এর</td></tr>
-      <tr><th scope="row">আকার</th><td class="plain" data-in="VM:">বড়, সঙ্গে গোটা OS। সাধারণত কয়েক GB।</td><td data-in="Container:">ছোট, অনেক সময় কয়েক MB থেকে কয়েক শ MB</td></tr>
-      <tr><th scope="row">চালু হতে</th><td class="plain" data-in="VM:">OS boot হওয়ার সময় লাগে</td><td data-in="Container:">প্রায় এক সেকেন্ড, process চালুর মতো</td></tr>
-      <tr><th scope="row">দেয়াল</th><td class="plain" data-in="VM:">মজবুত, hardware পর্যায়ের</td><td data-in="Container:">তুলনায় পাতলা, kernel-এর ফুটো মানে সবার বিপদ</td></tr>
-      <tr><th scope="row">অন্য OS</th><td class="plain" data-in="VM:">Linux-এর ওপর Windows চলে</td><td data-in="Container:">Host-এর kernel-এর সঙ্গে মিলতে হয়</td></tr>
-      <tr><th scope="row">কখন</th><td class="plain" data-in="VM:">অচেনা লোকের code, আলাদা OS, শক্ত দেয়াল</td><td data-in="Container:">নিজের app অনেক কপি, দ্রুত চালু আর বন্ধ</td></tr>
+      <tr><th scope="row">Kernel</th><td class="plain" data-in="VM:">প্রত্যেকের নিজের</td><td class="plain" data-in="Container:">সবার একটিই, host-এর</td></tr>
+      <tr><th scope="row">আকার</th><td class="plain" data-in="VM:">বড়, সঙ্গে গোটা OS। সাধারণত কয়েক GB।</td><td class="plain" data-in="Container:">ছোট, অনেক সময় কয়েক MB থেকে কয়েক শ MB</td></tr>
+      <tr><th scope="row">চালু হতে</th><td class="plain" data-in="VM:">OS boot হওয়ার সময় লাগে</td><td class="plain" data-in="Container:">প্রায় এক সেকেন্ড, process চালুর মতো</td></tr>
+      <tr><th scope="row">দেয়াল</th><td class="plain" data-in="VM:">মজবুত, hardware পর্যায়ের</td><td class="plain" data-in="Container:">তুলনায় পাতলা, kernel-এর ফুটো মানে সবার বিপদ</td></tr>
+      <tr><th scope="row">অন্য OS</th><td class="plain" data-in="VM:">Linux-এর ওপর Windows চলে</td><td class="plain" data-in="Container:">Host-এর kernel-এর সঙ্গে মিলতে হয়</td></tr>
+      <tr><th scope="row">কখন</th><td class="plain" data-in="VM:">অচেনা লোকের code, আলাদা OS, শক্ত দেয়াল</td><td class="plain" data-in="Container:">নিজের app অনেক কপি, দ্রুত চালু আর বন্ধ</td></tr>
     </tbody>
   </table>
   <p>দুটি একে অন্যের শত্রু নয়। Cloud-এর বেশির ভাগ container চলে কোনো VM-এর <strong>ভেতরে</strong>। Windows বা Mac-এ Linux container চালালেও Docker আড়ালে একটি ছোট Linux VM চালায়।</p>
@@ -181,9 +181,9 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <table class="versus tall">
     <thead><tr><th scope="col">উপায়</th><th scope="col">সুবিধা</th><th scope="col">অসুবিধা</th></tr></thead>
     <tbody>
-      <tr><th scope="row">প্রত্যেকের আলাদা database</th><td class="plain" data-in="সুবিধা:">সবচেয়ে আলাদা। একজনেরটি একাই ফেরানো বা সরানো যায়।</td><td data-in="অসুবিধা:">হাজার tenant মানে হাজার database সামলানো।</td></tr>
-      <tr><th scope="row">এক database, আলাদা schema</th><td class="plain" data-in="সুবিধা:">মাঝামাঝি।</td><td data-in="অসুবিধা:">Table বদলাতে হলে প্রতিটি schema-তে।</td></tr>
-      <tr><th scope="row">একই table, <code>tenant_id</code> column</th><td class="plain" data-in="সুবিধা:">সস্তা, নতুন tenant যোগ করা সহজ।</td><td data-in="অসুবিধা:">একটি query-তে শর্ত ভুললেই অন্যের data ফাঁস।</td></tr>
+      <tr><th scope="row">প্রত্যেকের আলাদা database</th><td class="plain" data-in="সুবিধা:">সবচেয়ে আলাদা। একজনেরটি একাই ফেরানো বা সরানো যায়।</td><td class="plain" data-in="অসুবিধা:">হাজার tenant মানে হাজার database সামলানো।</td></tr>
+      <tr><th scope="row">এক database, আলাদা schema</th><td class="plain" data-in="সুবিধা:">মাঝামাঝি।</td><td class="plain" data-in="অসুবিধা:">Table বদলাতে হলে প্রতিটি schema-তে।</td></tr>
+      <tr><th scope="row">একই table, <code>tenant_id</code> column</th><td class="plain" data-in="সুবিধা:">সস্তা, নতুন tenant যোগ করা সহজ।</td><td class="plain" data-in="অসুবিধা:">একটি query-তে শর্ত ভুললেই অন্যের data ফাঁস।</td></tr>
     </tbody>
   </table>
   <p>ছোট গ্রাহক অনেক হলে সাধারণত একই table দিয়ে শুরু, আর খুব বড় বা কড়া নিয়মের গ্রাহককে আলাদা database।</p>

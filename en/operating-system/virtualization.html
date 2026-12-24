@@ -116,12 +116,12 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <table class="versus tall">
     <thead><tr><th scope="col"></th><th scope="col">Virtual machine</th><th scope="col">Container</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Kernel</th><td class="plain" data-in="VM:">Each has its own</td><td data-in="Container:">One for all, the host’s</td></tr>
-      <tr><th scope="row">Size</th><td class="plain" data-in="VM:">Large, with a whole OS inside. Usually a few GB.</td><td data-in="Container:">Small, often from a few MB to a few hundred MB</td></tr>
-      <tr><th scope="row">To start</th><td class="plain" data-in="VM:">Takes as long as an OS needs to boot</td><td data-in="Container:">About a second, like starting a process</td></tr>
-      <tr><th scope="row">The wall</th><td class="plain" data-in="VM:">Strong, at hardware level</td><td data-in="Container:">Thinner, a hole in the kernel is a danger to all</td></tr>
-      <tr><th scope="row">Another OS</th><td class="plain" data-in="VM:">Windows can run on top of Linux</td><td data-in="Container:">Must match the host’s kernel</td></tr>
-      <tr><th scope="row">When</th><td class="plain" data-in="VM:">Code from strangers, a different OS, a strong wall</td><td data-in="Container:">Many copies of your own app, quick to start and stop</td></tr>
+      <tr><th scope="row">Kernel</th><td class="plain" data-in="VM:">Each has its own</td><td class="plain" data-in="Container:">One for all, the host’s</td></tr>
+      <tr><th scope="row">Size</th><td class="plain" data-in="VM:">Large, with a whole OS inside. Usually a few GB.</td><td class="plain" data-in="Container:">Small, often from a few MB to a few hundred MB</td></tr>
+      <tr><th scope="row">To start</th><td class="plain" data-in="VM:">Takes as long as an OS needs to boot</td><td class="plain" data-in="Container:">About a second, like starting a process</td></tr>
+      <tr><th scope="row">The wall</th><td class="plain" data-in="VM:">Strong, at hardware level</td><td class="plain" data-in="Container:">Thinner, a hole in the kernel is a danger to all</td></tr>
+      <tr><th scope="row">Another OS</th><td class="plain" data-in="VM:">Windows can run on top of Linux</td><td class="plain" data-in="Container:">Must match the host’s kernel</td></tr>
+      <tr><th scope="row">When</th><td class="plain" data-in="VM:">Code from strangers, a different OS, a strong wall</td><td class="plain" data-in="Container:">Many copies of your own app, quick to start and stop</td></tr>
     </tbody>
   </table>
   <p>The two are not enemies. Most containers in the cloud run <strong>inside</strong> some VM. Even when you run a Linux container on Windows or a Mac, Docker quietly runs a small Linux VM behind it.</p>
@@ -181,9 +181,9 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <table class="versus tall">
     <thead><tr><th scope="col">Way</th><th scope="col">Good side</th><th scope="col">Bad side</th></tr></thead>
     <tbody>
-      <tr><th scope="row">A separate database for each</th><td class="plain" data-in="Good side:">The most separate. You can restore or move one tenant alone.</td><td data-in="Bad side:">A thousand tenants means looking after a thousand databases.</td></tr>
-      <tr><th scope="row">One database, separate schemas</th><td class="plain" data-in="Good side:">In between.</td><td data-in="Bad side:">Changing a table means changing it in every schema.</td></tr>
-      <tr><th scope="row">The same table, with a <code>tenant_id</code> column</th><td class="plain" data-in="Good side:">Cheap, and a new tenant is easy to add.</td><td data-in="Bad side:">Forget the condition in one query, and another’s data leaks.</td></tr>
+      <tr><th scope="row">A separate database for each</th><td class="plain" data-in="Good side:">The most separate. You can restore or move one tenant alone.</td><td class="plain" data-in="Bad side:">A thousand tenants means looking after a thousand databases.</td></tr>
+      <tr><th scope="row">One database, separate schemas</th><td class="plain" data-in="Good side:">In between.</td><td class="plain" data-in="Bad side:">Changing a table means changing it in every schema.</td></tr>
+      <tr><th scope="row">The same table, with a <code>tenant_id</code> column</th><td class="plain" data-in="Good side:">Cheap, and a new tenant is easy to add.</td><td class="plain" data-in="Bad side:">Forget the condition in one query, and another’s data leaks.</td></tr>
     </tbody>
   </table>
   <p>With many small customers people usually start with the same table, and give a separate database to a customer who is very large or has strict rules.</p>

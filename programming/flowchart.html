@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flowchart ও Pseudocode · CSE ভিত্তি</title>
+<meta name="description" content="Code লেখার আগে ভাবনা আঁকা: flowchart-এর চিহ্ন, তিনটি গঠন, login-এ তিনবার ভুলের flowchart, তিন সংখ্যার বড়টি বের করা, আর pseudocode। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Flowchart ও Pseudocode</h1>
+    <p>আগে পথ আঁকুন, তারপর হাঁটুন। Code লেখার আগে ছবিটি ঠিক হলে অর্ধেক কাজ শেষ।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#shapes">চিহ্নগুলো</a>
+  <a href="#login">Login, তিনবার সুযোগ</a>
+  <a href="#largest">তিনটির বড়টি</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>অচেনা কাউকে বাসার পথ বোঝাচ্ছেন। মুখে বললে গুলিয়ে যায়, একটি <strong>নকশা</strong> এঁকে দিলে সে একাই চলে আসে। মোড়ে লেখা থাকে প্রশ্ন, “দোকানটি খোলা?” হ্যাঁ হলে ডানে, না হলে সোজা।</p>
+  <p><strong>Flowchart</strong> হলো program-এর এমন নকশা। আর <strong>pseudocode</strong> হলো একই কথা সাধারণ ভাষায় ধাপে ধাপে লেখা, কোনো নির্দিষ্ট ভাষার নিয়ম না মেনে। দুটিই মানুষের জন্য, computer এগুলো চালায় না।</p>
+</section>
+
+<section id="shapes">
+  <h2>পাঁচটি চিহ্নেই চলে</h2>
+  <figure class="mem">
+    <svg class="flow signs" id="signs" viewBox="0 0 470 400" role="img" aria-label="Flowchart-এর পাঁচটি চিহ্ন ও তাদের অর্থ"></svg>
+  </figure>
+  <p>নিয়ম মোটে তিনটি:</p>
+  <ul>
+    <li>একটি <strong>শুরু</strong>, আর অন্তত একটি <strong>শেষ</strong>।</li>
+    <li>রুইতন থেকে বেরোয় ঠিক <strong>দুটি</strong> পথ, দুটিতেই লেখা থাকে হ্যাঁ বা না।</li>
+    <li>প্রতিটি পথ শেষমেশ কোথাও পৌঁছায়। ঝুলে থাকা তীর মানে ভাবনায় ফাঁক।</li>
+  </ul>
+  <p>যেকোনো program বানানো যায় মাত্র তিনটি গঠনে: পরপর (<strong>sequence</strong>), <a href="condition.html">শর্তে ভাগ</a> (<strong>selection</strong>), আর <a href="loop.html">ঘুরে আসা</a> (<strong>iteration</strong>)।</p>
+</section>
+
+<section id="login">
+  <h2>Login: তিনবার ভুল হলে block</h2>
+  <p>কাজটি পড়ুন: নাম আর password নিন। Database-এর সঙ্গে মেলান। মিললে ঢুকতে দিন। না মিললে ভুল গুনুন, আর তিনবার ভুল হলে account আটকে দিন।</p>
+  <div class="play">
+    <div class="tabs" id="visitors" role="group" aria-label="কে login করছে"></div>
+    <svg class="flow" id="chart" viewBox="0 0 470 600" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ভুল হয়েছে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>ছবিতে একটি জিনিস চোখে পড়ে, যা লেখায় পড়ে না: <strong>গোনা বাড়ানোর ঘরটি loop-এর ভেতরে, আর শুরুর 0 বসানো loop-এর বাইরে।</strong> উল্টো হলে গোনা কখনো ৩ হতো না।</p>
+</section>
+
+<section id="largest">
+  <h2>তিন সংখ্যার মধ্যে বড়টি</h2>
+  <p>সংখ্যা তিনটি বদলান, আর দেখুন কোন পথে যায়:</p>
+  <figure class="mem">
+    <div class="guess" id="three">
+      <label for="na">a</label><input id="na" inputmode="numeric" value="12">
+      <label for="nb">b</label><input id="nb" inputmode="numeric" value="25">
+      <label for="nc">c</label><input id="nc" inputmode="numeric" value="7">
+    </div>
+    <svg class="flow" id="largest-chart" viewBox="0 0 470 400" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Pseudocode-এ একই কথা:</p>
+  <pre class="plain-code" tabindex="0">নাও a, b, c
+  <p>যদি a >= b এবং a >= c হয়:  বড় = a</p>
+  <p>নইলে যদি b >= c হয়:        বড় = b</p>
+  <p>নইলে:                      বড় = c</p>
+  <p>দেখাও বড়</pre></p>
+</section>
+
+<section id="python">
+  <h2>ছবি থেকে code</h2>
+  <p>Flowchart ঠিক হলে code প্রায় নিজে থেকেই আসে। রুইতন হয় <code>if</code> বা <code>while</code>, আয়ত হয় একটি সাধারণ লাইন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>USERS = {"rima": "Mango#71"}
+
+def login(name, tries):
+    wrong = 0                                  # loop-এর বাইরে
+    for password in tries:
+        if USERS.get(name) == password:
+            return "ভেতরে আসুন"
+        wrong += 1                             # loop-এর ভেতরে
+        if wrong == 3:
+            return "Account আটকানো হলো"
+        print("ভুল, আর", 3 - wrong, "বার সুযোগ")
+
+print(login("rima", ["mango", "Mango#71"]))
+print(login("rima", ["1234", "rima", "0000", "Mango#71"]))</code></pre><pre class="out" aria-label="Output">ভুল, আর 2 বার সুযোগ
+ভেতরে আসুন
+ভুল, আর 2 বার সুযোগ
+ভুল, আর 1 বার সুযোগ
+Account আটকানো হলো</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>def largest(a, b, c):
+    if a >= b and a >= c:
+        return a
+    if b >= c:
+        return b
+    return c
+
+print(largest(12, 25, 7), largest(9, 9, 3), largest(-5, -2, -9))</code></pre><pre class="out" aria-label="Output">25 9 -2</pre></div>
+  <p>বাস্তবের site-এ password এভাবে সরাসরি রাখা হয় না, রাখা হয় তার <a href="../software-security/password.html">hash</a>।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>সমান হলে কী হবে, ভুলে যাওয়া</h3>
+  <p>ছবিতে <code>></code> লিখলে দুটি সংখ্যা সমান হওয়ার পথটি কোথায় গেল?</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def largest(a, b, c):
+    if a > b and a > c: return a
+    if b > a and b > c: return b
+    if c > a and c > b: return c
+
+print(largest(9, 9, 3))</code></pre><pre class="out" aria-label="Output">None</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def largest(a, b, c):
+    if a >= b and a >= c: return a
+    if b >= c: return b
+    return c                                   # শেষটিতে কোনো শর্ত নেই, তাই পথ বাদ পড়ে না
+
+print(largest(9, 9, 3))</code></pre><pre class="out" aria-label="Output">9</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">রুইতন থেকে তিনটি তীর</th><td class="plain" data-in="ঠিক:">দুটি, হ্যাঁ আর না</td><td class="plain" data-in="কেন:">তিন ভাগ চাইলে পরপর দুটি রুইতন।</td></tr>
+      <tr><th scope="row">Input আয়তে লেখা</th><td class="plain" data-in="ঠিক:">সামান্তরিকে</td><td class="plain" data-in="কেন:">আয়ত শুধু ভেতরের কাজের জন্য।</td></tr>
+      <tr><th scope="row">Loop-এ ফেরার তীর আছে, বেরোনোর নেই</th><td class="plain" data-in="ঠিক:">শর্তে দুটি পথই আঁকুন</td><td class="plain" data-in="কেন:">নইলে program কখনো থামবে না।</td></tr>
+      <tr><th scope="row">Pseudocode-এ সেমিকোলন, bracket নিয়ে চিন্তা</th><td class="plain" data-in="ঠিক:">শুধু ভাবনা পরিষ্কার হলেই হলো</td><td class="plain" data-in="কেন:">নিয়ম মেনে লিখতে হয় আসল code-এ।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Flowchart ছবিতে, pseudocode কথায়। দুটিই code-এর আগের ভাবনা।</li>
+    <li>ডিম্বাকার শুরু-শেষ, সামান্তরিক input-output, আয়ত কাজ, রুইতন প্রশ্ন, তীর পথ।</li>
+    <li>রুইতন থেকে ঠিক দুটি পথ, আর কোনো পথ ঝুলে থাকবে না।</li>
+    <li>গোনার শুরু loop-এর বাইরে, বাড়ানো ভেতরে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> ATM থেকে টাকা তোলার flowchart আঁকুন: PIN ঠিক কি না, টাকা যথেষ্ট কি না, আর পরিমাণটি ৫০০-র গুণিতক কি না। তারপর প্রতিটি রুইতনের দুটি পথ আঙুল দিয়ে ধরে শেষ পর্যন্ত যান।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Function</strong>। একই কয়েকটি লাইন যদি program-এর পাঁচ জায়গায় লাগে, পাঁচবার লিখবেন?</p>
+    <a href="function.html">Function পড়ুন</a>
+    <a class="also" href="loop.html">Loop আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="flowchart.js"></script>
+</body>
+</html>

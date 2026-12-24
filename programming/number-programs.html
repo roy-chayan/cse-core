@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ছোট ছোট Program · CSE ভিত্তি</title>
+<meta name="description" content="অঙ্ক খোলা, digit sum, palindrome, Armstrong, prime, GCD ও LCM, series, Floyd-এর ত্রিভুজ, array আর matrix-এর ছোট program। কোন ছাঁচ কখন লাগে, visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>ছোট ছোট Program</h1>
+    <p>শত শত ছোট program আসলে চার-পাঁচটি ছাঁচ। ছাঁচ চিনলে নতুনটিও নিজে লিখতে পারবেন।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#digits">অঙ্ক খোলা</a>
+  <a href="#divide">ভাগ করে দেখা</a>
+  <a href="#series">Series আর নকশা</a>
+  <a href="#matrix">List আর matrix</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দর্জি শত রকম জামা বানান, কিন্তু কাগজের <strong>ছাঁচ</strong> তার গোটা পাঁচেক। নতুন জামার ছবি দেখলে তিনি প্রথমে ভাবেন, “এটি কোন ছাঁচের?” তারপর একটু কাটছাঁট।</p>
+  <p>সংখ্যার ছোট program-গুলোও তা-ই। মুখস্থ করলে শত শত, ছাঁচ চিনলে পাঁচটি:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ছাঁচ</th><th scope="col">কী করে</th><th scope="col">কোথায় লাগে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>অঙ্ক খোলা</strong></th><td class="plain" data-in="কী করে:"><code>% 10</code> শেষ অঙ্ক দেয়, <code>// 10</code> সেটি ফেলে দেয়</td><td class="plain" data-in="কোথায় লাগে:">Digit sum, palindrome, Armstrong</td></tr>
+      <tr><th scope="row"><strong>ভাগ করে দেখা</strong></th><td class="plain" data-in="কী করে:"><code>n % d == 0</code> হলে d একটি উৎপাদক</td><td class="plain" data-in="কোথায় লাগে:">Prime, GCD, LCM</td></tr>
+      <tr><th scope="row"><strong>জমাতে থাকা</strong></th><td class="plain" data-in="কী করে:"><code>total</code> শুরু 0-তে, ঘুরে ঘুরে যোগ</td><td class="plain" data-in="কোথায় লাগে:">যোগফল, series, গড়</td></tr>
+      <tr><th scope="row"><strong>সেরাটি ধরে রাখা</strong></th><td class="plain" data-in="কী করে:">প্রথমটিকে সেরা ধরে বাকিগুলোর সঙ্গে তুলনা</td><td class="plain" data-in="কোথায় লাগে:">সবচেয়ে বড়, সবচেয়ে ছোট</td></tr>
+      <tr><th scope="row"><strong>Loop-এর ভেতরে loop</strong></th><td class="plain" data-in="কী করে:">সারি ধরে, তারপর column ধরে</td><td class="plain" data-in="কোথায় লাগে:">নকশা আঁকা, matrix</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="digits">
+  <h2>সংখ্যা থেকে অঙ্ক খোলা</h2>
+  <div class="play">
+    <div class="tabs" id="tasks" role="group" aria-label="কোন কাজ"></div>
+    <div class="peel" id="peel"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">জমা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>তিনটি কাজ, loop একটিই। বদলায় শুধু মাঝের একটি লাইন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def digit_sum(n):
+    total = 0
+    while n:
+        total += n % 10                   # শেষ অঙ্কটি জমাও
+        n //= 10                          # তারপর ফেলে দাও
+    return total
+
+def one_digit(n):                         # এক অঙ্ক না হওয়া পর্যন্ত
+    while n > 9:
+        n = digit_sum(n)
+    return n
+
+def backwards(n):
+    result = 0
+    while n:
+        result = result * 10 + n % 10
+        n //= 10
+    return result
+
+def is_armstrong(n):                      # 153 = 1³ + 5³ + 3³
+    size, rest, total = len(str(n)), n, 0
+    while rest:
+        total += (rest % 10) ** size
+        rest //= 10
+    return total == n
+
+print(digit_sum(12345), one_digit(12345))
+print(backwards(1221) == 1221, backwards(1234) == 1234)
+print([n for n in range(100, 1000) if is_armstrong(n)])</code></pre><pre class="out" aria-label="Output">15 6
+True False
+[153, 370, 371, 407]</pre></div>
+</section>
+
+<section id="divide">
+  <h2>Prime, GCD আর LCM</h2>
+  <h3>Prime</h3>
+  <p>১ আর নিজেকে ছাড়া কেউ ভাগ করতে পারে না, এমন সংখ্যা <strong>prime</strong>। সব সংখ্যা দিয়ে ভাগ করে দেখতে হয় না, <strong>√n পর্যন্ত</strong> দেখলেই চলে। কারণ n = a × b হলে দুটির ছোটটি √n-এর বেশি হতে পারে না।</p>
+  <p>১ থেকে n পর্যন্ত সব prime চাইলে উল্টো ভাবুন: একেকটি prime-এর গুণিতকগুলো কেটে দিন। নাম <strong>Sieve of Eratosthenes</strong>। কাটতে থাকুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="cuts" role="group" aria-label="কোন পর্যন্ত কাটা"></div>
+    <div class="sieve" id="sieve"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <div class="code "><pre class="py" tabindex="0"><code>def is_prime(n):
+    if n &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= n:                     # √n পর্যন্ত
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+def sieve(n):
+    keep = [False, False] + [True] * (n - 1)
+    for p in range(2, n + 1):
+        if keep[p]:
+            for m in range(p * p, n + 1, p):
+                keep[m] = False
+    return [i for i in range(n + 1) if keep[i]]
+
+print([n for n in range(1, 50) if is_prime(n)])
+print(len(sieve(1000)))</code></pre><pre class="out" aria-label="Output">[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+168</pre></div>
+  <h3>GCD আর LCM</h3>
+  <p>দুটি সংখ্যাকেই ভাগ করে, এমন সবচেয়ে বড়টি <strong>GCD</strong> (গ.সা.গু.)। ইউক্লিডের দুই হাজার বছরের পুরোনো কৌশল: বড়টিকে ছোটটি দিয়ে ভাগ করে ভাগশেষ রাখুন, ভাগশেষ 0 হওয়া পর্যন্ত। আর <strong>LCM</strong> (ল.সা.গু.) = a × b ÷ GCD।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def gcd(a, b):
+    while b:
+        print(f"  {a} % {b} = {a % b}")
+        a, b = b, a % b
+    return a
+
+g = gcd(48, 18)
+print("GCD", g, " LCM", 48 * 18 // g)</code></pre><pre class="out" aria-label="Output">  48 % 18 = 12
+  18 % 12 = 6
+  12 % 6 = 0
+GCD 6  LCM 144</pre></div>
+</section>
+
+<section id="series">
+  <h2>Series আর নকশা</h2>
+  <p>Series দেখলে প্রথম প্রশ্ন: <strong>এক ধাপ থেকে পরের ধাপে কী বদলায়?</strong> 1 + 2 + 4 + 7 + 11-এ তফাতগুলো 1, 2, 3, 4। মানে যা যোগ হচ্ছে, সেটিই প্রতিবার এক বাড়ে।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def series(count):                        # 1 + 2 + 4 + 7 + 11 + ...
+    term, total = 1, 0
+    for step in range(1, count + 1):
+        total += term
+        term += step
+    return total
+
+print(series(5), "=", 1 + 2 + 4 + 7 + 11)
+
+# 1, 2, 2, 3, 3, 3 ...: n লেখা হয় n বার
+print(*[n for n in range(1, 6) for _ in range(n)])
+
+# Floyd-এর ত্রিভুজ, 0 আর 1 দিয়ে
+for row in range(1, 6):
+    print(*[(row + col) % 2 for col in range(row)])</code></pre><pre class="out" aria-label="Output">25 = 25
+1 2 2 3 3 3 4 4 4 4 5 5 5 5 5
+1
+0 1
+1 0 1
+0 1 0 1
+1 0 1 0 1</pre></div>
+</section>
+
+<section id="matrix">
+  <h2>List আর matrix</h2>
+  <p>সেরাটি ধরে রাখার ছাঁচ, আর loop-এর ভেতরে loop:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def smallest(numbers):
+    best = numbers[0]                     # 0 নয়, প্রথমটি
+    for x in numbers:
+        if x &lt; best:
+            best = x
+    return best
+
+def multiply(a, b):                       # a-র সারি × b-র column
+    return [[sum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))]
+
+print(smallest([7, 3, 9, 4]), [x for x in [3, 10, 12, 7, 21] if x % 3 == 0])
+
+m = [[1, 2, 3], [4, 5, 6]]
+print("rows", [sum(row) for row in m], " columns", [sum(row[j] for row in m) for j in range(3)])
+
+c = multiply([[1, 2], [3, 4]], [[5, 6], [7, 8]])
+flat = [x for row in c for x in row]
+print(c, " average", sum(flat) / len(flat), " largest", max(flat))</code></pre><pre class="out" aria-label="Output">3 [3, 12, 21]
+rows [6, 15]  columns [5, 7, 9]
+[[19, 22], [43, 50]]  average 33.5  largest 50</pre></div>
+  <h3>অক্ষর সরানো</h3>
+  <p>অক্ষরও ভেতরে সংখ্যা। <code>ord</code> অক্ষর থেকে সংখ্যা দেয়, <code>chr</code> সংখ্যা থেকে অক্ষর। আর <code>% 26</code> দিয়ে z ঘুরে a হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def shift(text):
+    return "".join(chr((ord(c) - 97 + 1) % 26 + 97) if "a" &lt;= c &lt;= "z" else c for c in text)
+
+print(shift("dhaka zoo"))</code></pre><pre class="out" aria-label="Output">eiblb app</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>সেরাটি 0 দিয়ে শুরু করা</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def largest(numbers):
+    best = 0
+    for x in numbers:
+        if x > best: best = x
+    return best
+
+print(largest([-8, -3, -12]))</code></pre><pre class="out" aria-label="Output">0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def largest(numbers):
+    best = numbers[0]
+    for x in numbers:
+        if x > best: best = x
+    return best
+
+print(largest([-8, -3, -12]))</code></pre><pre class="out" aria-label="Output">-3</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1 একটি prime</th><td class="plain" data-in="ঠিক:">নয়</td><td class="plain" data-in="কেন:">Prime-এর ঠিক দুটি উৎপাদক লাগে, ১-এর একটিই।</td></tr>
+      <tr><th scope="row">Prime দেখতে n পর্যন্ত ঘোরা</th><td class="plain" data-in="ঠিক:">√n পর্যন্ত</td><td class="plain" data-in="কেন:">n = ১০ লাখ হলে ১০ লাখের জায়গায় ১ হাজার বার।</td></tr>
+      <tr><th scope="row">অঙ্ক খুলতে <code>/ 10</code></th><td class="plain" data-in="ঠিক:"><code>// 10</code></td><td class="plain" data-in="কেন:"><code>/</code> দেয় ভগ্নাংশ, loop আর ঠিকমতো থামে না।</td></tr>
+      <tr><th scope="row">Armstrong মানে সব সময় ঘন</th><td class="plain" data-in="ঠিক:">যত অঙ্ক, তত ঘাত</td><td class="plain" data-in="কেন:">9474 চার অঙ্কের, তাই চতুর্থ ঘাত।</td></tr>
+      <tr><th scope="row">Palindrome দেখতে আসল n-ই ভেঙে ফেলা</th><td class="plain" data-in="ঠিক:">একটি কপি রাখুন</td><td class="plain" data-in="কেন:">Loop শেষে n হয় 0, তুলনা করার কিছু থাকে না।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li><code>% 10</code> আর <code>// 10</code> মিলে অঙ্ক খোলে।</li>
+    <li>Prime দেখতে √n পর্যন্ত, অনেক prime চাইলে sieve।</li>
+    <li>GCD: ভাগশেষ 0 না হওয়া পর্যন্ত <code>a, b = b, a % b</code>।</li>
+    <li>Series-এ আগে খুঁজুন কোনটি কত করে বদলায়।</li>
+    <li>সবচেয়ে বড় বা ছোট খুঁজতে প্রথম উপাদান দিয়ে শুরু।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> Code না দেখে কাগজে লিখুন: একটি সংখ্যার <strong>জোড়</strong> অঙ্কগুলোর যোগফল। কোন ছাঁচটি নিলেন, আর কোন একটি লাইন বদলালেন? তারপর 27384 দিয়ে চালান, উত্তর হওয়ার কথা 14।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Memory</strong>। একটি function-কে list দিলেন, সে ভেতরে বদলাল। বাইরেরটি কি বদলাবে?</p>
+    <a href="memory.html">Memory পড়ুন</a>
+    <a class="also" href="function.html">Function আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="number-programs.js"></script>
+</body>
+</html>

@@ -1613,3 +1613,36 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .airtime .fromB{background:var(--blue-line);color:#0F1735}
 .airtime .fromC{background:var(--blue-deep);border:2px solid #fff;color:#fff}
 @media (max-width:640px){.wave text{font-size:22px}.airtime p{gap:2px}.airtime b{font-size:15px;border-radius:3px}.play:has(.airtime) #status{min-height:5.1em}}
+
+/* ---------- flowchart ---------- */
+.flow{display:block;width:100%;max-width:470px;margin:14px 0}
+.play .flow{margin:14px auto}
+.flow path,.flow rect{fill:var(--page);stroke:var(--draw);stroke-width:2.5}
+.flow .way{fill:none}
+.flow marker path{fill:var(--draw);stroke:none}
+.flow text{font:600 17px var(--sans);text-anchor:middle;fill:var(--ink)}
+.flow .tag{font-size:16px;fill:var(--ink-2)}
+.flow .say{text-anchor:start;font-weight:500}
+.flow .way.now{stroke:var(--ink);stroke-width:5}
+.flow .now path,.flow .now rect{fill:var(--amber);stroke:var(--amber)}
+.flow .now text{fill:var(--amber-ink)}
+.play .flow path,.play .flow rect{fill:var(--blue-deep);stroke:var(--blue-line)}
+.play .flow .way{fill:none;stroke:var(--on-blue-2)}
+.play .flow marker path{fill:var(--on-blue-2);stroke:none}
+.play .flow .way.now{stroke:var(--amber)}
+.play .flow text{fill:#fff}
+.play .flow .now path,.play .flow .now rect{fill:var(--amber);stroke:var(--amber)}
+.play .flow .now text{fill:var(--amber-ink)}
+#three input{width:70px}
+.prose .plain-code{font-family:var(--mono),var(--sans);background:none}
+@media (max-width:640px){.flow text{font-size:19px}.flow .tag{font-size:18px}.play:has(.flow) #status{min-height:5.1em}#three{gap:8px}#three input{width:58px}}
+
+/* ---------- small programs ---------- */
+.peel{min-height:112px;margin:16px 0 10px}
+.peel p{color:#fff;font:600 19px/1.6 var(--mono)}
+.sieve{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:520px;margin-top:16px}
+.sieve span{display:grid;place-items:center;height:38px;border:2px solid var(--draw);border-radius:5px;font:600 16px var(--mono);transition:background .2s,opacity .2s}
+.sieve .out{border-color:var(--line);color:var(--ink-2);opacity:.45;text-decoration:line-through}
+.sieve .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink);text-decoration:line-through}
+.sieve .by{background:var(--draw);color:var(--page)}
+@media (max-width:640px){.sieve{gap:3px}.sieve span{height:34px;font-size:14.5px;border-width:1.5px}.sieve~#verdict{min-height:6.8em}}

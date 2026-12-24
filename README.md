@@ -87,7 +87,9 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `programming/variable.html`, `variable.js` | The Variable lesson and its visuals |
 | `programming/condition.html`, `condition.js` | The Condition lesson and its visuals |
 | `programming/loop.html`, `loop.js` | The Loop lesson and its visuals |
+| `programming/flowchart.html`, `flowchart.js` | The Flowchart lesson and its visuals |
 | `programming/function.html`, `function.js` | The Function lesson and its visuals |
+| `programming/number-programs.html`, `number-programs.js` | The Small Programs lesson and its visuals |
 | `programming/memory.html`, `memory.js` | The Memory lesson and its visuals |
 | `programming/recursion.html`, `recursion.js` | The Recursion lesson and its visuals |
 | `programming/debugging.html`, `debugging.js` | The Error and Debugging lesson and its visuals |

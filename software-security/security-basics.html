@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Security-র মূল কথা · CSE ভিত্তি</title>
+<meta name="description" content="CIA triad, virus, worm ও Trojan-এর তফাত, ransomware ও backup, phishing ও social engineering, DDoS, sniffing, spoofing আর রক্ষার উপায়। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Security-র মূল কথা</h1>
+    <p>তথ্য নিরাপদ মানে শুধু গোপন থাকা নয়। তিনটি জিনিস বাঁচাতে হয়, আর চোর সবচেয়ে বেশি আসে মানুষের হাত ধরে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#triad">CIA triad</a>
+  <a href="#malware">Virus, worm, Trojan</a>
+  <a href="#ransomware">Ransomware আর backup</a>
+  <a href="#social">Social engineering</a>
+  <a href="#attacks">আরও কিছু নাম</a>
+  <a href="#defend">রক্ষার উপায়</a>
+  <a href="#python">Python-এ দেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>স্কুলের নম্বরের খাতাটি ভাবুন। তিনভাবে তার ক্ষতি হতে পারে। কেউ লুকিয়ে <strong>পড়ে ফেলল</strong>। কেউ একটি ৩২-কে ৮২ <strong>বানিয়ে দিল</strong>। কেউ ফল প্রকাশের সকালে খাতাটিই <strong>সরিয়ে রাখল</strong>। খাতা একটিই, কিন্তু ক্ষতি তিন রকম, আর তিনটির তালাও আলাদা।</p>
+  <p>Computer-এর তথ্যেও ঠিক তা-ই। এই তিনটি লক্ষ্যের নাম <strong>CIA triad</strong>: Confidentiality, Integrity, Availability। কোনো ঘটনা শুনলে প্রথম প্রশ্ন হোক, তিনটির কোনটি ভাঙল? উত্তর জানলে কোন রক্ষা লাগবে, তা-ও বোঝা যায়।</p>
+</section>
+
+<section id="triad">
+  <h2>তিনটি জিনিস বাঁচাতে হয়</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">লক্ষ্য</th><th scope="col">মানে</th><th scope="col">কী দিয়ে বাঁচাই</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Confidentiality</th><td class="plain">যার দেখার কথা, <strong>শুধু সে-ই দেখবে</strong></td><td><a href="encryption.html">Encryption</a>, <a href="password.html">password</a>, <a href="web-security.html#permission">কার কী অনুমতি</a></td></tr>
+      <tr><th scope="row">Integrity</th><td class="plain">অনুমতি ছাড়া কেউ <strong>বদলাতে বা মুছতে পারবে না</strong></td><td>Hash, digital signature, কে কী বদলাল তার log</td></tr>
+      <tr><th scope="row">Availability</th><td class="plain">দরকারের সময় <strong>পাওয়া যাবে</strong></td><td>Backup, <a href="../operating-system/raid.html">RAID</a>, বাড়তি server, বাড়তি বিদ্যুৎ</td></tr>
+    </tbody>
+  </table>
+  <p>নিজে চিনে দেখুন। প্রতিটি ঘটনায় কোনটি ভাঙল?</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="কোনটি ভাঙল">
+      <button type="button" data-v="c">Confidentiality</button>
+      <button type="button" data-v="i">Integrity</button>
+      <button type="button" data-v="a">Availability</button>
+    </div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+  <h3>তিনটি একে অন্যকে টানে</h3>
+  <p>তথ্যটি সিন্দুকে ভরে চাবি নদীতে ফেলে দিলে কেউ আর পড়তে পারবে না। Confidentiality চমৎকার, availability শূন্য। আবার দশ জায়গায় কপি রাখলে হারাবে না, কিন্তু চুরির জায়গাও দশটি। তাই security মানে একটিকে সর্বোচ্চ করা নয়, <strong>কাজ বুঝে তিনটির ভারসাম্য</strong>।</p>
+  <p>সঙ্গে আরও দুটি শব্দ শুনবেন। <strong>Authenticity</strong>: তথ্যটি সত্যিই তার কাছ থেকে এসেছে, যার নাম লেখা। <strong>Non-repudiation</strong>: পাঠিয়ে পরে বলা যাবে না, “আমি পাঠাইনি”। <a href="encryption.html">Digital signature</a> দুটিতেই লাগে।</p>
+</section>
+
+<section id="malware">
+  <h2>Virus, worm, Trojan</h2>
+  <p>ক্ষতি করার জন্য বানানো যেকোনো software-এর নাম <strong>malware</strong>। Virus তার একটি ধরন মাত্র। একটি অফিসে ১৬টি computer, আক্রান্ত শুধু ১ নম্বর। Virus আর worm কীভাবে ছড়ায়, পাশাপাশি চালিয়ে দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কী ছড়াচ্ছে"></div>
+    <div class="pcs" id="office" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">আক্রান্ত <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Worm চার ঘণ্টায় পুরো অফিস নিয়ে নিল, কেউ কিছু না ছুঁয়েও। Virus আট ঘণ্টায় মাত্র চারটি, কারণ প্রতিবার <strong>একজন মানুষকে file-টি খুলতে হয়েছে</strong>। Patch যেগুলোতে ছিল, সেগুলো বেঁচেছে। আর network ভাগ করা থাকলে আগুন এক ঘরেই থেমেছে।</p>
+  <p>ছবিটি সরল করা। আসল worm ঘণ্টায় একটি নয়, সেকেন্ডে অনেক computer-এ চেষ্টা করে। আর সবাই মিলে file খুললে virus-ও দ্রুত ছড়ায়।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">নিজের কপি বানায়?</th><th scope="col">কীভাবে আসে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Virus</th><td class="plain">হ্যাঁ, <strong>অন্য file-এর ভেতরে</strong> ঢুকে</td><td>আক্রান্ত program বা document কেউ খুললে জাগে। File যেখানে যায়, সে-ও যায়।</td></tr>
+      <tr><th scope="row">Worm</th><td class="plain">হ্যাঁ, <strong>একাই একটি program</strong></td><td>Network-এর কোনো service-এর ফুটো দিয়ে নিজেই ঢোকে। সাধারণত মানুষকে কিছু করতে হয় না।</td></tr>
+      <tr><th scope="row">Trojan</th><td class="plain">না</td><td>কাজের জিনিস সেজে আসে, যেমন “বিনামূল্যের” game। মানুষ নিজেই বসায়।</td></tr>
+    </tbody>
+  </table>
+  <h3>ভেতরে ঢুকে কী করে</h3>
+  <p>ওপরের তিনটি নাম বলে, সে <strong>ঢোকে</strong> কীভাবে। নিচের নামগুলো বলে, ঢুকে <strong>কী করে</strong>। একই malware-এর দুটি নামই হতে পারে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কী করে</th><th scope="col">কোনটি ভাঙে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ransomware</th><td class="plain">File encrypt করে টাকা চায়</td><td>Availability। আগে কপি নিয়ে গেলে confidentiality-ও।</td></tr>
+      <tr><th scope="row">Spyware, keylogger</th><td class="plain">চুপচাপ দেখে, কোন key চাপছেন তা-ও লিখে রাখে</td><td>Confidentiality</td></tr>
+      <tr><th scope="row">Rootkit</th><td class="plain">Operating system-এর গভীরে ঢুকে নিজেকে আর সঙ্গীদের লুকায়</td><td>Integrity। System নিজেই তখন ভুল কথা বলে।</td></tr>
+      <tr><th scope="row">Backdoor</th><td class="plain">পরে আবার ঢোকার গোপন দরজা রেখে যায়</td><td>পরে যা করবে, তার ওপর</td></tr>
+      <tr><th scope="row">Bot</th><td class="plain">দূরের হুকুমে চলে। এমন হাজারটি মিলে botnet।</td><td>অন্যের availability, DDoS-এ</td></tr>
+      <tr><th scope="row">Logic bomb</th><td class="plain">ঘুমিয়ে থাকে, নির্দিষ্ট দিনে বা শর্তে জাগে</td><td>প্রায়ই integrity বা availability</td></tr>
+      <tr><th scope="row">Adware</th><td class="plain">জোর করে বিজ্ঞাপন দেখায়</td><td>সবচেয়ে হালকা, তবে অনেক সময় সঙ্গে spyware থাকে</td></tr>
+    </tbody>
+  </table>
+  <p>২০১৭ সালের মে মাসের <strong>WannaCry</strong> ছিল একসঙ্গে worm আর ransomware। কয়েক দিনে প্রায় ১৫০ দেশে তিন লাখের মতো computer আক্রান্ত হয়। অথচ যে ফুটো দিয়ে সে ঢুকত, Microsoft তার patch ছেড়েছিল প্রায় দুই মাস আগেই। যারা update দেয়নি, মূলত তারাই ভুগেছে।</p>
+</section>
+
+<section id="ransomware">
+  <h2>Ransomware আর backup</h2>
+  <p>Ransomware ব্যবহার করে সেই <a href="encryption.html">encryption</a>-ই, যা আপনাকে বাঁচায়। শুধু চাবিটি থাকে চোরের কাছে। ভালো encryption আন্দাজে ভাঙা যায় না, তাই আসল ভরসা আগে থেকে রাখা কপি। কিন্তু সব কপি সমান নয়। একটি বেছে দেখুন, কোন বিপদে টেকে:</p>
+  <figure class="mem">
+    <div class="picks words" id="copies" role="group" aria-label="কপি কোথায় রাখা"></div>
+    <ul class="fates dangers" id="dangers"></ul>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>চেনা নিয়মটির নাম <strong>3-2-1</strong>: মোট ৩টি কপি, ২ রকম জায়গায় (যেমন hard disk আর cloud), আর অন্তত ১টি অন্য কোথাও। Ransomware-এর যুগে সঙ্গে জুড়ুন, অন্তত একটি কপি <strong>network থেকে খোলা</strong>। আর মাঝে মাঝে সত্যিই ফিরিয়ে এনে দেখুন। যে backup কখনো ফেরানো হয়নি, সেটি আশা, backup নয়।</p>
+  <h3>আক্রান্ত হলে, এই ক্রমে</h3>
+  <ol>
+    <li><strong>আলাদা করুন।</strong> তার খুলুন, Wi-Fi বন্ধ করুন, যাতে অন্যগুলোতে না ছড়ায়।</li>
+    <li><strong>জানান।</strong> ফোনে বা সামনে গিয়ে, IT দলকে। চোর হয়তো email-ও পড়ছে।</li>
+    <li><strong>টাকা দেবেন না।</strong> দিলেও চাবি পাওয়ার নিশ্চয়তা নেই, আর পরের আক্রমণের খরচ জোগানো হয়।</li>
+    <li><strong>ফুটোটি বন্ধ করুন, তারপর ফেরান।</strong> পরিষ্কার system-এ, পরিষ্কার backup থেকে। ফুটো খোলা রাখলে কালই আবার।</li>
+  </ol>
+</section>
+
+<section id="social">
+  <h2>মানুষকে ঠকানো</h2>
+  <p>মজবুত তালা ভাঙার চেয়ে সহজ, দারোয়ানকে বলা, “ভাই, চাবিটা ভেতরে ফেলে এসেছি।” Computer নয়, <strong>মানুষকে ঠকিয়ে</strong> তথ্য বা প্রবেশ আদায় করার নাম <strong>social engineering</strong>। হাতিয়ার চারটি: ভয়, তাড়া, লোভ আর বিশ্বাস।</p>
+  <p>নিচের email-টি বানানো, bank-টিও কাল্পনিক। তার আসল ঠিকানা <code>nodibank.example</code>। যে অংশগুলো সন্দেহজনক মনে হয়, চাপুন। ছয়টি আছে:</p>
+  <figure class="mem">
+    <div class="mail" id="letter"></div>
+    <p class="verdict" id="clue" aria-live="polite"></p>
+  </figure>
+  <p>বানান ভুল খুঁজে ভরসা করবেন না। এখনকার নকল email-এর ভাষা প্রায়ই নিখুঁত। কাজের প্রশ্ন একটিই: <strong>আমাকে কী করতে বলছে, আর এত তাড়া কেন?</strong> সন্দেহ হলে email-এর link বা নম্বরে নয়, নিজের জানা নম্বরে ফোন করুন।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কীভাবে</th><th scope="col">যেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Phishing</th><td class="plain">একই নকল email হাজার জনকে</td><td>“আপনার account বন্ধ হয়ে যাবে।”</td></tr>
+      <tr><th scope="row">Spear phishing</th><td class="plain">একজনকে, তার সম্পর্কে জেনে</td><td>“গতকালের meeting-এর file-টি পাঠালাম।” বড়কর্তাকে করলে নাম whaling।</td></tr>
+      <tr><th scope="row">Smishing, vishing</th><td class="plain">SMS-এ, আর ফোনে</td><td>“Head office থেকে বলছি, OTP-টা বলুন।”</td></tr>
+      <tr><th scope="row">Pretexting</th><td class="plain">সাজানো গল্প আর পরিচয়</td><td>“আমি নতুন audit দলের, তালিকাটা একটু লাগবে।”</td></tr>
+      <tr><th scope="row">Baiting</th><td class="plain">লোভ বা কৌতূহলের টোপ</td><td>“বেতনের তালিকা” লেখা pen drive সিঁড়িতে ফেলে রাখা।</td></tr>
+      <tr><th scope="row">Tailgating</th><td class="plain">অন্যের পিছু পিছু ঢোকা</td><td>দুই হাতে বাক্স, “ভাই, দরজাটা ধরুন তো।”</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="attacks">
+  <h2>আরও কিছু নাম</h2>
+  <h3>চারটি শব্দ, একটি দরজা</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">শব্দ</th><th scope="col">দরজার গল্পে</th><th scope="col">Computer-এ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Vulnerability</th><td class="plain">ভাঙা ছিটকিনি</td><td>Software বা অভ্যাসের দুর্বলতা</td></tr>
+      <tr><th scope="row">Threat</th><td class="plain">পাড়ায় ঘোরা চোর</td><td>যে বা যা ক্ষতি করতে পারে, বন্যাও</td></tr>
+      <tr><th scope="row">Exploit</th><td class="plain">ছিটকিনি খোলার কৌশল</td><td>দুর্বলতাটি কাজে লাগানোর code বা উপায়</td></tr>
+      <tr><th scope="row">Risk</th><td class="plain">চুরি হওয়ার সম্ভাবনা, আর হলে কত ক্ষতি</td><td>দুটি মিলিয়ে ঠিক হয়, কোনটি আগে সারাব</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Zero-day</strong> মানে এমন দুর্বলতা, যার patch এখনো নেই। নির্মাতা সারানোর জন্য শূন্য দিন সময় পেয়েছেন। Patch না থাকলে ভরসা অন্য দেয়ালগুলো: ভাগ করা network, কম অনুমতি, আর অদ্ভুত আচরণের দিকে নজর।</p>
+  <p><strong>Vulnerability assessment</strong> দুর্বলতা খুঁজে তালিকা বানায়, কোনটি কত গুরুতর তা-সহ। <strong>Penetration testing</strong> আরও এক পা এগোয়: লিখিত অনুমতি নিয়ে সত্যিই ঢোকার চেষ্টা করে দেখে।</p>
+  <h3>Network-এর আক্রমণ</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কী হয়</th><th scope="col">কোনটি ভাঙে, কী করবেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Sniffing</th><td class="plain">পথের packet চুপচাপ <strong>পড়া</strong> (interception)</td><td>Confidentiality। <a href="../networking/https.html">HTTPS</a>, VPN।</td></tr>
+      <tr><th scope="row">Spoofing</th><td class="plain">অন্যের পরিচয় <strong>সেজে</strong> পাঠানো (masquerade), যেমন নকল IP বা email ঠিকানা</td><td>Authenticity, আর তার হাত ধরে integrity। পরিচয় যাচাই, signature।</td></tr>
+      <tr><th scope="row">Man-in-the-middle</th><td class="plain">দুজনের মাঝখানে বসে পড়া, এমনকি বদলানো</td><td>Confidentiality আর integrity। <a href="../networking/https.html">Certificate</a> মেলানো।</td></tr>
+      <tr><th scope="row">Falsification</th><td class="plain">পথে বা জমা থাকা তথ্য বদলানো</td><td>Integrity। Hash, HMAC, signature।</td></tr>
+      <tr><th scope="row">DoS</th><td class="plain">এত request, বা এমন request, যে server আর সাড়া দিতে পারে না</td><td>Availability। গতি সীমিত করা, <a href="../networking/firewall-proxy.html">firewall</a>।</td></tr>
+      <tr><th scope="row">DDoS</th><td class="plain">একই কাজ, হাজারো computer থেকে একসঙ্গে</td><td>Availability। একটি IP আটকে লাভ নেই, তাই বড় network-এ ভিড় ছেঁকে নিতে হয়।</td></tr>
+    </tbody>
+  </table>
+  <p>Website-এর নিজস্ব আক্রমণ, যেমন SQL injection আর XSS, আছে <a href="web-security.html">Web Security</a>-তে।</p>
+</section>
+
+<section id="defend">
+  <h2>একটির পর একটি দেয়াল</h2>
+  <p>২০১৬ সালের ফেব্রুয়ারিতে Bangladesh Bank-এর নামে ৩৫টি ভুয়া নির্দেশ যায় New York-এর Federal Reserve Bank-এ, প্রায় ৯৫ কোটি ডলার সরাতে। পাঁচটি পার হয়, ১০ কোটি ১০ লাখ ডলার। তার মধ্যে শ্রীলঙ্কার ২ কোটি আটকে যায়, কারণ প্রাপকের নামে “Foundation” বানানটি ভুল ছিল। বাকি ৮ কোটি ১০ লাখ চলে যায় ফিলিপাইনে।</p>
+  <p>পরের প্রতিবেদনগুলোতে যা এসেছে, CIA দিয়ে সাজালে এমন: malware password চুরি করেছে (<strong>confidentiality</strong>), সেই password-এ ভুয়া নির্দেশ গেছে (<strong>integrity</strong>), আর লেনদেনের হিসাব ছাপার printer চুপ হয়ে যাওয়ায় সময়মতো খবরই মেলেনি (<strong>availability</strong>)। ঘটনাটি সাজানো হয়েছিল সাপ্তাহিক ছুটির সঙ্গে মিলিয়ে।</p>
+  <p>একটি জাদুর তালা নেই। তাই কয়েকটি দেয়াল, যেন একটি ভাঙলেও পরেরটি থাকে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">দেয়াল</th><th scope="col">কী আটকায়</th><th scope="col">কেন একা যথেষ্ট নয়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">নিয়মিত update</th><td class="plain">চেনা ফুটো, worm</td><td>Zero-day-র patch এখনো নেই।</td></tr>
+      <tr><th scope="row">Antivirus</th><td class="plain">চেনা malware, আর সন্দেহজনক আচরণ</td><td>একদম নতুনটি চোখ এড়াতে পারে।</td></tr>
+      <tr><th scope="row">Multi-factor (MFA)</th><td class="plain">চুরি যাওয়া password</td><td>ঠকিয়ে OTP-ও নিয়ে নেওয়া যায়।</td></tr>
+      <tr><th scope="row">Least privilege</th><td class="plain">একজন আক্রান্ত হলে বাকি সব যাওয়া</td><td>যার যা দরকার, তাতে ক্ষতি তবু হয়।</td></tr>
+      <tr><th scope="row"><a href="../networking/firewall-proxy.html">Firewall</a>, ভাগ করা network</th><td class="plain">বাইরের চেষ্টা, ভেতরের ছড়ানো</td><td>খোলা port দিয়ে আসা email তো ঢুকবেই।</td></tr>
+      <tr><th scope="row">Log আর নজরদারি</th><td class="plain">আটকায় না, <strong>ধরে</strong></td><td>কেউ না দেখলে লাভ নেই, ছুটির দিনেও।</td></tr>
+      <tr><th scope="row">Offline backup</th><td class="plain">সব হারানো</td><td>চুরি যাওয়া তথ্য ফেরায় না।</td></tr>
+      <tr><th scope="row">মানুষকে শেখানো</th><td class="plain">Phishing, baiting</td><td>একদিন কেউ না কেউ ভুল করবেই।</td></tr>
+    </tbody>
+  </table>
+  <p>MFA মানে আলাদা ধরনের অন্তত দুটি প্রমাণ: যা <strong>জানেন</strong> (password), যা <strong>কাছে আছে</strong> (phone), যা <strong>আপনি নিজে</strong> (আঙুলের ছাপ)। দুটি password মিলে MFA হয় না, দুটিই “জানা”।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ দেখা</h2>
+  <h3>Worm-এর হিসাব</h3>
+  <p>ওপরের ছবির নিয়মটিই: প্রতি ঘণ্টায় প্রতিটি আক্রান্ত computer একটি নতুন computer-এ চেষ্টা করে। এটি শুধু সংখ্যার হিসাব, কোথাও কিছু পাঠায় না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def spread(reach, patched=()):
+    infected, waiting, log = 1, list(range(2, reach + 1)), [1]
+    while waiting:
+        tried, waiting = waiting[:infected], waiting[infected:]
+        infected += sum(c not in patched for c in tried)
+        log.append(infected)
+    return log
+
+patched = {2, 3, 5, 6, 8, 9, 10, 12, 13, 15, 16}
+print("সব খোলা  ", spread(16))
+print("ভাগ করা   ", spread(8))              # এক ঘরে আটটি, দেয়ালের ওপারে পথ নেই
+print("patch দেওয়া", spread(16, patched))</code></pre><pre class="out" aria-label="Output">সব খোলা   [1, 2, 4, 8, 16]
+ভাগ করা    [1, 2, 4, 8]
+patch দেওয়া [1, 1, 1, 2, 2, 3, 4, 5, 5]</pre></div>
+  <p>প্রথম সারি প্রতি ধাপে দ্বিগুণ। তাই worm-এর সঙ্গে দৌড়ে হাতে হাতে পারা যায় না, দেয়াল আগে থেকেই লাগে। শেষ সারিতে patch না দেওয়া পাঁচটিই গেছে, একটিও বাঁচেনি।</p>
+  <h3>File কেউ বদলাল?</h3>
+  <p>Integrity মাপার সহজ উপায়, ভালো অবস্থায় প্রতিটি file-এর <a href="password.html">hash</a> লিখে রাখা, পরে মিলিয়ে দেখা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def marks(files):
+    return {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+
+files = {"login.py": b"check(password)", "logo.png": b"...", "rates.csv": b"USD,122"}
+good = marks(files)                          # এটি রাখতে হবে অন্য জায়গায়
+
+files["login.py"] = b"send(password); check(password)"
+files["update.exe"] = b"?"
+del files["logo.png"]
+
+now = marks(files)
+print("বদলেছে", [n for n in good if n in now and now[n] != good[n]])
+print("নতুন  ", [n for n in now if n not in good])
+print("নেই    ", [n for n in good if n not in now])</code></pre><pre class="out" aria-label="Output">বদলেছে ['login.py']
+নতুন   ['update.exe']
+নেই     ['logo.png']</pre></div>
+  <p>তালিকাটি একই computer-এ রাখলে চোর সেটিও বদলে দেবে। তাই <code>good</code> থাকে আলাদা জায়গায়।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Link-এ নামটি আছে, তাই ঠিক</h3>
+  <p>ঠিকানার আসল মালিক বোঝা যায় host-এর <strong>শেষ দিক</strong> থেকে, শুরু থেকে নয়। বাঁয়ে যে কেউ যা খুশি লিখতে পারে:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def ours(link):
+    return "nodibank.example" in link
+
+print(ours("https://nodibank.example/login"))
+print(ours("https://nodibank.example.check-login.example/"))</code></pre><pre class="out" aria-label="Output">True
+True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from urllib.parse import urlsplit
+
+def ours(link):
+    host = urlsplit(link).hostname or ""
+    return host == "nodibank.example" or host.endswith(".nodibank.example")
+
+print(ours("https://nodibank.example/login"))
+print(ours("https://nodibank.example.check-login.example/"))</code></pre><pre class="out" aria-label="Output">True
+False</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">সব malware-ই virus</th><td class="plain" data-in="ঠিক:">Virus একটি ধরন</td><td>Worm-এর host file লাগে না, Trojan নিজের কপিই বানায় না।</td></tr>
+      <tr><th scope="row">Security মানে গোপন রাখা</th><td class="plain" data-in="ঠিক:">সঙ্গে ঠিক থাকা আর পাওয়া যাওয়া</td><td>গোপন কিন্তু ভুল balance কারও কাজে লাগে না।</td></tr>
+      <tr><th scope="row">HTTPS আছে, তাই site আসল</th><td class="plain" data-in="ঠিক:">HTTPS বলে পথ নিরাপদ, আর নামটি ঠিক</td><td>চোরও নিজের নামে certificate নিতে পারে। নামটি আপনাকেই পড়তে হবে।</td></tr>
+      <tr><th scope="row">Antivirus আছে, আর চিন্তা নেই</th><td class="plain" data-in="ঠিক:">এটি অনেক দেয়ালের একটি</td><td>নিজে OTP দিয়ে দিলে কোনো software বাঁচাতে পারে না।</td></tr>
+      <tr><th scope="row">আমার কাছে চুরির কী আছে?</th><td class="plain" data-in="ঠিক:">Computer-টিই আছে</td><td>Worm বাছাই করে না। আপনার computer অন্যকে আক্রমণের bot হতে পারে।</td></tr>
+      <tr><th scope="row">ভুলে click করেছি, চেপে যাই</th><td class="plain" data-in="ঠিক:">তখনই জানান</td><td>প্রথম কয়েক মিনিটেই ছড়ানো থামানো সবচেয়ে সহজ।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>CIA: শুধু যার কথা সে দেখবে, কেউ চুপিচুপি বদলাবে না, দরকারে পাওয়া যাবে।</li>
+    <li>Virus-এর file আর মানুষ লাগে, worm একাই চলে, Trojan কাজের জিনিস সেজে আসে।</li>
+    <li>Ransomware-এর উত্তর আগে থেকে রাখা, network থেকে খোলা backup।</li>
+    <li>Social engineering ভাঙে মানুষকে। ভয় আর তাড়া দেখলেই থামুন।</li>
+    <li>একটি দেয়ালে ভরসা নয়, কয়েকটি দেয়াল আর নজর।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> খবর থেকে একটি তথ্য চুরির ঘটনা নিন। তিন লাইনে লিখুন: CIA-র কোনটি ভাঙল, চোর ঢুকল কোন পথে, আর ওপরের কোন দেয়ালটি থাকলে সেখানেই থামত।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Password ও Hashing</strong>। প্রথম দেয়ালটিই password। কিন্তু সেগুলো যেখানে জমা থাকে, সেটিই যদি চুরি যায়?</p>
+    <a href="password.html">Password ও Hashing পড়ুন</a>
+    <a class="also" href="testing.html">Testing আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="security-basics.js"></script>
+</body>
+</html>

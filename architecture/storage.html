@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAM, Disk ও SSD · CSE ভিত্তি</title>
+<meta name="description" content="SRAM, DRAM ও ROM, ছোট chip জুড়ে বড় RAM, memory-র গতি মাপা, hard disk-এর ধারণক্ষমতা ও access time, SSD-র page ও block। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>RAM, Disk ও SSD</h1>
+    <p>Cache-এর নিচের তলাগুলো: chip জুড়ে RAM, ঘুরন্ত চাকতি, আর এমন এক SSD যে মুছতে গেলে পুরো ঘর খালি করে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#chips">RAM-এর chip</a>
+  <a href="#disk">Hard disk</a>
+  <a href="#ssd">SSD</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>আপনি পড়ছেন। <strong>হাতে</strong> একটি বই, <strong>টেবিলে</strong> আরও পাঁচটি, <strong>আলমারিতে</strong> শ খানেক, আর শহরের <strong>পাঠাগারে</strong> লাখ খানেক। যত দূরে, জায়গা তত বেশি, দাম কম, কিন্তু আনতে সময়ও বেশি।</p>
+  <p>Computer-এর memory-ও এমন তলায় সাজানো, নাম <strong>memory hierarchy</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">তলা</th><th scope="col">আনতে সময় (মোটামুটি)</th><th scope="col">কতটা ধরে</th><th scope="col">বিদ্যুৎ গেলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Register</th><td class="plain" data-in="আনতে সময় (মোটামুটি):">1 ns-এর কম</td><td class="plain" data-in="কতটা ধরে:">কয়েকশো byte</td><td class="plain" data-in="বিদ্যুৎ গেলে:">মুছে যায়</td></tr>
+      <tr><th scope="row"><a href="cache.html">Cache</a></th><td class="plain" data-in="আনতে সময় (মোটামুটি):">1–20 ns</td><td class="plain" data-in="কতটা ধরে:">কয়েক MB</td><td class="plain" data-in="বিদ্যুৎ গেলে:">মুছে যায়</td></tr>
+      <tr><th scope="row">RAM (main memory)</th><td class="plain" data-in="আনতে সময় (মোটামুটি):">প্রায় 100 ns</td><td class="plain" data-in="কতটা ধরে:">কয়েক GB</td><td class="plain" data-in="বিদ্যুৎ গেলে:">মুছে যায়</td></tr>
+      <tr><th scope="row">SSD</th><td class="plain" data-in="আনতে সময় (মোটামুটি):">প্রায় 0.1 ms</td><td class="plain" data-in="কতটা ধরে:">শত শত GB</td><td class="plain" data-in="বিদ্যুৎ গেলে:">থাকে</td></tr>
+      <tr><th scope="row">Hard disk</th><td class="plain" data-in="আনতে সময় (মোটামুটি):">প্রায় 10 ms</td><td class="plain" data-in="কতটা ধরে:">কয়েক TB</td><td class="plain" data-in="বিদ্যুৎ গেলে:">থাকে</td></tr>
+    </tbody>
+  </table>
+  <p>যেখানে CPU সরাসরি পড়তে পারে সেটি <strong>primary memory</strong>, বাকিটা <strong>secondary</strong>। RAM থেকে hard disk-এর তফাত <strong>এক লাখ গুণ</strong>। RAM এক সেকেন্ড হলে disk লাগাত এক দিনের বেশি।</p>
+</section>
+
+<section id="chips">
+  <h2>RAM-এর ভেতরে</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SRAM</th><th scope="col">DRAM</th><th scope="col">ROM, flash</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">এক bit রাখে</th><td class="plain" data-in="SRAM:">৬টি transistor-এ</td><td class="plain" data-in="DRAM:">১টি transistor আর ১টি ছোট capacitor-এ</td><td class="plain" data-in="ROM, flash:">বিদ্যুৎ ছাড়াই থাকে এমন কোষে</td></tr>
+      <tr><th scope="row">গতি</th><td class="plain" data-in="SRAM:">খুব দ্রুত</td><td class="plain" data-in="DRAM:">মাঝারি, capacitor বারবার ভরতে হয় (refresh)</td><td class="plain" data-in="ROM, flash:">পড়া দ্রুত, লেখা ধীর</td></tr>
+      <tr><th scope="row">দাম</th><td class="plain" data-in="SRAM:">বেশি</td><td class="plain" data-in="DRAM:">কম</td><td class="plain" data-in="ROM, flash:">কম</td></tr>
+      <tr><th scope="row">কোথায়</th><td class="plain" data-in="SRAM:">Cache</td><td class="plain" data-in="DRAM:">RAM-এর stick</td><td class="plain" data-in="ROM, flash:">BIOS, SSD, pen drive</td></tr>
+    </tbody>
+  </table>
+  <h3>ছোট chip জুড়ে বড় RAM</h3>
+  <p>16×4 মানে <strong>16টি ঘর, প্রতিটিতে 4 bit</strong>। হাতে শুধু 16×4 chip থাকলে:</p>
+  <figure class="mem">
+    <div class="picks words" id="targets" role="group" aria-label="কী বানাতে চান"></div>
+    <svg class="sketch" id="wiring" viewBox="0 0 460 240" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>সূত্রটি সোজা: chip লাগবে = (চাই মোট bit) ÷ (এক chip-এর bit)। তারপর ভাবুন, <strong>চওড়া</strong> হচ্ছে, না <strong>লম্বা</strong>।</p>
+  <h3>গতি কীভাবে মাপে</h3>
+  <ul>
+    <li><strong>Access time (latency):</strong> চাওয়া থেকে প্রথম byte পাওয়া পর্যন্ত।</li>
+    <li><strong>Cycle time:</strong> একবার পড়ার পর আবার পড়তে পারা পর্যন্ত, access time-এর চেয়ে একটু বেশি।</li>
+    <li><strong>Bandwidth:</strong> সেকেন্ডে কত byte আসে।</li>
+    <li><strong>গড় সময়:</strong> cache-এ পাওয়ার সময় + না পাওয়ার হার × বাড়তি সময়।</li>
+  </ul>
+  <p>CPU ফাঁকা, RAM-ও ফাঁকা, তবু system ধীর? তাহলে দোষ সাধারণত নিচের তলার, disk-এর বা network-এর। সেখানে SSD বা দ্রুত লাইন লাগালে লাভ, CPU বদলালে নয়।</p>
+</section>
+
+<section id="disk">
+  <h2>Hard disk: ঘুরন্ত চাকতি</h2>
+  <p>কয়েকটি <strong>platter</strong> একসঙ্গে ঘোরে। প্রতিটির দুই পিঠ, মানে দুটি <strong>surface</strong>। প্রতি পিঠে গোল গোল দাগ, নাম <strong>track</strong>। প্রতিটি track টুকরো করা <strong>sector</strong>-এ। সব পিঠের একই জায়গার track মিলে একটি <strong>cylinder</strong>।</p>
+  <p><strong>ধারণক্ষমতা = surface × track × sector × প্রতি sector-এ byte</strong></p>
+  <p>যেমন ৫টি দুই-পিঠ platter, প্রতি পিঠে 2000 track, প্রতি track-এ 50 sector, sector-এ 512 byte: 10 × 2000 × 50 × 512 = <strong>51.2 কোটি byte</strong>, 512 MB।</p>
+  <p>একটি sector পড়তে তিনটি অপেক্ষা:</p>
+  <ol>
+    <li><strong>Seek time:</strong> হাতটি ঠিক track-এ যাওয়া।</li>
+    <li><strong>Rotational latency:</strong> sector-টি ঘুরে হাতের নিচে আসা। গড়ে <strong>আধা পাক</strong>।</li>
+    <li><strong>Transfer time:</strong> পড়া।</li>
+  </ol>
+  <p>7200 rpm মানে সেকেন্ডে ১২০ পাক, এক পাকে 8.33 ms, আধা পাকে 4.17 ms। Transfer এর কাছে কিছুই না। তাই <strong>ছড়ানো ছোট ছোট file পড়া ধীর, একটানা বড় file দ্রুত</strong>।</p>
+</section>
+
+<section id="ssd">
+  <h2>SSD: লেখে page ধরে, মোছে block ধরে</h2>
+  <p>SSD-তে কিছু ঘোরে না, তাই seek নেই। কিন্তু flash-এর একটি অদ্ভুত নিয়ম আছে:</p>
+  <ul>
+    <li>পড়া আর লেখা হয় <strong>page</strong> ধরে, যেমন 4 থেকে 16 KB।</li>
+    <li>মোছা যায় শুধু গোটা <strong>block</strong> ধরে, যেখানে শত শত page।</li>
+    <li>লেখা page-এর ওপর <strong>আবার লেখা যায় না</strong>, আগে মুছতে হয়।</li>
+  </ul>
+  <p>তাহলে একটি page বদলাতে হলে কী হয়? দুটি ছোট block-এ দেখুন:</p>
+  <div class="play">
+    <div class="flash" id="flash"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ভেতরে লেখা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>SSD-র ভেতরের ছোট controller এসব লুকিয়ে করে। আপনি লিখলেন ৬টি page, ভেতরে লেখা হলো ৮টি। এই বাড়তির নাম <strong>write amplification</strong>। প্রতিটি block মোটে কয়েকশো থেকে কয়েক হাজার বার মোছা যায়, তাই controller পালা করে সব block ব্যবহার করে, নাম <strong>wear leveling</strong>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">HDD</th><th scope="col">SSD</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">গতি</th><td class="plain" data-in="HDD:">ছড়ানো পড়ায় সেকেন্ডে শ খানেক</td><td class="plain" data-in="SSD:">সেকেন্ডে লাখ লাখ</td></tr>
+      <tr><th scope="row">ঝাঁকুনি, শব্দ</th><td class="plain" data-in="HDD:">নষ্ট হতে পারে, শব্দ আছে</td><td class="plain" data-in="SSD:">নড়ার কিছু নেই</td></tr>
+      <tr><th scope="row">বিদ্যুৎ</th><td class="plain" data-in="HDD:">বেশি</td><td class="plain" data-in="SSD:">কম</td></tr>
+      <tr><th scope="row">প্রতি GB দাম</th><td class="plain" data-in="HDD:">কম</td><td class="plain" data-in="SSD:">বেশি</td></tr>
+      <tr><th scope="row">মানায়</th><td class="plain" data-in="HDD:">Backup, CCTV, বিশাল archive</td><td class="plain" data-in="SSD:">Operating system, database, laptop</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ হিসাব</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>def disk(surfaces, tracks, sectors, size, overhead=0):
+    return surfaces * tracks * sectors * (size - overhead)
+
+MB = 2 ** 20
+print("raw:", disk(16, 128, 256, 512) / MB, "MB")
+print("with 32 bytes of each sector used for format:", disk(16, 128, 256, 512, 32) / MB, "MB")
+print("five platters:", disk(10, 2000, 50, 512), "bytes")
+
+def access(seek_ms, rpm, sectors_per_track):
+    turn = 60_000 / rpm
+    return seek_ms + turn / 2 + turn / sectors_per_track
+
+one = access(9, 7200, 500)
+print(f"one sector: {one:.2f} ms, 1000 scattered sectors: {one:.1f} s")
+print(f"1000 sectors in a row: {access(9, 7200, 500) + 60_000 / 7200 * 999 / 500:.0f} ms")</code></pre><pre class="out" aria-label="Output">raw: 256.0 MB
+with 32 bytes of each sector used for format: 240.0 MB
+five platters: 512000000 bytes
+one sector: 13.18 ms, 1000 scattered sectors: 13.2 s
+1000 sectors in a row: 30 ms</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>def chips(want_words, want_bits, have_words, have_bits):
+    side, tall = want_bits // have_bits, want_words // have_words
+    return f"{side * tall} chips: {side} side by side, {tall} rows"
+
+print("16x8 from 16x4:", chips(16, 8, 16, 4))
+print("64x4 from 16x4:", chips(64, 4, 16, 4))
+print("64x8 from 16x4:", chips(64, 8, 16, 4))</code></pre><pre class="out" aria-label="Output">16x8 from 16x4: 2 chips: 2 side by side, 1 rows
+64x4 from 16x4: 4 chips: 1 side by side, 4 rows
+64x8 from 16x4: 8 chips: 2 side by side, 4 rows</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Platter আর surface গুলিয়ে ফেলা</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>platters = 5
+print(platters * 2000 * 50 * 512, "bytes")</code></pre><pre class="out" aria-label="Output">256000000 bytes</pre></div><div class="code good"><pre class="py" tabindex="0"><code>platters = 5
+surfaces = platters * 2              # দুই পিঠেই লেখা থাকে
+print(surfaces * 2000 * 50 * 512, "bytes")</code></pre><pre class="out" aria-label="Output">512000000 bytes</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1 TB কিনে computer-এ 931 GB, ঠকেছি</th><td class="plain" data-in="ঠিক:">হিসাব দুই রকম</td><td class="plain" data-in="কেন:">কোম্পানি গোনে 1000 করে, Windows 1024 করে।</td></tr>
+      <tr><th scope="row">SSD-তে file মুছলেই জায়গা তখনই খালি</th><td class="plain" data-in="ঠিক:">শুধু “বাতিল” দাগ পড়ে</td><td class="plain" data-in="কেন:">গোটা block মোছা হয় পরে। SSD-কে জানায় <strong>TRIM</strong> command।</td></tr>
+      <tr><th scope="row">SSD defragment করলে ভালো</th><td class="plain" data-in="ঠিক:">উল্টো ক্ষতি</td><td class="plain" data-in="কেন:">Seek নেই, তাই লাভ নেই, শুধু অকারণ লেখা।</td></tr>
+      <tr><th scope="row">ROM মানে আর বদলানো যায় না</th><td class="plain" data-in="ঠিক:">flash ROM বদলানো যায়</td><td class="plain" data-in="কেন:">BIOS update এভাবেই হয়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>যত ওপরে, তত দ্রুত, তত দামি, তত ছোট।</li>
+    <li>SRAM দ্রুত, cache-এ। DRAM সস্তা, RAM-এ, আর বারবার refresh লাগে।</li>
+    <li>Bit বাড়াতে chip পাশাপাশি, ঘর বাড়াতে ওপর-নিচে আর decoder।</li>
+    <li>Disk-এর ক্ষমতা = surface × track × sector × byte। সময় = seek + আধা পাক + transfer।</li>
+    <li>SSD লেখে page ধরে, মোছে block ধরে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> 32×8 chip দিয়ে 128×16 RAM বানাতে কয়টি chip লাগবে, পাশাপাশি কয়টি, আর decoder-এ কয়টি address bit যাবে? এঁকে নিয়ে <code>chips(128, 16, 32, 8)</code> দিয়ে মেলান।</p>
+  <div class="after">
+    <p>এই বিষয়ের শেষ lesson: <strong>Multicore</strong>। একটি CPU যত দ্রুত করা যায়, করা হলো। এবার পাশে আরেকটি বসাই।</p>
+    <a href="multicore.html">Multicore পড়ুন</a>
+    <a class="also" href="cache.html">Cache আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="storage.js"></script>
+</body>
+</html>

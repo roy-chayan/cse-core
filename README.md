@@ -49,6 +49,8 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `operating-system/file-system.html`, `file-system.js` | The File System lesson and its visuals |
 | `operating-system/raid.html`, `raid.js` | The RAID lesson and its visuals |
 | `operating-system/kernel.html`, `kernel.js` | The Kernel lesson and its visuals |
+| `operating-system/boot.html`, `boot.js` | The Boot lesson and its visuals |
+| `operating-system/permission.html`, `permission.js` | The Users and Permissions lesson and its visuals |
 | `operating-system/virtualization.html`, `virtualization.js` | The Virtualization and Cloud lesson and its visuals |
 | `networking/index.html` | List of Networking lessons |
 | `networking/network-model.html`, `network-model.js` | The Network Model lesson and its visuals |
@@ -77,12 +79,15 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `database/warehouse.html`, `warehouse.js` | The NoSQL and Data Warehouse lesson and its visuals |
 | `architecture/index.html` | List of Computer Architecture lessons |
 | `architecture/binary.html`, `binary.js` | The Binary lesson and its visuals |
+| `architecture/electronics.html`, `electronics.js` | The Diode and DAC lesson and its visuals |
 | `architecture/logic-gate.html`, `logic-gate.js` | The Logic Gate lesson and its visuals |
 | `architecture/k-map.html`, `k-map.js` | The K-map and Multiplexer lesson and its visuals |
 | `architecture/cpu.html`, `cpu.js` | The CPU lesson and its visuals |
 | `architecture/assembly.html`, `assembly.js` | The Assembly lesson and its visuals |
+| `architecture/processor-types.html`, `processor-types.js` | The Processor Types and Addressing Modes lesson and its visuals |
 | `architecture/pipeline.html`, `pipeline.js` | The Pipeline lesson and its visuals |
 | `architecture/cache.html`, `cache.js` | The Cache lesson and its visuals |
+| `architecture/storage.html`, `storage.js` | The Memory Chips and Storage lesson and its visuals |
 | `architecture/multicore.html`, `multicore.js` | The Multicore lesson and its visuals |
 | `programming/index.html` | List of Programming Basics lessons |
 | `programming/variable.html`, `variable.js` | The Variable lesson and its visuals |

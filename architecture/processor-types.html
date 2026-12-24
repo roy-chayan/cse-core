@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Processor-এর ধরন ও Addressing Mode · CSE ভিত্তি</title>
+<meta name="description" content="RISC ও CISC, microprocessor ও microcontroller, 32-bit ও 64-bit, GHz, core i3, i5 ও i7-এর মানে, আর 8086-এর addressing mode। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Processor-এর ধরন ও Addressing Mode</h1>
+    <p>সব processor এক নয়। কারও নির্দেশ অল্প আর সরল, কারও অনেক আর জটিল, কেউ আবার আস্ত একটি computer।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#risc">RISC আর CISC</a>
+  <a href="#addressing">Addressing mode</a>
+  <a href="#chip">Chip-এর ভেতরে কী</a>
+  <a href="#numbers">বাক্সের গায়ের সংখ্যা</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দুই রাঁধুনি। প্রথমজন শুধু <strong>ছোট ছোট নির্দেশ</strong> বোঝেন: “ধোও”, “কাটো”, “ভাজো”। প্রতিটি এক মিনিটে শেষ, তাই অনেকগুলো কাজ একসঙ্গে সাজিয়ে চালানো যায়। দ্বিতীয়জন <strong>বড় নির্দেশও</strong> বোঝেন: “বিরিয়ানি বানাও”। বলতে হয় কম, কিন্তু একেকটিতে কত সময় লাগবে আগে বলা মুশকিল।</p>
+  <p>প্রথমজন <strong>RISC</strong>, দ্বিতীয়জন <strong>CISC</strong>। আর রান্নার নির্দেশে আরেকটি প্রশ্ন থাকে: “লবণ দাও”, লবণটি আছে কোথায়? হাতে, টেবিলে, না আলমারিতে? সেটিই <strong>addressing mode</strong>।</p>
+</section>
+
+<section id="risc">
+  <h2>RISC আর CISC</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">RISC</th><th scope="col">CISC</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">পুরো নাম</th><td class="plain" data-in="RISC:">Reduced Instruction Set Computer</td><td class="plain" data-in="CISC:">Complex Instruction Set Computer</td></tr>
+      <tr><th scope="row">নির্দেশ</th><td class="plain" data-in="RISC:">অল্প, সরল</td><td class="plain" data-in="CISC:">অনেক, কোনো কোনোটি জটিল</td></tr>
+      <tr><th scope="row">দৈর্ঘ্য</th><td class="plain" data-in="RISC:">সব সমান, সাধারণত 4 byte</td><td class="plain" data-in="CISC:">ছোট-বড়, x86-এ 1 থেকে 15 byte</td></tr>
+      <tr><th scope="row">Memory-তে হাত</th><td class="plain" data-in="RISC:">শুধু <code>LOAD</code> আর <code>STORE</code></td><td class="plain" data-in="CISC:">হিসাবের নির্দেশও সরাসরি পারে</td></tr>
+      <tr><th scope="row">Register</th><td class="plain" data-in="RISC:">বেশি</td><td class="plain" data-in="CISC:">তুলনায় কম</td></tr>
+      <tr><th scope="row"><a href="pipeline.html">Pipeline</a></th><td class="plain" data-in="RISC:">সহজ</td><td class="plain" data-in="CISC:">কঠিন</td></tr>
+      <tr><th scope="row">Program</th><td class="plain" data-in="RISC:">নির্দেশ বেশি লাগে</td><td class="plain" data-in="CISC:">নির্দেশ কম লাগে</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="RISC:">ARM (phone, Apple M), RISC-V, MIPS</td><td class="plain" data-in="CISC:">Intel আর AMD-র x86</td></tr>
+    </tbody>
+  </table>
+  <p>আজকের x86 ভেতরে ভেতরে বড় নির্দেশকে ছোট ছোট টুকরোয় (<strong>micro-op</strong>) ভেঙে চালায়। তাই বাইরে CISC, ভেতরে অনেকটা RISC-এর মতো।</p>
+</section>
+
+<section id="addressing">
+  <h2>নির্দেশ তার data পায় কোথায়</h2>
+  <p>8086 processor-এর <code>MOV AX, …</code> নির্দেশটি একই, শুধু ডান দিকটি বদলাচ্ছে। একটি mode বাছুন, আর ধাপে ধাপে দেখুন data কোন পথে AX-এ আসে:</p>
+  <div class="play">
+    <div class="tabs" id="modelist" role="group" aria-label="কোন addressing mode"></div>
+    <div class="query"><p class="now" id="command"></p></div>
+    <div class="reach">
+      <div><p class="head-line">Register</p><div class="squares" id="registers"></div></div>
+      <div><p class="head-line">Memory (DS)</p><div class="squares" id="memory"></div></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Memory-তে গেল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Mode</th><th scope="col">উদাহরণ</th><th scope="col">কোথায় data</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Immediate</th><td class="plain" data-in="উদাহরণ:"><code>MOV AX, 1234H</code></td><td class="plain" data-in="কোথায় data:">নির্দেশের ভেতরেই</td></tr>
+      <tr><th scope="row">Register</th><td class="plain" data-in="উদাহরণ:"><code>MOV AX, BX</code></td><td class="plain" data-in="কোথায় data:">আরেকটি register-এ</td></tr>
+      <tr><th scope="row">Direct</th><td class="plain" data-in="উদাহরণ:"><code>MOV AX, [0102H]</code></td><td class="plain" data-in="কোথায় data:">Memory-তে, ঠিকানা নির্দেশে লেখা</td></tr>
+      <tr><th scope="row">Register indirect</th><td class="plain" data-in="উদাহরণ:"><code>MOV AX, [BX]</code></td><td class="plain" data-in="কোথায় data:">Memory-তে, ঠিকানা register-এ</td></tr>
+      <tr><th scope="row">Based indexed</th><td class="plain" data-in="উদাহরণ:"><code>MOV AX, [BX+SI]</code></td><td class="plain" data-in="কোথায় data:">Memory-তে, ঠিকানা দুটির যোগফল</td></tr>
+    </tbody>
+  </table>
+  <p>Bracket <code>[ ]</code> মানেই “এটি মান নয়, <strong>ঠিকানা</strong>”। Register সবচেয়ে দ্রুত, memory-তে যেতে হলে দেরি। Array-র ওপর ঘুরতে indirect আর indexed লাগে, কারণ ঠিকানাটি প্রতিবার বদলাতে হয়।</p>
+  <p>8086-এ আসল ঠিকানা বের হয় দুই ভাগে: <strong>segment × 16 + offset</strong>। DS = 2000H আর offset 0102H হলে 20000H + 0102H = 20102H।</p>
+</section>
+
+<section id="chip">
+  <h2>Microprocessor আর microcontroller</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Microprocessor</th><th scope="col">Microcontroller</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Chip-এর ভেতরে</th><td class="plain" data-in="Microprocessor:">শুধু CPU, এখন সঙ্গে cache</td><td class="plain" data-in="Microcontroller:">CPU, RAM, ROM, input-output, timer, সব একসঙ্গে</td></tr>
+      <tr><th scope="row">চালাতে লাগে</th><td class="plain" data-in="Microprocessor:">বাইরে RAM, storage, আরও অনেক chip</td><td class="plain" data-in="Microcontroller:">প্রায় কিছুই না</td></tr>
+      <tr><th scope="row">কাজ</th><td class="plain" data-in="Microprocessor:">নানা রকম, যেমন laptop</td><td class="plain" data-in="Microcontroller:">একটি নির্দিষ্ট কাজ, যেমন washing machine</td></tr>
+      <tr><th scope="row">দাম, বিদ্যুৎ</th><td class="plain" data-in="Microprocessor:">বেশি</td><td class="plain" data-in="Microcontroller:">খুব কম</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="Microprocessor:">Intel Core, AMD Ryzen</td><td class="plain" data-in="Microcontroller:">8051, AVR (Arduino), ESP32</td></tr>
+    </tbody>
+  </table>
+  <p>Phone-এর chip এই দুইয়ের মাঝামাঝি। শক্তিশালী CPU, GPU, modem, সব এক টুকরোয়, নাম <strong>SoC</strong> (System on Chip)।</p>
+</section>
+
+<section id="numbers">
+  <h2>বাক্সের গায়ে লেখা সংখ্যাগুলো</h2>
+  <h3>32-bit আর 64-bit</h3>
+  <p>সংখ্যাটি register আর ঠিকানার দৈর্ঘ্য। 32 bit-এ ঠিকানা হয় 2³² রকম, তাই এক program সরাসরি <strong>4 GB</strong>-র বেশি memory দেখতে পায় না। 64 bit-এ সেই সীমা কার্যত নেই, আর বড় সংখ্যার হিসাবও এক ধাপে হয়। 64-bit processor পুরোনো 32-bit program চালাতে পারে, উল্টোটা পারে না।</p>
+  <h3>2.4 GHz</h3>
+  <p>Processor-এর একটি ঘড়ি আছে, প্রতি টিকে এক ধাপ কাজ। 2.4 GHz মানে সেকেন্ডে <strong>২৪০ কোটি টিক</strong>, এক টিক প্রায় 0.42 ns। কিন্তু টিক মানেই নির্দেশ নয়। আসল গতি = টিক × প্রতি টিকে কয়টি নির্দেশ × কয়টি <a href="multicore.html">core</a>।</p>
+  <h3>i3, i5, i7</h3>
+  <p>একই কোম্পানির একই বছরের chip-এর ছোট, মাঝারি আর বড় সংস্করণ। বড় হলে সাধারণত core বেশি, cache বেশি, turbo-তে গতিও বেশি। তবে আলাদা বছরের হলে তুলনা চলে না: নতুন i3 পুরোনো i7-কে হারাতে পারে।</p>
+  <h3>দুই রকম core একসঙ্গে</h3>
+  <p>নতুন অনেক chip-এ কয়েকটি <strong>দ্রুত</strong> core, আর কয়েকটি <strong>মিতব্যয়ী</strong> core থাকে। নাম <strong>heterogeneous multicore</strong>। Game চালালে দ্রুতগুলো, email দেখতে মিতব্যয়ীগুলো। তাতে গতি আর battery দুই-ই মেলে, phone-এ তো বটেই।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ addressing mode</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>REG = {"AX": 0, "BX": 0x0102, "SI": 0x0002, "DS": 0x2000}
+MEM = {0x20102: 0x55, 0x20104: 0x77}
+
+def place(offset):
+    return REG["DS"] * 16 + offset                 # segment × 16 + offset
+
+def value(operand):
+    if not operand.startswith("["):
+        return REG[operand] if operand in REG else int(operand.rstrip("H"), 16)
+    parts = operand.strip("[]").split("+")
+    offset = sum(REG[p] if p in REG else int(p.rstrip("H"), 16) for p in parts)
+    print(f"   memory {place(offset):X}H", end="")
+    return MEM[place(offset)]
+
+for operand in ["1234H", "BX", "[0102H]", "[BX]", "[BX+SI]"]:
+    print(f"MOV AX, {operand:9}", end="")
+    REG["AX"] = value(operand)
+    print(f"   AX = {REG['AX']:X}H")</code></pre><pre class="out" aria-label="Output">MOV AX, 1234H       AX = 1234H
+MOV AX, BX          AX = 102H
+MOV AX, [0102H]     memory 20102H   AX = 55H
+MOV AX, [BX]        memory 20102H   AX = 55H
+MOV AX, [BX+SI]     memory 20104H   AX = 77H</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>print("32-bit addresses:", 2 ** 32 // 2 ** 30, "GB")
+print("one tick at 2.4 GHz:", round(1 / 2.4, 3), "ns")
+
+for name, ghz, per_tick, cores in [("old", 4.0, 1, 2), ("new", 3.0, 4, 4)]:
+    print(name, ghz * per_tick * cores, "billion instructions a second at best")</code></pre><pre class="out" aria-label="Output">32-bit addresses: 4 GB
+one tick at 2.4 GHz: 0.417 ns
+old 8.0 billion instructions a second at best
+new 48.0 billion instructions a second at best</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>মান আর ঠিকানা গুলিয়ে ফেলা</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>memory = {0x0102: 500}
+ax = 0x0102                  # MOV AX, 0102H : bracket ছাড়া
+print("দাম", ax)</code></pre><pre class="out" aria-label="Output">দাম 258</pre></div><div class="code good"><pre class="py" tabindex="0"><code>memory = {0x0102: 500}
+ax = memory[0x0102]          # MOV AX, [0102H]
+print("দাম", ax)</code></pre><pre class="out" aria-label="Output">দাম 500</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RISC মানে কম ক্ষমতা</th><td class="plain" data-in="ঠিক:">নির্দেশ সরল, ক্ষমতা কম নয়</td><td class="plain" data-in="কেন:">পৃথিবীর দ্রুততম computer-গুলোর কয়েকটি ARM দিয়ে বানানো।</td></tr>
+      <tr><th scope="row">GHz বেশি মানেই দ্রুত</th><td class="plain" data-in="ঠিক:">একই পরিবারে মোটামুটি সত্যি</td><td class="plain" data-in="কেন:">প্রতি টিকে কাজ আর core সংখ্যা আলাদা হতে পারে।</td></tr>
+      <tr><th scope="row">64-bit হলেই দ্বিগুণ গতি</th><td class="plain" data-in="ঠিক:">না</td><td class="plain" data-in="কেন:">লাভ বড় memory আর বড় সংখ্যায়, সাধারণ কাজে সামান্য।</td></tr>
+      <tr><th scope="row">Arduino একটি microprocessor</th><td class="plain" data-in="ঠিক:">এর chip microcontroller</td><td class="plain" data-in="কেন:">RAM, ROM, pin সব ওই এক chip-এই।</td></tr>
+      <tr><th scope="row">Immediate-এ memory থেকে data আসে</th><td class="plain" data-in="ঠিক:">নির্দেশের সঙ্গেই চলে আসে</td><td class="plain" data-in="কেন:">আলাদা করে আর memory-তে যেতে হয় না।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>RISC-এ নির্দেশ অল্প আর সমান মাপের, CISC-এ অনেক আর ছোট-বড়।</li>
+    <li>Immediate মান নির্দেশে, register মান register-এ, direct আর indirect মান memory-তে।</li>
+    <li>8086-এ আসল ঠিকানা = segment × 16 + offset।</li>
+    <li>Microcontroller-এ CPU, RAM, ROM এক chip-এ। Microprocessor-এ শুধু CPU।</li>
+    <li>32-bit-এ 4 GB-র সীমা। GHz একা গতি বলে না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> DS = 1000H, BX = 0020H, SI = 0004H। <code>MOV AX, [BX+SI]</code> কোন আসল ঠিকানা থেকে পড়বে? হাতে বের করে ওপরের code-এর <code>REG</code> বদলে মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Pipeline</strong>। এক তালে এক নির্দেশের তিন-চার ধাপ শেষ হয় না। তবু CPU প্রতি তালে একটি করে শেষ করে। কীভাবে?</p>
+    <a href="pipeline.html">Pipeline পড়ুন</a>
+    <a class="also" href="assembly.html">Assembly আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="processor-types.js"></script>
+</body>
+</html>

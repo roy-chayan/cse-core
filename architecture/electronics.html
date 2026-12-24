@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diode, DAC ও সুরক্ষা · CSE ভিত্তি</title>
+<meta name="description" content="PN junction diode, forward ও reverse bias, transistor-কে switch বানানো, DAC ও ADC-র resolution, op-amp, আর fuse ও MCB-র তফাত। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Diode, DAC ও সুরক্ষা</h1>
+    <p>0 আর 1 আসলে বিদ্যুৎ নেই আর আছে। সেই বিদ্যুৎকে একমুখী করা, থামানো আর মাপার গল্প।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#diode">Diode</a>
+  <a href="#dac">DAC আর ADC</a>
+  <a href="#opamp">Op-amp</a>
+  <a href="#guard">Fuse আর MCB</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>মেলার গেটে একটি <strong>ঘুরন্ত ফটক</strong> বসানো, যা শুধু ভেতরের দিকে ঘোরে। ঢোকার দিকে ঠেললে খোলে, তবে একটু জোর লাগে। উল্টো দিকে যত ঠেলুন, নড়ে না। কিন্তু হাজার লোক মিলে ঠেললে ফটক ভেঙে যাবে।</p>
+  <p><strong>Diode</strong> বিদ্যুতের এমন ফটক: এক দিকে যেতে দেয়, উল্টো দিকে নয়। আর computer-এর ভেতরের কোটি কোটি switch, মানে <strong>transistor</strong>, এই একই কৌশলের পরের ধাপ।</p>
+</section>
+
+<section id="diode">
+  <h2>PN junction diode</h2>
+  <p>বিশুদ্ধ silicon বিদ্যুৎ ভালো চলতে দেয় না। তাতে সামান্য অন্য পদার্থ মেশালে দুই রকম হয়:</p>
+  <ul>
+    <li><strong>N-type:</strong> বাড়তি <strong>electron</strong> আছে, যারা ঘুরে বেড়াতে পারে।</li>
+    <li><strong>P-type:</strong> electron-এর ঘাটতি, সেই ফাঁকা জায়গার নাম <strong>hole</strong>।</li>
+  </ul>
+  <p>দুটি জোড়া দিলেই <strong>PN junction</strong>। জোড়ার গায়ে electron গিয়ে hole ভরে ফেলে, ফলে মাঝে একটি ফাঁকা অঞ্চল তৈরি হয়, নাম <strong>depletion region</strong>। এটিই দেয়াল। Battery লাগিয়ে দেখুন দেয়ালের কী হয়:</p>
+  <div class="play">
+    <div class="tabs" id="bias" role="group" aria-label="Battery কোন দিকে"></div>
+    <svg class="junction" id="junction" viewBox="0 0 460 210" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Current <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Forward bias</th><th scope="col">Reverse bias</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">সংযোগ</th><td class="plain" data-in="Forward bias:">P-তে +, N-তে −</td><td class="plain" data-in="Reverse bias:">P-তে −, N-তে +</td></tr>
+      <tr><th scope="row">দেয়াল</th><td class="plain" data-in="Forward bias:">সরু হয়</td><td class="plain" data-in="Reverse bias:">চওড়া হয়</td></tr>
+      <tr><th scope="row">Current</th><td class="plain" data-in="Forward bias:">প্রায় 0.7 V পেরোলে (silicon) চলে</td><td class="plain" data-in="Reverse bias:">প্রায় শূন্য</td></tr>
+      <tr><th scope="row">আচরণ</th><td class="plain" data-in="Forward bias:">চালু switch-এর মতো</td><td class="plain" data-in="Reverse bias:">বন্ধ করা switch-এর মতো</td></tr>
+    </tbody>
+  </table>
+  <p>চিহ্নটি তীরের মতো, <code>—▷|—</code>। তীর যেদিকে, current সেদিকেই যায়। তীরের গোড়া <strong>anode</strong> (P), দাগের দিক <strong>cathode</strong> (N)।</p>
+  <p>কোথায় লাগে? AC থেকে DC বানাতে (charger-এর ভেতরে), উল্টো battery লাগালে যন্ত্র বাঁচাতে, আর যে diode আলো দেয় তার নাম <strong>LED</strong>।</p>
+  <h3>Transistor</h3>
+  <p>দুটি junction পাশাপাশি বসালে তিন পায়ের একটি যন্ত্র হয়। এক পায়ে সামান্য voltage দিলে বাকি দুই পায়ের মাঝে পথ খোলে। মানে <strong>বিদ্যুৎ দিয়ে চালানো switch</strong>। এই switch সাজিয়েই তৈরি হয় <a href="logic-gate.html">logic gate</a>।</p>
+</section>
+
+<section id="dac">
+  <h2>সংখ্যা থেকে voltage</h2>
+  <p>গান computer-এ থাকে সংখ্যা হয়ে, কিন্তু speaker চায় ওঠানামা করা voltage। <strong>DAC</strong> (Digital-to-Analog Converter) সংখ্যা থেকে voltage বানায়। <strong>ADC</strong> করে উল্টোটা, যেমন microphone থেকে।</p>
+  <p>Bit যত বেশি, সিঁড়ির ধাপ তত ছোট, ঢেউ তত মসৃণ:</p>
+  <figure class="mem">
+    <div class="picks" id="widths" role="group" aria-label="কয় bit"></div>
+    <svg class="stairs" id="stairs" viewBox="0 0 640 220" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>সবচেয়ে ছোট এক ধাপের নাম <strong>resolution</strong>। n bit-এ ধাপ থাকে 2ⁿ − 1টি, তাই:</p>
+  <p><strong>resolution = সর্বোচ্চ voltage ÷ (2ⁿ − 1)</strong></p>
+  <p>12 bit-এর DAC যদি 0 থেকে 3.3 V দেয়, এক ধাপ 3.3 ÷ 4095 ≈ <strong>0.806 mV</strong>। অনেক বইয়ে নিচে 2ⁿ নেয়, bit বেশি হলে তফাত ধরাই যায় না।</p>
+</section>
+
+<section id="opamp">
+  <h2>ছোট signal বড় করা</h2>
+  <p>Sensor-এর signal প্রায়ই কয়েক millivolt। তাকে বড় করে <strong>op-amp</strong> (operational amplifier)। দুটি input: একটি <code>+</code>, একটি <code>−</code>। কতটা বড় হবে, ঠিক করে বাইরের দুটি resistor:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">সাজানো</th><th scope="col">Output</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Inverting</th><td class="plain" data-in="Output:">Vout = −(Rf ÷ Rin) × Vin, চিহ্ন উল্টে যায়</td></tr>
+      <tr><th scope="row">Non-inverting</th><td class="plain" data-in="Output:">Vout = (1 + Rf ÷ Rin) × Vin</td></tr>
+      <tr><th scope="row">Follower</th><td class="plain" data-in="Output:">Vout = Vin, শুধু জোর বাড়ে</td></tr>
+    </tbody>
+  </table>
+  <p>দুটি কথা মনে রাখলে প্রায় সব হিসাব মেলে: input দুটিতে current ঢোকে না, আর feedback থাকলে দুই input-এর voltage প্রায় সমান থাকে। তবে output কখনো supply voltage-এর বাইরে যেতে পারে না।</p>
+</section>
+
+<section id="guard">
+  <h2>বেশি current থেকে বাঁচা</h2>
+  <p>তারে বেশি current গেলে তার গরম হয়, আগুন লাগে। দুজন পাহারাদার:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Fuse</th><th scope="col">MCB (Miniature Circuit Breaker)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কীভাবে কাটে</th><td class="plain" data-in="Fuse:">ভেতরের সরু তার গলে যায়</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">ভেতরের switch লাফিয়ে বন্ধ হয়</td></tr>
+      <tr><th scope="row">এরপর</th><td class="plain" data-in="Fuse:">নতুন fuse বসাতে হয়</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">কারণ সারিয়ে switch তুলে দিলেই হয়</td></tr>
+      <tr><th scope="row">দাম</th><td class="plain" data-in="Fuse:">সস্তা</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">বেশি, তবে বারবার চলে</td></tr>
+      <tr><th scope="row">ভুলের সুযোগ</th><td class="plain" data-in="Fuse:">মোটা তার বসিয়ে দেয় অনেকে, বিপজ্জনক</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">মান বাঁধা, বদলানো যায় না</td></tr>
+      <tr><th scope="row">কোথায়</th><td class="plain" data-in="Fuse:">যন্ত্রের ভেতরে, plug-এ</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">ঘর আর অফিসের board-এ</td></tr>
+    </tbody>
+  </table>
+  <p>আধুনিক অফিসে <strong>MCB</strong> বেশি মানায়: কোন লাইনে সমস্যা চোখে দেখা যায়, আর কারণ সারিয়ে সঙ্গে সঙ্গে চালু করা যায়। Fuse অবশ্য খুব বড় current দ্রুত কাটে, তাই যন্ত্রের ভেতরে এখনও থাকে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ হিসাব</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>def step(bits, top):
+    return top / (2 ** bits - 1)
+
+for bits in (3, 8, 12, 16):
+    print(f"{bits:2} bit: {2 ** bits:6} levels, one step {step(bits, 3.3) * 1000:.4f} mV")
+
+def dac(number, bits, top=3.3):
+    return number * step(bits, top)
+
+def adc(volts, bits, top=3.3):
+    return round(volts / step(bits, top))
+
+number = adc(2.0, 12)
+print("2.0 V ->", number, "->", round(dac(number, 12), 4), "V")</code></pre><pre class="out" aria-label="Output"> 3 bit:      8 levels, one step 471.4286 mV
+ 8 bit:    256 levels, one step 12.9412 mV
+12 bit:   4096 levels, one step 0.8059 mV
+16 bit:  65536 levels, one step 0.0504 mV
+2.0 V -> 2482 -> 2.0001 V</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>def rectify(volts):                       # diode: উল্টো দিক কেটে দেয়, আর নিজে 0.7 V নেয়
+    return max(0, round(volts - 0.7, 1))
+
+print([rectify(v) for v in (5, 2, 0.5, 0, -2, -5)])
+
+def inverting(vin, rf, rin, supply=12):
+    return max(-supply, min(supply, -rf / rin * vin))
+
+print(inverting(0.5, 10_000, 1_000), inverting(3, 10_000, 1_000))</code></pre><pre class="out" aria-label="Output">[4.3, 1.3, 0, 0, 0, 0]
+-5.0 -12</pre></div>
+  <p>শেষ উত্তরটি −30 হওয়ার কথা ছিল, কিন্তু supply 12 V, তাই −12-তেই আটকে গেল।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Bit সংখ্যাকে ধাপ ভাবা</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(round(3.3 / 12, 4), "V")            # ১২ bit মানে ১২ ধাপ নয়</code></pre><pre class="out" aria-label="Output">0.275 V</pre></div><div class="code good"><pre class="py" tabindex="0"><code>print(round(3.3 / (2 ** 12 - 1), 6), "V")</code></pre><pre class="out" aria-label="Output">0.000806 V</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Reverse bias-এ current একদম শূন্য</th><td class="plain" data-in="ঠিক:">খুব সামান্য থাকে</td><td class="plain" data-in="কেন:">একে leakage বলে। আর voltage সীমা ছাড়ালে junction ভেঙে প্রবল current যায়।</td></tr>
+      <tr><th scope="row">Forward হলেই পুরো চলে</th><td class="plain" data-in="ঠিক:">0.7 V পেরোতে হয়</td><td class="plain" data-in="কেন:">দেয়ালটি আগে ভাঙতে হবে। Germanium-এ প্রায় 0.3 V।</td></tr>
+      <tr><th scope="row">Fuse যন্ত্র বাঁচায় shock থেকে</th><td class="plain" data-in="ঠিক:">বাঁচায় বেশি current থেকে</td><td class="plain" data-in="কেন:">মানুষের shock ঠেকাতে লাগে RCD বা RCCB।</td></tr>
+      <tr><th scope="row">Bit বাড়ালেই শব্দ ভালো</th><td class="plain" data-in="ঠিক:">একটি সীমা পর্যন্ত</td><td class="plain" data-in="কেন:">গোলমাল এক ধাপের চেয়ে বড় হলে বাড়তি bit শুধু গোলমালই মাপে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Diode এক দিকে current যেতে দেয়। Forward-এ দেয়াল সরু, reverse-এ চওড়া।</li>
+    <li>Transistor বিদ্যুৎ দিয়ে চালানো switch, এ থেকেই logic gate।</li>
+    <li>DAC সংখ্যা থেকে voltage, ADC voltage থেকে সংখ্যা। এক ধাপ = সর্বোচ্চ ÷ (2ⁿ − 1)।</li>
+    <li>Inverting op-amp-এ গুণ −Rf ÷ Rin।</li>
+    <li>Fuse একবার গলে শেষ, MCB আবার তোলা যায়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি 10 bit ADC 0 থেকে 5 V মাপে। এক ধাপ কত? 1.7 V দিলে কোন সংখ্যা আসবে? হাতে করে <code>adc(1.7, 10, 5)</code> দিয়ে মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Logic Gate</strong>। Switch দিয়ে সংখ্যা লেখা গেল। এবার switch-কে দিয়েই যোগ করাব।</p>
+    <a href="logic-gate.html">Logic Gate পড়ুন</a>
+    <a class="also" href="binary.html">Binary আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="electronics.js"></script>
+</body>
+</html>

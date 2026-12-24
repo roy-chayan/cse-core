@@ -1798,3 +1798,47 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .blocks .others b{color:#fff;font-family:var(--mono)}
 .note-line{color:var(--ink-2);font-size:16.5px}
 @media (max-width:640px){.blocks{grid-template-columns:1fr;gap:18px}.blocks div+div::before{left:50%;top:-20px;width:0;height:18px;border-top:0;border-left:4px solid #fff}.blocks div.snapped::before{border-top:0;border-left:4px dotted var(--amber)}.blocks>div{padding:8px 14px}.play:has(.blocks) #status{min-height:6.8em}}
+
+
+
+/* ---------- logic and sets ---------- */
+.venn{display:block;width:100%;max-width:480px;margin:16px 0 4px}
+.venn .zone{fill:var(--page)}
+.venn .zone.on{fill:var(--amber)}
+.venn .rim{fill:none;stroke:var(--draw);stroke-width:3}
+.venn text{font:600 20px var(--mono);text-anchor:middle;fill:var(--ink)}
+.venn text.on{fill:var(--amber-ink)}
+.venn .set{font-size:24px}
+#table{min-height:232px}
+#table .rows span{text-align:center}
+@media (max-width:640px){.play:has(#table) #status{min-height:5.1em}#table .rows span{padding:5px 7px}.venn~#verdict{min-height:5.1em}}
+
+/* ---------- probability ---------- */
+.dice{display:grid;grid-template-columns:26px repeat(6,46px);gap:4px;margin-top:16px}
+.dice small{display:grid;place-items:center;color:var(--ink-2);font:500 15px var(--mono)}
+.dice b{display:grid;place-items:center;height:42px;border:2px solid var(--draw);border-radius:5px;font:600 17px var(--mono)}
+.dice .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.thousand{display:grid;grid-template-columns:3fr 2fr;gap:24px;margin-bottom:22px}
+.thousand h4{margin:0 0 8px;font-size:17px;font-weight:600}
+.thousand p{display:flex;flex-wrap:wrap;gap:3px;max-width:none}
+.thousand i{width:15px;height:15px;border-radius:3px;background:#fff;transition:background .3s,opacity .3s}
+.thousand div+div i{background:var(--blue-line)}
+.thousand .now{background:var(--amber)!important}
+.thousand .off{opacity:.18}
+@media (max-width:640px){.dice{grid-template-columns:22px repeat(6,minmax(0,1fr))}.thousand{gap:14px}.thousand i{width:9px;height:9px;border-radius:2px}.thousand h4{font-size:15.5px}.play:has(.thousand) #status{min-height:6.8em}#sums button{padding:6px 11px}}
+
+/* ---------- automata ---------- */
+.states{display:block;width:100%;max-width:600px;margin:14px auto 6px}
+.states path{fill:none;stroke:var(--on-blue-2);stroke-width:2.5}
+.states marker path{fill:var(--on-blue-2);stroke:none}
+.states path.now{stroke:var(--amber);stroke-width:5}
+.states circle{fill:var(--blue-deep);stroke:var(--blue-line);stroke-width:2.5}
+.states text{font:600 18px var(--mono);text-anchor:middle;fill:#fff}
+.states .letter{fill:#fff;font-size:18px;paint-order:stroke;stroke:var(--blue);stroke-width:5}
+.states .now circle{fill:var(--amber);stroke:var(--amber-ink)}
+.states .now circle:first-child{stroke:var(--amber)}
+.states .now text{fill:var(--amber-ink)}
+.tabs+.heap-form{margin-top:14px}
+.presets input#word{width:150px;text-align:left;padding:0 12px}
+#tape{min-height:36px}
+@media (max-width:640px){.states text{font-size:20px}.states .letter{font-size:21px}#tape{min-height:78px;align-content:flex-start}}

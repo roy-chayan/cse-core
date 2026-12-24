@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Probability ও গোনা · CSE ভিত্তি</title>
+<meta name="description" content="সম্ভাবনা মানে গোনা: permutation ও combination, দুই ছক্কার যোগফল, উল্টো দিক থেকে গোনা, conditional probability আর Bayes-এর নিয়ম। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Discrete Mathematics</a></p>
+    <h1>Probability ও গোনা</h1>
+    <p>সম্ভাবনার প্রায় সব অঙ্ক আসলে দুটি গোনা: যতগুলো চাই, আর মোট যতগুলো হতে পারে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#rolls">দুই ছক্কা</a>
+  <a href="#count">গোনার নিয়ম</a>
+  <a href="#news">খবর পেলে</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি ঝুড়িতে ৭টি লাল আর ৩টি সবুজ আম। চোখ বুজে একটি তুললেন। সবুজ হওয়ার সম্ভাবনা? ১০টির মধ্যে ৩টি, তাই <strong>3/10</strong>।</p>
+  <p><strong>সম্ভাবনা = যতগুলো চাই ÷ মোট যতগুলো হতে পারে</strong>, যদি প্রতিটি সমান সম্ভব হয়। মান থাকে 0 (অসম্ভব) থেকে 1 (নিশ্চিত)। তাই আসল কাজ <strong>গোনা</strong>, আর কঠিন অংশ একটিই: কোনোটি বাদ না দেওয়া, কোনোটি দুবার না গোনা।</p>
+</section>
+
+<section id="rolls">
+  <h2>দুই ছক্কার যোগফল</h2>
+  <p>প্রতিটি ছক্কায় ৬ রকম, তাই মোট 6 × 6 = <strong>36</strong>। কোন যোগফলটি চান, বাছুন:</p>
+  <figure class="mem">
+    <div class="picks" id="sums" role="group" aria-label="কোন যোগফল"></div>
+    <div class="dice" id="dice"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>7 সবচেয়ে বেশি আসে, কারণ প্রথম ছক্কায় যা-ই উঠুক, দ্বিতীয়টিতে ঠিক একটি সংখ্যা তাকে 7 বানাতে পারে।</p>
+  <h3>উল্টো দিক থেকে</h3>
+  <p>একটি এলোমেলো ১০ bit-এর সংখ্যায় <strong>অন্তত একটি 0</strong> থাকার সম্ভাবনা? একটি, দুটি, তিনটি 0... সব গুনতে গেলে রাত হবে। উল্টো দিকে একটিই অবস্থা: সব কটি 1। তার সম্ভাবনা (1/2)¹⁰ = 1/1024। তাই উত্তর 1 − 1/1024 = <strong>1023/1024</strong>।</p>
+  <p>“অন্তত একটি” দেখলেই ভাবুন <strong>1 − একটিও না</strong>।</p>
+</section>
+
+<section id="count">
+  <h2>ক্রম লাগে, না লাগে না</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">প্রশ্ন</th><th scope="col">ক্রম লাগে?</th><th scope="col">সূত্র</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">১০ জন থেকে সভাপতি আর সম্পাদক</th><td class="plain" data-in="ক্রম লাগে?:">হ্যাঁ, পদ আলাদা</td><td class="plain" data-in="সূত্র:">P(n, r) = n! ÷ (n−r)!</td><td class="plain" data-in="উদাহরণ:">10 × 9 = 90</td></tr>
+      <tr><th scope="row">১০ জন থেকে ২ জনের কমিটি</th><td class="plain" data-in="ক্রম লাগে?:">না</td><td class="plain" data-in="সূত্র:">C(n, r) = n! ÷ (r!(n−r)!)</td><td class="plain" data-in="উদাহরণ:">45</td></tr>
+      <tr><th scope="row">৪ অঙ্কের PIN</th><td class="plain" data-in="ক্রম লাগে?:">হ্যাঁ, আর একই অঙ্ক বারবার চলে</td><td class="plain" data-in="সূত্র:">nʳ</td><td class="plain" data-in="উদাহরণ:">10⁴ = 10,000</td></tr>
+    </tbody>
+  </table>
+  <p>Permutation আর combination-এর তফাত শুধু এই: combination-এ একই দলকে r! বার গোনা হয়নি।</p>
+</section>
+
+<section id="news">
+  <h2>খবর পেলে সম্ভাবনা বদলায়</h2>
+  <p>দুটি server request সামলায়। X নেয় ৬০%, Y নেয় ৪০%। X-এর ২% request দেরি করে, Y-এর ৪%। <strong>একটি request দেরি করেছে, এ খবর পেলেন। সেটি X-এর হওয়ার সম্ভাবনা কত?</strong> ১০০০টি request ধরে গুনুন:</p>
+  <div class="play">
+    <div class="thousand" id="thousand"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">X হওয়ার সম্ভাবনা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>সূত্রে এটিই <strong>Bayes-এর নিয়ম</strong>:</p>
+  <p><strong>P(X | দেরি) = P(দেরি | X) × P(X) ÷ P(দেরি)</strong> = 0.02 × 0.6 ÷ 0.028 = <strong>0.43</strong></p>
+  <p>আর মোট দেরির সম্ভাবনা, দুই পথ যোগ করে: 0.6 × 0.02 + 0.4 × 0.04 = 0.028।</p>
+  <p>দাগটি <code>|</code> পড়ুন “<strong>জানা থাকলে</strong>”। খবর পাওয়ার আগে X ছিল 60%, পরে 43%। Spam ধরা থেকে রোগ নির্ণয়, সবখানে এই নিয়ম।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ মিলিয়ে দেখা</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>from fractions import Fraction
+from itertools import product
+from math import comb, perm
+
+rolls = list(product(range(1, 7), repeat=2))
+print("sum 7:", Fraction(sum(a + b == 7 for a, b in rolls), len(rolls)))
+print("at least one zero in 10 bits:", 1 - Fraction(1, 2) ** 10)
+print("president and secretary:", perm(10, 2), " committee:", comb(10, 2))
+
+x, y = Fraction(60, 100), Fraction(40, 100)
+late = x * Fraction(2, 100) + y * Fraction(4, 100)
+print("late:", float(late), " X given late:", x * Fraction(2, 100) / late)</code></pre><pre class="out" aria-label="Output">sum 7: 1/6
+at least one zero in 10 bits: 1023/1024
+president and secretary: 90  committee: 45
+late: 0.028  X given late: 3/7</pre></div>
+  <h3>সূত্র না জানলে, খেলে দেখা</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+random.seed(7)
+
+late_x = late_all = 0
+for _ in range(200_000):
+    from_x = random.random() &lt; 0.6
+    if random.random() &lt; (0.02 if from_x else 0.04):
+        late_all += 1
+        late_x += from_x
+print(round(late_x / late_all, 3), "vs", round(3 / 7, 3))</code></pre><pre class="out" aria-label="Output">0.425 vs 0.429</pre></div>
+  <p>কম্পিউটারকে দিয়ে লাখ বার খেলিয়ে উত্তর বের করার নাম <strong>Monte Carlo</strong>।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>আগের ফল পরেরটিকে টানে, ভাবা</h3>
+  <p>পাঁচবার head উঠেছে, এবার নিশ্চয়ই tail? মুদ্রা কিছু মনে রাখে না:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>heads_in_a_row = 5
+print("এবার tail-এর সম্ভাবনা", 1 - 0.5 ** (heads_in_a_row + 1))</code></pre><pre class="out" aria-label="Output">এবার tail-এর সম্ভাবনা 0.984375</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import random
+random.seed(1)
+after = [random.random() &lt; 0.5 for _ in range(1_000_000)]
+next_ones = [after[i + 5] for i in range(len(after) - 5) if all(after[i:i + 5])]
+print("পাঁচ head-এর পরে tail:", round(1 - sum(next_ones) / len(next_ones), 2))</code></pre><pre class="out" aria-label="Output">পাঁচ head-এর পরে tail: 0.5</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">P(A বা B) = P(A) + P(B)</th><td class="plain" data-in="ঠিক:">দুটি একসঙ্গে ঘটলে একবার বাদ</td><td class="plain" data-in="কেন:"><a href="logic-set.html">দুবার গোনা</a> হয়ে যায়।</td></tr>
+      <tr><th scope="row">P(A এবং B) = P(A) × P(B) সব সময়</th><td class="plain" data-in="ঠিক:">শুধু স্বাধীন ঘটনায়</td><td class="plain" data-in="কেন:">নইলে P(A) × P(B, A জানা থাকলে)।</td></tr>
+      <tr><th scope="row">P(A, B জানা থাকলে) = P(B, A জানা থাকলে)</th><td class="plain" data-in="ঠিক:">দুটি আলাদা</td><td class="plain" data-in="কেন:">দেরি হলে X কি না, আর X হলে দেরি কি না, এক প্রশ্ন নয়।</td></tr>
+      <tr><th scope="row">দুই ছক্কায় 11 রকম যোগফল, তাই 7-এর সম্ভাবনা 1/11</th><td class="plain" data-in="ঠিক:">6/36</td><td class="plain" data-in="কেন:">যোগফলগুলো সমান সম্ভব নয়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>সম্ভাবনা = যতগুলো চাই ÷ মোট, যদি সব সমান সম্ভব হয়।</li>
+    <li>“অন্তত একটি” মানে 1 − একটিও না।</li>
+    <li>ক্রম লাগলে permutation, না লাগলে combination।</li>
+    <li>Bayes: নতুন খবর দিয়ে পুরোনো বিশ্বাস শুধরানো।</li>
+    <li>সন্দেহ হলে গুনুন, বা হাজার বার খেলে দেখুন।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি রোগ ১০০০ জনে ১ জনের। পরীক্ষাটি রোগ থাকলে ৯৯% ঠিক বলে, না থাকলেও ৯৯% ঠিক বলে। আপনার ফল positive। রোগ থাকার সম্ভাবনা কত? ১ লাখ মানুষ ধরে গুনুন। উত্তরটি বেশির ভাগ মানুষকে চমকে দেয়।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Automata</strong>। এবার যন্ত্রকেই গণিত বানাই। সবচেয়ে ছোট যে computer কল্পনা করা যায়, সে কী পারে, আর কী পারে না?</p>
+    <a href="automata.html">Automata পড়ুন</a>
+    <a class="also" href="logic-set.html">Logic ও Set আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="probability.js"></script>
+</body>
+</html>

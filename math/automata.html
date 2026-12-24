@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Automata · CSE ভিত্তি</title>
+<meta name="description" content="Finite automaton, state ও transition, DFA কীভাবে আঁকতে হয়, NFA-র সঙ্গে তফাত, regular expression, আর কোন কাজ DFA পারে না। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Discrete Mathematics</a></p>
+    <h1>Automata</h1>
+    <p>সবচেয়ে ছোট computer: হাতে গোনা কয়েকটি অবস্থা, আর প্রতি অক্ষরে এক পা।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#draw">আঁকবেন যেভাবে</a>
+  <a href="#limits">কী পারে না</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>স্টেশনের ঘুরন্ত গেট। দুটি মাত্র <strong>অবস্থা</strong>: বন্ধ, খোলা। কার্ড ছোঁয়ালে বন্ধ থেকে খোলা। কেউ ঢুকলে খোলা থেকে আবার বন্ধ। গেট মনে রাখে না আজ কতজন ঢুকল। সে শুধু জানে <strong>এখন কোন অবস্থায় আছে</strong>।</p>
+  <p>এমন যন্ত্রের নাম <strong>finite automaton</strong>। সে একটি লেখা বাঁ থেকে ডানে পড়ে, প্রতি অক্ষরে এক অবস্থা থেকে আরেকটিতে যায়। লেখা শেষে বিশেষ একটি অবস্থায় থাকলে বলে “<strong>মানি</strong>” (accept), নইলে “<strong>মানি না</strong>” (reject)।</p>
+  <p><strong>DFA</strong> (Deterministic Finite Automaton) মানে প্রতি অবস্থায় প্রতি অক্ষরের জন্য <strong>ঠিক একটি</strong> পথ। তার পাঁচটি অংশ: অবস্থাগুলো, অক্ষরগুলো, পথগুলো, শুরুর অবস্থা, আর মেনে নেওয়ার অবস্থা (দুই গোল দাগ)।</p>
+</section>
+
+<section id="run">
+  <h2>তিনটি DFA</h2>
+  <p>একটি নিয়ম বাছুন, a আর b দিয়ে একটি লেখা দিন, তারপর চালান:</p>
+  <div class="play">
+    <div class="tabs" id="rules" role="group" aria-label="কোন নিয়ম"></div>
+    <div class="presets heap-form"><label for="word">লেখা</label><input id="word" value="abba" maxlength="10" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+    <svg class="states" id="machine" viewBox="0 0 460 190" aria-hidden="true"></svg>
+    <div class="squares small" id="tape"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">অবস্থা <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="draw">
+  <h2>আঁকবেন যেভাবে</h2>
+  <p>প্রতিটি অবস্থার মানে হলো <strong>“এ পর্যন্ত যা পড়েছি, তার কতটুকু মনে রাখা দরকার”</strong>। তাই আগে অবস্থার মানে লিখুন, পরে তীর আঁকুন।</p>
+  <p>উদাহরণ ১: <strong>অন্তত দুটি b</strong>। মনে রাখতে হবে শুধু কয়টি b দেখেছি, তা-ও দুই পর্যন্ত:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অবস্থা</th><th scope="col">মানে</th><th scope="col">a পেলে</th><th scope="col">b পেলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">q0 (শুরু)</th><td class="plain" data-in="মানে:">কোনো b দেখিনি</td><td class="plain" data-in="a পেলে:">q0</td><td class="plain" data-in="b পেলে:">q1</td></tr>
+      <tr><th scope="row">q1</th><td class="plain" data-in="মানে:">একটি b</td><td class="plain" data-in="a পেলে:">q1</td><td class="plain" data-in="b পেলে:">q2</td></tr>
+      <tr><th scope="row">q2 (মানি)</th><td class="plain" data-in="মানে:">দুটি বা বেশি</td><td class="plain" data-in="a পেলে:">q2</td><td class="plain" data-in="b পেলে:">q2</td></tr>
+    </tbody>
+  </table>
+  <p>উদাহরণ ২: <strong>প্রতিটি a-র ঠিক পরে অন্তত দুটি b</strong>। এবার মনে রাখতে হবে শেষ a-র পরে কয়টি b বাকি:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অবস্থা</th><th scope="col">মানে</th><th scope="col">a পেলে</th><th scope="col">b পেলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">q0 (শুরু, মানি)</th><td class="plain" data-in="মানে:">কোনো b বাকি নেই</td><td class="plain" data-in="a পেলে:">q1</td><td class="plain" data-in="b পেলে:">q0</td></tr>
+      <tr><th scope="row">q1</th><td class="plain" data-in="মানে:">দুটি b বাকি</td><td class="plain" data-in="a পেলে:">dead</td><td class="plain" data-in="b পেলে:">q2</td></tr>
+      <tr><th scope="row">q2</th><td class="plain" data-in="মানে:">একটি b বাকি</td><td class="plain" data-in="a পেলে:">dead</td><td class="plain" data-in="b পেলে:">q0</td></tr>
+      <tr><th scope="row">dead</th><td class="plain" data-in="মানে:">নিয়ম ভেঙে গেছে</td><td class="plain" data-in="a পেলে:">dead</td><td class="plain" data-in="b পেলে:">dead</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Dead state</strong> থেকে আর বেরোনোর পথ নেই। DFA-তে প্রতিটি পথ লেখা থাকতে হয় বলেই এটি লাগে।</p>
+</section>
+
+<section id="limits">
+  <h2>কী পারে, কী পারে না</h2>
+  <p><strong>NFA</strong>-তে এক অক্ষরে একাধিক পথ থাকতে পারে, বা কোনোটি না-ও থাকতে পারে। যেকোনো একটি পথে মানলেই হলো। আঁকতে সহজ, কিন্তু ক্ষমতা বেশি নয়: <strong>প্রতিটি NFA-র সমান একটি DFA আছে</strong>, তবে অবস্থা অনেক বেড়ে যেতে পারে।</p>
+  <p><strong>Regular expression</strong>-ও একই ক্ষমতার। “অন্তত দুটি b” মানে <code>[ab]*b[ab]*b[ab]*</code>। Regex চালানোর সময় program আসলে এমন একটি যন্ত্রই বানায়।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">DFA পারে?</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Email দেখতে ঠিক কি না</th><td class="plain" data-in="DFA পারে?:">হ্যাঁ</td><td class="plain" data-in="কেন:">কয়েকটি অবস্থাই যথেষ্ট</td></tr>
+      <tr><th scope="row"><a href="../programming/compiler.html">Compiler</a>-এ শব্দ আলাদা করা</th><td class="plain" data-in="DFA পারে?:">হ্যাঁ</td><td class="plain" data-in="কেন:">Lexical ধাপটি এমন যন্ত্র</td></tr>
+      <tr><th scope="row">Bracket মিলেছে কি না</th><td class="plain" data-in="DFA পারে?:">না</td><td class="plain" data-in="কেন:">কতটি খোলা আছে গুনতে হয়, যত খুশি হতে পারে</td></tr>
+      <tr><th scope="row">aⁿbⁿ: যত a তত b</th><td class="plain" data-in="DFA পারে?:">না</td><td class="plain" data-in="কেন:">n যেকোনো সংখ্যা, অবস্থা তো হাতে গোনা</td></tr>
+    </tbody>
+  </table>
+  <p>শেষ দুটির জন্য চাই একটি <a href="../data-structures/stack.html">stack</a>। তখন যন্ত্রের নাম <strong>pushdown automaton</strong>। আর stack-এর বদলে যত খুশি লম্বা ফিতা দিলে <strong>Turing machine</strong>, যা আপনার computer যা পারে, সবই পারে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ DFA</h2>
+  <p>পুরো যন্ত্রটি একটি table, চালানোর নিয়ম চার লাইন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def accepts(word, table, accept, state="q0"):
+    for letter in word:
+        state = table[state][letter]
+    return state in accept
+
+two_b = {"q0": {"a": "q0", "b": "q1"}, "q1": {"a": "q1", "b": "q2"}, "q2": {"a": "q2", "b": "q2"}}
+after_a = {"q0": {"a": "q1", "b": "q0"}, "q1": {"a": "dead", "b": "q2"},
+           "q2": {"a": "dead", "b": "q0"}, "dead": {"a": "dead", "b": "dead"}}
+
+for word in ["abba", "abb", "ab", "babbabb", ""]:
+    print(f"{word or '(ফাঁকা)':8}", accepts(word, two_b, {"q2"}), accepts(word, after_a, {"q0"}))</code></pre><pre class="out" aria-label="Output">abba     True False
+abb      True True
+ab       False False
+babbabb  True True
+(ফাঁকা)  False True</pre></div>
+  <p>নিজের আঁকা ঠিক কি না, সব ছোট লেখায় মিলিয়ে দেখুন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import re
+from itertools import product
+
+two_b = {"q0": {"a": "q0", "b": "q1"}, "q1": {"a": "q1", "b": "q2"}, "q2": {"a": "q2", "b": "q2"}}
+def accepts(word, state="q0"):
+    for letter in word:
+        state = two_b[state][letter]
+    return state == "q2"
+
+words = ["".join(w) for n in range(11) for w in product("ab", repeat=n)]
+print(len(words), "words,", sum(accepts(w) != (w.count("b") >= 2) for w in words), "wrong")
+print(all(accepts(w) == bool(re.fullmatch("[ab]*b[ab]*b[ab]*", w)) for w in words))</code></pre><pre class="out" aria-label="Output">2047 words, 0 wrong
+True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>একটি পথ না লেখা</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>table = {"q0": {"a": "q1", "b": "q0"}, "q1": {"b": "q0"}}      # q1-এ a পেলে?
+state = "q0"
+for letter in "aab":
+    state = table[state][letter]
+print(state)</code></pre><pre class="out" aria-label="Output">KeyError: 'a'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>table = {"q0": {"a": "q1", "b": "q0"}, "q1": {"a": "dead", "b": "q0"}, "dead": {"a": "dead", "b": "dead"}}
+state = "q0"
+for letter in "aab":
+    state = table[state][letter]
+print(state, "মানি" if state == "q0" else "মানি না")</code></pre><pre class="out" aria-label="Output">dead মানি না</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">মেনে নেওয়ার অবস্থা একবার ছুঁলেই মানা</th><td class="plain" data-in="ঠিক:">লেখা <strong>শেষে</strong> সেখানে থাকতে হবে</td><td class="plain" data-in="কেন:">মাঝপথে ছুঁয়ে বেরিয়ে গেলে লাভ নেই।</td></tr>
+      <tr><th scope="row">শুরুর অবস্থা মেনে নেওয়ার হতে পারে না</th><td class="plain" data-in="ঠিক:">পারে</td><td class="plain" data-in="কেন:">তখন ফাঁকা লেখাও মানা হয়।</td></tr>
+      <tr><th scope="row">NFA-র ক্ষমতা DFA-র চেয়ে বেশি</th><td class="plain" data-in="ঠিক:">সমান</td><td class="plain" data-in="কেন:">শুধু আঁকা ছোট হয়।</td></tr>
+      <tr><th scope="row">অবস্থা কম হলে ভুল</th><td class="plain" data-in="ঠিক:">একই কাজে কম অবস্থাই ভালো</td><td class="plain" data-in="কেন:">একই মানের দুটি অবস্থা এক করা যায়, নাম minimization।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Finite automaton মনে রাখে শুধু সে কোন অবস্থায়।</li>
+    <li>DFA-তে প্রতি অবস্থায় প্রতি অক্ষরে ঠিক একটি পথ।</li>
+    <li>আগে প্রতিটি অবস্থার মানে লিখুন, পরে তীর।</li>
+    <li>NFA, DFA আর regular expression-এর ক্ষমতা সমান।</li>
+    <li>গুনে রাখতে হলে stack বা আরও বড় যন্ত্র চাই।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> a আর b দিয়ে এমন DFA আঁকুন, যা মানে <strong>জোড়সংখ্যক a</strong> আছে এমন লেখা (শূন্যও জোড়)। দুটি অবস্থাই যথেষ্ট। তারপর ওপরের মতো সব ছোট লেখায় মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>Discrete Mathematics শেষ। এখন হ্যাঁ-না, কতটা সম্ভব, আর নিয়ম মেনে চলা machine, তিনটিই চেনা। এর পরের বিষয়: <strong>Computer Architecture</strong>। এই 0 আর 1 দিয়ে সত্যিকারের যন্ত্র চলে কীভাবে?</p>
+    <a href="../architecture/index.html">Computer Architecture শুরু করুন</a>
+    <a class="also" href="probability.html">Probability ও গোনা আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="automata.js"></script>
+</body>
+</html>

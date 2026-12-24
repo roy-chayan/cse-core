@@ -116,6 +116,11 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `software-security/hijack.html`, `hijack.js` | The Man in the Middle and Session Hijacking lesson and its visuals |
 | `software-security/recovery.html`, `recovery.js` | The Backup and Disaster Recovery lesson and its visuals |
 | `software-security/blockchain.html`, `blockchain.js` | The Blockchain and Digital Banking lesson and its visuals |
+| `math/index.html` | List of Discrete Mathematics lessons |
+| `math/logic-set.html`, `logic-set.js` | The Logic and Sets lesson and its visuals |
+| `math/probability.html`, `probability.js` | The Probability lesson and its visuals |
+| `math/automata.html`, `automata.js` | The Automata lesson and its visuals |
+| `ai/index.html` | List of Artificial Intelligence lessons |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

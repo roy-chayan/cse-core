@@ -94,9 +94,10 @@ window.Lesson = {
 };
 
 /* ---------- Python code: colours and a copy button ----------
-   In the HTML, write plain code inside <div class="code"><pre class="py"><code>. */
-Lesson.color = function (code) {
-  code.innerHTML = code.innerHTML.replace(
+   In the HTML, write plain code inside <div class="code"><pre class="py"><code>. For C++, use class="code cpp". */
+Lesson.color = function (code, cpp) {
+  code.innerHTML = code.innerHTML.replace(cpp ?
+    /(\/\/.*$)|("[^"\n]*")|(?:^|\b)(#include|class|public|virtual|using|namespace|int|return)\b/gm :
     /(#.*$)|("""[^]*?"""|"[^"\n]*")|\b(class|def|for|in|is|if|elif|else|while|return|raise|del|import|from|not|and|or|None|True|False)\b/gm,
     function (all, comment, string) {
       return '<span class="' + (comment ? "c" : string ? "s" : "k") + '">' + all + "</span>";
@@ -104,7 +105,7 @@ Lesson.color = function (code) {
 };
 document.querySelectorAll(".code:not(.live)").forEach(function (box) {
   var code = box.querySelector(".py code"), source = code.textContent;
-  Lesson.color(code);
+  Lesson.color(code, box.classList.contains("cpp"));
   if (!navigator.clipboard) return;
   var button = document.createElement("button");
   button.type = "button"; button.className = "copy"; button.textContent = "Copy";

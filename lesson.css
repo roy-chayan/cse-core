@@ -1339,3 +1339,18 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .fates .now{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 .fates .now small{color:inherit}
 @media (max-width:640px){.zones div{gap:6px;padding:8px}.zones span{font-size:15px}.fates li{padding:7px 10px}.play:has(.zones) #status{min-height:6.8em}}
+
+/* ---------- diamond problem ---------- */
+.kin{display:block;width:100%;max-width:480px;margin-top:20px}
+.kin rect{fill:var(--page);stroke:var(--draw);stroke-width:2}
+.kin text{font:600 18px var(--mono);text-anchor:middle;fill:var(--ink)}
+.kin .tie{fill:none;stroke:var(--draw);stroke-width:2}
+.kin marker path{fill:var(--page);stroke:var(--draw);stroke-width:1.5}
+.kin .now rect{fill:var(--amber);stroke:var(--amber)}
+.kin .now text{fill:var(--amber-ink)}
+.kin .mark,.kin .now .mark{font-size:22px;fill:var(--ink)}
+
+/* ---------- soap and rest ---------- */
+.tabs+#wishes{margin-top:14px}
+.plain-talk pre{min-height:330px;font-variant-ligatures:no-contextual}
+@media (max-width:640px){.talk.plain-talk pre{min-height:0;font-size:13px}}

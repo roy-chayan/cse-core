@@ -1,4 +1,4 @@
-/* The two visuals of the OOP lesson: objects made from one class, and where Python looks for a name. */
+/* The three visuals of the OOP lesson: objects made from one class, where Python looks for a name, and the diamond problem. */
 
 /* ---------- one class, two objects ---------- */
 (function () {
@@ -83,5 +83,49 @@
   }
   buttons("objects", OBJECTS.map(function (o) { return o[0]; }), function (i) { who = i; });
   buttons("wanted", WANTED, function (i) { what = i; });
+  draw();
+})();
+
+/* ---------- diamond problem ---------- */
+(function () {
+  var TONGUES = ["C++, সাধারণ", "C++, virtual", "Python"], CALLS = ["a.name", "a.hello()"], tongue = 0, call = 0;
+  // For each language: what a.name and a.hello() find, and what to say about it.
+  var ANSWERS = [
+    [[["P1", "P2"], "Person-এর দুটি কপি, তাই name-ও দুটি। শুধু a.name বললে compile হয় না, কারণ কোনটি চাইছেন বোঝা যায় না।"],
+      [["S", "E"], "দুই parent-এরই নিজের hello() আছে, কেউ কারও চেয়ে কাছের নয়। তাই compile হয় না। a.Student::hello() লিখলে চলে।"]],
+    [[["P"], "Student আর Employee একই Person ভাগ করে নিয়েছে। name একটিই, তাই a.name চলে।"],
+      [["S", "E"], "virtual শুধু Person-এর কপি এক করে। hello() এখনও দুটি, তাই এটি এখনও compile হয় না। সমাধান: Assistant-এ নিজের hello() লেখা।"]],
+    [[["P"], "Object একটিই, আর name থাকে সরাসরি object-এর ভেতরে। কপির প্রশ্নই ওঠে না।"],
+      [["S"], "সারি ধরে খোঁজে: Assistant-এ নেই, এরপর Student-এ আছে, তাই সেটিই চলে। Class লেখার সময় Student আগে ছিল বলে।"]]
+  ];
+  function $(id) { return document.getElementById(id); }
+  function draw() {
+    var twin = tongue === 0, got = ANSWERS[tongue][call], clash = got[0].length > 1;
+    var boxes = { S: [92, 131, "Student", 2], E: [348, 131, "Employee", 3], A: [220, 230, "Assistant", 1] };
+    if (twin) { boxes.P1 = [92, 32, "Person"]; boxes.P2 = [348, 32, "Person"]; } else boxes.P = [220, 32, "Person", 4];
+    var ties = [["A", "S"], ["A", "E"]].concat(twin ? [["S", "P1"], ["E", "P2"]] : [["S", "P"], ["E", "P"]]);
+    $("kin").innerHTML = '<defs><marker id="kin-tip" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1l12 6-12 6z"/></marker></defs>' +
+      ties.map(function (t) {
+        var from = boxes[t[0]], to = boxes[t[1]], shift = from[0] === to[0] ? 0 : from[0] < to[0] ? -30 : 30;
+        return '<path class="tie" marker-end="url(#kin-tip)" d="M' + (from[0] - shift) + " " + (from[1] - 22) + "L" + (to[0] + shift) + " " + (to[1] + 23) + '"/>';
+      }).join("") + Object.keys(boxes).map(function (k) {
+        var b = boxes[k], hot = got[0].indexOf(k) >= 0;
+        return '<g class="' + (hot ? "now" : "") + '"><rect x="' + (b[0] - 66) + '" y="' + (b[1] - 22) + '" width="132" height="44" rx="8"/><text x="' + b[0] + '" y="' + (b[1] + 6) + '">' + b[2] + "</text>" +
+          (hot && clash ? '<text class="mark" x="' + (b[0] < 220 ? b[0] - 80 : b[0] + 80) + '" y="' + (b[1] + 8) + '">?</text>' : tongue === 2 ? '<text class="mark" x="' + (b[0] < 220 ? b[0] - 80 : b[0] + 80) + '" y="' + (b[1] + 7) + '">' + b[3] + "</text>" : "") + "</g>";
+      }).join("");
+    $("kinsays").textContent = got[1] + (tongue === 2 ? " পাশের নম্বরগুলো খোঁজার সারি, মানে MRO।" : "");
+    [["tongues", tongue], ["calls", call]].forEach(function (g) {
+      [].forEach.call($(g[0]).children, function (b, i) { b.setAttribute("aria-pressed", i === g[1]); });
+    });
+  }
+  function buttons(id, list, pick) {
+    $(id).innerHTML = list.map(function (x) { return '<button type="button">' + x + "</button>"; }).join("");
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (b) { pick([].indexOf.call($(id).children, b)); draw(); }
+    });
+  }
+  buttons("tongues", TONGUES, function (i) { tongue = i; });
+  buttons("calls", CALLS, function (i) { call = i; });
   draw();
 })();

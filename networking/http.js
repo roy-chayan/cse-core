@@ -1,4 +1,4 @@
-/* The two visuals of the HTTP lesson: a small server to talk to, and what the status codes mean. */
+/* The three visuals of the HTTP lesson: a small server to talk to, what the status codes mean, and one question asked in SOAP and in REST. */
 
 /* ---------- a small server ---------- */
 (function () {
@@ -90,4 +90,54 @@
     if (b) draw(b.textContent);
   });
   draw("404");
+})();
+
+/* ---------- soap and rest ---------- */
+(function () {
+  var STYLES = ["SOAP", "REST"], WISHES = ["Account 1024-এর balance", "Account 9999, যেটি নেই"], style = 0, wish = 0;
+  function $(id) { return document.getElementById(id); }
+  function envelope(lines) {
+    return ['<?xml version="1.0" encoding="utf-8"?>', '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">', "  <soap:Body>"]
+      .concat(lines.map(function (l) { return "    " + l; }), "  </soap:Body>", "</soap:Envelope>").join("\n");
+  }
+  function size(text) { return new TextEncoder().encode(text).length; }
+  function write(id, lines, type, body) {
+    var em = document.createElement("em");
+    em.textContent = lines[0];
+    if (body) lines = lines.concat("Content-Type: " + type, "Content-Length: " + size(body));
+    $(id).textContent = "";
+    $(id).append(em, "\n" + lines.slice(1).join("\n") + (body ? "\n\n" + body : ""));
+  }
+  function draw() {
+    var ok = wish === 0, number = ok ? 1024 : 9999, asked, answer;
+    if (style === 0) {
+      asked = envelope(['<GetBalance xmlns="http://bank.example/">', "  <Account>" + number + "</Account>", "</GetBalance>"]);
+      answer = envelope(ok ? ['<GetBalanceResponse xmlns="http://bank.example/">', "  <Balance>500</Balance>", "</GetBalanceResponse>"]
+        : ["<soap:Fault>", "  <faultcode>soap:Client</faultcode>", "  <faultstring>Account not found</faultstring>", "</soap:Fault>"]);
+      write("sent", ["POST /bank HTTP/1.1", "Host: bank.example", 'SOAPAction: "http://bank.example/GetBalance"'], "text/xml; charset=utf-8", asked);
+      write("got", [ok ? "HTTP/1.1 200 OK" : "HTTP/1.1 500 Internal Server Error"], "text/xml; charset=utf-8", answer);
+    } else {
+      asked = "";
+      answer = ok ? '{"account":1024,"balance":500}' : '{"error":"account not found"}';
+      write("sent", ["GET /accounts/" + number + " HTTP/1.1", "Host: bank.example", "Accept: application/json"]);
+      write("got", [ok ? "HTTP/1.1 200 OK" : "HTTP/1.1 404 Not Found"], "application/json", answer);
+    }
+    $("apisays").textContent = style === 0
+      ? ok ? "কাজের নাম GetBalance লেখা খামের ভেতরে। URL দেখে বোঝার উপায় নেই কী চাওয়া হলো।" : "ভুলের খবর Fault-এ। SOAP 1.1-এর নিয়মে Fault এলে status সব সময় 500, দোষ যারই হোক।"
+      : ok ? "প্রথম লাইনেই সব: GET মানে চাই, আর URL বলে কোন account। Request-এ body-ই লাগেনি।" : "আলাদা কিছু শিখতে হলো না, HTTP-র চেনা 404-ই যথেষ্ট।";
+    $("apisize").textContent = size(asked) + size(answer) + " byte";
+    [["styles", style], ["wishes", wish]].forEach(function (g) {
+      [].forEach.call($(g[0]).children, function (b, i) { b.setAttribute("aria-pressed", i === g[1]); });
+    });
+  }
+  function buttons(id, list, pick) {
+    $(id).innerHTML = list.map(function (x) { return '<button type="button">' + x + "</button>"; }).join("");
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (b) { pick([].indexOf.call($(id).children, b)); draw(); }
+    });
+  }
+  buttons("styles", STYLES, function (i) { style = i; });
+  buttons("wishes", WISHES, function (i) { wish = i; });
+  draw();
 })();

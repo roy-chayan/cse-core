@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HTTP · CSE ভিত্তি</title>
-<meta name="description" content="HTTP কী, request আর response, GET, POST, PUT, DELETE, status code, cookie, cache, HTTP/2 আর HTTP/3, আর Python code। Interactive visual-সহ।">
+<meta name="description" content="HTTP কী, request আর response, GET, POST, PUT, DELETE, status code, cookie, cache, HTTP/2 আর HTTP/3, SOAP আর REST, আর Python code। Interactive visual-সহ।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#methods">কোন কাজে কোন method</a>
   <a href="#answers">উত্তরের নম্বর</a>
   <a href="#memory">Server আপনাকে মনে রাখে না</a>
+  <a href="#soap">SOAP আর REST</a>
   <a href="#python">Python-এ HTTP</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -120,6 +121,62 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <li><strong>HTTP/2:</strong> এক connection-এ অনেক request একসঙ্গে, ছোট ছোট টুকরোয় মিশিয়ে।</li>
     <li><strong>HTTP/3:</strong> TCP-র বদলে QUIC। একটি packet হারালে শুধু সেই ছবিটি থামে, বাকিগুলো চলে।</li>
   </ul>
+</section>
+
+<section id="soap">
+  <h2>SOAP আর REST</h2>
+  <p>এতক্ষণ ওপাশে ছিল মানুষ, এপাশে server। কিন্তু দোকানের program-ও তো bank-এর program-কে কিছু জিজ্ঞেস করে। Program যখন web দিয়ে আরেক program-কে কাজ দেয়, তাকে বলে <strong>web service</strong>। কথা বলার দুটি চেনা ধরন:</p>
+  <ul>
+    <li><strong>SOAP</strong> যেন রেজিস্ট্রি করা চিঠি। নির্দিষ্ট খাম, নির্দিষ্ট ছক, সব লেখা XML-এ।</li>
+    <li><strong>REST</strong> যেন postcard। HTTP-র method, URL আর status code যা আছে, তা দিয়েই কাজ, বাড়তি খাম নেই।</li>
+  </ul>
+  <p>একই প্রশ্ন দুভাবে পাঠিয়ে দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="styles" role="group" aria-label="SOAP নাকি REST"></div>
+    <div class="presets" id="wishes" role="group" aria-label="কোন account"></div>
+    <div class="talk plain-talk">
+      <div><h4>Request</h4><pre id="sent"></pre></div>
+      <div><h4>Response</h4><pre id="got"></pre></div>
+    </div>
+    <div class="readout">
+      <p id="apisays" aria-live="polite"></p>
+      <p class="cost">দুই body মিলে <b id="apisize"></b></p>
+    </div>
+  </div>
+  <p>SOAP-এর খামের নাম <strong>Envelope</strong>। ভেতরে দুটি অংশ: <strong>Header</strong> (বাড়তি তথ্য, যেমন স্বাক্ষর, না থাকলেও চলে) আর <strong>Body</strong> (আসল কথা)। গোলমাল হলে Body-তে থাকে <strong>Fault</strong>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SOAP</th><th scope="col">REST</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী জিনিস</th><td class="plain" data-in="SOAP:">Protocol, কড়া নিয়ম</td><td class="plain" data-in="REST:">নকশার ধরন, কয়েকটি নীতি</td></tr>
+      <tr><th scope="row">Format</th><td class="plain" data-in="SOAP:">শুধু XML</td><td class="plain" data-in="REST:">সাধারণত JSON, অন্য কিছুও চলে</td></tr>
+      <tr><th scope="row">URL</th><td class="plain" data-in="SOAP:">সব কাজ সাধারণত একটিতেই</td><td class="plain" data-in="REST:">প্রতিটি জিনিসের নিজের</td></tr>
+      <tr><th scope="row">কোন কাজ</th><td class="plain" data-in="SOAP:">XML-এর ভেতরে লেখা</td><td class="plain" data-in="REST:">HTTP method বলে দেয়</td></tr>
+      <tr><th scope="row">চুক্তি</th><td class="plain" data-in="SOAP:">WSDL file</td><td class="plain" data-in="REST:">বাধ্যতামূলক নয়, অনেকে OpenAPI লেখে</td></tr>
+      <tr><th scope="row">ভুল হলে</th><td class="plain" data-in="SOAP:">Fault</td><td class="plain" data-in="REST:">Status code</td></tr>
+      <tr><th scope="row">Cache</th><td class="plain" data-in="SOAP:">কঠিন, কারণ সাধারণত সবই POST</td><td class="plain" data-in="REST:">সহজ, GET তো cache করাই যায়</td></tr>
+      <tr><th scope="row">নিরাপত্তা</th><td class="plain" data-in="SOAP:">HTTPS, চাইলে WS-Security দিয়ে চিঠিতেই স্বাক্ষর আর তালা</td><td class="plain" data-in="REST:">HTTPS, সঙ্গে token</td></tr>
+      <tr><th scope="row">কোথায় বেশি</th><td class="plain" data-in="SOAP:">Bank, payment, পুরোনো বড় system</td><td class="plain" data-in="REST:">Website, phone-এর app, নতুন API</td></tr>
+    </tbody>
+  </table>
+  <p><strong>WSDL</strong> (Web Services Description Language) নিজেও একটি XML file। তাতে লেখা থাকে service-টি কী কী কাজ জানে, কোন কাজে কী দিতে হয়, কী ফেরত আসে। Tool সেটি পড়ে client-এর code নিজেই বানিয়ে দেয়। SOAP-এর চিঠি HTTP ছাড়া অন্য পথেও, যেমন email-এর SMTP দিয়ে, পাঠানো যায়।</p>
+  <h3>দুই উত্তর পড়া</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import json
+import xml.etree.ElementTree as ET
+
+soap = """&lt;soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  &lt;soap:Body>
+    &lt;GetBalanceResponse xmlns="http://bank.example/">
+      &lt;Balance>500&lt;/Balance>
+    &lt;/GetBalanceResponse>
+  &lt;/soap:Body>
+&lt;/soap:Envelope>"""
+rest = '{"account": 1024, "balance": 500}'
+
+balance = ET.fromstring(soap).find(".//{http://bank.example/}Balance")
+print("SOAP:", int(balance.text))           # XML-এ সবই লেখা, সংখ্যা নিজে বানাতে হয়
+print("REST:", json.loads(rest)["balance"])</code></pre><pre class="out" aria-label="Output">SOAP: 500
+REST: 500</pre></div>
+  <p>কোনটি নেবেন? নতুন কিছু বানালে সাধারণত REST। ওপাশের system SOAP চাইলে, বা প্রতিটি চিঠিতে আলাদা স্বাক্ষর লাগলে SOAP।</p>
 </section>
 
 <section id="python">
@@ -235,6 +292,7 @@ print("কাটা গেল", sum(payments.values()))</code></pre><pre class="
     <li>GET চায়, POST তৈরি করে, PUT বদলায়, DELETE মোছে। POST ছাড়া বাকি তিনটি আবার পাঠানো নিরাপদ।</li>
     <li>2xx হয়েছে, 3xx অন্য কোথাও দেখুন, 4xx আপনার ভুল, 5xx server-এর ভুল।</li>
     <li>Server কিছু মনে রাখে না। Login চেনা যায় cookie দিয়ে।</li>
+    <li>SOAP মানে XML-এর নির্দিষ্ট খাম আর WSDL-এর চুক্তি। REST চলে HTTP-র নিজের method, URL আর status দিয়েই।</li>
     <li>HTTP/2 আর HTTP/3 একই কথা আরও দ্রুত পাঠায়।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> browser-এ F12 চেপে Network tab খোলা। যেকোনো site-এর প্রতিটি request, header আর status সেখানে দেখা যায়।</p>

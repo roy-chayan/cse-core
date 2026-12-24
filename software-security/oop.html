@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OOP · CSE ভিত্তি</title>
-<meta name="description" content="Object-Oriented Programming কী, class, object, self, attribute, method, inheritance, polymorphism, encapsulation, composition আর Python code। Interactive visual-সহ।">
+<meta name="description" content="Object-Oriented Programming কী, class, object, self, attribute, method, inheritance, polymorphism, encapsulation, composition, diamond problem আর Python code। Interactive visual-সহ।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#steps">self কে</a>
   <a href="#lookup">যা আছে, তা আবার না লেখা</a>
   <a href="#pillars">চারটি বড় শব্দ</a>
+  <a href="#diamond">Diamond problem</a>
   <a href="#python">Python-এ OOP</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -129,6 +130,88 @@ print(Square(4).describe())</code></pre><pre class="out" aria-label="Output">ব
       <tr><th scope="row">Polymorphism</th><td class="plain">একই ডাকে যার যার নিজের কাজ</td><td><code>area()</code></td></tr>
     </tbody>
   </table>
+</section>
+
+<section id="diamond">
+  <h2>Diamond problem</h2>
+  <p>একজন teaching assistant একই সঙ্গে ছাত্র আর কর্মচারী। তাই <code>Assistant</code>-এর parent দুটি: <code>Student</code> আর <code>Employee</code>। একাধিক parent থাকার নাম <strong>multiple inheritance</strong>। গোলমাল হলো, ওই দুজন আবার একই <code>Person</code> থেকে এসেছে। আঁকলে হীরার মতো দেখায়, তাই নাম <strong>diamond problem</strong>।</p>
+  <p>প্রশ্ন দুটি। Assistant-এর <code>name</code> কয়টি? আর Student ও Employee দুজনেই <code>hello()</code> নিজের মতো লিখলে কোনটি চলবে?</p>
+  <figure class="mem">
+    <div class="picks words" id="tongues" role="group" aria-label="কোন ভাষায়"></div>
+    <div class="picks" id="calls" role="group" aria-label="কী চাই"></div>
+    <svg class="kin" id="kin" viewBox="0 0 440 262" role="img" aria-label="Person, Student, Employee আর Assistant-এর সম্পর্ক"></svg>
+    <p class="verdict" id="kinsays" aria-live="polite"></p>
+  </figure>
+
+  <h3>C++-এ: virtual inheritance</h3>
+  <p>সাধারণ inheritance-এ C++ প্রতিটি পথের জন্য Person-এর আলাদা কপি রাখে। তাই শুধু <code>name</code> বললে compiler বুঝতে পারে না কোনটি:</p>
+  <div class="code cpp bad"><pre class="py" tabindex="0"><code>#include &lt;iostream>
+#include &lt;string>
+using namespace std;
+
+class Person { public: string name; };
+class Student : public Person {};
+class Employee : public Person {};
+class Assistant : public Student, public Employee {};
+
+int main() {
+    Assistant a;
+    a.name = "Rina";                        // কোন name?
+    cout &lt;&lt; a.name &lt;&lt; endl;
+}</code></pre><pre class="out" aria-label="Output">error: non-static member 'name' found in multiple base-class subobjects of type 'Person':
+    class Assistant -> Student -> Person
+    class Assistant -> Employee -> Person</pre></div>
+  <div class="code cpp good"><pre class="py" tabindex="0"><code>#include &lt;iostream>
+#include &lt;string>
+using namespace std;
+
+class Person {
+public:
+    string name;
+    Person() { cout &lt;&lt; "Person তৈরি হলো" &lt;&lt; endl; }
+};
+class Student : public virtual Person {};   // virtual মানে Person ভাগ করে নেব
+class Employee : public virtual Person {};
+class Assistant : public Student, public Employee {};
+
+int main() {
+    Assistant a;                            // Person একবারই তৈরি
+    a.name = "Rina";
+    cout &lt;&lt; a.name &lt;&lt; endl;
+}</code></pre><pre class="out" aria-label="Output">Person তৈরি হলো
+Rina</pre></div>
+  <p><code>virtual</code> ছাড়াও <code>a.Student::name</code> লিখে একটি বেছে নেওয়া যায়, কিন্তু কপি তখনও দুটি। একটি বদলালে অন্যটি বদলায় না।</p>
+  <p>আরেকটি নিয়ম মনে রাখুন। Virtual base-এর constructor ডাকে সবচেয়ে নিচের class, মানে Assistant নিজে। তাই Person-এর constructor কোনো মান চাইলে সেটি Assistant-কেই দিতে হয়।</p>
+
+  <h3>Python-এ: একটি সারি</h3>
+  <p>Python-এ Person-এর কপি হয় না। কাকে আগে খুঁজবে, তা ঠিক করতে সে সবাইকে এক সারিতে সাজায়। সারিটির নাম <strong>MRO</strong> (Method Resolution Order)। Child আসে parent-এর আগে, আর parent-রা আসে যে ক্রমে লেখা। <code>super()</code> মানে সারির পরের জন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Person:
+    def hello(self):
+        print("Person")
+
+class Student(Person):
+    def hello(self):
+        print("Student")
+        super().hello()                     # সারির পরের জন: Employee
+
+class Employee(Person):
+    def hello(self):
+        print("Employee")
+        super().hello()
+
+class Assistant(Student, Employee):
+    pass
+
+Assistant().hello()
+print([c.__name__ for c in Assistant.__mro__])</code></pre><pre class="out" aria-label="Output">Student
+Employee
+Person
+['Assistant', 'Student', 'Employee', 'Person', 'object']</pre></div>
+  <p>দেখুন, Student-এর <code>super()</code> গেল Employee-র কাছে, Person-এর কাছে নয়। তাই Person চলল একবারই।</p>
+
+  <h3>Java-তে: সুযোগই নেই</h3>
+  <p>Java-তে একটি class-এর parent class একটিই হতে পারে। Interface নেওয়া যায় অনেকগুলো। দুই interface-এ একই নামের <code>default</code> method থাকলে class-কে নিজেরটি লিখতেই হয়, নইলে compile হয় না।</p>
+  <p>ভাষা যা-ই হোক, diamond দেখলে আগে ভাবুন সত্যিই দুটি parent লাগবে কি না। অনেক সময় <a href="#mistakes">composition</a>-ই সহজ।</p>
 </section>
 
 <section id="python">
@@ -247,6 +330,7 @@ print(s.pop(), hasattr(s, "insert"))</code></pre><pre class="out" aria-label="Ou
     <li>self মানে এই মুহূর্তের object, বিন্দুর আগে যে আছে।</li>
     <li>নাম খোঁজা হয় object, তার class, তারপর parent class-এ।</li>
     <li>একই ডাকে আলাদা object আলাদা কাজ করে, এটিই polymorphism।</li>
+    <li>দুই parent-এর একই পূর্বপুরুষ থাকলে diamond problem। C++-এ সমাধান virtual inheritance, Python-এ MRO।</li>
     <li>“হয়” হলে inheritance, “আছে” হলে composition। সন্দেহ হলে composition।</li>
   </ul>
   <p>সবকিছুতে class লাগে না। একটি তথ্য আর একটি কাজ? একটি <a href="../programming/function.html">function</a>-ই যথেষ্ট। Class ভালো, যখন একই তথ্য নিয়ে কয়েকটি কাজ বারবার করতে হয়।</p>

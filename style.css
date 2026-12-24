@@ -117,6 +117,7 @@ footer{padding-top:32px;padding-bottom:40px;color:var(--ink-2);font-size:16px}
   .wall li{flex-direction:column;align-items:flex-start;gap:36px;padding:30px 28px}
   .wall svg{width:96px}
   .wall .next{grid-column:span 2;flex-direction:row-reverse;align-items:center;justify-content:space-between;padding:36px 40px}
+  .wall li:last-child:nth-child(3n+1){grid-column:span 2}
   .wall .next svg{width:min(42%,270px);stroke-width:1.5}
   .wall .next h3{font-size:34px}
   .wall .next p{font-size:19px;max-width:28ch}

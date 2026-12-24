@@ -5,7 +5,7 @@ This is for understanding, not for any exam: no question bank, no marks.
 
 - **Language:** Bangla explanations with English technical terms
 - **Code examples:** Python
-- **Subjects so far:** Programming Basics, Data Structures, Algorithms, Computer Architecture, Operating System, Networking, Database, and Software Engineering and Security. All eight are complete. Algorithms has twelve lessons, Operating System and Software Engineering and Security ten each, Networking nine, Data Structures, Computer Architecture and Database eight each, Programming Basics seven.
+- **Subjects (10, 97 lessons):** Programming Basics (10), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (2)
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
@@ -121,6 +121,8 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `math/probability.html`, `probability.js` | The Probability lesson and its visuals |
 | `math/automata.html`, `automata.js` | The Automata lesson and its visuals |
 | `ai/index.html` | List of Artificial Intelligence lessons |
+| `ai/machine-learning.html`, `machine-learning.js` | The Machine Learning lesson and its visuals |
+| `ai/deep-learning.html`, `deep-learning.js` | The Deep Learning and Generative AI lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

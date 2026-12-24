@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heap ও Priority Queue · CSE ভিত্তি</title>
+<meta name="description" content="Max-heap ও min-heap, array-তে গাছ রাখা, insert, extract ও heapify, তাদের খরচ, আর priority queue। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Heap ও Priority Queue</h1>
+    <p>সবার আগে সবচেয়ে জরুরিটি চাই, বাকিদের ক্রম জেনে লাভ নেই। ঠিক এতটুকু গোছানোর নাম heap।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#array">গাছ, কিন্তু array</a>
+  <a href="#cost">কত খরচ</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>হাসপাতালের জরুরি বিভাগ। কে আগে এসেছে, তা বড় কথা নয়, <strong>কার অবস্থা সবচেয়ে খারাপ</strong>, তাকে আগে ডাকা হয়। ডাক্তারের দরকার শুধু একটি প্রশ্নের উত্তর: “এখন কে?” সপ্তম জনের পরে অষ্টম কে, তা এখন জেনে লাভ নেই।</p>
+  <p>এমন সারির নাম <strong>priority queue</strong>, আর তা বানানোর সবচেয়ে চেনা উপায় <strong>heap</strong>। Heap একটি binary tree, নিয়ম মোটে দুটি:</p>
+  <ul>
+    <li><strong>ক্রমের নিয়ম:</strong> প্রতিটি parent তার child-দের চেয়ে বড় বা সমান (<strong>max-heap</strong>)। ছোট বা সমান হলে <strong>min-heap</strong>।</li>
+    <li><strong>আকারের নিয়ম:</strong> প্রতিটি তলা ভরা। শুধু শেষ তলা ফাঁকা থাকতে পারে, তা-ও ভরে বাঁ দিক থেকে।</li>
+  </ul>
+  <p><a href="tree.html">Search tree</a>-র মতো বাঁয়ে ছোট, ডানে বড়, এমন কিছু এখানে নেই। দুই ভাইয়ের মধ্যে কে বড়, heap তা বলে না।</p>
+</section>
+
+<section id="run">
+  <h2>ঢোকানো আর বের করা</h2>
+  <p>একটি max-heap। সংখ্যা ঢোকান, বা সবচেয়ে বড়টি বের করুন, তারপর এক ধাপ এক ধাপ করে দেখুন:</p>
+  <div class="play">
+    <div class="presets heap-form">
+      <label for="value">সংখ্যা</label><input id="value" inputmode="numeric" value="50">
+      <button type="button" id="insert">Insert</button>
+      <button type="button" id="extract">Extract max</button>
+    </div>
+    <svg class="sketch" id="tree" viewBox="0 0 460 250" aria-hidden="true"></svg>
+    <div class="squares small" id="row"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">তুলনা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p><strong>Insert:</strong> নতুনটি বসে শেষ ফাঁকা জায়গায়, তারপর parent-এর চেয়ে বড় হলে জায়গা বদল করে <strong>ওপরে ওঠে</strong> (sift up)।</p>
+  <p><strong>Extract:</strong> চূড়ারটি নিয়ে নিন। <strong>শেষেরটিকে</strong> চূড়ায় বসান। তারপর দুই child-এর মধ্যে <strong>বড়টির</strong> সঙ্গে জায়গা বদল করে সে <strong>নিচে নামে</strong> (sift down)।</p>
+  <p>কেন শেষেরটি? কারণ তাকে সরালে গাছের আকার নষ্ট হয় না।</p>
+</section>
+
+<section id="array">
+  <h2>গাছ, কিন্তু থাকে array-তে</h2>
+  <p>আকার সব সময় ভরা বলে heap-এর কোনো pointer লাগে না। ওপরের তলা থেকে বাঁ থেকে ডানে <a href="array.html">array</a>-তে লিখে গেলেই হলো। Index 0 থেকে শুরু হলে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কাকে চাই</th><th scope="col">সূত্র</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">i-এর parent</th><td class="plain" data-in="সূত্র:">(i − 1) // 2</td></tr>
+      <tr><th scope="row">i-এর বাঁ child</th><td class="plain" data-in="সূত্র:">2i + 1</td></tr>
+      <tr><th scope="row">i-এর ডান child</th><td class="plain" data-in="সূত্র:">2i + 2</td></tr>
+    </tbody>
+  </table>
+  <p>একটি ঘরে চাপ দিন, তার আত্মীয়রা কোথায় দেখুন:</p>
+  <figure class="mem">
+    <div class="cells ten" id="family" role="group" aria-label="Heap-এর array"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>কোন কাজে কত খরচ</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">খরচ</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">সবচেয়ে বড়টি দেখা</th><td class="plain" data-in="খরচ:">O(1)</td><td class="plain" data-in="কেন:">সব সময় চূড়ায়</td></tr>
+      <tr><th scope="row">Insert</th><td class="plain" data-in="খরচ:">O(log n)</td><td class="plain" data-in="কেন:">বড়জোর এক তলা এক তলা করে চূড়া পর্যন্ত</td></tr>
+      <tr><th scope="row">Extract</th><td class="plain" data-in="খরচ:">O(log n)</td><td class="plain" data-in="কেন:">বড়জোর চূড়া থেকে নিচ পর্যন্ত</td></tr>
+      <tr><th scope="row">n টি থেকে heap বানানো</th><td class="plain" data-in="খরচ:">O(n)</td><td class="plain" data-in="কেন:">বেশির ভাগই নিচের দিকে, তাদের প্রায় নামতেই হয় না</td></tr>
+      <tr><th scope="row">যেকোনো একটি খোঁজা</th><td class="plain" data-in="খরচ:">O(n)</td><td class="plain" data-in="কেন:">ক্রম নেই, সব দেখতে হতে পারে</td></tr>
+    </tbody>
+  </table>
+  <p>১০ লাখ সংখ্যার heap-এ গাছের উচ্চতা মোটে ১৯, তাই ঢোকাতে বড়জোর ১৯ বার তুলনা।</p>
+  <p>Heap কাজে লাগে <a href="../algorithms/more-sorting.html">heap sort</a>-এ, <a href="../algorithms/shortest-path.html">Dijkstra-য়</a>, CPU-র <a href="../operating-system/cpu-scheduling.html">scheduling</a>-এ, আর “সেরা দশটি বের করো” জাতীয় কাজে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ heap</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>class MaxHeap:
+    def __init__(self):
+        self.a = []
+
+    def insert(self, x):
+        a, i = self.a, len(self.a)
+        a.append(x)                                        # শেষে বসাও
+        while i and a[(i - 1) // 2] &lt; a[i]:                # parent ছোট হলে
+            a[i], a[(i - 1) // 2] = a[(i - 1) // 2], a[i]  # ওপরে ওঠো
+            i = (i - 1) // 2
+
+    def extract(self):
+        a = self.a
+        top, last = a[0], a.pop()
+        if a:
+            a[0], i = last, 0
+            while True:
+                big = max((k for k in (i, 2 * i + 1, 2 * i + 2) if k &lt; len(a)), key=a.__getitem__)
+                if big == i:
+                    break
+                a[i], a[big] = a[big], a[i]                # বড় child-এর সঙ্গে বদল
+                i = big
+        return top
+
+h = MaxHeap()
+for x in [10, 30, 20, 50, 40]:
+    h.insert(x)
+    print("insert", x, h.a)
+for _ in range(2):
+    print("extract", h.extract(), h.a)</code></pre><pre class="out" aria-label="Output">insert 10 [10]
+insert 30 [30, 10]
+insert 20 [30, 10, 20]
+insert 50 [50, 30, 20, 10]
+insert 40 [50, 40, 20, 10, 30]
+extract 50 [40, 30, 20, 10]
+extract 40 [30, 10, 20]</pre></div>
+  <p>নিজে না লিখলেও চলে। Python-এর সঙ্গে আছে <code>heapq</code>, সেটি <strong>min-heap</strong>। জরুরি বিভাগটি তা দিয়ে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+waiting = []
+for level, name in [(3, "হাত কাটা"), (1, "বুকে ব্যথা"), (2, "হাড় ভাঙা"), (1, "শ্বাসকষ্ট")]:
+    heapq.heappush(waiting, (level, name))        # ১ সবচেয়ে জরুরি
+while waiting:
+    print(*heapq.heappop(waiting))</code></pre><pre class="out" aria-label="Output">1 বুকে ব্যথা
+1 শ্বাসকষ্ট
+2 হাড় ভাঙা
+3 হাত কাটা</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>যেকোনো child-এর সঙ্গে বদল</h3>
+  <p>নামার সময় <strong>বড়</strong> child-টি বাছতে হয়। নইলে ছোটটি parent হয়ে বসে, পাশে তার চেয়ে বড় একজন:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>a = [5, 40, 30, 10, 20]                 # চূড়ায় 5, এবার নামবে
+a[0], a[2] = a[2], a[0]                 # ডান child 30-এর সঙ্গে বদল
+print(a, "চূড়ায় সবচেয়ে বড়?", a[0] == max(a))</code></pre><pre class="out" aria-label="Output">[30, 40, 5, 10, 20] চূড়ায় সবচেয়ে বড়? False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>a, i = [5, 40, 30, 10, 20], 0
+while True:
+    big = max((k for k in (i, 2 * i + 1, 2 * i + 2) if k &lt; len(a)), key=a.__getitem__)
+    if big == i:
+        break
+    a[i], a[big], i = a[big], a[i], big
+print(a, "চূড়ায় সবচেয়ে বড়?", a[0] == max(a))</code></pre><pre class="out" aria-label="Output">[40, 20, 30, 10, 5] চূড়ায় সবচেয়ে বড়? True</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Heap মানে সাজানো array</th><td class="plain" data-in="ঠিক:">শুধু চূড়াটি নিশ্চিত</td><td class="plain" data-in="কেন:">[50, 40, 20, 10, 30] একটি ঠিক heap, কিন্তু সাজানো নয়।</td></tr>
+      <tr><th scope="row">Extract মানে শেষেরটি বের করা</th><td class="plain" data-in="ঠিক:">চূড়ারটি বের হয়</td><td class="plain" data-in="কেন:">শেষেরটি শুধু চূড়ার ফাঁকা জায়গা ভরতে যায়।</td></tr>
+      <tr><th scope="row">Heap-এ খোঁজা O(log n)</th><td class="plain" data-in="ঠিক:">O(n)</td><td class="plain" data-in="কেন:">কোন দিকে যাব, বলার উপায় নেই। ওটি search tree-র গুণ।</td></tr>
+      <tr><th scope="row">Data structure heap আর memory-র heap এক</th><td class="plain" data-in="ঠিক:">শুধু নামে মিল</td><td class="plain" data-in="কেন:">Memory-র heap হলো object রাখার জায়গা।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Max-heap-এ parent সব সময় child-এর চেয়ে বড় বা সমান, তাই সবচেয়ে বড়টি চূড়ায়।</li>
+    <li>গাছটি array-তেই থাকে: child 2i+1 আর 2i+2, parent (i−1)//2।</li>
+    <li>Insert শেষে বসে ওপরে ওঠে। Extract-এ শেষেরটি চূড়ায় উঠে নিচে নামে।</li>
+    <li>দুটিই O(log n), চূড়া দেখা O(1), বানানো O(n)।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> ফাঁকা max-heap-এ একে একে 15, 40, 30, 50, 10 ঢোকান, প্রতিবার গাছটি আঁকুন। তারপর দুবার extract করুন। ওপরের visual-এ আর code-এ মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Graph</strong>। সেখানে root বলে কিছু নেই, যে কেউ যে কারও সঙ্গে যুক্ত হতে পারে।</p>
+    <a href="graph.html">Graph পড়ুন</a>
+    <a class="also" href="tree.html">Tree আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="heap.js"></script>
+</body>
+</html>

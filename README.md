@@ -24,6 +24,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `data-structures/queue.html`, `queue.js` | The Queue lesson and its visuals |
 | `data-structures/hash-table.html`, `hash-table.js` | The Hash Table lesson and its visuals |
 | `data-structures/tree.html`, `tree.js` | The Tree lesson and its visuals |
+| `data-structures/heap.html`, `heap.js` | The Heap lesson and its visuals |
 | `data-structures/graph.html`, `graph.js` | The Graph lesson and its visuals |
 | `algorithms/index.html` | List of Algorithms lessons |
 | `algorithms/big-o.html`, `big-o.js` | The Big-O lesson and its visuals |
@@ -93,6 +94,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `programming/memory.html`, `memory.js` | The Memory lesson and its visuals |
 | `programming/recursion.html`, `recursion.js` | The Recursion lesson and its visuals |
 | `programming/debugging.html`, `debugging.js` | The Error and Debugging lesson and its visuals |
+| `programming/compiler.html`, `compiler.js` | The Compiler and Interpreter lesson and its visuals |
 | `software-security/index.html` | List of Software Engineering and Security lessons |
 | `software-security/oop.html`, `oop.js` | The OOP lesson and its visuals |
 | `software-security/sdlc.html`, `sdlc.js` | The SDLC lesson and its visuals |

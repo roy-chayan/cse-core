@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>File System · CSE Foundations</title>
+<meta name="description" content="What a file system is, block, inode, directory, path lookup, hard link, fragmentation, journaling, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/file-system.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>File System</h1>
+    <p>A disk knows nothing about files or folders. It knows only numbered boxes. From those boxes the file system makes names, folders and files.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Sharing out the blocks</a>
+  <a href="#path">Following a path</a>
+  <a href="#store">Keeping track of blocks</a>
+  <a href="#crash">If the power goes midway</a>
+  <a href="#python">A file system in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A big book has come to the library in several volumes. The volumes were put on whichever shelves had room. A card says which volume is on which shelf. And the book by the door has only the title and the number of its card.</p>
+  <p>A file system works the same way. Know three things and the rest is easy:</p>
+  <ul>
+    <li><strong>Block:</strong> one place on a shelf. The disk is cut into blocks of equal size, usually 4 KB. The file’s data is here.</li>
+    <li><strong>Inode:</strong> that card. The file’s size, owner, permissions, times, and which blocks hold its data.</li>
+    <li><strong>Directory:</strong> that book by the door. An inode number beside each name. We call it a folder.</li>
+  </ul>
+  <p>Notice that a file’s name is not written in its inode, it is in the directory. You will soon see what follows from this.</p>
+  <p>The name inode belongs to the world of Linux and macOS. NTFS on Windows keeps the same kind of information under other names.</p>
+</section>
+
+<section id="run">
+  <h2>Sharing out the blocks</h2>
+  <p>This little disk has 24 blocks. Grow files, delete them, make new ones. Watch where new data goes, and what is in the blocks after deleting.</p>
+  <div class="play">
+    <div class="disk" id="disk"></div>
+    <div class="filelist" id="files"></div>
+    <div class="controls"><button class="reset" type="button" id="reset">Restart</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Free blocks <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Two things should catch your eye.</p>
+  <ul>
+    <li><strong>Files get scattered.</strong> If the next block belongs to another file, the new part goes somewhere far away. This is <strong>fragmentation</strong>. It slows a hard disk, because the head has to travel back and forth. On an SSD it matters little, nothing moves there.</li>
+    <li><strong>Deleting does not erase.</strong> It only notes that these blocks are free now. The old data stays until something else is written over it. Software that brings back lost files uses exactly this. But an SSD is usually told which blocks are no longer needed, so getting files back there is much harder.</li>
+  </ul>
+  <p>Which blocks are free is kept in a <strong>bitmap</strong>: one bit for each block, 0 if free, 1 if used.</p>
+</section>
+
+<section id="path">
+  <h2>Following a path</h2>
+  <p>To open <code>/home/rina/notes.txt</code> the OS starts at the very root. It already knows the inode number of the root directory, here 2. Then it matches one name at a time:</p>
+  <figure class="mem">
+    <div class="picks" id="paths" role="group" aria-label="Which path to look up">
+      <button type="button" data-v="0">/home/rina/notes.txt</button>
+      <button type="button" data-v="1">/home/karim/khata.txt</button>
+      <button type="button" data-v="2">/home/rina/boi.txt</button>
+    </div>
+    <p class="route" id="route"></p>
+    <div class="level" id="level"></div>
+    <div class="belt"><span>Blocks read from disk: <b id="reads"></b></span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess">
+      <button class="step" type="button" id="walk">Next</button>
+      <button class="plain" type="button" id="again">Restart</button>
+    </div>
+  </figure>
+  <p>So many reads just to open one small file! That is why the OS keeps recently seen directories and inodes in RAM, and the second time is almost instant.</p>
+
+  <h3>One file, two names</h3>
+  <p>The first two paths end at the same inode. So there is one file with two names. This is called a <strong>hard link</strong>. The inode remembers how many names it has. Delete one name and the number goes down by one. Only at zero are the blocks freed.</p>
+  <p>A <strong>symbolic link</strong> is something else. It is a small file that contains only another path, like a shortcut. If the original is deleted the link remains, but leads nowhere.</p>
+</section>
+
+<section id="store">
+  <h2>Keeping track of blocks</h2>
+  <p>There are three old ways to record which blocks belong to a file. You see the difference when you want a block from the middle of the file:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Way</th><th scope="col">Getting block n</th><th scope="col">What it is like</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">In one run (contiguous)</th><td>O(1)</td><td>Like an <a href="../data-structures/array.html">array</a>. The fastest to read, but when the file grows there may be no room beside it</td></tr>
+      <tr><th scope="row">Linked</th><td>O(n)</td><td>Like a <a href="../data-structures/linked-list.html">linked list</a>, each block tells you the number of the next. FAT works this way</td></tr>
+      <tr><th scope="row">Indexed</th><td>O(1)</td><td>All the numbers in one place, in the inode. Growing is easy too</td></tr>
+    </tbody>
+  </table>
+  <p>But an inode is small. How can all the numbers of a huge file fit? Old Unix had a beautiful answer. The numbers of the first 12 blocks are directly in the inode. Then comes the number of a block that contains only more numbers. The one after that goes one level deeper.</p>
+  <ul>
+    <li>Direct: 12 × 4 KB = 48 KB</li>
+    <li>One level: 1,024 × 4 KB = 4 MB more</li>
+    <li>Two levels: 1,024 × 1,024 × 4 KB = 4 GB more</li>
+  </ul>
+  <p>Most files are small, and need no extra reading at all. Today’s ext4 writes it even shorter: “from 100, 500 in a row”. One such piece is called an <strong>extent</strong>.</p>
+  <h3>FAT32, NTFS, ext4</h3>
+  <p>The names you see when you format a USB stick:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">FAT32</th><th scope="col">NTFS</th><th scope="col">ext4</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Where</th><td class="plain" data-in="FAT32:">USB sticks, cameras, old devices</td><td class="plain" data-in="NTFS:">Windows</td><td class="plain" data-in="ext4:">Linux</td></tr>
+      <tr><th scope="row">Largest single file</th><td class="plain" data-in="FAT32:">A little under 4 GB</td><td class="plain" data-in="NTFS:">Thousands of GB</td><td class="plain" data-in="ext4:">Thousands of GB</td></tr>
+      <tr><th scope="row">Who has what permission</th><td class="plain" data-in="FAT32:">No</td><td class="plain" data-in="NTFS:">Yes</td><td class="plain" data-in="ext4:">Yes</td></tr>
+      <tr><th scope="row">Journal</th><td class="plain" data-in="FAT32:">No</td><td class="plain" data-in="NTFS:">Yes</td><td class="plain" data-in="ext4:">Yes</td></tr>
+      <tr><th scope="row">Good side</th><td class="plain" data-in="FAT32:">Almost every device can read it</td><td class="plain" data-in="NTFS:">Compression, encryption, quota</td><td class="plain" data-in="ext4:">Fast, records blocks as extents</td></tr>
+    </tbody>
+  </table>
+  <p>When a big film will not go on a USB stick, the reason is often not space but FAT32’s limit of 4 GB. <strong>exFAT</strong> removes that limit.</p>
+</section>
+
+<section id="crash">
+  <h2>If the power goes midway</h2>
+  <p>Adding one block to a file means writing in at least three places: the bitmap, the inode and the data block. One is written, and the power goes before the other two. Now the bitmap says the block is used, yet it belongs to nobody.</p>
+  <p>The answer is <strong>journaling</strong>. Before starting, write in a separate place on the disk what you are about to change. Then do the real work. When the computer starts again it looks at that journal: a complete note is done again, a half-written one is dropped. So the file system is either in the old state or in the new one, never in between. Usually the journal holds only these records and not the data inside files, because otherwise everything would be written twice.</p>
+
+  <h3>“Saved” does not mean it is on the disk</h3>
+  <p>The disk is slow, so the OS first keeps what you wrote in RAM and sends it to disk a little later, all together. Your program carries on at once. This is why pulling out a USB stick suddenly can damage a file. To send it right now you must tell the OS. In Python that is <code>os.fsync</code>.</p>
+</section>
+
+<section id="python">
+  <h2>A file system in Python</h2>
+  <h3>A small disk</h3>
+  <p>4 letters in each block. Look inside <code>blocks</code> after <code>delete</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Disk:
+    def __init__(self, count):
+        self.blocks = [""] * count
+        self.free = [True] * count
+        self.files = {}                     # name: its block numbers
+
+    def write(self, name, text):
+        parts = [text[i:i + 4] for i in range(0, len(text), 4)]
+        places = [i for i, free in enumerate(self.free) if free][:len(parts)]
+        if len(places) &lt; len(parts):
+            raise OSError("no space on the disk")
+        for place, part in zip(places, parts):
+            self.blocks[place] = part
+            self.free[place] = False
+        self.files[name] = places
+
+    def read(self, name):
+        return "".join(self.blocks[i] for i in self.files[name])
+
+    def delete(self, name):
+        for i in self.files.pop(name):
+            self.free[i] = True             # the data was not even touched
+
+disk = Disk(5)
+disk.write("a", "ABCDEFGH")
+disk.write("b", "IJKL")
+disk.delete("a")
+print(disk.blocks)
+
+disk.write("c", "123456789")
+print(disk.files)
+print(disk.blocks)
+print(disk.read("c"))</code></pre><pre class="out" aria-label="Output">['ABCD', 'EFGH', 'IJKL', '', '']
+{'b': [2], 'c': [0, 1, 3]}
+['1234', '5678', 'IJKL', '9', '']
+123456789</pre></div>
+  <h3>From path to inode</h3>
+  <p>Each directory is a dictionary, from name to inode number. The rest is just moving forward one name at a time:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>inodes = {
+    2: {"home": 5},
+    5: {"rina": 8, "karim": 9},
+    8: {"notes.txt": 12},
+    9: {"khata.txt": 12},
+    12: "Read about paging today",
+}
+
+def find(path):
+    number = 2                              # root
+    for name in path.strip("/").split("/"):
+        number = inodes[number][name]
+    return number
+
+print(find("/home/rina/notes.txt"), find("/home/karim/khata.txt"))
+print(inodes[find("/home/rina/notes.txt")])</code></pre><pre class="out" aria-label="Output">12 12
+Read about paging today</pre></div>
+  <h3>A real inode</h3>
+  <p>With <code>os.stat</code> you can see the inodes on your own computer too. Here one file gets two names, and one of them is deleted:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # a separate empty folder
+
+with open("notes.txt", "w") as f:
+    f.write("paging")
+os.link("notes.txt", "khata.txt")           # hard link
+
+one, two = os.stat("notes.txt"), os.stat("khata.txt")
+print("same inode:", one.st_ino == two.st_ino)
+print("how many names:", one.st_nlink)
+
+os.remove("notes.txt")
+print("how many names:", os.stat("khata.txt").st_nlink)
+with open("khata.txt") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">same inode: True
+how many names: 2
+how many names: 1
+paging</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Wiping the old text when you meant to add</h3>
+  <p>Opening with <code>"w"</code> empties the file at once, before you write anything. To add at the end, use <code>"a"</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # a separate empty folder
+
+for day in ["Sat", "Sun"]:
+    with open("diary.txt", "w", encoding="utf-8") as f:
+        f.write(day + " ")
+
+with open("diary.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">Sun </pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # a separate empty folder
+
+for day in ["Sat", "Sun"]:
+    with open("diary.txt", "a", encoding="utf-8") as f:
+        f.write(day + " ")
+
+with open("diary.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">Sat Sun </pre></div>
+  <h3>Thinking you are done without closing the file</h3>
+  <p><code>write</code> first collects the text inside Python itself. Until you close the file it may not be there. <code>with</code> closes it by itself, even if there is an error midway.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # a separate empty folder
+
+f = open("notes.txt", "w")
+f.write("paging")
+print(os.path.getsize("notes.txt"), "byte")
+f.close()</code></pre><pre class="out" aria-label="Output">0 byte</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # a separate empty folder
+
+with open("notes.txt", "w") as f:
+    f.write("paging")
+print(os.path.getsize("notes.txt"), "byte")</code></pre><pre class="out" aria-label="Output">6 byte</pre></div>
+  <h3>Writing straight over an important file</h3>
+  <p>If the program stops midway, the old one is gone and the new one is half done. Write to another file beside it first, then change the name with <code>os.replace</code>. A rename happens completely or not at all.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # a separate empty folder
+
+with open("marks.txt", "w") as f:
+    f.write("old 1, old 2")
+
+def save():
+    with open("marks.txt", "w") as f:
+        f.write("new 1, ")
+        raise RuntimeError("stopped midway")
+
+try:
+    save()
+except RuntimeError as error:
+    print(error)
+with open("marks.txt") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">stopped midway
+new 1, </pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, tempfile
+os.chdir(tempfile.mkdtemp())                # a separate empty folder
+
+with open("marks.txt", "w") as f:
+    f.write("old 1, old 2")
+
+def save():
+    with open("marks.tmp", "w") as f:       # the original was not touched
+        f.write("new 1, ")
+        raise RuntimeError("stopped midway")
+    os.replace("marks.tmp", "marks.txt")    # only if all went well
+
+try:
+    save()
+except RuntimeError as error:
+    print(error)
+with open("marks.txt") as f:
+    print(f.read())</code></pre><pre class="out" aria-label="Output">stopped midway
+old 1, old 2</pre></div>
+  <p>To be safe against a power cut too, call <code>f.flush()</code> and <code>os.fsync(f.fileno())</code> before the rename.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A disk is a set of numbered blocks. A file’s data can be scattered over them.</li>
+    <li>The inode holds everything about a file and its block numbers, except its name. The name is in the directory.</li>
+    <li>Looking up a path means starting at the root and matching one name at a time.</li>
+    <li>Deleting marks blocks as free, the data does not go at once.</li>
+    <li>Thanks to journaling, the file system does not get muddled if the power goes midway.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> always open files with <code>with</code>, and before changing an important file, write the whole new one beside it first.</p>
+  <div class="after">
+    <p>Next lesson: <strong>RAID</strong>. The file is stored properly, but what if the whole disk dies?</p>
+    <a href="raid.html">Read RAID</a>
+    <a class="also" href="paging.html">Read Paging again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="file-system.js"></script>
+</body>
+</html>

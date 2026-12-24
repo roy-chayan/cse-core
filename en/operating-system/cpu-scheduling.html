@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CPU Scheduling · CSE Foundations</title>
+<meta name="description" content="How FCFS, SJF, SRTF and Round Robin share the CPU, quantum, starvation, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/cpu-scheduling.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>CPU Scheduling</h1>
+    <p>Many are in line, and there is one CPU. Who goes first, and for how long? Change the order and one waits less while another waits more.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#quantum">How long each turn is</a>
+  <a href="#cost">What each one is like</a>
+  <a href="#starve">Starvation</a>
+  <a href="#python">Scheduling in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A line at the photocopy shop. The person in front has 300 pages, the one behind has just one. If the shopkeeper goes strictly by the rule, that one page must wait half an hour. Letting it go first would have cost the person in front a few seconds.</p>
+  <p>The OS’s <strong>scheduler</strong> picks the next process from the Ready line. How well it chose is measured in three ways:</p>
+  <ul>
+    <li><strong>Waiting time:</strong> how long it stood in the Ready line in total</li>
+    <li><strong>Turnaround time:</strong> from arriving until all its work is done</li>
+    <li><strong>Response time:</strong> how long until it gets the CPU for the first time. How fast a click is answered depends on this.</li>
+  </ul>
+  <p>Some rules allow a running process to be stopped midway. These are called <strong>preemptive</strong>.</p>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>Four processes. A arrives at 0 with 7 units of work. B arrives at 2 with 4. C arrives at 4 with only 1. D arrives at 5 with 4. Change the rule and watch how long C waits.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a rule">
+      <button type="button" data-op="fcfs">FCFS</button>
+      <button type="button" data-op="sjf">SJF</button>
+      <button type="button" data-op="srtf">SRTF</button>
+      <button type="button" data-op="rr">Round Robin</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 206" aria-hidden="true"></svg>
+    <p class="legend"><span><i></i>On the CPU</span><span><i class="wait"></i>Waiting in the Ready line, total on the right</span></p>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Average wait <b id="opcost"></b></p>
+    </div>
+  </div>
+  <ul>
+    <li><strong>FCFS</strong> (first come, first served): whoever came first goes first, until finished.</li>
+    <li><strong>SJF</strong> (shortest job first): when the CPU is free, the shortest job.</li>
+    <li><strong>SRTF</strong> (shortest remaining time first): like SJF, but if an even shorter one arrives, the running one is stopped for it.</li>
+    <li><strong>Round Robin:</strong> everyone gets a little in turn, here 2 units each. If not finished, back to the end of the line.</li>
+  </ul>
+</section>
+
+<section id="quantum">
+  <h2>How long each turn is</h2>
+  <p>In Round Robin, the time given in one turn is called the <strong>quantum</strong>. Five processes run in turn, and each switch loses 1 ms to the context switch. Change the quantum and see:</p>
+  <figure class="mem">
+    <div class="picks words" id="quanta" role="group" aria-label="Quantum in ms">
+      <button type="button" data-v="1">1</button>
+      <button type="button" data-v="4">4</button>
+      <button type="button" data-v="10">10</button>
+      <button type="button" data-v="20">20</button>
+      <button type="button" data-v="50">50</button>
+      <button type="button" data-v="100">100 ms</button>
+    </div>
+    <div class="meters" id="meters">
+      <p><span>Time lost in switching</span><b></b><span class="track"><i></i></span></p>
+      <p><span>Longest wait for the first answer</span><b></b><span class="track"><i></i></span></p>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>A real context switch is much faster than this, a few µs. Here it is made large so that you can see the difference. In practice a quantum is usually from a few ms to a few tens of ms.</p>
+</section>
+
+<section id="cost">
+  <h2>What each one is like</h2>
+  <p>Average waits for the four processes above:</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Rule</th><th scope="col">Stops midway?</th><th scope="col">Average wait</th><th scope="col">What it is like</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">FCFS</th><td data-in="Stops midway?">No</td><td data-in="Average wait">4.75</td><td>Simple. But small jobs get stuck behind a big one. This is called the convoy effect.</td></tr>
+      <tr><th scope="row">SJF</th><td data-in="Stops midway?">No</td><td data-in="Average wait">4</td><td>Without stopping anyone, no rule has a lower average wait, if all arrive together.</td></tr>
+      <tr><th scope="row">SRTF</th><td data-in="Stops midway?">Yes</td><td data-in="Average wait">3</td><td>The lowest average wait. But a big job is pushed back again and again.</td></tr>
+      <tr><th scope="row">Round Robin</th><td data-in="Stops midway?">Yes</td><td data-in="Average wait">5</td><td>The wait is longer, yet everyone gets a first answer quickly. On average 1.5, against 4.75 for FCFS.</td></tr>
+    </tbody>
+  </table>
+  <p>Then why does not everyone use SRTF? Because the OS <strong>does not know in advance</strong> how much work each one has left. It can only guess from how long the last few turns took.</p>
+  <p>SJF is really a <a href="../algorithms/greedy.html">greedy</a> algorithm. When the shortest goes first, it adds the least waiting to everyone behind it.</p>
+</section>
+
+<section id="starve">
+  <h2>Starvation</h2>
+  <p>If small jobs keep coming, a big job may never get the CPU at all. This is called <strong>starvation</strong>. The same danger exists where urgent jobs go first, that is in <strong>priority scheduling</strong>.</p>
+  <p>The answer is <strong>aging</strong>: the longer one waits, the higher its priority grows. Sooner or later its turn must come.</p>
+  <p>A real OS mixes several ideas. Windows keeps several lines by priority, with round robin inside each. Linux keeps count of who has had less than a fair share of the CPU, and moves them forward.</p>
+</section>
+
+<section id="python">
+  <h2>Scheduling in Python</h2>
+  <p>This is work inside the OS, you do not write it yourself. But writing it small makes the rules clear.</p>
+  <h3>FCFS</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def fcfs(jobs):
+    now, waits = 0, {}
+    for name, arrive, burst in sorted(jobs, key=lambda j: j[1]):
+        start = max(now, arrive)            # if nobody is there, the CPU is idle
+        waits[name] = start - arrive
+        now = start + burst
+    return waits
+
+jobs = [("A", 0, 7), ("B", 2, 4), ("C", 4, 1), ("D", 5, 4)]   # name, when it came, how much work
+waits = fcfs(jobs)
+print(waits, sum(waits.values()) / len(waits))</code></pre><pre class="out" aria-label="Output">{'A': 0, 'B': 5, 'C': 7, 'D': 7} 4.75</pre></div>
+  <h3>SRTF</h3>
+  <p>In every unit, the one with the least left runs. <code>heapq</code> keeps it at the front:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def srtf(jobs):
+    coming = sorted(jobs, key=lambda j: j[1])
+    ready, waits, now = [], {}, 0
+    while coming or ready:
+        while coming and coming[0][1] &lt;= now:
+            name, arrive, burst = coming.pop(0)
+            heapq.heappush(ready, (burst, arrive, name, burst))
+        now += 1                            # one unit of time has passed
+        if ready:
+            left, arrive, name, burst = heapq.heappop(ready)
+            if left > 1:
+                heapq.heappush(ready, (left - 1, arrive, name, burst))
+            else:
+                waits[name] = now - arrive - burst
+    return waits
+
+jobs = [("A", 0, 7), ("B", 2, 4), ("C", 4, 1), ("D", 5, 4)]   # name, when it came, how much work
+waits = srtf(jobs)
+print(waits, sum(waits.values()) / len(waits))</code></pre><pre class="out" aria-label="Output">{'C': 0, 'B': 1, 'D': 2, 'A': 9} 3.0</pre></div>
+  <h3>Round Robin</h3>
+  <p>A <a href="../data-structures/queue.html">queue</a> is all you need. Take from the front, and if it is not finished put it at the back:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def round_robin(jobs, quantum):
+    coming = deque(sorted(jobs, key=lambda j: j[1]))
+    left = {name: burst for name, _, burst in jobs}
+    ready, waits, now = deque(), {}, 0
+    while coming or ready:
+        if not ready:                       # the line is empty, go to the next arrival
+            now = max(now, coming[0][1])
+            ready.append(coming.popleft())
+        job = ready.popleft()
+        name, arrive, burst = job
+        turn = min(quantum, left[name])
+        now += turn
+        left[name] -= turn
+        while coming and coming[0][1] &lt;= now:
+            ready.append(coming.popleft())  # those who came in the meantime
+        if left[name]:
+            ready.append(job)
+        else:
+            waits[name] = now - arrive - burst
+    return waits
+
+jobs = [("A", 0, 7), ("B", 2, 4), ("C", 4, 1), ("D", 5, 4)]   # name, when it came, how much work
+for quantum in [2, 100]:
+    waits = round_robin(jobs, quantum)
+    print(quantum, waits, sum(waits.values()) / len(waits))</code></pre><pre class="out" aria-label="Output">2 {'C': 2, 'B': 3, 'D': 6, 'A': 9} 5.0
+100 {'A': 0, 'B': 5, 'C': 7, 'D': 7} 4.75</pre></div>
+  <p>With a quantum of 100 nobody is ever stopped, and the result is exactly FCFS.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Forgetting that the CPU can also be idle</h3>
+  <p>A finishes before B arrives. Then <code>now</code> must move forward to B’s arrival, or the wait comes out negative.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>now = 0
+for name, arrive, burst in [("A", 0, 2), ("B", 5, 3)]:
+    print(name, "wait", now - arrive)
+    now += burst</code></pre><pre class="out" aria-label="Output">A wait 0
+B wait -3</pre></div><div class="code good"><pre class="py" tabindex="0"><code>now = 0
+for name, arrive, burst in [("A", 0, 2), ("B", 5, 3)]:
+    now = max(now, arrive)
+    print(name, "wait", now - arrive)
+    now += burst</code></pre><pre class="out" aria-label="Output">A wait 0
+B wait 0</pre></div>
+  <h3>Mixing up waiting and turnaround</h3>
+  <p>The whole time from arriving to finishing is turnaround. It includes the job’s own work. Take that away and you have the wait.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>arrive, burst, finish = 2, 4, 9
+waiting = finish - arrive           # this is really turnaround
+print(waiting)</code></pre><pre class="out" aria-label="Output">7</pre></div><div class="code good"><pre class="py" tabindex="0"><code>arrive, burst, finish = 2, 4, 9
+turnaround = finish - arrive
+waiting = turnaround - burst
+print(turnaround, waiting)</code></pre><pre class="out" aria-label="Output">7 3</pre></div>
+  <h3>Using priority, but no aging</h3>
+  <p>An urgent job arrives at every step (a smaller number is more urgent). Will the <code>low</code> job ever run?</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>jobs = [["low", 9]]
+for step in range(100):
+    jobs.append(["urgent", 1])
+    job = min(jobs, key=lambda j: j[1])
+    jobs.remove(job)
+    if job[0] == "low":
+        print("low ran, step", step)
+        break
+else:
+    print("low got no chance even in 100 steps")</code></pre><pre class="out" aria-label="Output">low got no chance even in 100 steps</pre></div><div class="code good"><pre class="py" tabindex="0"><code>jobs = [["low", 9]]
+for step in range(100):
+    jobs.append(["urgent", 1])
+    job = min(jobs, key=lambda j: j[1])
+    jobs.remove(job)
+    if job[0] == "low":
+        print("low ran, step", step)
+        break
+    for waiting in jobs:
+        waiting[1] -= 1             # waiting raises the priority
+else:
+    print("low got no chance even in 100 steps")</code></pre><pre class="out" aria-label="Output">low ran, step 8</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>The scheduler decides who is next from the Ready line.</li>
+    <li>FCFS is simple, but a big job holds everyone up. SJF and SRTF lower the average wait, but need to know how long jobs are.</li>
+    <li>Round Robin answers everyone quickly. Too small a quantum wastes time, too large makes it FCFS.</li>
+    <li>Aging prevents starvation.</li>
+  </ul>
+  <p><strong>Remember:</strong> there is no single best rule. For calculations running all night, a low average time matters. On the phone in your hand, a quick answer matters.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Synchronization</strong>. The scheduler can stop anyone at any moment, even in the middle of a calculation. What happens then?</p>
+    <a href="synchronization.html">Read Synchronization</a>
+    <a class="also" href="thread.html">Read Thread again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="cpu-scheduling.js"></script>
+</body>
+</html>

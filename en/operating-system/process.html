@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Process · CSE Foundations</title>
+<meta name="description" content="What a process is, its states, context switch, separate memory and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/process.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Process</h1>
+    <p>Browser, music and chat all run together. Yet one CPU core does only one job at any moment. The trick begins with the process.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">You are the operating system</a>
+  <a href="#switch">Context switch</a>
+  <a href="#memory">Each has its own memory</a>
+  <a href="#cost">How long it takes</a>
+  <a href="#python">Processes in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A recipe and cooking are not the same thing. The recipe lies in a book. Cooking is the work going on from it: the stove is lit, the onion is half cut, and this is step three.</p>
+  <p>A <strong>program</strong> is the recipe, a file kept on disk. A <strong>process</strong> is the cooking, a program that is running. Just as one recipe can be cooked on two stoves, opening one program twice makes two separate processes.</p>
+  <p>Each process has its own:</p>
+  <ul>
+    <li>number, the <strong>PID</strong>, by which the operating system (OS) knows it</li>
+    <li>memory, which nobody else can touch</li>
+    <li>record of which step it is on, and a list of its open files</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>You are the operating system</h2>
+  <p>There is one CPU, and many want it. Press the buttons below to make things happen, and watch where each process goes. A button that is not possible right now is faded.</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 292" aria-hidden="true"></svg>
+    <div class="presets" id="events" role="group" aria-label="What happened">
+      <button type="button" data-e="time">Time is up</button>
+      <button type="button" data-e="ask">Asked for I/O</button>
+      <button type="button" data-e="came">I/O finished</button>
+      <button type="button" data-e="exit">Job finished</button>
+      <button type="button" data-e="born">New process</button>
+    </div>
+    <div class="controls"><button class="reset" type="button" id="reset">Restart</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Context switch <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>I/O means input/output: reading from disk, an answer from the network, waiting for the keyboard. The names of the states:</p>
+  <ul>
+    <li><strong>New:</strong> just being made.</li>
+    <li><strong>Ready:</strong> ready to run, only waiting for the CPU to be free.</li>
+    <li><strong>Running:</strong> on the CPU at this moment.</li>
+    <li><strong>Waiting:</strong> waiting for I/O. The CPU would be no use to it now.</li>
+    <li><strong>Terminated:</strong> finished, memory given back.</li>
+  </ul>
+  <p>Notice that nobody goes straight from Waiting to the CPU. It goes to Ready first and stands in line. Deciding who gets the CPU next is the job of the <strong>scheduler</strong>. We will see that in the <a href="cpu-scheduling.html">CPU Scheduling</a> lesson.</p>
+</section>
+
+<section id="switch">
+  <h2>Context switch</h2>
+  <p>To stop A and run B, you must remember exactly where A was, or it would have to start again from the beginning. It is like leaving a bookmark when you get up in the middle of a book.</p>
+  <p>For each process the OS keeps a <strong>PCB</strong> (process control block). It holds the PID, the state, which instruction comes next (the program counter), the values in the CPU registers, the memory records and the open files. A switch does three things:</p>
+  <ul>
+    <li>Write A’s registers and program counter into its PCB</li>
+    <li>Load those of B from its PCB into the CPU</li>
+    <li>Run B from exactly where it stopped</li>
+  </ul>
+  <p>This happens hundreds, even thousands of times a second. That is why everything seems to run together. But during the switch itself nobody’s work moves forward, so switching more than needed is wasted time.</p>
+</section>
+
+<section id="memory">
+  <h2>Each has its own memory</h2>
+  <p>The same program was started twice, as process A and process B. The memory of each has four parts. Press any part, then change the <code>count</code> of one and look at the other.</p>
+  <figure class="mem">
+    <div class="spaces" id="spaces"></div>
+    <div class="picks words" id="adds">
+      <button type="button" data-p="0">count + 1 in A</button>
+      <button type="button" data-p="1">count + 1 in B</button>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>The two addresses are exactly the same, yet the data is separate. The address a process sees is not the real RAM address. The OS and CPU translate it. How they do that comes in the Paging lesson. This wall is the reason why others keep running when one program crashes.</p>
+  <p>Then how do two processes talk? By paths the OS gives them: a pipe, a socket, or shared memory open to both. Together these are called <strong>IPC</strong> (inter-process communication).</p>
+</section>
+
+<section id="cost">
+  <h2>How long it takes</h2>
+  <p>Rough numbers, they differ between computers. 1 ms = 1,000 µs = 1,000,000 ns.</p>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Time</th><th scope="col">What it means</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Function call</th><td>A few ns</td><td>Inside its own process, the OS does not even know.</td></tr>
+      <tr><th scope="row">System call</th><td>About 100 ns</td><td>Asking the OS to do something, such as open a file.</td></tr>
+      <tr><th scope="row">Context switch</th><td>A few µs</td><td>Going from one process to another.</td></tr>
+      <tr><th scope="row">New process</th><td>0.1 to a few ms</td><td>The PCB, the memory, all must be set up fresh.</td></tr>
+      <tr><th scope="row">Reading from an SSD</th><td>About 0.1 ms</td><td>In this time the CPU could run a few hundred thousand instructions.</td></tr>
+      <tr><th scope="row">Reading from a hard disk</th><td>About 10 ms</td><td>For a CPU this is forever.</td></tr>
+    </tbody>
+  </table>
+  <p>The last two rows are the reason the Waiting state exists. Doing a context switch and running someone else is far cheaper than keeping the CPU idle for the disk.</p>
+</section>
+
+<section id="python">
+  <h2>Processes in Python</h2>
+  <h3>Starting a new process</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import os
+from multiprocessing import Process
+
+def work(parent_pid):
+    print("separate process:", os.getpid() != parent_pid)
+
+if __name__ == "__main__":
+    p = Process(target=work, args=(os.getpid(),))
+    p.start()                       # the OS makes a new process
+    p.join()                        # wait until it finishes
+    print("exit code:", p.exitcode)</code></pre><pre class="out" aria-label="Output">separate process: True
+exit code: 0</pre></div>
+  <p>Exit code 0 means all went well, anything else means a problem. The line <code>if __name__ == "__main__"</code> is needed because on Windows and macOS the new process reads your file again. Without that line, it too would start making new processes.</p>
+
+  <h3>Getting an answer back</h3>
+  <p>Memory is separate, so <code>return</code> does not bring the answer back. A <code>Queue</code> carries data between two processes:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from multiprocessing import Process, Queue
+
+def sum_of_squares(numbers, box):
+    box.put(sum(n * n for n in numbers))
+
+if __name__ == "__main__":
+    box = Queue()
+    p = Process(target=sum_of_squares, args=([1, 2, 3], box))
+    p.start()
+    print(box.get())                # wait until the answer comes
+    p.join()</code></pre><pre class="out" aria-label="Output">14</pre></div>
+  <h3>Sharing out the work</h3>
+  <p>When there is a lot to calculate, a <code>Pool</code> shares it among several processes. If the CPU has more than one core, they really run at the same time:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from multiprocessing import Pool
+
+def cube(n):
+    return n ** 3
+
+if __name__ == "__main__":
+    with Pool(2) as pool:
+        print(pool.map(cube, [1, 2, 3, 4, 5]))</code></pre><pre class="out" aria-label="Output">[1, 8, 27, 64, 125]</pre></div>
+  <h3>Running another program</h3>
+  <p>A process can be any program, not only a Python function:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import subprocess, sys
+
+result = subprocess.run([sys.executable, "-c", "print(6 * 7)"],
+                        capture_output=True, text=True)
+print(result.stdout.strip(), result.returncode)</code></pre><pre class="out" aria-label="Output">42 0</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Thinking both see the same variable</h3>
+  <p>The child process has its own <code>count</code>. Changing it does nothing to the parent’s.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from multiprocessing import Process
+
+count = 0
+
+def add():
+    global count
+    count += 1
+
+if __name__ == "__main__":
+    p = Process(target=add)
+    p.start()
+    p.join()
+    print(count)                    # still 0</code></pre><pre class="out" aria-label="Output">0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from multiprocessing import Process, Value
+
+def add(count):
+    with count.get_lock():          # only one may change it at a time
+        count.value += 1
+
+if __name__ == "__main__":
+    count = Value("i", 0)           # memory open to both
+    p = Process(target=add, args=(count,))
+    p.start()
+    p.join()
+    print(count.value)</code></pre><pre class="out" aria-label="Output">1</pre></div>
+  <h3>Calling the function instead of passing it</h3>
+  <p>With <code>target=work(...)</code> the job is done right away in the parent process. The new process starts with nothing to do.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+from multiprocessing import Process
+
+def work(parent_pid):
+    print("separate process:", os.getpid() != parent_pid)
+
+if __name__ == "__main__":
+    p = Process(target=work(os.getpid()))
+    p.start()
+    p.join()</code></pre><pre class="out" aria-label="Output">separate process: False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os
+from multiprocessing import Process
+
+def work(parent_pid):
+    print("separate process:", os.getpid() != parent_pid)
+
+if __name__ == "__main__":
+    p = Process(target=work, args=(os.getpid(),))
+    p.start()
+    p.join()</code></pre><pre class="out" aria-label="Output">separate process: True</pre></div>
+  <h3>Reading the result without join</h3>
+  <p><code>start()</code> only begins it and does not wait for it to finish. So when you read, the work may not be done yet.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import time
+from multiprocessing import Process, Value
+
+def slow(total):
+    time.sleep(0.3)
+    total.value = 42
+
+if __name__ == "__main__":
+    total = Value("i", 0)
+    p = Process(target=slow, args=(total,))
+    p.start()
+    print(total.value)</code></pre><pre class="out" aria-label="Output">0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import time
+from multiprocessing import Process, Value
+
+def slow(total):
+    time.sleep(0.3)
+    total.value = 42
+
+if __name__ == "__main__":
+    total = Value("i", 0)
+    p = Process(target=slow, args=(total,))
+    p.start()
+    p.join()
+    print(total.value)</code></pre><pre class="out" aria-label="Output">42</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A program is a file on disk, a process is that program running.</li>
+    <li>A process moves between Ready, Running and Waiting. From Waiting it must come back through Ready.</li>
+    <li>A context switch saves one process’s state in its PCB and loads another’s.</li>
+    <li>Each process has separate memory. To pass data you need IPC.</li>
+  </ul>
+  <p><strong>When to use a separate process:</strong> when you want to keep jobs safe from each other, or share heavy calculation among several cores.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Thread</strong>. Several jobs inside one process, all sharing its memory.</p>
+    <a href="thread.html">Read Thread</a>
+    <a class="also" href="../data-structures/queue.html">Read Queue again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="process.js"></script>
+</body>
+</html>

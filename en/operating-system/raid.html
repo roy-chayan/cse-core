@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAID · CSE Foundations</title>
+<meta name="description" content="What RAID is, striping, mirroring and parity, RAID 0, 1, 5, 6 and 10 compared, working out the space, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/raid.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>RAID</h1>
+    <p>One day a disk will die. Yet a bank’s server keeps running even then, and not one account is lost. The trick is to make many disks into one.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Break a disk and see</a>
+  <a href="#parity">The magic of parity</a>
+  <a href="#levels">What each level is like</a>
+  <a href="#backup">RAID is not backup</a>
+  <a href="#python">RAID in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Four friends will read a book before an exam. They can share it in three ways. If each reads different chapters, it is fast, but if one does not come, those chapters are lost. If two read the same chapters, one may be missing, but only half as much is read. The third way is clever: three of them read, and the fourth keeps a summary from which any <strong>one</strong> person’s part can be worked out.</p>
+  <p><strong>RAID</strong> (Redundant Array of Independent Disks) shows many disks as one big disk. Inside, these same three tricks are at work:</p>
+  <ul>
+    <li><strong>Striping:</strong> cut the data into pieces and spread them over all disks. All work together, so it is faster.</li>
+    <li><strong>Mirroring:</strong> the same data on two disks. If one goes, the other is there.</li>
+    <li><strong>Parity:</strong> one extra piece calculated from the others. If one is lost, the reverse calculation brings it back.</li>
+  </ul>
+  <p>The number after RAID says which tricks are used and how they are mixed. It is called the <strong>level</strong>. A bigger number does not mean better.</p>
+</section>
+
+<section id="run">
+  <h2>Break a disk and see</h2>
+  <p>Each disk is 2 TB. The numbers are pieces of data, P and Q are parity. Press any disk to break it, press again to repair it. Find out how many each level can lose.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a RAID level"></div>
+    <div class="drives" id="drives" role="group" aria-label="The disks"></div>
+    <div class="controls"><button class="reset" type="button" id="reset">Repair all</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Usable space <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Try RAID 10 twice: once with Disk 1 and 2, once with Disk 1 and 3. Two disks are gone both times, but the result is different. And in RAID 5, see that P is on a different disk in each row. If all the parity were on one disk, every write would crowd there.</p>
+</section>
+
+<section id="parity">
+  <h2>The magic of parity</h2>
+  <p>With the data of three disks and only one extra, how can any of them come back? The calculation is <a href="../architecture/logic-gate.html">XOR</a>. The rule is one line: <strong>the number of 1s in each column must be even.</strong> P fills in what is missing.</p>
+  <figure class="mem">
+    <div class="picks words" id="gone" role="group" aria-label="Which disk is dead"></div>
+    <div class="bits" id="bits"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Press a bit to change the data, and P changes by itself. Then break one disk. Notice that the same calculation works even if P is lost. It needs no rule of its own.</p>
+  <p>If two disks go together, one column has two unknowns but only one equation. So one parity can never bring back more than one disk. <strong>RAID 6</strong> keeps a second calculation, Q. It is made by a different rule, so two unknowns can be found.</p>
+</section>
+
+<section id="levels">
+  <h2>What each level is like</h2>
+  <p>n is the number of disks, S is the size of one disk.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Level</th><th scope="col">Usable space</th><th scope="col">At least</th><th scope="col">Can lose</th><th scope="col">What it is like</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RAID&nbsp;0</th><td data-in="Space">n × S</td><td data-in="At least">2</td><td data-in="Can lose">0</td><td>Only striping. The fastest, with no safety at all. Lose one and all is gone.</td></tr>
+      <tr><th scope="row">RAID&nbsp;1</th><td data-in="Space">S</td><td data-in="At least">2</td><td data-in="Can lose">n − 1</td><td>Only mirroring. Simple and safe, but the space is expensive.</td></tr>
+      <tr><th scope="row">RAID&nbsp;5</th><td data-in="Space">(n − 1) × S</td><td data-in="At least">3</td><td data-in="Can lose">1</td><td>Striping and one parity. Little space lost, fast reading, slow small writes.</td></tr>
+      <tr><th scope="row">RAID&nbsp;6</th><td data-in="Space">(n − 2) × S</td><td data-in="At least">4</td><td data-in="Can lose">2</td><td>Two parities. Good for many large disks, writing is even slower.</td></tr>
+      <tr><th scope="row">RAID&nbsp;10</th><td data-in="Space">n × S / 2</td><td data-in="At least">4</td><td data-in="Can lose">1, sometimes more</td><td>First mirror in pairs, then stripe over the pairs. Fast and safe, but expensive.</td></tr>
+    </tbody>
+  </table>
+  <p>RAID 2, 3 and 4 are hardly seen today. RAID 4 is just RAID 5 with all the parity on one fixed disk.</p>
+
+  <h3>Why writing is slow in RAID 5</h3>
+  <p>Changing one small piece means changing P too. But you do not have to read every disk to know the new P. Take out the effect of the old data and put in that of the new:</p>
+  <p class="formula">new P = old P ⊕ old data ⊕ new data</p>
+  <p>Still, that is four operations: read the old data, read the old P, write the new data, write the new P. This is called the <strong>write penalty</strong>.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Level</th><th scope="col">Disk operations for one small write</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RAID&nbsp;0</th><td data-in="Task">1</td><td>Only the write.</td></tr>
+      <tr><th scope="row">RAID&nbsp;1, 10</th><td data-in="Task">2</td><td>Write both copies, side by side.</td></tr>
+      <tr><th scope="row">RAID&nbsp;5</th><td data-in="Task">4</td><td>Two reads, two writes.</td></tr>
+      <tr><th scope="row">RAID&nbsp;6</th><td data-in="Task">6</td><td>Data, P and Q: read all three and write all three.</td></tr>
+    </tbody>
+  </table>
+  <p>This is why RAID 10 is often chosen where small writes never stop, as in a bank’s <a href="../database/transaction.html">transactions</a>.</p>
+</section>
+
+<section id="backup">
+  <h2>But RAID is not backup</h2>
+  <p>RAID protects you from just one danger: <strong>a disk dying</strong>. It is helpless before the rest:</p>
+  <ul>
+    <li><strong>Deleting by mistake:</strong> the delete also happens on every disk at once.</li>
+    <li><strong><a href="../software-security/security-basics.html#ransomware">Ransomware</a>:</strong> if it locks a file, both copies are locked.</li>
+    <li><strong>Fire, water, theft:</strong> all the disks are in the same box.</li>
+  </ul>
+  <p>So RAID keeps the work <strong>running</strong>, and backup keeps old copies in another place. You need both.</p>
+  <h3>After a disk dies</h3>
+  <p>Put a new disk in place of the dead one, and RAID reads the others to fill it. This is called a <strong>rebuild</strong>. With large disks it takes many hours, even days, and meanwhile the others work harder. If another one goes just then in RAID 5, all is lost. That is why RAID 6 is chosen for large disks. Many people fit an empty disk in advance, so that the rebuild can start at once. It is called a <strong>hot spare</strong>.</p>
+</section>
+
+<section id="python">
+  <h2>RAID in Python</h2>
+  <h3>Working out the space</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def usable(level, count, size):
+    return {
+        0: count * size,
+        1: size,
+        5: (count - 1) * size,
+        6: (count - 2) * size,
+        10: count * size // 2,
+    }[level]
+
+for level in [0, 5, 6, 10]:
+    print(f"RAID {level}: 6 disks of 4 TB give {usable(level, 6, 4)} TB")</code></pre><pre class="out" aria-label="Output">RAID 0: 6 disks of 4 TB give 24 TB
+RAID 5: 6 disks of 4 TB give 20 TB
+RAID 6: 6 disks of 4 TB give 16 TB
+RAID 10: 6 disks of 4 TB give 12 TB</pre></div>
+  <h3>Bringing back a lost disk</h3>
+  <p>Making the parity and recovering the lost one are the same function:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def xor(*blocks):
+    result = bytes(len(blocks[0]))          # start with all 0
+    for block in blocks:
+        result = bytes(a ^ b for a, b in zip(result, block))
+    return result
+
+d1, d2, d3 = b"RINA 500", b"KARIM 20", b"MITA 975"
+p = xor(d1, d2, d3)
+
+print(xor(d1, d3, p))                       # d2 is dead, from the other three</code></pre><pre class="out" aria-label="Output">b'KARIM 20'</pre></div>
+  <h3>One small change</h3>
+  <p>The new parity, without touching d1 and d3:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def xor(*blocks):
+    result = bytes(len(blocks[0]))
+    for block in blocks:
+        result = bytes(a ^ b for a, b in zip(result, block))
+    return result
+
+d1, d2, d3 = b"RINA 500", b"KARIM 20", b"MITA 975"
+p = xor(d1, d2, d3)
+
+new_d2 = b"KARIM 95"
+new_p = xor(p, d2, new_d2)                  # take out the old one, put in the new
+print(new_p == xor(d1, new_d2, d3))</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Simply adding up disks of different sizes</h3>
+  <p>In each row every disk gets an equal share. So ordinary RAID counts by the <strong>smallest one</strong>, and the extra space on the bigger ones lies unused.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>disks = [4, 4, 4, 2]                        # TB, RAID 5
+print(sum(disks) - max(disks), "TB")</code></pre><pre class="out" aria-label="Output">10 TB</pre></div><div class="code good"><pre class="py" tabindex="0"><code>disks = [4, 4, 4, 2]
+print((len(disks) - 1) * min(disks), "TB")</code></pre><pre class="out" aria-label="Output">6 TB</pre></div>
+  <h3>Thinking RAID 10 always survives two</h3>
+  <p>It depends on which two. If both disks of one pair are gone, that part has no other copy.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>failed = {1, 2}                             # disk 1 and 2 are the same pair
+print("data is safe" if len(failed) &lt;= 2 else "data is gone")</code></pre><pre class="out" aria-label="Output">data is safe</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from itertools import combinations
+
+pairs = [{1, 2}, {3, 4}]
+
+def safe(failed):
+    return not any(pair &lt;= failed for pair in pairs)
+
+print("data is safe" if safe({1, 2}) else "data is gone")
+ways = [set(two) for two in combinations([1, 2, 3, 4], 2)]
+print(sum(map(safe, ways)), "/", len(ways), "cases it survives")</code></pre><pre class="out" aria-label="Output">data is gone
+4 / 6 cases it survives</pre></div>
+  <h3>No backup, because there is a mirror</h3>
+  <p>The two copies of a mirror are always the same. So are the mistakes in them.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>disk1 = {"khata.txt": "accounts"}
+disk2 = dict(disk1)
+for disk in (disk1, disk2):                 # RAID 1: every action on both
+    disk.pop("khata.txt")                   # deleted by mistake
+print(disk2.get("khata.txt"))</code></pre><pre class="out" aria-label="Output">None</pre></div><div class="code good"><pre class="py" tabindex="0"><code>disk1 = {"khata.txt": "accounts"}
+disk2 = dict(disk1)
+backup = dict(disk1)                        # last night's copy, in another place
+for disk in (disk1, disk2):
+    disk.pop("khata.txt")
+print(backup.get("khata.txt"))</code></pre><pre class="out" aria-label="Output">accounts</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>RAID shows many disks as one, for more speed or more safety.</li>
+    <li>RAID 0 spreads, RAID 1 keeps a copy, RAID 5 and 6 keep parity, RAID 10 copies and then spreads.</li>
+    <li>Parity is XOR. XOR all the others and the lost one comes back.</li>
+    <li>RAID 5 survives losing one disk, RAID 6 any two.</li>
+    <li>RAID is not backup.</li>
+  </ul>
+  <p><strong>Which to choose:</strong> for temporary data and speed, 0. With two disks, 1. To save space, 5, and with many or large disks, 6. For a busy database, 10.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Kernel</strong>. The scheduler, paging, the file system, drivers: you have seen each part alone. Where do they all live together?</p>
+    <a href="kernel.html">Read Kernel</a>
+    <a class="also" href="file-system.html">Read File System again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="raid.js"></script>
+</body>
+</html>

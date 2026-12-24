@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paging · CSE Foundations</title>
+<meta name="description" content="What paging is, page table, from virtual address to physical address, page fault, FIFO and LRU, TLB, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/paging.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Paging</h1>
+    <p>Each process thinks the whole memory is its own, all laid out side by side. In truth its data is scattered here and there in RAM, and some of it may not be in RAM at all.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">How an address changes</a>
+  <a href="#why">Why equal pieces</a>
+  <a href="#evict">When RAM is full</a>
+  <a href="#cost">How long it takes</a>
+  <a href="#python">Paging in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A group of 16 has come to a hotel. With four to a room they need four rooms, but no four free rooms are side by side. The manager put them wherever there was space, and wrote in a book which four are in which room. The group knows its members as numbers 1 to 16. To find anyone, look in the book.</p>
+  <p>It is the same in memory. A <a href="process.html">process</a>’s memory is cut into equal pieces, and each piece is a <strong>page</strong>. RAM is cut to the same size, and there each room is a <strong>frame</strong>. Any page can go in any frame. Which is where is written in the <strong>page table</strong>. Every process has its own page table.</p>
+</section>
+
+<section id="run">
+  <h2>How an address changes</h2>
+  <p>Here a page has 4 bytes, and each process has 16 bytes. Press any box on the left and see where in RAM it is. Then choose the other process and press the same place. The boxes with a dashed line are still on disk. Press there too.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which process">
+      <button type="button" data-op="0">Process 1</button>
+      <button type="button" data-op="1">Process 2</button>
+    </div>
+    <div class="paging">
+      <div><h4>What the process sees</h4><div id="pages"></div></div>
+      <div><h4>Page table</h4><div id="ptable"></div></div>
+      <div class="ram"><h4>Real RAM</h4><div id="ram"></div></div>
+    </div>
+    <div class="controls"><button class="reset" type="button" id="reset">Restart</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Page fault <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The address a process uses is a <strong>virtual address</strong>, the real one in RAM is a <strong>physical address</strong>. The sum has three steps:</p>
+  <ol>
+    <li>Divide the address by the page size. The quotient is the <strong>page number</strong>, the remainder is the <strong>offset</strong>, that is which box inside the page.</li>
+    <li>Learn from the page table which frame the page is in.</li>
+    <li>Physical address = frame × page size + offset.</li>
+  </ol>
+  <p>Every time memory is touched, a part inside the CPU called the <strong>MMU</strong> does this. Your program notices nothing.</p>
+
+  <h3>A page fault is not a mistake</h3>
+  <p>The page table says the page is not in RAM: that is a <strong>page fault</strong>. The OS then brings the page from disk into a frame, corrects the table, and runs the same instruction again. This is why even a program larger than RAM can run.</p>
+  <p>But if the address is not in the process’s area at all, the OS stops it. The <strong>segmentation fault</strong> you see in C is exactly this.</p>
+</section>
+
+<section id="why">
+  <h2>Why equal pieces</h2>
+  <p>What if each process got one continuous place? Processes come and go, and gaps are left in between. At some point there are 200 MB free in total, but in two places of 100 each. A 150 MB process cannot get in. This is called <strong>external fragmentation</strong>. With pieces of equal size the problem is gone, any free frame will do.</p>
+  <p>In exchange you accept a small waste. To hold 5,000 bytes you need two pages of 4,096 bytes, and 3,192 bytes of the second lie empty. This is <strong>internal fragmentation</strong>.</p>
+  <p>The page table brings a few more good things for free:</p>
+  <ul>
+    <li><strong>Safety:</strong> another process’s frames are not written in your table, so there is no road to them.</li>
+    <li><strong>Sharing:</strong> when ten programs use the same library, one copy in RAM is enough. Ten tables point to the same frame.</li>
+    <li><strong>Permission:</strong> the table also says which pages may only be read, and which may be written.</li>
+  </ul>
+
+  <h3>How big the page table itself is</h3>
+  <p>With 32-bit addresses and 4 KB pages there are 1,048,576 pages. At 4 bytes each, the table alone is 4 MB, and that for every process. On a 64-bit computer this way is impossible. So the table too is split into levels like a <a href="../data-structures/tree.html">tree</a>, a <strong>multi-level page table</strong>. For an area that was never used, the lower levels are not made.</p>
+  <h3>How many bits in an address</h3>
+  <p>One process has 512 pages of 2 KB each. RAM has 128 frames.</p>
+  <ul>
+    <li>The place inside a page (<strong>offset</strong>): 2 KB = 2¹¹ bytes, so 11 bits. It is the same in both addresses.</li>
+    <li><strong>Logical</strong> (virtual) address: 512 = 2⁹ pages, so 9 + 11 = <strong>20 bits</strong>.</li>
+    <li><strong>Physical</strong> address: 128 = 2⁷ frames, so 7 + 11 = <strong>18 bits</strong>.</li>
+  </ul>
+  <p>The logical one is longer, and that is no problem. Not all pages are in RAM at once.</p>
+</section>
+
+<section id="evict">
+  <h2>When RAM is full</h2>
+  <p>A new page has to come in, but no frame is free. Someone must go. Who?</p>
+  <ul>
+    <li><strong>FIFO:</strong> the one that came first goes first, like a <a href="../data-structures/queue.html">queue</a>.</li>
+    <li><strong>LRU</strong> (least recently used): the one nobody has touched for the longest time goes.</li>
+  </ul>
+  <p>There are only 3 frames. Press the page you need, and both rules run side by side:</p>
+  <figure class="mem">
+    <div class="picks" id="want-page" role="group" aria-label="Which page is needed">
+      <button type="button" data-v="1">1</button>
+      <button type="button" data-v="2">2</button>
+      <button type="button" data-v="3">3</button>
+      <button type="button" data-v="4">4</button>
+      <button type="button" data-v="5">5</button>
+    </div>
+    <div class="evict" id="rules"></div>
+    <p class="asked" id="asked"></p>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess" id="evict-run">
+      <button class="step" type="button" id="demo">Run the example</button>
+      <button class="plain" type="button" id="clear">Restart</button>
+    </div>
+  </figure>
+  <p>LRU usually does better, because programs touch again what they touched a moment ago. A loop runs the same code again and again and keeps using the same list. This habit is called <strong>locality</strong>.</p>
+  <p>But keeping a record of every touch costs a great deal. So the OS does not run exact LRU. Each page has a mark beside it, showing whether it was used recently. From that it makes a choice that is close enough.</p>
+  <p>Running many programs at once brings another danger. Bringing in a page for one pushes out a page of another, which is needed again right away. The computer is then busier moving pages than doing work. This is called <strong>thrashing</strong>. The CPU is almost idle, because everyone is waiting for the disk. If the OS sees that and thinks “the CPU is free, let me start more programs”, things get even worse. The cure is the opposite: fewer programs, so that the pages each one needs now (its <strong>working set</strong>) all fit in RAM.</p>
+</section>
+
+<section id="cost">
+  <h2>How long it takes</h2>
+  <p>The page table itself is in RAM. Then every access would need two trips to RAM: one to read the table, one for the data. So the CPU keeps the addresses it looked up recently in a small and very fast notebook of its own. It is called the <strong>TLB</strong>.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">What happened</th><th scope="col">Rough time</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Found in the TLB</th><td>100 ns</td><td>One trip to RAM, only for the data</td></tr>
+      <tr><th scope="row">Not in the TLB</th><td>200 ns</td><td>First the page table, then the data. More if the table has several levels</td></tr>
+      <tr><th scope="row">Page fault</th><td>1,00,000 ns</td><td>The page must come from the SSD, about 1,000 times slower</td></tr>
+    </tbody>
+  </table>
+  <p>If 99 of 100 are found in the TLB, the average time is 0.99 × 100 + 0.01 × 200 = <strong>101 ns</strong>. So paging costs almost nothing, as long as locality is good.</p>
+  <p>Going from one process to another changes the page table too, and the old notes in the TLB are no use any more. The <a href="thread.html">threads</a> of one process share one table, so switching between them is cheap.</p>
+</section>
+
+<section id="python">
+  <h2>Paging in Python</h2>
+  <h3>From virtual to physical</h3>
+  <p>The page table that Process 1 above starts with. <code>divmod</code> gives the quotient and remainder together:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>SIZE = 4
+table = {0: 5, 1: 2, 2: 7}                  # page: frame, page 3 is still on disk
+
+def translate(address):
+    page, offset = divmod(address, SIZE)
+    if page not in table:
+        return f"page fault, page {page} must be brought in"
+    return table[page] * SIZE + offset
+
+for address in [0, 6, 11, 13]:
+    print(address, "->", translate(address))</code></pre><pre class="out" aria-label="Output">0 -> 20
+6 -> 10
+11 -> 31
+13 -> page fault, page 3 must be brought in</pre></div>
+  <h3>At real size</h3>
+  <p>A real page is usually 4,096 bytes, which is 2<sup>12</sup>. Because it is a power of two, the CPU does not have to divide at all. Splitting off the last 12 bits gives the offset. In hexadecimal, that is the last three digits:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>address = 0x1A2B3
+print(hex(address >> 12), hex(address &amp; 0xFFF))
+print(hex(address // 4096), hex(address % 4096))</code></pre><pre class="out" aria-label="Output">0x1a 0x2b3
+0x1a 0x2b3</pre></div>
+  <h3>How many page faults in FIFO and LRU</h3>
+  <p>The two rules differ in one thing only: when a page is needed again, LRU sends it to the back of the line and FIFO does not.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def faults(pages, frames, lru):
+    ram, count = [], 0                      # the one at the front goes first
+    for page in pages:
+        if page in ram:
+            if lru:
+                ram.remove(page)
+                ram.append(page)            # just used, so to the back
+            continue
+        count += 1
+        if len(ram) == frames:
+            ram.pop(0)
+        ram.append(page)
+    return count
+
+pages = [1, 2, 3, 1, 4, 1, 2, 1, 5, 1, 2, 1]
+print("FIFO:", faults(pages, 3, lru=False))
+print("LRU: ", faults(pages, 3, lru=True))
+
+pages = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+print("FIFO, 3 frame:", faults(pages, 3, lru=False))
+print("FIFO, 4 frame:", faults(pages, 4, lru=False))</code></pre><pre class="out" aria-label="Output">FIFO: 7
+LRU:  6
+FIFO, 3 frame: 9
+FIFO, 4 frame: 10</pre></div>
+  <p>Look at the last two lines again. We added a frame, and yet the page faults <strong>went up</strong>! This strange behaviour of FIFO is called <strong>Belady’s anomaly</strong>. It never happens with LRU.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Taking the frame number for the address</h3>
+  <p>Frame 2 does not mean address 2. Each frame holds several bytes, so you must multiply by the size first.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>SIZE = 4
+frame, offset = 2, 2
+print(frame + offset)                       # this is someone else's box</code></pre><pre class="out" aria-label="Output">4</pre></div><div class="code good"><pre class="py" tabindex="0"><code>SIZE = 4
+frame, offset = 2, 2
+print(frame * SIZE + offset)</code></pre><pre class="out" aria-label="Output">10</pre></div>
+  <h3>Rounding down when counting pages</h3>
+  <p>Even a small bit left over needs a whole page. So always round up.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>size = 5000
+pages = size // 4096
+print(pages, "page(s), room for", pages * 4096)</code></pre><pre class="out" aria-label="Output">1 page(s), room for 4096</pre></div><div class="code good"><pre class="py" tabindex="0"><code>size = 5000
+pages = (size + 4095) // 4096
+print(pages, "page(s), room for", pages * 4096)</code></pre><pre class="out" aria-label="Output">2 page(s), room for 8192</pre></div>
+  <h3>Walking the wrong way</h3>
+  <p>In C or NumPy, all the boxes of one row of a big table lie side by side. Say one row is exactly one page, and RAM has room for 8. We read the same 4,096 boxes, only in a different order:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def faults(pages, frames=8):                # LRU
+    ram, count = [], 0
+    for page in pages:
+        if page in ram:
+            ram.remove(page)
+        else:
+            count += 1
+            if len(ram) == frames:
+                ram.pop(0)
+        ram.append(page)
+    return count
+
+N = 64
+print(faults(row for col in range(N) for row in range(N)))      # by columns</code></pre><pre class="out" aria-label="Output">4096</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def faults(pages, frames=8):                # LRU
+    ram, count = [], 0
+    for page in pages:
+        if page in ram:
+            ram.remove(page)
+        else:
+            count += 1
+            if len(ram) == frames:
+                ram.pop(0)
+        ram.append(page)
+    return count
+
+N = 64
+print(faults(row for row in range(N) for col in range(N)))      # by rows</code></pre><pre class="out" aria-label="Output">64</pre></div>
+  <p>Going by columns, every single box is a page fault. In real life, even with enough RAM, the same thing makes you miss the TLB and cache again and again, and the code is slow.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A process’s memory is cut into pages, and RAM into frames of the same size. Any page can go in any frame.</li>
+    <li>Address = page number and offset. The page table gives the frame, the offset stays the same.</li>
+    <li>A page fault means the page is not in RAM, and the OS will bring it. It is not an error, but it is very slow.</li>
+    <li>When RAM is full, one page has to go. LRU is usually better than FIFO.</li>
+    <li>The TLB and locality together keep paging fast.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> when reading big data, ask yourself whether things that lie side by side are read one after another.</p>
+  <div class="after">
+    <p>Next lesson: <strong>File System</strong>. RAM goes empty when the power is cut, but files stay. How are they arranged on the disk?</p>
+    <a href="file-system.html">Read File System</a>
+    <a class="also" href="deadlock.html">Read Deadlock again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="paging.js"></script>
+</body>
+</html>

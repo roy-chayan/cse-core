@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Virtualization and Cloud · CSE Foundations</title>
+<meta name="description" content="What virtualization is, kinds of hypervisor, the difference between virtual machines and containers, cloud computing, IaaS, PaaS, SaaS and working out the cost. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/virtualization.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Virtualization and Cloud</h1>
+    <p>One computer can be made to look like ten. And when people began renting out such computers, the cloud was born.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#fit">How many fit</a>
+  <a href="#hypervisor">Hypervisor</a>
+  <a href="#container">VM and container</a>
+  <a href="#cloud">Cloud computing</a>
+  <a href="#models">IaaS, PaaS, SaaS</a>
+  <a href="#cost">When it pays</a>
+  <a href="#python">Working it out in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A big piece of land. Build one house there for one family, and most of the land lies empty. Build a <strong>block of flats</strong>, and many families can live there, each with its own kitchen and its own lock. A <strong>shared hostel</strong> holds even more people, because there is one kitchen for all.</p>
+  <p>It is the same with a server. Running only one app, a powerful computer sits almost idle for most of the day. Dividing one real computer so that it looks like many separate ones is called <strong>virtualization</strong>. A flat is a <strong>virtual machine</strong>, a hostel room is a <strong>container</strong>, and the kitchen is the <a href="kernel.html">kernel</a>.</p>
+  <p>And if you do not buy land but rent a room, and pay at the end of the month for what you used, that is the <strong>cloud</strong>.</p>
+</section>
+
+<section id="fit">
+  <h2>How many VMs on one server</h2>
+  <p>Our server has 32 CPU cores, 96 GB of RAM and 4,000 GB of disk. Each VM takes its share. Place them one by one, and see what runs out first:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Kind of VM"></div>
+    <div class="rack" id="rack" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Running <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The rule is simple: divide for each thing separately, then take the <strong>smallest answer</strong>. In the first case the CPU allows 32 ÷ 4 = 8, the disk 4000 ÷ 500 = 8, but the RAM only 96 ÷ 16 = 6. So it is six. The thing that runs out first is called the <strong>bottleneck</strong>. If you want more VMs, that is what you must add. Adding anything else does not help.</p>
+  <p>In practice the hypervisor itself needs some RAM and CPU, so you do not hand out everything. There is also an opposite trick, <strong>overcommit</strong>: promising more than you have, because not everyone wants all of it at once. With CPU this is common, and under heavy load everyone just gets a little slower. Be careful with RAM. When it runs out, <a href="paging.html">moving pages to disk</a> begins and everything crawls.</p>
+</section>
+
+<section id="hypervisor">
+  <h2>Who does the dividing</h2>
+  <p>The software that divides the real hardware, makes and runs VMs and keeps them apart is called a <strong>hypervisor</strong>. As a kernel divides the CPU and memory among processes, a hypervisor divides them among whole operating systems. The OS inside a VM is called the <strong>guest OS</strong>. It hardly needs to know that the computer below is not a real one.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">Where it sits</th><th scope="col">Where you see it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Type 1 (bare metal)</th><td class="plain">Directly on the hardware</td><td>In data centers. VMware ESXi, Microsoft Hyper-V, Xen. Fewer layers in between, so it is fast.</td></tr>
+      <tr><th scope="row">Type 2 (hosted)</th><td class="plain">On an ordinary OS, as a program</td><td>On your own laptop, for learning or testing. VirtualBox, VMware Workstation.</td></tr>
+    </tbody>
+  </table>
+  <p>The line is not always clear. <strong>KVM</strong> in Linux is a module of the kernel itself, and turns Linux into a hypervisor. Most people call it type 1, some call it type 2.</p>
+  <h3>Three more good things about VMs</h3>
+  <ul>
+    <li><strong>Snapshot:</strong> save the whole state as it is now. If an update goes wrong, one press takes you back.</li>
+    <li><strong>Live migration:</strong> move a running VM from one server to another. Its users hardly notice.</li>
+    <li><strong>Different OSes:</strong> Windows and Linux side by side on the same hardware.</li>
+  </ul>
+  <p>It is not only for computers. <strong>Storage virtualization</strong> shows many disks as one, <strong>network virtualization</strong> makes separate networks on the same wires, and in <strong>desktop virtualization</strong> your desktop runs on a far-away server and only its picture reaches you.</p>
+</section>
+
+<section id="container">
+  <h2>VM and container</h2>
+  <p>A container has no whole OS inside. It has only the app and its libraries, and runs <strong>on the kernel of the OS below</strong>. It is really a <a href="process.html">process</a> that has been put in a room of its own. On Linux two things build that room: a <strong>namespace</strong> decides what it can see, and a <strong>cgroup</strong> decides how much CPU and RAM it may take.</p>
+  <p>Run three apps in three ways, then cause some trouble. Who stops?</p>
+  <figure class="mem">
+    <p class="pick-title">How they run</p>
+    <div class="picks words" id="kinds" role="group" aria-label="How they run"></div>
+    <p class="pick-title">Where the trouble is</p>
+    <div class="picks words" id="faults" role="group" aria-label="Where the trouble is"></div>
+    <div class="floors" id="floors"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Virtual machine</th><th scope="col">Container</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Kernel</th><td class="plain" data-in="VM:">Each has its own</td><td data-in="Container:">One for all, the host’s</td></tr>
+      <tr><th scope="row">Size</th><td class="plain" data-in="VM:">Large, with a whole OS inside. Usually a few GB.</td><td data-in="Container:">Small, often from a few MB to a few hundred MB</td></tr>
+      <tr><th scope="row">To start</th><td class="plain" data-in="VM:">Takes as long as an OS needs to boot</td><td data-in="Container:">About a second, like starting a process</td></tr>
+      <tr><th scope="row">The wall</th><td class="plain" data-in="VM:">Strong, at hardware level</td><td data-in="Container:">Thinner, a hole in the kernel is a danger to all</td></tr>
+      <tr><th scope="row">Another OS</th><td class="plain" data-in="VM:">Windows can run on top of Linux</td><td data-in="Container:">Must match the host’s kernel</td></tr>
+      <tr><th scope="row">When</th><td class="plain" data-in="VM:">Code from strangers, a different OS, a strong wall</td><td data-in="Container:">Many copies of your own app, quick to start and stop</td></tr>
+    </tbody>
+  </table>
+  <p>The two are not enemies. Most containers in the cloud run <strong>inside</strong> some VM. Even when you run a Linux container on Windows or a Mac, Docker quietly runs a small Linux VM behind it.</p>
+  <h3>Three words from Docker</h3>
+  <ul>
+    <li><strong>Image:</strong> a frozen package of app, libraries and settings. It does not change. Like a <a href="../software-security/oop.html">class</a>.</li>
+    <li><strong>Container:</strong> a running copy started from that image. Like an object, you can make many from one.</li>
+    <li><strong>Registry:</strong> a place to store images, such as Docker Hub.</li>
+  </ul>
+  <p>“But it worked on my computer!” An image almost ends this old quarrel, because the libraries travel with it. And an orchestrator such as <strong>Kubernetes</strong> decides where hundreds of containers run across many servers, and who restarts them when they die.</p>
+</section>
+
+<section id="cloud">
+  <h2>Cloud computing</h2>
+  <p>Using a server in someone else’s data center is not enough to call it cloud. By the definition of NIST in the USA it needs <strong>five characteristics</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Characteristic</th><th scope="col">Meaning</th><th scope="col">Compare with electricity</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">On-demand self-service</th><td class="plain">You can start it yourself, without phoning anyone</td><td>Flip the switch, and there is light.</td></tr>
+      <tr><th scope="row">Broad network access</th><td class="plain">Over the network, from all kinds of devices</td><td>Any device in any socket.</td></tr>
+      <tr><th scope="row">Resource pooling</th><td class="plain">Many customers from one shared pool, called multi-tenant</td><td>One power station, hundreds of thousands of homes.</td></tr>
+      <tr><th scope="row">Rapid elasticity</th><td class="plain">Grows fast, and shrinks again when not needed</td><td>More in summer, less in winter.</td></tr>
+      <tr><th scope="row">Measured service</th><td class="plain">Use is measured, and you are usually billed by it</td><td>Meter.</td></tr>
+    </tbody>
+  </table>
+  <h3>Who it is built for</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Deployment model</th><th scope="col">Who uses it</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Public</th><td class="plain">Anyone who pays</td><td>Easy to start, no machines to buy first.</td></tr>
+      <tr><th scope="row">Private</th><td class="plain">One single organisation</td><td>More control, but also more cost and more responsibility.</td></tr>
+      <tr><th scope="row">Community</th><td class="plain">A few organisations with the same needs</td><td>For example a few hospitals under the same privacy rules.</td></tr>
+      <tr><th scope="row">Hybrid</th><td class="plain">Two or more kinds of cloud joined together</td><td>Customer data in the private one, the busy website in the public one.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="models">
+  <h2>How much will you rent</h2>
+  <p>You can rent in three sizes. An empty room, a furnished room, or a hotel? Choose, and see whose job each thing is:</p>
+  <figure class="mem">
+    <div class="picks words" id="plans" role="group" aria-label="Which model"></div>
+    <ul class="duty" id="duty"></ul>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Model</th><th scope="col">What you get</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">IaaS (Infrastructure)</th><td class="plain">VM, disk, network</td><td>Amazon EC2, Google Compute Engine, Azure Virtual Machines</td></tr>
+      <tr><th scope="row">PaaS (Platform)</th><td class="plain">A ready place to run your code</td><td>Google App Engine, Heroku, Azure App Service</td></tr>
+      <tr><th scope="row">SaaS (Software)</th><td class="plain">A ready app</td><td>Gmail, Google Docs, Zoom</td></tr>
+    </tbody>
+  </table>
+  <p>One row never changes hands: <strong>the data, and who can get in</strong>. The provider guards the building, not who you gave your room key to. This is called <strong>shared responsibility</strong>.</p>
+  <h3>One software, many customers</h3>
+  <p>If you build a SaaS, many shops or offices will use the same app. Each is a <strong>tenant</strong>. How will you keep their data?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Way</th><th scope="col">Good side</th><th scope="col">Bad side</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A separate database for each</th><td class="plain" data-in="Good side:">The most separate. You can restore or move one tenant alone.</td><td data-in="Bad side:">A thousand tenants means looking after a thousand databases.</td></tr>
+      <tr><th scope="row">One database, separate schemas</th><td class="plain" data-in="Good side:">In between.</td><td data-in="Bad side:">Changing a table means changing it in every schema.</td></tr>
+      <tr><th scope="row">The same table, with a <code>tenant_id</code> column</th><td class="plain" data-in="Good side:">Cheap, and a new tenant is easy to add.</td><td data-in="Bad side:">Forget the condition in one query, and another’s data leaks.</td></tr>
+    </tbody>
+  </table>
+  <p>With many small customers people usually start with the same table, and give a separate database to a customer who is very large or has strict rules.</p>
+</section>
+
+<section id="cost">
+  <h2>When does the cloud pay</h2>
+  <p>Your own servers must be bought for the <strong>busiest</strong> hour. In the cloud you pay for <strong>as much as ran</strong>, but each hour costs more. Let us say one server of your own costs 1 unit an hour, and 2 in the cloud. The prices are made up, the calculation is not. Which is cheaper for one day?</p>
+  <figure class="mem">
+    <div class="picks words" id="days" role="group" aria-label="What kind of day"></div>
+    <div class="hours" id="hours" aria-hidden="true"></div>
+    <div class="bars models" id="bill"></div>
+    <p class="verdict" id="clue" aria-live="polite"></p>
+  </figure>
+  <p>The empty part at the top is the wasted money: the server is bought, but has no work. The more the load goes up and down, the better the cloud. If it is equally busy all day, your own is cheaper.</p>
+  <h3>Questions other than money</h3>
+  <p>Say your system will grow from 10,000 users to 80,000. Should you take the cloud? Along with the cost, ask four more questions:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Question</th><th scope="col">Why it matters</th><th scope="col">What you can do</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Which country is the data in?</th><td class="plain">Many countries are strict about keeping bank or health data abroad. This is called <strong>data sovereignty</strong>.</td><td>Learn the rules first. Keep the sensitive part in a private cloud and go hybrid.</td></tr>
+      <tr><th scope="row">Can we leave?</th><td class="plain">If you are tied to one provider’s own products, moving is hard. This is <strong>vendor lock-in</strong>.</td><td>Use things that run everywhere, such as containers and ordinary SQL.</td></tr>
+      <tr><th scope="row">What if it goes down?</th><td class="plain">Clouds stop too, and so does the internet.</td><td>Copies in more than one region, and your own backup.</td></tr>
+      <tr><th scope="row">Who will look after it?</th><td class="plain">A server left on by mistake also adds to the bill.</td><td>A spending limit and alerts.</td></tr>
+    </tbody>
+  </table>
+  <p>And remember, moving to the cloud does not by itself make an app serve eight times the people. The app must also be built so that you can <a href="../database/scaling.html">put more servers beside it</a>.</p>
+</section>
+
+<section id="python">
+  <h2>Working it out in Python</h2>
+  <h3>How many VMs fit</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>SERVER = {"core": 32, "RAM": 96, "disk": 4000}
+
+def fit(vm):
+    room = {name: SERVER[name] // vm[name] for name in SERVER}
+    limit = min(room, key=room.get)
+    count = room[limit]
+    left = {name: SERVER[name] - count * vm[name] for name in SERVER}
+    return count, limit, left
+
+print(fit({"core": 4, "RAM": 16, "disk": 500}))
+print(fit({"core": 8, "RAM": 8, "disk": 200}))
+print(fit({"core": 2, "RAM": 8, "disk": 1000}))</code></pre><pre class="out" aria-label="Output">(6, 'RAM', {'core': 8, 'RAM': 0, 'disk': 1000})
+(4, 'core', {'core': 0, 'RAM': 64, 'disk': 3200})
+(4, 'disk', {'core': 24, 'RAM': 64, 'disk': 0})</pre></div>
+  <p>In the first case RAM is at zero, while 8 cores and 1000 GB of disk lie unused. For this server, more RAM is the most useful thing to buy.</p>
+  <h3>Buy or rent</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def bill(need, own=1, cloud=2):
+    return max(need) * len(need) * own, sum(need) * cloud
+
+days = {
+    "steady load ": [4] * 24,
+    "office day": [1] * 8 + [3] + [8] * 8 + [4] + [1] * 6,
+    "exam results ": [1] * 10 + [20, 16, 8, 4] + [1] * 10,
+}
+for name, need in days.items():
+    own, cloud = bill(need)
+    busy = sum(need) / (max(need) * len(need))
+    print(name, "own", own, "cloud", cloud, f"busy {busy:.0%}")</code></pre><pre class="out" aria-label="Output">steady load  own 96 cloud 192 busy 100%
+office day own 192 cloud 170 busy 44%
+exam results  own 480 cloud 136 busy 14%</pre></div>
+  <p>If the cloud costs twice as much, the line is at 50%. If your own server is busy more than half the time on average, buy. If less, rent. In a real calculation, add electricity, cooling and the staff’s pay to the cost of your own server.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Forgetting which tenant it is</h3>
+  <p>Everyone’s orders are in the same table. Order number 2 belongs to another shop, yet anyone who knows the number gets it:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders (id INTEGER, tenant TEXT, item TEXT)")
+db.executemany("INSERT INTO orders VALUES (?, ?, ?)", [(1, "rina", "sari"), (2, "karim", "watch")])
+
+def order(tenant, number):
+    return db.execute("SELECT item FROM orders WHERE id = ?", (number,)).fetchone()
+
+print(order("rina", 2))</code></pre><pre class="out" aria-label="Output">('watch',)</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders (id INTEGER, tenant TEXT, item TEXT)")
+db.executemany("INSERT INTO orders VALUES (?, ?, ?)", [(1, "rina", "sari"), (2, "karim", "watch")])
+
+def order(tenant, number):
+    return db.execute("SELECT item FROM orders WHERE id = ? AND tenant = ?", (number, tenant)).fetchone()
+
+print(order("rina", 1), order("rina", 2))</code></pre><pre class="out" aria-label="Output">('sari',) None</pre></div>
+  <p>The value of <code>tenant</code> must come from the login, not from a form the user sent. This is the same question of <a href="../software-security/web-security.html#permission">authorization</a>.</p>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A container is a small VM</th><td class="plain" data-in="Right:">A container is a process kept apart</td><td>It has no kernel of its own, so its wall is not as strong as a VM’s.</td></tr>
+      <tr><th scope="row">Keeping data inside the container</th><td class="plain" data-in="Right:">In a volume or an outside database</td><td>Delete the container, and what is written inside goes too.</td></tr>
+      <tr><th scope="row">The cloud is always cheaper</th><td class="plain" data-in="Right:">Cheaper when the load goes up and down</td><td>With the same work all the time, renting can cost more than buying.</td></tr>
+      <tr><th scope="row">It is in the cloud, so it is safe</th><td class="plain" data-in="Right:">The responsibility is shared</td><td>If you left your storage open to everyone, it is not the provider’s fault.</td></tr>
+      <tr><th scope="row">Servers for the average load</th><td class="plain" data-in="Right:">For the busiest time, or elastic</td><td>People do not open the site at the average time, they open it at the busy time.</td></tr>
+      <tr><th scope="row">Virtual memory and virtualization are the same</th><td class="plain" data-in="Right:">Similar names, different jobs</td><td><a href="paging.html">Virtual memory</a> shows each process a memory of its own, not a whole computer.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A hypervisor divides one real computer into many VMs. Type 1 sits directly on the hardware, type 2 on top of an OS.</li>
+    <li>A VM has its own kernel, a container does not. So containers are light, and the walls of VMs are strong.</li>
+    <li>How many VMs fit is decided by whatever runs out first.</li>
+    <li>IaaS gives you a computer, PaaS a place to run code, SaaS a ready app. The data is always your responsibility.</li>
+    <li>If the load goes up and down the cloud pays. If it is steady, your own server does.</li>
+  </ul>
+  <p><strong>Practise:</strong> a server has 48 cores, 256 GB of RAM and 8,000 GB of disk. Each VM wants 6 cores, 24 GB of RAM and 1,200 GB of disk. How many fit, and what runs out first? On paper first, then check with <code>fit</code>.</p>
+  <div class="after">
+    <p>That is the end of Operating System. From the process you came through threads, scheduling, locks, deadlock, paging, the file system, RAID and the kernel, all the way to many computers inside one. Next subject: <strong>Networking</strong>. That cloud server is far away. How do your words reach it?</p>
+    <a href="../networking/index.html">Start Networking</a>
+    <a class="also" href="permission.html">Read Users and Permissions again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="virtualization.js"></script>
+</body>
+</html>

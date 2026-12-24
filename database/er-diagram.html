@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ER Diagram · CSE ভিত্তি</title>
+<meta name="description" content="Entity, attribute, relationship, cardinality, weak entity, crow's foot চিহ্ন, আর ER diagram থেকে table বানানোর নিয়ম, train ticket-এর উদাহরণে। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>ER Diagram</h1>
+    <p>Table বানানোর আগে এক পাতার একটি ছবি। কী কী নিয়ে তথ্য রাখব, আর কার সঙ্গে কার কী সম্পর্ক।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#shapes">চিহ্নগুলো</a>
+  <a href="#draw">ধাপে ধাপে আঁকা</a>
+  <a href="#cardinality">কয়টির সঙ্গে কয়টি</a>
+  <a href="#tables">ছবি থেকে table</a>
+  <a href="#python">Python-এ বানানো</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বাড়ি তোলার আগে নকশা আঁকা হয়। কাগজে একটি দেয়াল সরাতে লাগে রাবার, ইটের দেয়াল সরাতে লাগে হাতুড়ি। Database-ও তা-ই। লক্ষ row জমে যাওয়ার পর table বদলানো কষ্টের, ছবিতে বদলানো এক টানের।</p>
+  <p>সেই নকশার নাম <strong>ER diagram</strong>, Entity-Relationship diagram। ১৯৭৬ সালে Peter Chen এটি দেন। ছবিটি তিনটি প্রশ্নের উত্তর:</p>
+  <ul>
+    <li><strong>Entity:</strong> কী কী <strong>নিয়ে</strong> তথ্য রাখব? যাত্রী, train, station।</li>
+    <li><strong>Attribute:</strong> প্রতিটির <strong>কী কী</strong> জানব? যাত্রীর নাম, phone।</li>
+    <li><strong>Relationship:</strong> কে কার সঙ্গে <strong>কীভাবে জড়িত</strong>? যাত্রী ticket <em>কেনে</em>।</li>
+  </ul>
+  <p>একটি ছোট তফাত: “যাত্রী” হলো <strong>entity type</strong>, আর Rina নামের মানুষটি তার একটি <strong>entity</strong>। Table আর row-এর মতোই।</p>
+</section>
+
+<section id="shapes">
+  <h2>চিহ্নগুলো</h2>
+  <table class="versus tall signs">
+    <thead><tr><th scope="col">চিহ্ন</th><th scope="col">নাম</th><th scope="col">মানে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M10 10h90v34h-90z"/><text x="55" y="32">Train</text></svg></th><td class="plain">Entity</td><td>যার নিজের পরিচয় আছে।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 7h94v40h-94zM13 12h84v30h-84z"/><text x="55" y="32">Seat</text></svg></th><td class="plain">Weak entity</td><td>একা চেনা যায় না। “১২ নম্বর seat” বললে প্রশ্ন আসে, কোন train-এর?</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="46" ry="20"/><text x="55" y="32">name</text></svg></th><td class="plain">Attribute</td><td>একটি তথ্য।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="46" ry="20"/><text x="55" y="31">number</text><path d="M29 36h52"/></svg></th><td class="plain">Key attribute</td><td>নিচে দাগ। এটি দিয়েই একটিকে চেনা যায়।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="46" ry="22"/><ellipse cx="55" cy="27" rx="41" ry="17"/><text x="55" y="32">phone</text></svg></th><td class="plain">Multivalued</td><td>একজনের কয়েকটি থাকতে পারে।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse class="dash" cx="55" cy="27" rx="46" ry="20"/><text x="55" y="32">age</text></svg></th><td class="plain">Derived</td><td>অন্য তথ্য থেকে হিসাব করা যায়। জন্মতারিখ থাকলে বয়স জমা রাখতে হয় না।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M55 4l50 23-50 23-50-23z"/><text x="55" y="32">buys</text></svg></th><td class="plain">Relationship</td><td>সাধারণত একটি ক্রিয়া।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M55 3l52 24-52 24-52-24zM55 9l39 18-39 18-39-18z"/><text x="55" y="32">has</text></svg></th><td class="plain">Identifying relationship</td><td>Weak entity-কে তার মালিকের সঙ্গে জোড়ে।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 24h94M8 30h94"/></svg></th><td class="plain">Total participation</td><td>জোড়া দাগ মানে প্রত্যেককেই থাকতে হবে। কোনো যাত্রী ছাড়া ticket হয় না।</td></tr>
+    </tbody>
+  </table>
+  <p>আরেক রকম attribute আছে, <strong>composite</strong>: যাকে ভাগ করা যায়। ঠিকানা ভেঙে জেলা, থানা, রাস্তা। ছবিতে ঠিকানার ডিম্বাকৃতি থেকে ছোট ছোট আরও ডিম্বাকৃতি বেরোয়।</p>
+</section>
+
+<section id="draw">
+  <h2>গল্প থেকে ছবি</h2>
+  <p>কেউ সাধারণত বলে দেয় না, “আমার entity পাঁচটি।” তিনি একটি গল্প বলেন:</p>
+  <p><strong>“যাত্রী ticket কেনে। প্রতিটি ticket একটি তারিখে একটি seat-এর জন্য। প্রতিটি train-এ অনেক seat। একটি train অনেক station-এ থামে, প্রতিটিতে নির্দিষ্ট সময়ে।”</strong></p>
+  <p>গল্পে <strong>বিশেষ্যগুলো</strong> দাগ দিন, সেগুলো entity বা attribute। <strong>ক্রিয়াগুলো</strong> দাগ দিন, সেগুলো relationship। তারপর ছবিটি এভাবে গড়ে ওঠে:</p>
+  <div class="play">
+    <svg class="er" id="er" viewBox="0 0 460 596" role="img" aria-label="Train ticket system-এর ER diagram: Passenger, Ticket, Seat, Train আর Station"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ধাপ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>কোনটি entity আর কোনটি attribute? প্রশ্ন করুন, <strong>এর নিজের কোনো তথ্য আছে?</strong> Station-এর শুধু নাম লাগলে সেটি attribute হতে পারত। কিন্তু তার code আছে, আর অনেক train সেখানে থামে, তাই সেটি entity।</p>
+  <p>ছবিটি সরল করা। এখানে ticket পুরো পথের। আসল system-এ একই seat একই দিনে ঢাকা থেকে কুমিল্লা একজনের, কুমিল্লা থেকে চট্টগ্রাম আরেকজনের হতে পারে।</p>
+</section>
+
+<section id="cardinality">
+  <h2>কয়টির সঙ্গে কয়টি</h2>
+  <p>সম্পর্কের সবচেয়ে জরুরি তথ্য <strong>cardinality</strong>: একটির সঙ্গে সর্বোচ্চ কয়টি জুড়তে পারে। দুই দিক থেকে <strong>দুটি আলাদা প্রশ্ন</strong> করুন। উত্তর বদলালে ছবি বদলায়, table-ও বদলায়:</p>
+  <figure class="mem">
+    <p class="pick-title">একজন teacher কয়টি course পড়ান?</p>
+    <div class="picks words" id="lefts" role="group" aria-label="একজন teacher কয়টি course পড়ান"></div>
+    <p class="pick-title">একটি course কতজন teacher পড়ান?</p>
+    <div class="picks words" id="rights" role="group" aria-label="একটি course কতজন teacher পড়ান"></div>
+    <svg class="bonds" id="bonds" viewBox="0 0 420 176" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="sheets" id="bondtables"></div>
+  </figure>
+  <p>সঠিক উত্তর আছে শুধু প্রতিষ্ঠানের নিয়মে, আপনার আন্দাজে নয়। এক কলেজে এক course একজনই পড়ান, আরেক কলেজে দুজন ভাগ করে। তাই আঁকার আগে <strong>জিজ্ঞেস করুন</strong>।</p>
+  <h3>সর্বনিম্ন কত</h3>
+  <p>Cardinality বলে সর্বোচ্চ কত। আরেকটি প্রশ্ন, <strong>participation</strong>: সম্পর্কটি না থাকলেও চলে? প্রতিটি ticket-এর যাত্রী থাকতেই হবে, তাই ticket-এর দিকে <strong>total</strong>। কিন্তু কোনো যাত্রী এখনো ticket না-ও কিনতে পারেন, তাই তাঁর দিকে <strong>partial</strong>। Table-এ total মানে প্রায়ই <code>NOT NULL</code>।</p>
+  <h3>Crow's foot</h3>
+  <p>কাজের জায়গায় Chen-এর হীরা কমই দেখবেন। সেখানে চলে <strong>crow's foot</strong>: attribute লেখা থাকে বাক্সের ভেতরে, আর দাগের মাথার চিহ্ন একসঙ্গে সর্বনিম্ন আর সর্বোচ্চ দুটিই বলে। বাক্সের কাছেরটি সর্বোচ্চ, একটু দূরেরটি সর্বনিম্ন:</p>
+  <table class="versus tall signs">
+    <thead><tr><th scope="col">দাগের মাথা</th><th scope="col">মানে</th><th scope="col">যেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h84M90 6v42h16M66 15v24M78 15v24M90 6h16"/></svg></th><td class="plain">ঠিক একটি</td><td>Ticket থেকে passenger-এর দিকে।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h44M64 27h26M90 6v42h16M78 15v24M90 6h16"/><circle cx="57" cy="27" r="7"/></svg></th><td class="plain">শূন্য বা একটি</td><td>মানুষ থেকে passport-এর দিকে।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h84M90 6v42h16M58 15v24M70 27l20-14M70 27l20 14M90 6h16"/></svg></th><td class="plain">এক বা অনেক</td><td>Train থেকে seat-এর দিকে।</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h42M62 27h28M90 6v42h16M70 27l20-14M70 27l20 14M90 6h16"/><circle cx="55" cy="27" r="7"/></svg></th><td class="plain">শূন্য বা অনেক</td><td>Passenger থেকে ticket-এর দিকে।</td></tr>
+    </tbody>
+  </table>
+  <h3>কয়টি entity মিলে</h3>
+  <ul>
+    <li><strong>Unary</strong> (recursive): নিজের সঙ্গে নিজে। একজন কর্মচারী আরেক কর্মচারীর manager।</li>
+    <li><strong>Binary:</strong> দুটি। সবচেয়ে বেশি এটিই।</li>
+    <li><strong>Ternary:</strong> তিনটি একসঙ্গে। <em>কোন</em> doctor <em>কোন</em> রোগীকে <em>কোন</em> ওষুধ দিলেন।</li>
+  </ul>
+</section>
+
+<section id="tables">
+  <h2>ছবি থেকে table</h2>
+  <p>ছবি ঠিক থাকলে table বানানো প্রায় যন্ত্রের কাজ। Train-এর ছবিটির একেকটি অংশ বেছে দেখুন, সেটি কোথায় গিয়ে বসে:</p>
+  <figure class="mem">
+    <div class="picks words" id="bits" role="group" aria-label="ছবির কোন অংশ"></div>
+    <div class="sheets" id="parttables"></div>
+    <p class="verdict" id="clue" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ছবিতে</th><th scope="col">Table-এ</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Entity</th><td class="plain">নিজের table, key হলো <a href="table-and-key.html">primary key</a></td><td>প্রতি row একটি জিনিস।</td></tr>
+      <tr><th scope="row">Composite attribute</th><td class="plain">ভেতরের ভাগগুলো আলাদা column</td><td>জেলা ধরে খোঁজা যাবে।</td></tr>
+      <tr><th scope="row">Multivalued attribute</th><td class="plain">আলাদা table</td><td><a href="normalization.html">এক ঘরে একটিই মান</a>।</td></tr>
+      <tr><th scope="row">Derived attribute</th><td class="plain">রাখা হয় না, হিসাব করা হয়</td><td>বয়স জমা রাখলে আগামী বছর ভুল।</td></tr>
+      <tr><th scope="row">Weak entity</th><td class="plain">আলাদা table, key-তে মালিকের key-ও</td><td>একা চেনা যায় না।</td></tr>
+      <tr><th scope="row">1:1</th><td class="plain">যেকোনো এক দিকে foreign key, সঙ্গে <code>UNIQUE</code></td><td>যে দিকে থাকতেই হয় সেদিকে রাখলে ফাঁকা ঘর হয় না।</td></tr>
+      <tr><th scope="row">1:N</th><td class="plain"><strong>N-এর দিকে</strong> foreign key</td><td>N-এর প্রতিটির মালিক একজনই, তাই এক ঘরে ধরে।</td></tr>
+      <tr><th scope="row">M:N</th><td class="plain">মাঝে নতুন table, দুই দিকের key নিয়ে</td><td>কোনো দিকেই এক ঘরে ধরে না।</td></tr>
+    </tbody>
+  </table>
+  <p>সম্পর্কের নিজের attribute থাকলে, যেমন থামার সময়, সেটিও যায় মাঝের table-এ। সময়টি শুধু train-এর নয়, শুধু station-এরও নয়, এই <strong>জোড়াটির</strong>।</p>
+  <h3>Entity যখন ভাগ হয়</h3>
+  <p>কখনো কয়েকটি entity-র অনেক কিছু এক, কিছু আলাদা। Express আর Mail দুটিই train, কিন্তু মালের বগি শুধু একটিতে। ওপরের সাধারণটির সঙ্গে নিচেরগুলোর সম্পর্ক <strong>ISA</strong>, “এটি এক ধরনের”। <a href="../software-security/oop.html">OOP-র inheritance</a>-এর মতোই। আলাদাগুলো দেখে সাধারণটি বের করলে নাম <strong>generalization</strong>, সাধারণটি ভেঙে আলাদা করলে <strong>specialization</strong>। এসব জুড়ে বড় হওয়া ছবিকে বলে <strong>EER diagram</strong>।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ বানানো</h2>
+  <h3>ছবির নিয়ম, database-এর পাহারা</h3>
+  <p>পুরো ছবিটি SQLite-এ। এক seat এক দিনে দুজনের হবে না, এই নিয়মটিও table-ই পাহারা দেয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")
+db.executescript("""
+    CREATE TABLE passenger (id INTEGER PRIMARY KEY, name TEXT NOT NULL, birth TEXT);
+    CREATE TABLE phone (passenger INTEGER REFERENCES passenger(id), number TEXT,
+                        PRIMARY KEY (passenger, number));
+    CREATE TABLE train (number INTEGER PRIMARY KEY, name TEXT NOT NULL);
+    CREATE TABLE seat (train INTEGER REFERENCES train(number), coach TEXT, seat INTEGER,
+                       PRIMARY KEY (train, coach, seat));
+    CREATE TABLE ticket (
+        no        INTEGER PRIMARY KEY,
+        passenger INTEGER NOT NULL REFERENCES passenger(id),
+        train INTEGER NOT NULL, coach TEXT NOT NULL, seat INTEGER NOT NULL,
+        day   TEXT NOT NULL,
+        FOREIGN KEY (train, coach, seat) REFERENCES seat(train, coach, seat),
+        UNIQUE (train, coach, seat, day)
+    );
+    INSERT INTO passenger VALUES (1, 'Rina', '2001-04-09'), (2, 'Karim', '1998-11-20');
+    INSERT INTO train VALUES (11, 'Nodi'), (12, 'Pahar');
+    INSERT INTO seat VALUES (11, 'KA', 1), (11, 'KA', 2), (12, 'KA', 1);
+""")
+
+def buy(*ticket):
+    try:
+        db.execute("INSERT INTO ticket (passenger, train, coach, seat, day) VALUES (?, ?, ?, ?, ?)", ticket)
+        print("ticket হলো")
+    except sqlite3.IntegrityError as error:
+        print(error)
+
+buy(1, 11, "KA", 1, "2027-01-05")
+buy(2, 11, "KA", 1, "2027-01-05")           # একই seat, একই দিন
+buy(2, 11, "KA", 1, "2027-01-06")           # একই seat, পরের দিন
+buy(2, 12, "KA", 2, "2027-01-05")           # এই train-এ এমন seat নেই
+buy(None, 11, "KA", 2, "2027-01-05")        # যাত্রী ছাড়া ticket</code></pre><pre class="out" aria-label="Output">ticket হলো
+UNIQUE constraint failed: ticket.train, ticket.coach, ticket.seat, ticket.day
+ticket হলো
+FOREIGN KEY constraint failed
+NOT NULL constraint failed: ticket.passenger</pre></div>
+  <p>“<code>train, coach, seat</code> মিলে key” হলো weak entity-র নিয়ম, আর <code>NOT NULL</code> হলো ছবির জোড়া দাগ।</p>
+  <h3>উল্টো পথে, table থেকে ছবি</h3>
+  <p>পুরোনো একটি database পেলেন, ছবি নেই। Foreign key-গুলো পড়লেই সম্পর্কগুলো বেরিয়ে আসে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE train   (number INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE station (code TEXT PRIMARY KEY, name TEXT);
+    CREATE TABLE stop    (train INTEGER REFERENCES train(number),
+                          station TEXT REFERENCES station(code), time TEXT,
+                          PRIMARY KEY (train, station));
+    CREATE TABLE seat    (train INTEGER REFERENCES train(number), coach TEXT, seat INTEGER,
+                          PRIMARY KEY (train, coach, seat));
+""")
+names = [row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+for name in names:
+    keys = [c[1] for c in db.execute(f"PRAGMA table_info({name})") if c[5]]
+    links = sorted(link[2] for link in db.execute(f"PRAGMA foreign_key_list({name})"))
+    print(f"{name}: key {keys}, যায় {links}")</code></pre><pre class="out" aria-label="Output">train: key ['number'], যায় []
+station: key ['code'], যায় []
+stop: key ['train', 'station'], যায় ['station', 'train']
+seat: key ['train', 'coach', 'seat'], যায় ['train']</pre></div>
+  <p><code>stop</code>-এর key দুটিই অন্য table-এর, তাই সেটি M:N সম্পর্ক। <code>seat</code>-এর key-র একটি অংশ অন্যের, তাই সেটি weak entity। বড় কাজে এই ছবি এঁকে দেয় DBeaver বা MySQL Workbench-এর মতো tool।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>“অনেক”-কে column বানানো</h3>
+  <p>Train কয়েকটি station-এ থামে, তাই <code>stop1</code>, <code>stop2</code>। খুঁজতে গেলে প্রতিটি column আলাদা দেখতে হয়, একটি ভুললেই উত্তর ভুল। আর তৃতীয় station এলে?</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE train (number INTEGER, stop1 TEXT, stop2 TEXT)")
+db.execute("INSERT INTO train VALUES (11, 'DHA', 'CTG'), (12, 'CTG', 'SYL')")
+print(db.execute("SELECT number FROM train WHERE stop1 = 'CTG'").fetchall())
+db.execute("INSERT INTO train VALUES (13, 'DHA', 'CTG', 'COX')")</code></pre><pre class="out" aria-label="Output">[(12,)]
+sqlite3.OperationalError: table train has 3 columns but 4 values were supplied</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE stop (train INTEGER, station TEXT, PRIMARY KEY (train, station))")
+db.executemany("INSERT INTO stop VALUES (?, ?)", [
+    (11, "DHA"), (11, "CTG"), (12, "CTG"), (12, "SYL"),
+    (13, "DHA"), (13, "CTG"), (13, "COX")])
+print(db.execute("SELECT train FROM stop WHERE station = 'CTG' ORDER BY train").fetchall())</code></pre><pre class="out" aria-label="Output">[(11,), (12,), (13,)]</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">“Railway system” নামে একটি entity</th><td class="plain" data-in="ঠিক:">সেটি পুরো ছবিটিই</td><td>যার row একটিই হবে, তাকে table বানিয়ে লাভ নেই।</td></tr>
+      <tr><th scope="row">Ticket-এর ডিম্বাকৃতিতে <code>passenger_id</code></th><td class="plain" data-in="ঠিক:">ছবিতে শুধু সম্পর্কের দাগ</td><td>দাগটিই সেই কথা বলে। Foreign key আসে table বানানোর সময়।</td></tr>
+      <tr><th scope="row">Foreign key 1-এর দিকে</th><td class="plain" data-in="ঠিক:">N-এর দিকে</td><td>যাত্রীর row-তে ticket লিখলে দ্বিতীয় ticket লেখার ঘর নেই।</td></tr>
+      <tr><th scope="row">Seat-এর key শুধু নম্বর</th><td class="plain" data-in="ঠিক:">train, coach, seat মিলে</td><td>১ নম্বর seat প্রতিটি train-এ আছে।</td></tr>
+      <tr><th scope="row">শুধু এক দিক থেকে প্রশ্ন</th><td class="plain" data-in="ঠিক:">দুই দিক থেকে</td><td>এক দিক দেখে 1:N আর M:N আলাদা করা যায় না।</td></tr>
+      <tr><th scope="row">থামার সময় train-এর attribute</th><td class="plain" data-in="ঠিক:">Stops সম্পর্কের attribute</td><td>একই train একেক station-এ একেক সময়ে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>বিশেষ্য হয় entity বা attribute, ক্রিয়া হয় relationship।</li>
+    <li>দুই দিক থেকে দুটি প্রশ্ন করলে পাওয়া যায় 1:1, 1:N বা M:N।</li>
+    <li>1:N-এ foreign key যায় N-এর দিকে, M:N-এ লাগে মাঝের table।</li>
+    <li>Weak entity-র key-তে মালিকের key-ও থাকে।</li>
+    <li>Multivalued পায় আলাদা table, derived জমা থাকে না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> হাসপাতালের গল্প: “একজন doctor অনেক রোগী দেখেন, একজন রোগী অনেক doctor দেখান। প্রতিটি সাক্ষাতের তারিখ আর fee আছে। প্রতিটি doctor একটি বিভাগের।” ছবিটি আঁকুন, তারপর table-গুলো লিখুন। কয়টি table হলো? একটি ইঙ্গিত: একই রোগী একই doctor-এর কাছে দুবার এলে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Normalization</strong>। ছবি থেকে table হলো। এবার যাচাই: কোনো তথ্য কি দুই জায়গায় রয়ে গেল?</p>
+    <a href="normalization.html">Normalization পড়ুন</a>
+    <a class="also" href="join.html">JOIN আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="er-diagram.js"></script>
+</body>
+</html>

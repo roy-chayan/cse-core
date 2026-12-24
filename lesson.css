@@ -1421,3 +1421,22 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .hours i{border-radius:3px 3px 0 0;background:var(--draw)}
 .hours+.bars p{grid-template-columns:72px 1fr 92px}
 @media (max-width:640px){.play:has(.rack) #status{min-height:5.1em}.floors span{min-height:56px;font-size:16px}.duty li{padding:6px 10px}.duty~#answer,.floors~#verdict,.hours~#clue{min-height:6.8em}}
+
+/* ---------- er diagram ---------- */
+.er{display:block;width:100%;max-width:560px;margin:4px auto 18px}
+.er path,.er ellipse{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.er .dash{stroke-dasharray:5 4}
+.er text{font:500 16px var(--sans);text-anchor:middle;fill:#fff}
+.er .box{font-weight:600;font-size:18px}
+.er .count{font:600 18px var(--mono);fill:var(--amber)}
+.er g{transition:opacity .3s}
+.er .later{opacity:0}
+.er .now path,.er .now ellipse{stroke:var(--amber)}
+.er .now text{fill:var(--amber)}
+.bonds{display:block;width:100%;max-width:440px;margin:16px 0 0}
+.bonds path{stroke:var(--draw);stroke-width:2.5}
+.bonds rect{fill:var(--page);stroke:var(--draw);stroke-width:2}
+.bonds text{font:600 17px var(--mono);text-anchor:middle;fill:var(--ink)}
+#bondtables{min-height:186px}
+#parttables{min-height:190px}
+@media (max-width:640px){.er text{font-size:19px}.er .box{font-size:20px}.er .count{font-size:22px}.play:has(.er) #status{min-height:8.5em}#bondtables{min-height:400px}#parttables+#clue{min-height:6.8em}}

@@ -1558,9 +1558,6 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .case~#answer{min-height:6.8em}
 }
 
-/* ---------- sql commands and data types ---------- */
-#shop{min-height:178px}
-#shop p{align-self:center}
 
 /* ---------- nosql and data warehouse ---------- */
 .plain-code{max-width:640px;margin:16px 0;padding:16px 18px;border:2px solid var(--draw);border-radius:8px;background:none;color:var(--ink);font:500 15.5px/1.7 var(--mono);overflow-x:auto}
@@ -1603,28 +1600,6 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .airtime .fromC{background:var(--blue-deep);border:2px solid #fff;color:#fff}
 @media (max-width:640px){.wave text{font-size:22px}.airtime p{gap:2px}.airtime b{font-size:15px;border-radius:3px}.play:has(.airtime) #status{min-height:5.1em}}
 
-/* ---------- flowchart ---------- */
-.flow{display:block;width:100%;max-width:470px;margin:14px 0}
-.play .flow{margin:14px auto}
-.flow path,.flow rect{fill:var(--page);stroke:var(--draw);stroke-width:2.5}
-.flow .way{fill:none}
-.flow marker path{fill:var(--draw);stroke:none}
-.flow text{font:600 17px var(--sans);text-anchor:middle;fill:var(--ink)}
-.flow .tag{font-size:16px;fill:var(--ink-2)}
-.flow .say{text-anchor:start;font-weight:500}
-.flow .way.now{stroke:var(--ink);stroke-width:5}
-.flow .now path,.flow .now rect{fill:var(--amber);stroke:var(--amber)}
-.flow .now text{fill:var(--amber-ink)}
-.play .flow path,.play .flow rect{fill:var(--blue-deep);stroke:var(--blue-line)}
-.play .flow .way{fill:none;stroke:var(--on-blue-2)}
-.play .flow marker path{fill:var(--on-blue-2);stroke:none}
-.play .flow .way.now{stroke:var(--amber)}
-.play .flow text{fill:#fff}
-.play .flow .now path,.play .flow .now rect{fill:var(--amber);stroke:var(--amber)}
-.play .flow .now text{fill:var(--amber-ink)}
-#three input{width:70px}
-.prose .plain-code{font-family:var(--mono),var(--sans);background:none}
-@media (max-width:640px){.flow text{font-size:19px}.flow .tag{font-size:18px}.play:has(.flow) #status{min-height:5.1em}#three{gap:8px}#three input{width:58px}}
 
 /* ---------- small programs ---------- */
 .peel{min-height:112px;margin:16px 0 10px}
@@ -1907,3 +1882,30 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .points .past{border-color:#fff;color:#fff}
 .points .now{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 @media (max-width:640px){.play:has(.points) #status{min-height:5.1em}main:has(.points) #kinds button{padding:7px 11px}}
+
+/* ---------- sql commands and data types ---------- */
+#shop{min-height:178px}
+#shop p{align-self:center}
+
+/* ---------- flowchart ---------- */
+.flow{display:block;width:100%;max-width:470px;margin:14px 0}
+.play .flow{margin:14px auto}
+.flow path,.flow rect{fill:var(--page);stroke:var(--draw);stroke-width:2.5}
+.flow .way{fill:none}
+.flow marker path{fill:var(--draw);stroke:none}
+.flow text{font:600 17px var(--sans);text-anchor:middle;fill:var(--ink)}
+.flow .tag{font-size:16px;fill:var(--ink-2)}
+.flow .say{text-anchor:start;font-weight:500}
+.flow .way.now{stroke:var(--ink);stroke-width:5}
+.flow .now path,.flow .now rect{fill:var(--amber);stroke:var(--amber)}
+.flow .now text{fill:var(--amber-ink)}
+.play .flow path,.play .flow rect{fill:var(--blue-deep);stroke:var(--blue-line)}
+.play .flow .way{fill:none;stroke:var(--on-blue-2)}
+.play .flow marker path{fill:var(--on-blue-2);stroke:none}
+.play .flow .way.now{stroke:var(--amber)}
+.play .flow text{fill:#fff}
+.play .flow .now path,.play .flow .now rect{fill:var(--amber);stroke:var(--amber)}
+.play .flow .now text{fill:var(--amber-ink)}
+#three input{width:70px}
+.prose .plain-code{font-family:var(--mono),var(--sans);background:none}
+@media (max-width:640px){.flow text{font-size:19px}.flow .tag{font-size:18px}.play:has(.flow) #status{min-height:5.1em}#three{gap:8px}#three input{width:58px}}

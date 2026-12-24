@@ -146,16 +146,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <li><strong>ResultSet</strong> থেকে এক সারি এক সারি করে পড়া।</li>
     <li>সব <strong>বন্ধ করা</strong>।</li>
   </ol>
-  <div class="code cpp"><pre class="py" tabindex="0"><code>String url = "jdbc:mysql://localhost:3306/school";
-  <p>String sql = "SELECT name FROM student WHERE dept = ?";</p>
-  <p>try (Connection con = DriverManager.getConnection(url, user, password);</p>
+<div class="code cpp"><pre class="py" tabindex="0"><code>String url = "jdbc:mysql://localhost:3306/school";
+String sql = "SELECT name FROM student WHERE dept = ?";
+
+try (Connection con = DriverManager.getConnection(url, user, password);
      PreparedStatement st = con.prepareStatement(sql)) {
     st.setString(1, "CSE");
     ResultSet rows = st.executeQuery();
     while (rows.next()) {
         System.out.println(rows.getString("name"));
     }
-  <p>}   // try শেষ হলে connection নিজে থেকেই বন্ধ</code></pre></div></p>
+}   // try শেষ হলে connection নিজে থেকেই বন্ধ</code></pre></div>
   <p><code>?</code>-এর জায়গায় মানটি আলাদা করে যায় বলে তা কখনো command হয়ে উঠতে পারে না। এভাবেই <a href="../software-security/web-security.html">SQL injection</a> আটকায়।</p>
 </section>
 

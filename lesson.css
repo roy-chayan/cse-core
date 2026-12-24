@@ -1354,3 +1354,22 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .tabs+#wishes{margin-top:14px}
 .plain-talk pre{min-height:330px;font-variant-ligatures:no-contextual}
 @media (max-width:640px){.talk.plain-talk pre{min-height:0;font-size:13px}}
+
+/* ---------- sdlc ---------- */
+.weeks{display:grid;gap:14px;max-width:700px;margin:18px 0 20px}
+.weeks p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;max-width:none;margin-bottom:5px}
+.weeks b{font-weight:600}
+.weeks span{color:var(--on-blue-2)}
+.weeks .has span{color:var(--amber);font-weight:600}
+.weeks div>div,.weeks .count{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.weeks i{display:grid;place-items:center;height:40px;border:1.5px solid transparent;border-radius:5px;background:var(--blue-deep);font:600 16px var(--mono)}
+.weeks .plan{border:1.5px dashed var(--blue-line);color:var(--on-blue-2)}
+.weeks .done{background:#fff;color:#17309A}
+.weeks .now{background:var(--amber);color:var(--amber-ink)}
+.weeks small{color:var(--on-blue-2);font-size:15px;text-align:center}
+.weeks .count{margin-top:-8px}
+.case+.picks{margin-top:14px}
+.bars.models{gap:6px;margin-top:12px}
+.bars.models p{grid-template-columns:108px 1fr 74px}
+.bars.models b{font-family:var(--sans)}
+@media (max-width:640px){.weeks div>div,.weeks .count{gap:3px}.weeks i{height:34px;font-size:15px}.play:has(.weeks) #status{min-height:5.1em}.case~#answer{min-height:6.8em}}

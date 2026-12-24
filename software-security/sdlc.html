@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SDLC · CSE ভিত্তি</title>
+<meta name="description" content="Software Development Life Cycle কী, তার ধাপ, Waterfall, Incremental, Spiral, V-model আর Agile, কোনটি কখন, আর Scrum। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>SDLC</h1>
+    <p>একই software, একই কাজ, তবু কেউ চার সপ্তাহে কিছু একটা হাতে পায়, কেউ পায় একদম শেষে। তফাত কাজের ক্রমে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#phases">ছয়টি ধাপ</a>
+  <a href="#run">একই কাজ, তিন ক্রম</a>
+  <a href="#change">মাঝপথে বদল</a>
+  <a href="#models">Model-গুলো</a>
+  <a href="#choose">কোনটি নেবেন</a>
+  <a href="#scrum">Agile আর Scrum</a>
+  <a href="#python">Python-এ তুলনা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বিয়ের রান্না দুভাবে হতে পারে। একজন সব বাজার, সব কাটা, সব রান্না সেরে একবারে পরিবেশন করেন। লবণ বেশি হলে জানা যায় শেষে। আরেকজন এক পদ রেঁধে চাখিয়ে নেন, তারপর পরের পদে হাত দেন।</p>
+  <p>Software-এও কাজগুলো মোটামুটি একই: কী চাই তা জানা, নকশা করা, code লেখা, যাচাই করা, হাতে দেওয়া, আর পরে সারিয়ে রাখা। এই পুরো যাত্রার নাম <strong>SDLC</strong>, Software Development Life Cycle। কাজগুলো <strong>কোন ক্রমে, কত বড় টুকরায়</strong> হবে, সেই পরিকল্পনার নাম <strong>SDLC model</strong>।</p>
+  <p>Model বদলালে কাজ কমে না। বদলায় একটি জিনিস: <strong>ভুলটি কত আগে ধরা পড়ে।</strong></p>
+</section>
+
+<section id="phases">
+  <h2>ছয়টি ধাপ</h2>
+  <p>একটি library-র software ধরুন। প্রতিটি ধাপ একটি প্রশ্নের উত্তর দেয়, আর পরের ধাপের জন্য কিছু রেখে যায়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধাপ</th><th scope="col">প্রশ্ন</th><th scope="col">কী পাওয়া যায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Requirement</th><td class="plain">কী চাই? সময় আর টাকায় কুলাবে?</td><td>চাহিদার তালিকা, যার নাম SRS। যেমন “একজন সর্বোচ্চ তিনটি বই নিতে পারবে।”</td></tr>
+      <tr><th scope="row">Design</th><td class="plain">কীভাবে সাজাব?</td><td><a href="use-case.html">Diagram</a>, table-এর নকশা, <a href="design.html">কোন অংশের কী দায়িত্ব</a>।</td></tr>
+      <tr><th scope="row">Implementation</th><td class="plain">Code কোথায়?</td><td>চলে এমন program, <a href="git.html">Git</a>-এ রাখা।</td></tr>
+      <tr><th scope="row">Testing</th><td class="plain">যা চেয়েছিলাম, তা হলো?</td><td><a href="testing.html">Test</a>-এর ফল আর সারানো bug।</td></tr>
+      <tr><th scope="row">Deployment</th><td class="plain">User-এর হাতে কীভাবে যাবে?</td><td>Server-এ চালু software, user-দের শেখানো।</td></tr>
+      <tr><th scope="row">Maintenance</th><td class="plain">কাল নিয়ম বদলালে?</td><td>সারানো, বদলানো, নতুন অংশ জোড়া। বেশির ভাগ software-এর জীবনের বড় সময়টাই এখানে।</td></tr>
+    </tbody>
+  </table>
+  <p>কোনো বইয়ে পাঁচটি ধাপ, কোনোটিতে সাতটি। কেউ planning আলাদা গোনে, কেউ requirement-এর ভেতরে। ক্রমটি একই।</p>
+  <h3>দুই রকম চাহিদা</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কী বলে</th><th scope="col">Library-তে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Functional</th><td class="plain">System <strong>কী করবে</strong></td><td>বই খোঁজা যাবে। দেরি হলে জরিমানা হিসাব হবে।</td></tr>
+      <tr><th scope="row">Non-functional</th><td class="plain">কাজটি <strong>কেমনভাবে</strong> করবে</td><td>খোঁজার ফল দুই সেকেন্ডে আসবে। Password <a href="password.html">hash</a> করে রাখা হবে।</td></tr>
+    </tbody>
+  </table>
+  <p>Code লেখার আগেই তালিকাটি যাচাই করতে হয়, এর নাম <strong>requirement validation</strong>। চারটি প্রশ্ন: user কি সত্যিই এটি চান? কিছু বাদ পড়েছে? দুটি চাহিদা কি একে অন্যের উল্টো? পরে মেপে দেখা যাবে তো? “দ্রুত হবে” মাপা যায় না, “দুই সেকেন্ডে” যায়।</p>
+</section>
+
+<section id="run">
+  <h2>একই বারো সপ্তাহ, তিন ক্রম</h2>
+  <p>Library-র software-এ তিনটি ভাগ। প্রতিটি ভাগে চার রকম কাজ, প্রতিটিতে এক সপ্তাহ: <strong>R</strong> requirement, <strong>D</strong> design, <strong>C</strong> code, <strong>T</strong> test। মোট বারো সপ্তাহ, সব model-এই। User কবে কী হাতে পান, দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Model বেছে নিন"></div>
+    <div class="weeks" id="weeks"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">User-এর হাতে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>কাজ শেষ হয় একই দিনে। কিন্তু প্রথম ভাগটি user হাতে পান waterfall-এ বারো, incremental-এ ছয়, আর agile-এ চার সপ্তাহ পরে। হাতে না পেলে কেউ বলতে পারেন না, “আমি তো এটা চাইনি।”</p>
+  <p>ছবিটি সরল করা। বাস্তবে কাজগুলোর দৈর্ঘ্য সমান নয়, আর agile দলে চারটি কাজ পাশাপাশিও চলে।</p>
+</section>
+
+<section id="change">
+  <h2>মাঝপথে চাহিদা বদলালে</h2>
+  <p>User বললেন, একটি ভাগ অন্যরকম লাগবে। সেই ভাগে যতটুকু কাজ হয়ে গেছে, ধরে নিই পুরোটাই আবার করতে হবে। কোন model-এ কত নষ্ট?</p>
+  <figure class="mem">
+    <div class="picks words" id="parts" role="group" aria-label="কোন ভাগ বদলাবে"></div>
+    <label class="range"><output id="whenout" for="when"></output><input type="range" id="when" min="1" max="12" step="1" value="8" aria-label="কোন সপ্তাহের শেষে বদল চাওয়া হলো"></label>
+    <div class="bars models" id="lost"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>এবার “বই খোঁজা” বেছে নিন। অষ্টম সপ্তাহে বদলালে agile-এও পুরো কাজ নষ্ট, waterfall-এর চেয়ে বেশি। তাহলে লাভ কোথায়? লাভ হলো, এত দেরিতে আপত্তিটি আসার কথা নয়। ভাগটি user চতুর্থ সপ্তাহেই চালিয়ে দেখেছেন।</p>
+</section>
+
+<section id="models">
+  <h2>Model-গুলো পাশাপাশি</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Model</th><th scope="col">কীভাবে চলে</th><th scope="col">কখন ভালো, কোথায় দুর্বল</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Waterfall</th><td class="plain">এক ধাপ পুরো শেষ, তারপর পরের ধাপ।</td><td>চাহিদা স্থির আর পরিষ্কার হলে ভালো। হিসাব রাখা সহজ, কিন্তু মাঝপথে বদল দামি।</td></tr>
+      <tr><th scope="row">V-model</th><td class="plain">Waterfall-ই, তবে প্রতিটি ধাপের সঙ্গে তার test-ও ঠিক করা থাকে। Requirement-এর জোড়া acceptance test।</td><td>চিকিৎসার যন্ত্রের মতো কাজে, যেখানে প্রতিটি চাহিদার প্রমাণ লাগে। বদলাতে waterfall-এর মতোই কষ্ট।</td></tr>
+      <tr><th scope="row">Incremental</th><td class="plain">ভাগে ভাগে বানানো আর ছাড়া। প্রতিবার নতুন একটি অংশ জোড়ে।</td><td>মূল অংশটি আগে দরকার হলে ভালো। গোড়ার নকশা ভালো না হলে পরের ভাগ জোড়ে না।</td></tr>
+      <tr><th scope="row">Iterative</th><td class="plain">আগে পুরোটার একটি কাঁচা রূপ, তারপর প্রতি চক্রে একই জিনিস আরও ভালো।</td><td>কী চাই তা দেখতে দেখতে বোঝা গেলে ভালো। কবে থামবেন, ঠিক করা কঠিন।</td></tr>
+      <tr><th scope="row">Spiral</th><td class="plain">প্রতি চক্রে আগে ঝুঁকি মাপা, দরকারে prototype, তারপর বানানো।</td><td>বড়, দামি, অচেনা কাজে ভালো। ছোট কাজে খরচ বেশি, আর ঝুঁকি মাপতে জানা লোক লাগে।</td></tr>
+      <tr><th scope="row">Agile</th><td class="plain">ছোট ছোট চক্র, প্রতিটির শেষে চলে এমন software আর user-এর মতামত।</td><td>চাহিদা বদলাতে থাকলে ভালো। User-কে নিয়মিত সময় দিতে হয়, আর শেষ খরচ আগে বলা কঠিন।</td></tr>
+    </tbody>
+  </table>
+  <p>Incremental আর iterative গুলিয়ে যায়। একটি ছবি ভাবুন। <strong>Incremental:</strong> আগে মাথা পুরো আঁকা, তারপর হাত, তারপর পা। <strong>Iterative:</strong> আগে পুরো মানুষটির হালকা রেখা, তারপর সেটিই ঘষে ঘষে স্পষ্ট করা। Agile দুটিই একসঙ্গে করে।</p>
+</section>
+
+<section id="choose">
+  <h2>কোন কাজে কোন model</h2>
+  <p>দুটি প্রশ্ন করুন। <strong>চাহিদা কতটা জানা? ভুল হলে ক্ষতি কত?</strong></p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Model বেছে নিন">
+      <button type="button" data-v="waterfall">Waterfall</button>
+      <button type="button" data-v="incremental">Incremental</button>
+      <button type="button" data-v="spiral">Spiral</button>
+      <button type="button" data-v="agile">Agile</button>
+    </div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+  <p>বাস্তবে উত্তর সব সময় একটিই হয় না। দুজন দুটি model বেছে নিয়েও ঠিক হতে পারেন, যদি <strong>কারণটি কাজের সঙ্গে মেলে</strong>।</p>
+</section>
+
+<section id="scrum">
+  <h2>Agile আর Scrum</h2>
+  <p>২০০১ সালে সতেরোজন software developer <strong>Agile Manifesto</strong> লেখেন। তাতে চারটি পছন্দ:</p>
+  <ul>
+    <li>নিয়ম আর tool-এর চেয়ে <strong>মানুষ আর কথাবার্তা</strong>।</li>
+    <li>মোটা দলিলের চেয়ে <strong>চলে এমন software</strong>।</li>
+    <li>চুক্তি নিয়ে দর কষাকষির চেয়ে <strong>customer-এর সঙ্গে মিলে কাজ</strong>।</li>
+    <li>ছক আঁকড়ে থাকার চেয়ে <strong>বদলে সাড়া দেওয়া</strong>।</li>
+  </ul>
+  <p>তাঁরাই লিখেছেন, অন্য দিকের জিনিসগুলোরও দাম আছে, শুধু মোটা হরফেরগুলোর দাম বেশি। মানে agile-এ পরিকল্পনা বা দলিল বাদ নয়।</p>
+  <p>Agile একটি ভাবনা। সেটি কাজে লাগানোর সবচেয়ে চেনা কাঠামো <strong>Scrum</strong>। সেখানে চক্রের নাম <strong>sprint</strong>, সর্বোচ্চ এক মাস, অনেক দলে দুই সপ্তাহ:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কী</th><th scope="col">Library-র দলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Product Owner</th><td class="plain">কোন কাজ আগে, ঠিক করেন</td><td>“আগে ধার দেওয়া, জরিমানা পরে।”</td></tr>
+      <tr><th scope="row">Scrum Master</th><td class="plain">দলের বাধা সরান, নিয়মটি বোঝান</td><td>Test server বন্ধ? চালুর ব্যবস্থা করেন।</td></tr>
+      <tr><th scope="row">Developers</th><td class="plain">Sprint-এর কাজ শেষ করেন</td><td>নকশা, code, test, সব মিলেই।</td></tr>
+      <tr><th scope="row">Product backlog</th><td class="plain">সব কাজের সাজানো তালিকা</td><td>ওপরে যেটি সবচেয়ে দরকারি।</td></tr>
+      <tr><th scope="row">Daily Scrum</th><td class="plain">প্রতিদিন ১৫ মিনিট</td><td>লক্ষ্যে পৌঁছাতে আজ কী করব?</td></tr>
+      <tr><th scope="row">Sprint Review</th><td class="plain">কাজটি দেখিয়ে মতামত নেওয়া</td><td>Librarian নিজে একটি বই ধার দিয়ে দেখেন।</td></tr>
+      <tr><th scope="row">Retrospective</th><td class="plain">দল নিজের কাজের ধরন নিয়ে ভাবে</td><td>“Test শেষ দিনে জমে যাচ্ছে, আগে শুরু করি।”</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ তুলনা</h2>
+  <h3>দুটি loop, উল্টে দিলেই অন্য model</h3>
+  <p>ওপরের বারোটি টুকরা Python-এ সাজাই। Waterfall আর agile-এর তফাত শুধু কোন loop বাইরে, কোনটি ভেতরে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PARTS = ["search", "borrow", "fine"]
+WORK = ["requirement", "design", "code", "test"]
+
+waterfall = [(p, w) for w in WORK for p in PARTS]      # এক ধরনের কাজ, সব ভাগে
+agile = [(p, w) for p in PARTS for w in WORK]          # এক ভাগ, সব ধরনের কাজ
+incremental = waterfall[:3] + [(p, w) for p in PARTS for w in WORK[1:]]
+
+def seen(plan, part):
+    return plan.index((part, "test")) + 1              # test শেষ হলেই user-এর হাতে
+
+print("waterfall  ", {p: len(waterfall) for p in PARTS})    # সব একসঙ্গে, শেষে
+print("incremental", {p: seen(incremental, p) for p in PARTS})
+print("agile      ", {p: seen(agile, p) for p in PARTS})
+print(sorted(waterfall) == sorted(agile) == sorted(incremental))</code></pre><pre class="out" aria-label="Output">waterfall   {'search': 12, 'borrow': 12, 'fine': 12}
+incremental {'search': 6, 'borrow': 9, 'fine': 12}
+agile       {'search': 4, 'borrow': 8, 'fine': 12}
+True</pre></div>
+  <p>শেষ লাইনের <code>True</code> বলছে, তিনটিতে কাজ হুবহু একই। শুধু ক্রম আলাদা।</p>
+  <h3>বদলের দাম</h3>
+  <p>কোনো সপ্তাহের শেষে একটি ভাগ বদলালে, সেই ভাগের আগের সব কাজ গোনাই যথেষ্ট:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PARTS = ["search", "borrow", "fine"]
+WORK = ["requirement", "design", "code", "test"]
+waterfall = [(p, w) for w in WORK for p in PARTS]
+agile = [(p, w) for p in PARTS for w in WORK]
+
+def lost(plan, part, week):
+    return sum(p == part for p, work in plan[:week])
+
+for part in PARTS:
+    print(part, [lost(waterfall, part, w) for w in range(1, 13)],
+                [lost(agile, part, w) for w in range(1, 13)])</code></pre><pre class="out" aria-label="Output">search [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4] [1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+borrow [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4] [0, 0, 0, 0, 1, 2, 3, 4, 4, 4, 4, 4]
+fine [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4] [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4]</pre></div>
+  <p>প্রতি সারিতে বাঁয়ে waterfall, ডানে agile। <code>fine</code>-এর সারি দেখুন: agile-এ আট সপ্তাহ পর্যন্ত শূন্য, waterfall-এ তৃতীয় সপ্তাহ থেকেই এক।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SDLC মানে waterfall</th><td class="plain" data-in="ঠিক:">Waterfall একটি model</td><td>SDLC পুরো যাত্রার নাম। Agile-ও সেই যাত্রারই আরেক পথ।</td></tr>
+      <tr><th scope="row">Agile মানে পরিকল্পনা নেই</th><td class="plain" data-in="ঠিক:">প্রতি sprint-এ নতুন করে পরিকল্পনা</td><td>একবার বড় করে নয়, বারবার ছোট করে।</td></tr>
+      <tr><th scope="row">Agile আর Scrum একই</th><td class="plain" data-in="ঠিক:">Scrum হলো agile-এর একটি কাঠামো</td><td>Kanban-এর মতো অন্য পথও আছে।</td></tr>
+      <tr><th scope="row">Waterfall সব সময় খারাপ</th><td class="plain" data-in="ঠিক:">চাহিদা স্থির হলে ভালোই চলে</td><td>যেখানে বদল আসবে না, সেখানে বারবার দেখানোর খরচ বাড়তি।</td></tr>
+      <tr><th scope="row">“System দ্রুত হবে”</th><td class="plain" data-in="ঠিক:">“ফল দুই সেকেন্ডে আসবে”</td><td>মাপা না গেলে test-ও করা যায় না।</td></tr>
+      <tr><th scope="row">Software ছাড়লেই কাজ শেষ</th><td class="plain" data-in="ঠিক:">এবার maintenance</td><td>Bug বেরোবে, নিয়ম বদলাবে, নতুন অংশ লাগবে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>SDLC-র ধাপ: requirement, design, implementation, testing, deployment, maintenance।</li>
+    <li>Functional বলে কী করবে, non-functional বলে কেমনভাবে করবে।</li>
+    <li>Waterfall যায় ধাপ ধরে, incremental আর agile যায় ভাগ ধরে।</li>
+    <li>চাহিদা স্থির হলে waterfall, ঝুঁকি বড় হলে spiral, চাহিদা বদলালে agile।</li>
+    <li>যত আগে user হাতে পান, ভুল তত আগে আর তত সস্তায় ধরা পড়ে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নিজের কলেজের ফল প্রকাশের একটি software ভাবুন। তিনটি functional আর তিনটি মাপা যায় এমন non-functional চাহিদা লিখুন। তারপর একটি model বেছে দুই লাইনে কারণ দিন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Use-case Diagram</strong>। প্রথম ধাপটিই requirement। কে কী চায়, তা এক পাতার ছবিতে ধরবেন কীভাবে?</p>
+    <a href="use-case.html">Use-case Diagram পড়ুন</a>
+    <a class="also" href="oop.html">OOP আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="sdlc.js"></script>
+</body>
+</html>

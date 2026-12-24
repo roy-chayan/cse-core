@@ -113,6 +113,9 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `software-security/password.html`, `password.js` | The Password and Hashing lesson and its visuals |
 | `software-security/encryption.html`, `encryption.js` | The Encryption lesson and its visuals |
 | `software-security/web-security.html`, `web-security.js` | The Web Security lesson and its visuals |
+| `software-security/hijack.html`, `hijack.js` | The Man in the Middle and Session Hijacking lesson and its visuals |
+| `software-security/recovery.html`, `recovery.js` | The Backup and Disaster Recovery lesson and its visuals |
+| `software-security/blockchain.html`, `blockchain.js` | The Blockchain and Digital Banking lesson and its visuals |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |

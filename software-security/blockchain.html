@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blockchain ও ডিজিটাল ব্যাংকিং · CSE ভিত্তি</title>
+<meta name="description" content="Blockchain কীভাবে কাজ করে, hash-এর শিকল, proof of work ও proof of stake, public ও private chain, core banking software, ডিজিটাল ও প্রচলিত ব্যাংকিং-এর তফাত, আর MICR। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Blockchain ও ডিজিটাল ব্যাংকিং</h1>
+    <p>এমন একটি খাতা, যার কপি সবার কাছে, আর পুরোনো পাতায় একটি অক্ষর বদলালেই সবাই ধরে ফেলে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#chain">শিকল</a>
+  <a href="#agree">একমত হওয়া</a>
+  <a href="#bank">ব্যাংকের খাতা</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>গ্রামের সমিতির হিসাবের খাতা থাকে ক্যাশিয়ারের কাছে। তিনি পুরোনো পাতায় একটি শূন্য বসিয়ে দিলে কে ধরবে? দুটি বুদ্ধি বের হলো। <strong>এক</strong>, প্রতি পাতার মাথায় লেখা থাকবে <strong>আগের পাতার সারসংক্ষেপ</strong>। একটি পাতা বদলালে পরের সব পাতা মিলবে না। <strong>দুই</strong>, খাতার কপি থাকবে <strong>সবার বাড়িতে</strong>।</p>
+  <p><strong>Blockchain</strong> ঠিক এ-ই। পাতার নাম <strong>block</strong>, সারসংক্ষেপ <a href="password.html">hash</a>, আর সবার বাড়ির কপি হলো <strong>distributed ledger</strong>।</p>
+</section>
+
+<section id="chain">
+  <h2>একটি পাতা বদলে দেখুন</h2>
+  <p>প্রতিটি block-এ আছে লেনদেন, আগের block-এর hash, আর নিজের hash। চোর block 2-এর টাকার অঙ্ক বদলাতে চায়:</p>
+  <div class="play">
+    <div class="tabs" id="thief" role="group" aria-label="চোর কী করছে"></div>
+    <div class="blocks" id="blocks"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">মিলছে না <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p class="note-line">ছবিতে hash ছোট করে চার অক্ষরে দেখানো। আসলে লাগে SHA-256, ৬৪টি hex অক্ষর।</p>
+</section>
+
+<section id="agree">
+  <h2>মালিক নেই, তাহলে পাতা লেখে কে</h2>
+  <p>নতুন block কে যোগ করবে, তা নিয়ে সবাইকে একমত হতে হয়, নাম <strong>consensus</strong>। দুটি পরিচিত উপায়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Proof of Work</th><th scope="col">Proof of Stake</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কে লেখে</th><td class="plain" data-in="Proof of Work:">যে আগে একটি কঠিন ধাঁধা মেলায়</td><td class="plain" data-in="Proof of Stake:">যে নিজের coin জামানত রাখে, তাদের মধ্যে বাছাই</td></tr>
+      <tr><th scope="row">ঠকালে</th><td class="plain" data-in="Proof of Work:">বিদ্যুৎ আর যন্ত্রের খরচ বৃথা</td><td class="plain" data-in="Proof of Stake:">জামানত কাটা যায়</td></tr>
+      <tr><th scope="row">বিদ্যুৎ</th><td class="plain" data-in="Proof of Work:">বিপুল</td><td class="plain" data-in="Proof of Stake:">খুব কম</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="Proof of Work:">Bitcoin</td><td class="plain" data-in="Proof of Stake:">Ethereum (২০২২ থেকে)</td></tr>
+    </tbody>
+  </table>
+  <p>ধাঁধাটি: block-এর সঙ্গে এমন একটি সংখ্যা (<strong>nonce</strong>) জোড়ো, যাতে hash শুরু হয় অনেকগুলো শূন্য দিয়ে। খুঁজতে কোটি কোটি চেষ্টা, যাচাই এক চেষ্টায়। এর নাম <strong>mining</strong>। পুরোনো একটি block বদলাতে হলে সেটি আর পরের <strong>সবগুলো</strong> আবার mine করতে হবে, বাকি সবার চেয়ে দ্রুত। অর্ধেকের বেশি ক্ষমতা (<strong>51%</strong>) না থাকলে তা প্রায় অসম্ভব।</p>
+  <h3>কে দেখতে, কে লিখতে পারে</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কে লেখে</th><th scope="col">কোথায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Public</th><td class="plain" data-in="কে লেখে:">যে কেউ</td><td class="plain" data-in="কোথায়:">Bitcoin, Ethereum</td></tr>
+      <tr><th scope="row">Private</th><td class="plain" data-in="কে লেখে:">একটি প্রতিষ্ঠান</td><td class="plain" data-in="কোথায়:">ভেতরের হিসাব</td></tr>
+      <tr><th scope="row">Consortium</th><td class="plain" data-in="কে লেখে:">কয়েকটি চেনা প্রতিষ্ঠান মিলে</td><td class="plain" data-in="কোথায়:">ব্যাংকগুলোর মধ্যে LC, দেশের বাইরে টাকা পাঠানো</td></tr>
+    </tbody>
+  </table>
+  <p><strong>সুবিধা:</strong> চুপিচুপি বদলানো যায় না, মাঝের লোক লাগে না, সবাই একই খাতা দেখে। <strong>অসুবিধা:</strong> ধীর, ভুল লেখাও মোছা যায় না, আর ভুল তথ্য ঢুকলে blockchain তা টের পায় না।</p>
+  <p><strong>Smart contract</strong> মানে chain-এর ভেতরে রাখা ছোট program, শর্ত পূরণ হলে নিজে থেকেই চলে: “মাল বন্দরে পৌঁছালে টাকা ছাড়ো।”</p>
+</section>
+
+<section id="bank">
+  <h2>ব্যাংকের নিজের খাতা</h2>
+  <p>সাধারণ ব্যাংকের খাতার মালিক আছে, তাই blockchain লাগে না, লাগে শক্ত একটি <a href="../database/transaction.html">database</a>। সেটিকে ঘিরে যে software, তার নাম <strong>core banking software</strong> (CBS)। <strong>Core</strong> মানে এক কেন্দ্রীয় হিসাব: সব শাখা একই database-এ লেখে। তাই ঢাকায় হিসাব খুলে খুলনায় টাকা তোলা যায়।</p>
+  <p>বিশ্বে পরিচিত কয়েকটি: Temenos T24, Oracle FLEXCUBE, Infosys Finacle। বাংলাদেশে এগুলোর পাশাপাশি দেশি software-ও চলে, যেমন Leads-এর BankUltimus আর Millennium-এর Ababil।</p>
+  <p>ভালো core banking software-এ চাই:</p>
+  <ul>
+    <li><strong>ACID লেনদেন:</strong> টাকা কাটা আর জমা, দুটিই হবে, নয় একটিও নয়।</li>
+    <li><strong>দুজনের হাত</strong> (maker-checker): একজন লেখে, আরেকজন অনুমোদন করে।</li>
+    <li><strong>Audit log:</strong> কে কখন কী করল, মোছা যায় না।</li>
+    <li><strong>সব পথে এক হিসাব:</strong> শাখা, ATM, app, card।</li>
+    <li><strong>দিনশেষের হিসাব</strong> (end of day), সুদ, আর কেন্দ্রীয় ব্যাংকের report।</li>
+    <li><a href="recovery.html">Disaster recovery</a>, আর চাপ বাড়লেও চলা।</li>
+  </ul>
+  <h3>প্রচলিত আর ডিজিটাল ব্যাংকিং</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">প্রচলিত</th><th scope="col">ডিজিটাল</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কোথায়</th><td class="plain" data-in="প্রচলিত:">শাখায় গিয়ে</td><td class="plain" data-in="ডিজিটাল:">Phone আর computer-এ</td></tr>
+      <tr><th scope="row">কখন</th><td class="plain" data-in="প্রচলিত:">অফিসের সময়</td><td class="plain" data-in="ডিজিটাল:">২৪ ঘণ্টা</td></tr>
+      <tr><th scope="row">হিসাব খোলা</th><td class="plain" data-in="প্রচলিত:">কাগজ, সশরীরে</td><td class="plain" data-in="ডিজিটাল:">e-KYC: NID আর মুখের ছবি</td></tr>
+      <tr><th scope="row">খরচ</th><td class="plain" data-in="প্রচলিত:">দালান, লোক বেশি</td><td class="plain" data-in="ডিজিটাল:">কম</td></tr>
+      <tr><th scope="row">ঝুঁকি</th><td class="plain" data-in="প্রচলিত:">ডাকাতি, জাল সই</td><td class="plain" data-in="ডিজিটাল:">Phishing, চুরি যাওয়া phone, system বন্ধ</td></tr>
+      <tr><th scope="row">যাদের অসুবিধা</th><td class="plain" data-in="প্রচলিত:">দূরের মানুষ</td><td class="plain" data-in="ডিজিটাল:">Smartphone বা internet যার নেই</td></tr>
+    </tbody>
+  </table>
+  <h3>Cheque-এর নিচের অদ্ভুত সংখ্যা</h3>
+  <p>Cheque-এর নিচে চুম্বক মেশানো কালিতে ছাপা এক সারি সংখ্যার নাম <strong>MICR</strong> (Magnetic Ink Character Recognition)। তাতে থাকে cheque নম্বর, ব্যাংক-শাখার routing number, হিসাব নম্বর। কালির ওপর সিল বা দাগ পড়লেও যন্ত্র চুম্বক দিয়ে পড়ে ফেলে। টাকার <strong>অঙ্কটি</strong> সেখানে আগে থেকে ছাপা থাকে না।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ ছোট একটি chain</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def h(block):
+    return hashlib.sha256(f"{block['prev']}|{block['data']}|{block['nonce']}".encode()).hexdigest()
+
+def mine(data, prev, zeros=3):
+    block = {"prev": prev, "data": data, "nonce": 0}
+    while not h(block).startswith("0" * zeros):
+        block["nonce"] += 1
+    return block
+
+chain, prev = [], "0" * 64
+for data in ["Rima -> Karim 500", "Karim -> Tuli 200", "Tuli -> Rima 50"]:
+    chain.append(mine(data, prev))
+    prev = h(chain[-1])
+    print(prev[:10], "nonce", chain[-1]["nonce"], data)
+
+def broken(chain):
+    return [i for i in range(1, len(chain)) if chain[i]["prev"] != h(chain[i - 1])]
+
+print("before:", broken(chain))
+chain[0]["data"] = "Rima -> Karim 5"
+print("after:", broken(chain), " still starts with 000?", h(chain[0]).startswith("000"))</code></pre><pre class="out" aria-label="Output">0007dfb5a6 nonce 7657 Rima -> Karim 500
+000d8eba0f nonce 1733 Karim -> Tuli 200
+00074b763a nonce 2793 Tuli -> Rima 50
+before: []
+after: [1]  still starts with 000? False</pre></div>
+  <h3>একটি শূন্য বাড়ালে</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def tries(name, zeros):
+    n = 1
+    while not hashlib.sha256(f"{name}{n}".encode()).hexdigest().startswith("0" * zeros):
+        n += 1
+    return n
+
+for zeros in (1, 2, 3):
+    runs = [tries(f"block {i} ", zeros) for i in range(100)]
+    print(zeros, "zeros: about", round(sum(runs) / 100), "tries, expected", 16 ** zeros)</code></pre><pre class="out" aria-label="Output">1 zeros: about 17 tries, expected 16
+2 zeros: about 259 tries, expected 256
+3 zeros: about 4568 tries, expected 4096</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>সব জায়গায় blockchain</h3>
+  <p>বাছার আগে তিনটি প্রশ্ন:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def choose(owners):
+    return "blockchain"                       # শুনতে আধুনিক!
+
+print("অফিসের হাজিরা:", choose(owners=1))</code></pre><pre class="out" aria-label="Output">অফিসের হাজিরা: blockchain</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def choose(writers, trust_each_other, can_name_a_keeper):
+    if writers == 1 or trust_each_other or can_name_a_keeper:
+        return "সাধারণ database"
+    return "blockchain ভাবা যায়"
+
+print("অফিসের হাজিরা:", choose(1, True, True))
+print("২০টি ব্যাংকের LC:", choose(20, False, False))</code></pre><pre class="out" aria-label="Output">অফিসের হাজিরা: সাধারণ database
+২০টি ব্যাংকের LC: blockchain ভাবা যায়</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Blockchain মানেই Bitcoin</th><td class="plain" data-in="ঠিক:">Bitcoin তার একটি ব্যবহার</td><td class="plain" data-in="কেন:">জমির দলিল, সরবরাহের হিসাবেও লাগে।</td></tr>
+      <tr><th scope="row">Blockchain-এর সব লেখা গোপন</th><td class="plain" data-in="ঠিক:">Public chain সবাই পড়তে পারে</td><td class="plain" data-in="কেন:">নামের জায়গায় ঠিকানা থাকে, তবে লেনদেন খোলা।</td></tr>
+      <tr><th scope="row">বদলানো অসম্ভব</th><td class="plain" data-in="ঠিক:">প্রায় অসম্ভব, আর <strong>ধরা পড়ে</strong></td><td class="plain" data-in="কেন:">51% ক্ষমতা থাকলে শেষের দিকের block বদলানো যায়।</td></tr>
+      <tr><th scope="row">Private key হারালে helpline</th><td class="plain" data-in="ঠিক:">কেউ ফেরাতে পারবে না</td><td class="plain" data-in="কেন:">মালিক নেই, তাই “password ভুলে গেছি”-ও নেই।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>প্রতি block-এ আগের block-এর hash, তাই একটি বদলালে পরের সব ভেঙে পড়ে।</li>
+    <li>কপি সবার কাছে, আর নতুন block-এ সবাই একমত হয় consensus দিয়ে।</li>
+    <li>Proof of work ধাঁধা মেলায়, proof of stake জামানত রাখে।</li>
+    <li>একজন বিশ্বস্ত মালিক থাকলে সাধারণ database-ই ভালো।</li>
+    <li>Core banking-এ সব শাখার এক হিসাব। MICR চুম্বক কালিতে cheque চেনায়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> ওপরের code-এ তৃতীয় block-এর data বদলান, প্রথমটির নয়। <code>broken</code> কী দেখায়, আর কেন? শেষ block-টি বাঁচায় কে?</p>
+  <div class="after">
+    <p>Software Engineering ও Security শেষ, আর তার সঙ্গে আটটি বিষয়ের সবগুলোই। একটি variable থেকে শুরু করেছিলেন। এখন জানেন program কীভাবে চলে, তথ্য কোথায় থাকে, computer-রা কীভাবে কথা বলে, আর সেসব কীভাবে গুছিয়ে, পরীক্ষা করে, নিরাপদ রাখতে হয়। এর পরের ধাপ একটিই: নিজের কিছু একটা বানান।</p>
+    <a href="../index.html#subjects-h">সব বিষয় দেখুন</a>
+    <a class="also" href="recovery.html">Backup ও Disaster Recovery আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="blockchain.js"></script>
+</body>
+</html>

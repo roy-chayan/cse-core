@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Virtualization ও Cloud · CSE ভিত্তি</title>
+<meta name="description" content="Virtualization কী, hypervisor-এর ধরন, virtual machine ও container-এর তফাত, cloud computing, IaaS, PaaS, SaaS আর খরচের হিসাব। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Virtualization ও Cloud</h1>
+    <p>একটি computer-কে দশটি সাজানো যায়। আর সাজানো computer ভাড়া দেওয়া শুরু হতেই এল cloud।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#fit">কয়টি ধরে</a>
+  <a href="#hypervisor">Hypervisor</a>
+  <a href="#container">VM আর container</a>
+  <a href="#cloud">Cloud computing</a>
+  <a href="#models">IaaS, PaaS, SaaS</a>
+  <a href="#cost">কখন লাভ</a>
+  <a href="#python">Python-এ হিসাব</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি বড় জমি। সেখানে একটি পরিবারের জন্য একটি বাড়ি তুললে বেশির ভাগ জায়গা খালি পড়ে থাকে। <strong>ফ্ল্যাট বাড়ি</strong> তুললে অনেক পরিবার থাকতে পারে, প্রত্যেকের নিজের রান্নাঘর, নিজের তালা। আর <strong>মেস</strong> করলে আরও বেশি লোক ধরে, কারণ রান্নাঘর একটিই, সবার জন্য।</p>
+  <p>Server-এও তা-ই। শুধু একটি app চালালে শক্তিশালী computer-টি দিনের বড় সময় প্রায় বসে থাকে। একটি আসল computer-কে ভাগ করে অনেকগুলো আলাদা computer-এর মতো দেখানোর নাম <strong>virtualization</strong>। ফ্ল্যাট হলো <strong>virtual machine</strong>, মেসের ঘর হলো <strong>container</strong>, আর রান্নাঘরটি <a href="kernel.html">kernel</a>।</p>
+  <p>জমি না কিনে ঘর ভাড়া নিলে, মাস শেষে যতটুকু ব্যবহার ততটুকুর বিল দিলে, সেটিই <strong>cloud</strong>।</p>
+</section>
+
+<section id="fit">
+  <h2>একটি server-এ কয়টি VM</h2>
+  <p>আমাদের server-এ ৩২টি CPU core, ৯৬ GB RAM আর ৪,০০০ GB disk। প্রতিটি VM তার ভাগ বুঝে নেয়। একটি একটি করে বসান, আর দেখুন কোনটি আগে ফুরায়:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কেমন VM"></div>
+    <div class="rack" id="rack" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">চলছে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>নিয়মটি সোজা: প্রতিটি জিনিসে আলাদা করে ভাগ দিন, তারপর <strong>সবচেয়ে ছোটটি</strong> নিন। প্রথমটিতে CPU-তে ৩২ ÷ ৪ = ৮টি, disk-এ ৪০০০ ÷ ৫০০ = ৮টি, কিন্তু RAM-এ ৯৬ ÷ ১৬ = ৬টি। তাই ছয়টিই। যে জিনিসটি আগে ফুরায়, তার নাম <strong>bottleneck</strong>। আরও VM চাইলে সেটিই বাড়াতে হবে, অন্য কিছু বাড়িয়ে লাভ নেই।</p>
+  <p>বাস্তবে hypervisor নিজেও কিছুটা RAM আর CPU নেয়, তাই পুরোটা বিলানো হয় না। আবার উল্টো কৌশলও আছে, <strong>overcommit</strong>: যা আছে, তার চেয়ে বেশির কথা দেওয়া, কারণ সবাই একসঙ্গে পুরোটা চায় না। CPU-তে এটি প্রায়ই চলে, বেশি চাপে সবাই একটু ধীর হয়। RAM-এ সাবধান, ফুরালে <a href="paging.html">disk-এ পাতা সরানো</a> শুরু হয়, আর সব থমকে যায়।</p>
+</section>
+
+<section id="hypervisor">
+  <h2>ভাগ করে দেয় কে</h2>
+  <p>যে software আসল hardware ভাগ করে VM বানায়, চালায় আর একে অন্যের থেকে আলাদা রাখে, তার নাম <strong>hypervisor</strong>। Kernel যেমন process-দের মধ্যে CPU আর memory ভাগ করে, hypervisor তেমনি ভাগ করে গোটা operating system-দের মধ্যে। VM-এর ভেতরের OS-এর নাম <strong>guest OS</strong>। সে জানতেও পারে না, নিচের computer-টি আসল নয়।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কোথায় বসে</th><th scope="col">কোথায় দেখবেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Type 1 (bare metal)</th><td class="plain">সরাসরি hardware-এর ওপর</td><td>Data center-এ। VMware ESXi, Microsoft Hyper-V, Xen। মাঝখানে কম স্তর, তাই দ্রুত।</td></tr>
+      <tr><th scope="row">Type 2 (hosted)</th><td class="plain">সাধারণ OS-এর ওপর, একটি program হয়ে</td><td>নিজের laptop-এ, শেখা বা পরীক্ষার জন্য। VirtualBox, VMware Workstation।</td></tr>
+    </tbody>
+  </table>
+  <p>ভাগটি সব সময় পরিষ্কার নয়। Linux-এর <strong>KVM</strong> kernel-এরই একটি module, Linux-কেই hypervisor বানিয়ে দেয়। বেশির ভাগ জায়গায় একে type 1 লেখে, কেউ কেউ type 2।</p>
+  <h3>VM-এর তিনটি বাড়তি সুবিধা</h3>
+  <ul>
+    <li><strong>Snapshot:</strong> এই মুহূর্তের পুরো অবস্থা জমা রাখা। Update-এ গোলমাল হলে এক চাপে আগের জায়গায়।</li>
+    <li><strong>Live migration:</strong> চলন্ত VM-কে এক server থেকে আরেকটিতে সরানো, ব্যবহারকারী প্রায় টেরই পান না।</li>
+    <li><strong>নানা OS:</strong> একই hardware-এ পাশাপাশি Windows আর Linux।</li>
+  </ul>
+  <p>শুধু computer নয়, আরও অনেক কিছুই এভাবে সাজানো যায়। <strong>Storage virtualization</strong> অনেক disk-কে একটি দেখায়, <strong>network virtualization</strong> একই তারে আলাদা আলাদা network বানায়, আর <strong>desktop virtualization</strong>-এ আপনার desktop চলে দূরের server-এ, সামনে আসে শুধু ছবি।</p>
+</section>
+
+<section id="container">
+  <h2>VM আর container</h2>
+  <p>Container-এ গোটা OS নেই। আছে শুধু app আর তার library, চলে <strong>নিচের OS-এর kernel-এই</strong>। আসলে সেটি একটি <a href="process.html">process</a>, যাকে আলাদা ঘরে বসানো হয়েছে। Linux-এ ঘরটি বানায় দুটি জিনিস: <strong>namespace</strong> ঠিক করে সে কী দেখতে পাবে, <strong>cgroup</strong> ঠিক করে কতটুকু CPU আর RAM নিতে পারবে।</p>
+  <p>তিনটি app তিনভাবে চালান, তারপর একটি গোলমাল বাধান। কে কে থামল?</p>
+  <figure class="mem">
+    <p class="pick-title">কীভাবে চলছে</p>
+    <div class="picks words" id="kinds" role="group" aria-label="কীভাবে চলছে"></div>
+    <p class="pick-title">কোথায় গোলমাল</p>
+    <div class="picks words" id="faults" role="group" aria-label="কোথায় গোলমাল"></div>
+    <div class="floors" id="floors"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Virtual machine</th><th scope="col">Container</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Kernel</th><td class="plain" data-in="VM:">প্রত্যেকের নিজের</td><td data-in="Container:">সবার একটিই, host-এর</td></tr>
+      <tr><th scope="row">আকার</th><td class="plain" data-in="VM:">বড়, সঙ্গে গোটা OS। সাধারণত কয়েক GB।</td><td data-in="Container:">ছোট, অনেক সময় কয়েক MB থেকে কয়েক শ MB</td></tr>
+      <tr><th scope="row">চালু হতে</th><td class="plain" data-in="VM:">OS boot হওয়ার সময় লাগে</td><td data-in="Container:">প্রায় এক সেকেন্ড, process চালুর মতো</td></tr>
+      <tr><th scope="row">দেয়াল</th><td class="plain" data-in="VM:">মজবুত, hardware পর্যায়ের</td><td data-in="Container:">তুলনায় পাতলা, kernel-এর ফুটো মানে সবার বিপদ</td></tr>
+      <tr><th scope="row">অন্য OS</th><td class="plain" data-in="VM:">Linux-এর ওপর Windows চলে</td><td data-in="Container:">Host-এর kernel-এর সঙ্গে মিলতে হয়</td></tr>
+      <tr><th scope="row">কখন</th><td class="plain" data-in="VM:">অচেনা লোকের code, আলাদা OS, শক্ত দেয়াল</td><td data-in="Container:">নিজের app অনেক কপি, দ্রুত চালু আর বন্ধ</td></tr>
+    </tbody>
+  </table>
+  <p>দুটি একে অন্যের শত্রু নয়। Cloud-এর বেশির ভাগ container চলে কোনো VM-এর <strong>ভেতরে</strong>। Windows বা Mac-এ Linux container চালালেও Docker আড়ালে একটি ছোট Linux VM চালায়।</p>
+  <h3>Docker-এর তিনটি শব্দ</h3>
+  <ul>
+    <li><strong>Image:</strong> app, library আর setting-এর জমাট প্যাকেট। বদলায় না। <a href="../software-security/oop.html">Class</a>-এর মতো।</li>
+    <li><strong>Container:</strong> সেই image থেকে চালু করা একটি কপি। Object-এর মতো, একটি থেকে অনেকগুলো।</li>
+    <li><strong>Registry:</strong> image জমা রাখার জায়গা, যেমন Docker Hub।</li>
+  </ul>
+  <p>“আমার computer-এ তো চলছিল!” এই পুরোনো ঝগড়া image-এ প্রায় মিটে যায়, কারণ library-ও সঙ্গে যায়। আর শত শত container অনেক server-এ কে কোথায় চলবে, মরলে কে আবার চালু করবে, তা দেখে <strong>Kubernetes</strong>-এর মতো orchestrator।</p>
+</section>
+
+<section id="cloud">
+  <h2>Cloud computing</h2>
+  <p>অন্যের data center-এ রাখা server ব্যবহার করলেই cloud হয় না। আমেরিকার NIST-এর সংজ্ঞায় <strong>পাঁচটি বৈশিষ্ট্য</strong> লাগে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">বৈশিষ্ট্য</th><th scope="col">মানে</th><th scope="col">বিদ্যুতের সঙ্গে মেলান</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">On-demand self-service</th><td class="plain">নিজেই চালু করা যায়, কাউকে ফোন না করে</td><td>সুইচ টিপলেই আলো।</td></tr>
+      <tr><th scope="row">Broad network access</th><td class="plain">Network দিয়ে, নানা যন্ত্র থেকে</td><td>যেকোনো প্লাগে যেকোনো যন্ত্র।</td></tr>
+      <tr><th scope="row">Resource pooling</th><td class="plain">একই ভাণ্ডার থেকে অনেক গ্রাহক, যাকে বলে multi-tenant</td><td>একটি কেন্দ্র, লাখো বাড়ি।</td></tr>
+      <tr><th scope="row">Rapid elasticity</th><td class="plain">দ্রুত বাড়ে, দরকার ফুরালে কমেও</td><td>গরমে বেশি, শীতে কম।</td></tr>
+      <tr><th scope="row">Measured service</th><td class="plain">ব্যবহার মাপা হয়, সাধারণত সেই হিসাবেই বিল</td><td>Meter।</td></tr>
+    </tbody>
+  </table>
+  <h3>কার জন্য বানানো</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Deployment model</th><th scope="col">কে ব্যবহার করে</th><th scope="col">কখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Public</th><td class="plain">যে কেউ, ভাড়া দিয়ে</td><td>শুরু করা সহজ, আগে থেকে যন্ত্র কিনতে হয় না।</td></tr>
+      <tr><th scope="row">Private</th><td class="plain">একটিই প্রতিষ্ঠান</td><td>নিয়ন্ত্রণ বেশি, খরচ আর দায়িত্বও বেশি।</td></tr>
+      <tr><th scope="row">Community</th><td class="plain">একই রকম দরকারের কয়েকটি প্রতিষ্ঠান</td><td>যেমন কয়েকটি হাসপাতাল, একই গোপনীয়তার নিয়মে।</td></tr>
+      <tr><th scope="row">Hybrid</th><td class="plain">দুই বা বেশি ধরনের cloud, জোড়া দেওয়া</td><td>গ্রাহকের তথ্য private-এ, ভিড়ের website public-এ।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="models">
+  <h2>কতটুকু ভাড়া নেবেন</h2>
+  <p>ভাড়া তিন মাপের। খালি ঘর, সাজানো ঘর, নাকি হোটেল? বেছে দেখুন, কোন কাজটি কার ঘাড়ে:</p>
+  <figure class="mem">
+    <div class="picks words" id="plans" role="group" aria-label="কোন model"></div>
+    <ul class="duty" id="duty"></ul>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Model</th><th scope="col">কী পান</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">IaaS (Infrastructure)</th><td class="plain">VM, disk, network</td><td>Amazon EC2, Google Compute Engine, Azure Virtual Machines</td></tr>
+      <tr><th scope="row">PaaS (Platform)</th><td class="plain">Code চালানোর তৈরি জায়গা</td><td>Google App Engine, Heroku, Azure App Service</td></tr>
+      <tr><th scope="row">SaaS (Software)</th><td class="plain">তৈরি app</td><td>Gmail, Google Docs, Zoom</td></tr>
+    </tbody>
+  </table>
+  <p>এক সারি কখনো হাত বদলায় না: <strong>data, আর কে ঢুকতে পারবে</strong>। Provider দালান পাহারা দেয়, আপনার ঘরের চাবি আপনি কাকে দিলেন, তা নয়। এর নাম <strong>shared responsibility</strong>।</p>
+  <h3>এক software, অনেক গ্রাহক</h3>
+  <p>SaaS বানালে একই app ব্যবহার করবে অনেক দোকান বা অফিস, প্রত্যেকে একজন <strong>tenant</strong>। তাদের data থাকবে কীভাবে?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">উপায়</th><th scope="col">সুবিধা</th><th scope="col">অসুবিধা</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">প্রত্যেকের আলাদা database</th><td class="plain" data-in="সুবিধা:">সবচেয়ে আলাদা। একজনেরটি একাই ফেরানো বা সরানো যায়।</td><td data-in="অসুবিধা:">হাজার tenant মানে হাজার database সামলানো।</td></tr>
+      <tr><th scope="row">এক database, আলাদা schema</th><td class="plain" data-in="সুবিধা:">মাঝামাঝি।</td><td data-in="অসুবিধা:">Table বদলাতে হলে প্রতিটি schema-তে।</td></tr>
+      <tr><th scope="row">একই table, <code>tenant_id</code> column</th><td class="plain" data-in="সুবিধা:">সস্তা, নতুন tenant যোগ করা সহজ।</td><td data-in="অসুবিধা:">একটি query-তে শর্ত ভুললেই অন্যের data ফাঁস।</td></tr>
+    </tbody>
+  </table>
+  <p>ছোট গ্রাহক অনেক হলে সাধারণত একই table দিয়ে শুরু, আর খুব বড় বা কড়া নিয়মের গ্রাহককে আলাদা database।</p>
+</section>
+
+<section id="cost">
+  <h2>Cloud কখন লাভের</h2>
+  <p>নিজের server কিনতে হয় <strong>সবচেয়ে ভিড়ের</strong> সময়টির মাপে। Cloud-এ বিল আসে <strong>যতটুকু চলল</strong> ততটুকুর, তবে প্রতি ঘণ্টার দাম বেশি। এখানে ধরে নিই, নিজের একটি server-এর ঘণ্টায় খরচ ১ একক, cloud-এ ২। দামগুলো বানানো, হিসাবটি নয়। এক দিনে কোনটি সস্তা?</p>
+  <figure class="mem">
+    <div class="picks words" id="days" role="group" aria-label="কেমন দিন"></div>
+    <div class="hours" id="hours" aria-hidden="true"></div>
+    <div class="bars models" id="bill"></div>
+    <p class="verdict" id="clue" aria-live="polite"></p>
+  </figure>
+  <p>ওপরের ফাঁকা অংশটুকুই নষ্ট টাকা: server কেনা আছে, কাজ নেই। ভিড় যত ওঠানামা করে, cloud তত লাভের। সারাদিন সমান ভিড় হলে নিজেরটিই সস্তা।</p>
+  <h3>টাকার বাইরের প্রশ্ন</h3>
+  <p>ধরুন, আপনার system-এর ব্যবহারকারী ১০ হাজার থেকে ৮০ হাজার হবে। Cloud নেবেন? খরচের সঙ্গে আরও চারটি প্রশ্ন করুন:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">প্রশ্ন</th><th scope="col">কেন জরুরি</th><th scope="col">কী করা যায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Data কোন দেশে?</th><td class="plain">অনেক দেশে bank বা স্বাস্থ্যের data বাইরে রাখায় কড়াকড়ি। এর নাম <strong>data sovereignty</strong>।</td><td>নিয়ম আগে জানুন। সংবেদনশীলটুকু private-এ রেখে hybrid।</td></tr>
+      <tr><th scope="row">ছাড়তে পারব?</th><td class="plain">এক provider-এর নিজস্ব জিনিসে গাঁথা পড়লে সরানো কঠিন, নাম <strong>vendor lock-in</strong>।</td><td>সবখানে চলে এমন জিনিস, যেমন container আর সাধারণ SQL।</td></tr>
+      <tr><th scope="row">বন্ধ হলে?</th><td class="plain">Cloud-ও থামে, internet-ও যায়।</td><td>একাধিক এলাকায় কপি, আর নিজের backup।</td></tr>
+      <tr><th scope="row">সামলাবে কে?</th><td class="plain">ভুলে চালু রাখা server-ও বিল তোলে।</td><td>খরচের সীমা আর সতর্কবার্তা।</td></tr>
+    </tbody>
+  </table>
+  <p>আর মনে রাখুন, cloud-এ তুললেই app আট গুণ লোক সামলাতে পারবে না। App-কেও এমন হতে হয়, যেন <a href="../database/scaling.html">পাশে আরও server বসানো যায়</a>।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ হিসাব</h2>
+  <h3>কয়টি VM ধরবে</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>SERVER = {"core": 32, "RAM": 96, "disk": 4000}
+
+def fit(vm):
+    room = {name: SERVER[name] // vm[name] for name in SERVER}
+    limit = min(room, key=room.get)
+    count = room[limit]
+    left = {name: SERVER[name] - count * vm[name] for name in SERVER}
+    return count, limit, left
+
+print(fit({"core": 4, "RAM": 16, "disk": 500}))
+print(fit({"core": 8, "RAM": 8, "disk": 200}))
+print(fit({"core": 2, "RAM": 8, "disk": 1000}))</code></pre><pre class="out" aria-label="Output">(6, 'RAM', {'core': 8, 'RAM': 0, 'disk': 1000})
+(4, 'core', {'core': 0, 'RAM': 64, 'disk': 3200})
+(4, 'disk', {'core': 24, 'RAM': 64, 'disk': 0})</pre></div>
+  <p>প্রথমটিতে RAM শূন্য, অথচ ৮টি core আর ১০০০ GB disk পড়ে আছে। এই server-এ RAM বাড়ানোই সবচেয়ে কাজের খরচ।</p>
+  <h3>কিনব, না ভাড়া নেব</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def bill(need, own=1, cloud=2):
+    return max(need) * len(need) * own, sum(need) * cloud
+
+days = {
+    "সমান ভিড় ": [4] * 24,
+    "অফিসের দিন": [1] * 8 + [3] + [8] * 8 + [4] + [1] * 6,
+    "ফল প্রকাশ ": [1] * 10 + [20, 16, 8, 4] + [1] * 10,
+}
+for name, need in days.items():
+    own, cloud = bill(need)
+    busy = sum(need) / (max(need) * len(need))
+    print(name, "নিজের", own, "cloud", cloud, f"ব্যস্ত {busy:.0%}")</code></pre><pre class="out" aria-label="Output">সমান ভিড়  নিজের 96 cloud 192 ব্যস্ত 100%
+অফিসের দিন নিজের 192 cloud 170 ব্যস্ত 44%
+ফল প্রকাশ  নিজের 480 cloud 136 ব্যস্ত 14%</pre></div>
+  <p>Cloud-এর দাম দ্বিগুণ ধরলে সীমাটি ৫০%। নিজের server গড়ে অর্ধেকের বেশি ব্যস্ত থাকলে কেনাই ভালো, কম হলে ভাড়া। আসল হিসাবে নিজের server-এর পাশে বিদ্যুৎ, ঠান্ডা রাখা আর লোকের বেতনও ধরতে হবে।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>কোন tenant, সেটি ভুলে যাওয়া</h3>
+  <p>একই table-এ সবার order। ২ নম্বর order অন্য দোকানের, তবু নম্বর জানলেই পাওয়া যাচ্ছে:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders (id INTEGER, tenant TEXT, item TEXT)")
+db.executemany("INSERT INTO orders VALUES (?, ?, ?)", [(1, "rina", "শাড়ি"), (2, "karim", "ঘড়ি")])
+
+def order(tenant, number):
+    return db.execute("SELECT item FROM orders WHERE id = ?", (number,)).fetchone()
+
+print(order("rina", 2))</code></pre><pre class="out" aria-label="Output">('ঘড়ি',)</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE orders (id INTEGER, tenant TEXT, item TEXT)")
+db.executemany("INSERT INTO orders VALUES (?, ?, ?)", [(1, "rina", "শাড়ি"), (2, "karim", "ঘড়ি")])
+
+def order(tenant, number):
+    return db.execute("SELECT item FROM orders WHERE id = ? AND tenant = ?", (number, tenant)).fetchone()
+
+print(order("rina", 1), order("rina", 2))</code></pre><pre class="out" aria-label="Output">('শাড়ি',) None</pre></div>
+  <p><code>tenant</code>-এর মান আসবে login থেকে, user-এর পাঠানো form থেকে নয়। এটি সেই <a href="../software-security/web-security.html#permission">authorization</a>-এরই প্রশ্ন।</p>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Container মানে ছোট VM</th><td class="plain" data-in="ঠিক:">Container একটি আলাদা করা process</td><td>নিজের kernel নেই, তাই দেয়ালটিও VM-এর মতো মজবুত নয়।</td></tr>
+      <tr><th scope="row">Container-এর ভেতরেই data রাখা</th><td class="plain" data-in="ঠিক:">Volume বা বাইরের database-এ</td><td>Container মুছলে তার ভেতরের লেখাও যায়।</td></tr>
+      <tr><th scope="row">Cloud সব সময় সস্তা</th><td class="plain" data-in="ঠিক:">ভিড় ওঠানামা করলে সস্তা</td><td>সারাক্ষণ সমান কাজ হলে ভাড়া কেনার চেয়ে বেশি পড়তে পারে।</td></tr>
+      <tr><th scope="row">Cloud-এ আছে, তাই নিরাপদ</th><td class="plain" data-in="ঠিক:">দায়িত্ব ভাগ করা</td><td>সবার জন্য খোলা রাখা storage-এর দোষ provider-এর নয়।</td></tr>
+      <tr><th scope="row">গড় ভিড়ের মাপে server</th><td class="plain" data-in="ঠিক:">সবচেয়ে ভিড়ের মাপে, বা elastic</td><td>মানুষ গড় সময়ে নয়, ভিড়ের সময়েই site খোলে।</td></tr>
+      <tr><th scope="row">Virtual memory আর virtualization এক</th><td class="plain" data-in="ঠিক:">নাম কাছাকাছি, কাজ আলাদা</td><td><a href="paging.html">Virtual memory</a> প্রতিটি process-কে নিজের memory দেখায়, গোটা computer নয়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Hypervisor একটি আসল computer-কে অনেক VM-এ ভাগ করে। Type 1 সরাসরি hardware-এ, type 2 কোনো OS-এর ওপর।</li>
+    <li>VM-এর নিজের kernel, container-এর নয়। তাই container হালকা, আর VM-এর দেয়াল মজবুত।</li>
+    <li>কয়টি VM ধরবে, ঠিক করে যে জিনিস সবার আগে ফুরায়।</li>
+    <li>IaaS দেয় computer, PaaS দেয় code চালানোর জায়গা, SaaS দেয় তৈরি app। Data-র দায়িত্ব সব সময় আপনার।</li>
+    <li>ভিড় ওঠানামা করলে cloud লাভের, সমান থাকলে নিজের server।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি server-এ ৪৮ core, ২৫৬ GB RAM, ৮,০০০ GB disk। প্রতিটি VM চায় ৬ core, ২৪ GB RAM, ১,২০০ GB disk। কয়টি ধরবে, কোনটি আগে ফুরাবে? আগে খাতায়, তারপর <code>fit</code> দিয়ে মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>Operating System শেষ। Process থেকে শুরু করে thread, scheduling, lock, deadlock, paging, file system, RAID আর kernel হয়ে এলেন এক computer-এর ভেতরে অনেক computer পর্যন্ত। এর পরের বিষয়: <strong>Networking</strong>। Cloud-এর server-টি তো দূরে। সেখানে কথা পৌঁছায় কীভাবে?</p>
+    <a href="../networking/index.html">Networking শুরু করুন</a>
+    <a class="also" href="kernel.html">Kernel আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="virtualization.js"></script>
+</body>
+</html>

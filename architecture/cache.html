@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#far">কে কত দূরে</a>
   <a href="#inside">একটি ছোট cache</a>
   <a href="#walk-table">সারি ধরে, না কলাম ধরে</a>
+  <a href="#real-size">আসল মাপ</a>
   <a href="#average">গড়ে কত সময়</a>
   <a href="#python">Python-এ একটি cache</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -120,6 +121,30 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="walked" aria-live="polite"></p>
   </figure>
   <p>এ কারণেই একই Big-O-র দুটি loop-এর একটি কয়েক গুণ ধীর হতে পারে। আর এ কারণেই <a href="../data-structures/array.html">array</a> ঘুরে আসা <a href="../data-structures/linked-list.html">linked list</a>-এর চেয়ে দ্রুত। Array-র পরের জন পাশেই থাকে, linked list-এর পরের জন যেকোনো জায়গায়।</p>
+</section>
+
+<section id="real-size">
+  <h2>“16 KB cache” আসলে কত বড়</h2>
+  <p>Cache-এর নামে লেখা থাকে শুধু <strong>data-র</strong> মাপ। কিন্তু প্রতিটি line-এ data-র সঙ্গে tag আর একটি <strong>valid bit</strong>-ও রাখতে হয়। একটি direct-mapped cache মাপি: data 16 KB, এক block-এ 4 word (16 byte), ঠিকানা 32 bit।</p>
+  <ol>
+    <li><strong>কয়টি line:</strong> 16 KB ÷ 16 byte = 1,024 = 2¹⁰।</li>
+    <li><strong>ঠিকানা ভাগ:</strong> block-এর ভেতরে 16 byte, তাই <strong>offset 4 bit</strong>। 2¹⁰ line, তাই <strong>index 10 bit</strong>। বাকি 32 − 10 − 4 = <strong>tag 18 bit</strong>।</li>
+    <li><strong>এক line:</strong> data 16 × 8 = 128, tag 18, valid 1, মোট <strong>147 bit</strong>।</li>
+    <li><strong>পুরো cache:</strong> 1,024 × 147 = 147 Kbit ≈ <strong>18.4 KB</strong>।</li>
+  </ol>
+  <p>মানে নামে 16, আসলে 15 শতাংশ বেশি। Block বড় করলে tag কম লাগে, কিন্তু প্রতি miss-এ বেশি আনতে হয়।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from math import log2
+
+def cache_bits(data_kb, block_bytes, address=32):
+    lines = data_kb * 1024 // block_bytes
+    offset, index = int(log2(block_bytes)), int(log2(lines))
+    tag = address - index - offset
+    return offset, index, tag, lines * (block_bytes * 8 + tag + 1) / 8 / 1024
+
+for block in (4, 16, 64):
+    print(block, "byte block:", cache_bits(16, block))</code></pre><pre class="out" aria-label="Output">4 byte block: (2, 12, 18, 25.5)
+16 byte block: (4, 10, 18, 18.375)
+64 byte block: (6, 8, 18, 16.59375)</pre></div>
 </section>
 
 <section id="average">

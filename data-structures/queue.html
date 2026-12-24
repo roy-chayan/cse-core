@@ -190,6 +190,29 @@ print(" ".join(order))</code></pre><pre class="out" aria-label="Output">A B C A 
     <li><strong>Deque</strong> (double-ended queue): দুই প্রান্ত দিয়েই ঢোকা ও বের হওয়া যায়।</li>
     <li><strong>Priority queue:</strong> কে আগে এসেছে তা নয়, কার গুরুত্ব বেশি তা দেখে বের করে। হাসপাতালের জরুরি বিভাগের মতো। Python-এ এর জন্য আছে <code>heapq</code>।</li>
   </ul>
+  <h3>দুটি stack দিয়ে queue</h3>
+  <p><a href="stack.html">Stack</a> দেয় শেষেরটি আগে, আর queue চায় প্রথমটি আগে। একটি stack উল্টো করে আরেকটিতে ঢাললে ক্রম উল্টে যায়, আর তাতেই কাজ হয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class TwoStackQueue:
+    def __init__(self):
+        self.inbox, self.outbox = [], []
+
+    def enqueue(self, item):
+        self.inbox.append(item)
+
+    def dequeue(self):
+        if not self.outbox:                          # ফাঁকা হলেই শুধু ঢালা
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        return self.outbox.pop()
+
+q = TwoStackQueue()
+for name in ["রিনা", "করিম", "মিতু"]:
+    q.enqueue(name)
+print(q.dequeue(), q.inbox, q.outbox)
+q.enqueue("সুমন")
+print(q.dequeue(), q.dequeue(), q.dequeue())</code></pre><pre class="out" aria-label="Output">রিনা [] ['মিতু', 'করিম']
+করিম মিতু সুমন</pre></div>
+  <p>একবার ঢালতে O(n), কিন্তু প্রতিটি জিনিস সারা জীবনে একবারই ঢালা হয়। তাই গড়ে প্রতি কাজ O(1)।</p>
 </section>
 
 <section id="mistakes">

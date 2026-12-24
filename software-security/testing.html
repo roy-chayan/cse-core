@@ -118,6 +118,22 @@ print("সব পাস")</code></pre><pre class="out" aria-label="Output">স�
     </tbody>
   </table>
   <p>তাই সংখ্যায় ছোটগুলো থাকে সবচেয়ে বেশি, বড়গুলো অল্প কয়েকটি। ছবি আঁকলে পিরামিডের মতো, নামও <strong>test pyramid</strong>। দলে এগুলো চলে নিজে থেকেই, প্রতিবার <a href="git.html">push</a> করলে। এর নাম <strong>continuous integration</strong>, CI।</p>
+  <h3>কে, কখন দেখে</h3>
+  <p>একটি software হাতে পৌঁছানোর আগে চারটি স্তর পেরোয়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">স্তর</th><th scope="col">প্রশ্ন</th><th scope="col">কে করে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Unit</strong></th><td class="plain" data-in="প্রশ্ন:">এই function কি ঠিক?</td><td class="plain" data-in="কে করে:">যে লিখেছে</td></tr>
+      <tr><th scope="row"><strong>Integration</strong></th><td class="plain" data-in="প্রশ্ন:">জোড়া দিলেও কি ঠিক?</td><td class="plain" data-in="কে করে:">Developer</td></tr>
+      <tr><th scope="row"><strong>System</strong></th><td class="plain" data-in="প্রশ্ন:">পুরো জিনিসটি কি চাহিদা মেটায়, চাপ সামলায়?</td><td class="plain" data-in="কে করে:">Test-এর দল</td></tr>
+      <tr><th scope="row"><strong>Acceptance</strong></th><td class="plain" data-in="প্রশ্ন:">এটাই কি চেয়েছিলাম?</td><td class="plain" data-in="কে করে:">যিনি নেবেন</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Alpha</strong> আর <strong>beta</strong> দুটিই acceptance। Alpha হয় নির্মাতার অফিসে, beta হয় আসল ব্যবহারকারীর কাছে।</li>
+    <li><strong>Regression test:</strong> নতুন বদলে পুরোনো কিছু ভাঙল কি না। তাই পুরোনো test প্রতিবার চলে।</li>
+    <li><strong>Black box:</strong> ভেতর না দেখে শুধু input আর output। <strong>White box:</strong> code দেখে প্রতিটি শাখা ছোঁয়া।</li>
+  </ul>
 </section>
 
 <section id="python">

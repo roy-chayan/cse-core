@@ -101,6 +101,14 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 
   <h3>Page table নিজেই কত বড়</h3>
   <p>32-bit address আর 4 KB page হলে page হয় 10,48,576টি। প্রতিটির জন্য 4 byte ধরলে শুধু table-ই 4 MB, তা-ও প্রতি process-এ। 64-bit computer-এ এভাবে রাখা অসম্ভব। তাই table-কেও ভাগ করা হয় <a href="../data-structures/tree.html">tree</a>-র মতো স্তরে, <strong>multi-level page table</strong>। যে এলাকা ব্যবহারই হয়নি, তার জন্য নিচের স্তর বানানো হয় না।</p>
+  <h3>Address-এ কয়টি bit</h3>
+  <p>এক process-এর 512টি page, প্রতিটি 2 KB। RAM-এ 128টি frame।</p>
+  <ul>
+    <li>Page-এর ভেতরের জায়গা (<strong>offset</strong>): 2 KB = 2¹¹ byte, তাই 11 bit। দুই address-এই এটি এক।</li>
+    <li><strong>Logical</strong> (virtual) address: 512 = 2⁹ page, তাই 9 + 11 = <strong>20 bit</strong>।</li>
+    <li><strong>Physical</strong> address: 128 = 2⁷ frame, তাই 7 + 11 = <strong>18 bit</strong>।</li>
+  </ul>
+  <p>Logical-টি বড়, তাতে অসুবিধা নেই। সব page তো একসঙ্গে RAM-এ থাকে না।</p>
 </section>
 
 <section id="evict">
@@ -129,7 +137,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </figure>
   <p>LRU সাধারণত ভালো করে, কারণ program একটু আগে যা ছুঁয়েছে তা-ই আবার ছোঁয়। Loop একই code বারবার চালায়, একই list-এ বারবার হাত দেয়। এই স্বভাবের নাম <strong>locality</strong>।</p>
   <p>কিন্তু প্রতিবার memory ছোঁয়ার হিসাব রাখা খুব খরচের। তাই OS হুবহু LRU চালায় না। প্রতিটি page-এর পাশে একটি চিহ্ন থাকে, সম্প্রতি ব্যবহার হয়েছে কি না। তা দেখে কাছাকাছি একটি সিদ্ধান্ত নেয়।</p>
-  <p>একসঙ্গে অনেক program চালালে আরেকটি বিপদ আসে। একটির page আনতে গিয়ে আরেকটিরটি সরাতে হয়, সেটি সঙ্গে সঙ্গেই আবার লাগে। Computer তখন কাজের চেয়ে page আনা-নেওয়াতেই ব্যস্ত। এর নাম <strong>thrashing</strong>।</p>
+  <p>একসঙ্গে অনেক program চালালে আরেকটি বিপদ আসে। একটির page আনতে গিয়ে আরেকটিরটি সরাতে হয়, সেটি সঙ্গে সঙ্গেই আবার লাগে। Computer তখন কাজের চেয়ে page আনা-নেওয়াতেই ব্যস্ত। এর নাম <strong>thrashing</strong>। CPU তখন প্রায় বসেই থাকে, কারণ সবাই disk-এর অপেক্ষায়। OS যদি তা দেখে ভাবে “CPU খালি, আরও program ঢোকাই”, অবস্থা আরও খারাপ হয়। উপায় উল্টোটি: program কমানো, যাতে প্রতিটির এখন যে page-গুলো লাগছে (<strong>working set</strong>) সব RAM-এ আঁটে।</p>
 </section>
 
 <section id="cost">

@@ -100,6 +100,18 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>রঙের code <code>#2142C7</code>, memory address <code>0x7ffe</code>, <a href="../networking/network-model.html">MAC address</a>, সব এই নিয়মেই লেখা।</p>
+  <h3>Octal, আর হাতে হাতে বদলানো</h3>
+  <p>তিনটি করে bit নিলে এক অক্ষরে 0 থেকে 7। নাম <strong>octal</strong>, Python-এ সামনে <code>0o</code>। <a href="../operating-system/permission.html">Linux-এর permission</a> 755 এভাবেই লেখা।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">কীভাবে</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">দশমিক → যেকোনোটি</th><td class="plain" data-in="কীভাবে:">বারবার ভাগ, ভাগশেষ <strong>নিচ থেকে ওপরে</strong> পড়া</td><td class="plain" data-in="উদাহরণ:">156 ÷ 8 = 19 বাকি <strong>4</strong>, 19 ÷ 8 = 2 বাকি <strong>3</strong>, 2 ÷ 8 = 0 বাকি <strong>2</strong> → 234</td></tr>
+      <tr><th scope="row">যেকোনোটি → দশমিক</th><td class="plain" data-in="কীভাবে:">প্রতি ঘরের দাম দিয়ে গুণ করে যোগ</td><td class="plain" data-in="উদাহরণ:">2 × 64 + 3 × 8 + 4 = 156</td></tr>
+      <tr><th scope="row">Binary → hex</th><td class="plain" data-in="কীভাবে:">ডান দিক থেকে চারটি করে</td><td class="plain" data-in="উদাহরণ:">1001 1100 → 9C</td></tr>
+      <tr><th scope="row">Binary → octal</th><td class="plain" data-in="কীভাবে:">ডান দিক থেকে তিনটি করে</td><td class="plain" data-in="উদাহরণ:">10 011 100 → 234</td></tr>
+      <tr><th scope="row">Hex → octal</th><td class="plain" data-in="কীভাবে:">মাঝে binary হয়ে</td><td class="plain" data-in="উদাহরণ:">9C → 1001 1100 → 10 011 100 → 234</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="negative">
@@ -119,6 +131,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="fraction" aria-live="polite"></p>
   </figure>
   <p>Python-এর <code>float</code> মোট 64 bit। তার 1টি চিহ্ন, 11টি বলে বিন্দু কোথায় বসবে, 52টি অঙ্কগুলো রাখে। বিন্দু সরে বসে বলেই নাম <strong>floating point</strong>। তফাত খুব ছোট, কিন্তু শূন্য নয়।</p>
+  <h3>ভগ্নাংশ হাতে বদলানো</h3>
+  <p><strong>দশমিক থেকে binary:</strong> বিন্দুর পরের অংশকে বারবার 2 দিয়ে গুণ। প্রতিবার বিন্দুর আগে যা আসে (0 বা 1), সেটি পরের bit। এবার পড়া হয় <strong>ওপর থেকে নিচে</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">গুণ</th><th scope="col">ফল</th><th scope="col">Bit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0.625 × 2</th><td class="plain" data-in="ফল:">1.25</td><td class="plain" data-in="Bit:"><strong>1</strong></td></tr>
+      <tr><th scope="row">0.25 × 2</th><td class="plain" data-in="ফল:">0.5</td><td class="plain" data-in="Bit:"><strong>0</strong></td></tr>
+      <tr><th scope="row">0.5 × 2</th><td class="plain" data-in="ফল:">1.0</td><td class="plain" data-in="Bit:"><strong>1</strong></td></tr>
+    </tbody>
+  </table>
+  <p>তাই 0.625 = 0.101। <strong>উল্টো দিকে</strong> ঘরের দাম যোগ: 10010.101 = 16 + 2 + ½ + ⅛ = 18.625।</p>
 </section>
 
 <section id="text">

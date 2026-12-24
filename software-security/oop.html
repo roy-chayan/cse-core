@@ -130,6 +130,26 @@ print(Square(4).describe())</code></pre><pre class="out" aria-label="Output">ব
       <tr><th scope="row">Polymorphism</th><td class="plain">একই ডাকে যার যার নিজের কাজ</td><td><code>area()</code></td></tr>
     </tbody>
   </table>
+  <h3>Inheritance কত রকম</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">গঠন</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Single</th><td class="plain" data-in="গঠন:">এক parent, এক child</td><td class="plain" data-in="উদাহরণ:">Shape → Square</td></tr>
+      <tr><th scope="row">Multilevel</th><td class="plain" data-in="গঠন:">দাদা, বাবা, ছেলে</td><td class="plain" data-in="উদাহরণ:">Animal → Dog → Puppy</td></tr>
+      <tr><th scope="row">Hierarchical</th><td class="plain" data-in="গঠন:">এক parent, অনেক child</td><td class="plain" data-in="উদাহরণ:">Shape → Square, Circle</td></tr>
+      <tr><th scope="row">Multiple</th><td class="plain" data-in="গঠন:">এক child, অনেক parent</td><td class="plain" data-in="উদাহরণ:">Teacher ও Student → TeachingAssistant</td></tr>
+      <tr><th scope="row">Hybrid</th><td class="plain" data-in="গঠন:">ওপরের কয়েকটি মিলিয়ে</td><td class="plain" data-in="উদাহরণ:">নিচের diamond</td></tr>
+    </tbody>
+  </table>
+  <h3>Polymorphism দুই রকম, আর একটি কাছাকাছি জিনিস</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Overloading</th><th scope="col">Overriding</th><th scope="col">Hiding</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী</th><td class="plain" data-in="Overloading:">একই class-এ এক নাম, আলাদা parameter</td><td class="plain" data-in="Overriding:">Child-এ parent-এর method নতুন করে</td><td class="plain" data-in="Hiding:">Child-এ parent-এর <strong>static</strong> method আবার লেখা</td></tr>
+      <tr><th scope="row">কে ঠিক করে</th><td class="plain" data-in="Overloading:">Compiler, আগে থেকেই (compile time)</td><td class="plain" data-in="Overriding:">চলার সময় আসল object দেখে (runtime)</td><td class="plain" data-in="Hiding:">Compiler, variable-এর ঘোষিত type দেখে</td></tr>
+      <tr><th scope="row">Python-এ</th><td class="plain" data-in="Overloading:">নেই। বদলে default parameter</td><td class="plain" data-in="Overriding:">আছে</td><td class="plain" data-in="Hiding:">আলাদা করে নেই</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="diamond">

@@ -22,7 +22,7 @@
   ];
   var WHO = ["রহিম", "Mallory", "করিম"];
   var load = Lesson.stepper(2800, function (f) {
-    $("trio").innerHTML = WHO.map(function (w, i) {
+    $("middleman").innerHTML = WHO.map(function (w, i) {
       return '<div class="' + (i === 1 ? "mid" : "") + '"><h4>' + w + "</h4><p>" + (f[0][i] || "–") + "</p></div>" + (i < 2 ? '<b class="' + (f[1][i] ? "on" : "") + '">' + (f[1][i] || " ") + "</b>" : "");
     }).join("");
     $("status").textContent = f[3];

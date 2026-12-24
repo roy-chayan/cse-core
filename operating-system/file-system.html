@@ -126,6 +126,19 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <li>দুই স্তর: 1,024 × 1,024 × 4 KB = আরও 4 GB</li>
   </ul>
   <p>বেশির ভাগ file ছোট, তাদের জন্য বাড়তি কিছু পড়তেই হয় না। এখনকার ext4 আরও সংক্ষেপে লেখে: “100 থেকে টানা 500টি”। এমন একটি টুকরোর নাম <strong>extent</strong>।</p>
+  <h3>FAT32, NTFS, ext4</h3>
+  <p>Pen drive format করতে গেলে যে নামগুলো দেখেন:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">FAT32</th><th scope="col">NTFS</th><th scope="col">ext4</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কোথায়</th><td class="plain" data-in="FAT32:">Pen drive, camera, পুরোনো যন্ত্র</td><td class="plain" data-in="NTFS:">Windows</td><td class="plain" data-in="ext4:">Linux</td></tr>
+      <tr><th scope="row">এক file সর্বোচ্চ</th><td class="plain" data-in="FAT32:">4 GB-র একটু কম</td><td class="plain" data-in="NTFS:">হাজার হাজার GB</td><td class="plain" data-in="ext4:">হাজার হাজার GB</td></tr>
+      <tr><th scope="row">কার কী অনুমতি</th><td class="plain" data-in="FAT32:">নেই</td><td class="plain" data-in="NTFS:">আছে</td><td class="plain" data-in="ext4:">আছে</td></tr>
+      <tr><th scope="row">Journal</th><td class="plain" data-in="FAT32:">নেই</td><td class="plain" data-in="NTFS:">আছে</td><td class="plain" data-in="ext4:">আছে</td></tr>
+      <tr><th scope="row">সুবিধা</th><td class="plain" data-in="FAT32:">প্রায় সব যন্ত্রই পড়তে পারে</td><td class="plain" data-in="NTFS:">Compression, encryption, quota</td><td class="plain" data-in="ext4:">দ্রুত, extent দিয়ে লেখে</td></tr>
+    </tbody>
+  </table>
+  <p>বড় film pen drive-এ না ঢুকলে কারণ প্রায়ই জায়গা নয়, FAT32-এর 4 GB সীমা। <strong>exFAT</strong> সেই সীমা তুলে দেয়।</p>
 </section>
 
 <section id="crash">

@@ -13,7 +13,7 @@
   function t(x) { return x ? "T" : "F"; }
   var load = Lesson.stepper(2400, function (n) {
     var c = CLAIMS[at], cols = c[1].slice(0, n);
-    $("table").innerHTML = Lesson.sheet(c[0], ["P", "Q"].concat(c[1].map(function (x) { return x[0]; })), ROWS.map(function (r) {
+    $("truths").innerHTML = Lesson.sheet(c[0], ["P", "Q"].concat(c[1].map(function (x) { return x[0]; })), ROWS.map(function (r) {
       return [t(r[0]), t(r[1])].concat(c[1].map(function (x, i) { return i < n ? t(x[1](r[0], r[1])) : "·"; }));
     }), function (r, k) { return k === n + 1 && n ? "now" : ""; });
     $("status").textContent = n ? cols[n - 1][2] : "দুটি কথা, তাই 2² = 4 রকম অবস্থা। এবার এক column করে ভরি।";

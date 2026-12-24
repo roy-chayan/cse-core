@@ -106,6 +106,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
   <p>নীলচে ঘরগুলো দেখা হয়েছে, হলুদটি পথ। Dijkstra চারদিকে সমানভাবে ছড়ায়, কারণ সে জানে না গন্তব্য কোন দিকে। <strong>A*</strong> (এ-স্টার) একটু আন্দাজ যোগ করে: এ পর্যন্ত দূরত্ব + গন্তব্য পর্যন্ত সোজা দূরত্ব। তাই সে আগে গন্তব্যের দিকে এগোয়। আন্দাজটি আসল দূরত্বের চেয়ে বেশি না হলে A*-ও সবচেয়ে ছোট পথই দেয়।</p>
+  <p>এই আন্দাজের নাম <strong>heuristic</strong>। BFS আর Dijkstra-র এমন কিছু নেই, তাই তাদের বলে <strong>blind</strong> (uninformed) search, আর A*-কে <strong>informed</strong>। Heuristic ভালো হলে A* অনেক কম ঘর দেখে। আন্দাজ সবখানে 0 হলে A* ঠিক Dijkstra হয়ে যায়।</p>
 </section>
 
 <section id="cost">

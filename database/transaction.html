@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#transfer">মাঝপথে বিদ্যুৎ গেলে</a>
   <a href="#acid">চারটি প্রতিশ্রুতি</a>
   <a href="#together">একসঙ্গে দুজন</a>
+  <a href="#failures">কত রকম বিপদ</a>
   <a href="#python">Python-এ transaction</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -104,6 +105,25 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <figcaption>SQL-এর মান অনুযায়ী। কোনো কোনো database আরও কড়া, যেমন PostgreSQL-এ READ UNCOMMITTED-এও dirty read হয় না।</figcaption>
   </figure>
   <p>কাজটি হয় দুভাবে। <strong>Lock</strong>: যে row বদলাচ্ছি তাতে তালা, অন্যরা অপেক্ষা করে। দুজন দুজনের তালার জন্য বসে থাকলে <a href="../operating-system/deadlock.html">deadlock</a>, তখন database একজনকে ROLLBACK করে। আর <strong>MVCC</strong>: পুরোনো রূপটিও রেখে দেওয়া হয়, তাই যে পড়ছে সে নিজের শুরুর সময়ের ছবিই দেখে। পড়া আর লেখা একে অন্যকে আটকায় না। PostgreSQL, MySQL আর Oracle এই পথে চলে।</p>
+</section>
+
+<section id="failures">
+  <h2>কত রকমে ভাঙতে পারে</h2>
+  <p>Database-এর বিপদ সব এক রকম নয়। কোনটি হারাল, তার ওপর নির্ভর করে ফেরার পথ:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">বিপদ</th><th scope="col">কী হয়</th><th scope="col">কী হারায়</th><th scope="col">ফেরার পথ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Transaction failure</strong></th><td class="plain" data-in="কী হয়:">হিসাবে ভুল, balance কম, বা <a href="../operating-system/deadlock.html">deadlock</a>-এ আটকে একটিকে থামানো হলো</td><td class="plain" data-in="কী হারায়:">শুধু ওই transaction</td><td class="plain" data-in="ফেরার পথ:">ROLLBACK, দরকার হলে আবার চেষ্টা</td></tr>
+      <tr><th scope="row"><strong>System crash</strong></th><td class="plain" data-in="কী হয়:">বিদ্যুৎ গেল, OS থেমে গেল</td><td class="plain" data-in="কী হারায়:">RAM-এর সব। Disk ঠিক আছে</td><td class="plain" data-in="ফেরার পথ:">Log পড়ে মেলানো</td></tr>
+      <tr><th scope="row"><strong>Media failure</strong></th><td class="plain" data-in="কী হয়:">Disk নষ্ট</td><td class="plain" data-in="কী হারায়:">Disk-এর সব</td><td class="plain" data-in="ফেরার পথ:">Backup, তারপর log</td></tr>
+    </tbody>
+  </table>
+  <p>System crash-এর পরে log পড়ে দুটি কাজ হয়:</p>
+  <ul>
+    <li><strong>Redo:</strong> COMMIT হয়েছিল, কিন্তু বদলটি disk-এ পৌঁছায়নি। আবার লেখা হয়।</li>
+    <li><strong>Undo:</strong> COMMIT হয়নি, অথচ আধা বদল disk-এ চলে গেছে। ফিরিয়ে নেওয়া হয়।</li>
+  </ul>
+  <p>তাই নিয়ম একটিই: বদলের আগে log-এ লেখা। নাম <strong>write-ahead logging</strong>। আর আগুন বা বন্যায় পুরো ঘরটিই গেলে লাগে দূরের কপি, যা আছে <a href="../software-security/recovery.html">Backup ও Disaster Recovery</a>-তে।</p>
 </section>
 
 <section id="python">

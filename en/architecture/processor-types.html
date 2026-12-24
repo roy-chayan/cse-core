@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Processor Types and Addressing Modes · CSE Foundations</title>
+<meta name="description" content="RISC and CISC, microprocessor and microcontroller, 32-bit and 64-bit, GHz, what core i3, i5 and i7 mean, and the addressing modes of the 8086. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/processor-types.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Processor Types and Addressing Modes</h1>
+    <p>Not all processors are alike. Some have few and simple instructions, some have many complex ones, and some are a complete computer.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#risc">RISC and CISC</a>
+  <a href="#addressing">Addressing mode</a>
+  <a href="#chip">What is inside the chip</a>
+  <a href="#numbers">The numbers on the box</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Two cooks. The first understands only <strong>small orders</strong>: “wash”, “cut”, “fry”. Each takes one minute, so many can be lined up and run together. The second understands <strong>big orders too</strong>: “make biryani”. You say less, but it is hard to tell in advance how long each will take.</p>
+  <p>The first is <strong>RISC</strong>, the second <strong>CISC</strong>. And a kitchen order raises another question: “add salt”, but where is the salt? In the hand, on the table, or in the cupboard? That is the <strong>addressing mode</strong>.</p>
+</section>
+
+<section id="risc">
+  <h2>RISC and CISC</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">RISC</th><th scope="col">CISC</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Full name</th><td class="plain" data-in="RISC:">Reduced Instruction Set Computer</td><td class="plain" data-in="CISC:">Complex Instruction Set Computer</td></tr>
+      <tr><th scope="row">Instructions</th><td class="plain" data-in="RISC:">Few, simple</td><td class="plain" data-in="CISC:">Many, some of them complex</td></tr>
+      <tr><th scope="row">Length</th><td class="plain" data-in="RISC:">All equal, usually 4 bytes</td><td class="plain" data-in="CISC:">Short and long, 1 to 15 bytes in x86</td></tr>
+      <tr><th scope="row">Touching memory</th><td class="plain" data-in="RISC:">Only <code>LOAD</code> and <code>STORE</code></td><td class="plain" data-in="CISC:">Calculating instructions can do it directly too</td></tr>
+      <tr><th scope="row">Register</th><td class="plain" data-in="RISC:">More</td><td class="plain" data-in="CISC:">Fewer by comparison</td></tr>
+      <tr><th scope="row"><a href="pipeline.html">Pipeline</a></th><td class="plain" data-in="RISC:">Easy</td><td class="plain" data-in="CISC:">Hard</td></tr>
+      <tr><th scope="row">Program</th><td class="plain" data-in="RISC:">Needs more instructions</td><td class="plain" data-in="CISC:">Needs fewer instructions</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="RISC:">ARM (phone, Apple M), RISC-V, MIPS</td><td class="plain" data-in="CISC:">The x86 of Intel and AMD</td></tr>
+    </tbody>
+  </table>
+  <p>Inside, today’s x86 breaks big instructions into small pieces (<strong>micro-ops</strong>) and runs those. So it is CISC outside, and much like RISC inside.</p>
+</section>
+
+<section id="addressing">
+  <h2>Where an instruction finds its data</h2>
+  <p>The 8086 instruction <code>MOV AX, …</code> stays the same, only the right side changes. Choose a mode and see step by step how the data comes to AX:</p>
+  <div class="play">
+    <div class="tabs" id="modelist" role="group" aria-label="Which addressing mode"></div>
+    <div class="query"><p class="now" id="command"></p></div>
+    <div class="reach">
+      <div><p class="head-line">Register</p><div class="squares" id="registers"></div></div>
+      <div><p class="head-line">Memory (DS)</p><div class="squares" id="memory"></div></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Went to memory <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Mode</th><th scope="col">Example</th><th scope="col">Where the data is</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Immediate</th><td class="plain" data-in="Example:"><code>MOV AX, 1234H</code></td><td class="plain" data-in="Where the data is:">Inside the instruction itself</td></tr>
+      <tr><th scope="row">Register</th><td class="plain" data-in="Example:"><code>MOV AX, BX</code></td><td class="plain" data-in="Where the data is:">In another register</td></tr>
+      <tr><th scope="row">Direct</th><td class="plain" data-in="Example:"><code>MOV AX, [0102H]</code></td><td class="plain" data-in="Where the data is:">In memory, the address is written in the instruction</td></tr>
+      <tr><th scope="row">Register indirect</th><td class="plain" data-in="Example:"><code>MOV AX, [BX]</code></td><td class="plain" data-in="Where the data is:">In memory, the address is in a register</td></tr>
+      <tr><th scope="row">Based indexed</th><td class="plain" data-in="Example:"><code>MOV AX, [BX+SI]</code></td><td class="plain" data-in="Where the data is:">In memory, the address is the sum of two</td></tr>
+    </tbody>
+  </table>
+  <p>A bracket <code>[ ]</code> always says “this is not the value, it is an <strong>address</strong>”. Registers are the fastest, going to memory takes longer. Walking over an array needs indirect and indexed, because the address has to change each time.</p>
+  <p>On the 8086 the real address comes from two parts: <strong>segment × 16 + offset</strong>. With DS = 2000H and offset 0102H it is 20000H + 0102H = 20102H.</p>
+</section>
+
+<section id="chip">
+  <h2>Microprocessor and microcontroller</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Microprocessor</th><th scope="col">Microcontroller</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Inside the chip</th><td class="plain" data-in="Microprocessor:">Only the CPU, nowadays with cache</td><td class="plain" data-in="Microcontroller:">CPU, RAM, ROM, input-output, timers, all together</td></tr>
+      <tr><th scope="row">Needs to run</th><td class="plain" data-in="Microprocessor:">RAM, storage and many more chips outside</td><td class="plain" data-in="Microcontroller:">Almost nothing</td></tr>
+      <tr><th scope="row">Task</th><td class="plain" data-in="Microprocessor:">All kinds, such as a laptop</td><td class="plain" data-in="Microcontroller:">One fixed job, such as a washing machine</td></tr>
+      <tr><th scope="row">Price, power</th><td class="plain" data-in="Microprocessor:">More</td><td class="plain" data-in="Microcontroller:">Very low</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="Microprocessor:">Intel Core, AMD Ryzen</td><td class="plain" data-in="Microcontroller:">8051, AVR (Arduino), ESP32</td></tr>
+    </tbody>
+  </table>
+  <p>The chip of a phone is between these two. A strong CPU, a GPU, a modem, all in one piece, called an <strong>SoC</strong> (System on Chip).</p>
+</section>
+
+<section id="numbers">
+  <h2>The numbers written on the box</h2>
+  <h3>32-bit and 64-bit</h3>
+  <p>The number is the length of registers and addresses. 32 bits give 2³² addresses, so one program cannot directly see more than <strong>4 GB</strong> of memory. With 64 bits there is in practice no such limit, and sums with large numbers take one step. A 64-bit processor can run old 32-bit programs, but not the other way round.</p>
+  <h3>2.4 GHz</h3>
+  <p>A processor has a clock, and does one step at each tick. 2.4 GHz means <strong>2.4 billion ticks</strong> a second, one tick is about 0.42 ns. But a tick is not an instruction. Real speed = ticks × instructions per tick × number of <a href="multicore.html">cores</a>.</p>
+  <h3>i3, i5, i7</h3>
+  <p>They are the small, medium and large versions of the chips of one company in one year. A larger one usually has more cores, more cache, and a higher turbo speed. But you cannot compare different years: a new i3 can beat an old i7.</p>
+  <h3>Two kinds of core together</h3>
+  <p>Many new chips have some <strong>fast</strong> cores and some <strong>saving</strong> cores. This is <strong>heterogeneous multicore</strong>. The fast ones for games, the saving ones for email. You get both speed and battery life, above all on phones.</p>
+</section>
+
+<section id="python">
+  <h2>Addressing modes in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>REG = {"AX": 0, "BX": 0x0102, "SI": 0x0002, "DS": 0x2000}
+MEM = {0x20102: 0x55, 0x20104: 0x77}
+
+def place(offset):
+    return REG["DS"] * 16 + offset                 # segment × 16 + offset
+
+def value(operand):
+    if not operand.startswith("["):
+        return REG[operand] if operand in REG else int(operand.rstrip("H"), 16)
+    parts = operand.strip("[]").split("+")
+    offset = sum(REG[p] if p in REG else int(p.rstrip("H"), 16) for p in parts)
+    print(f"   memory {place(offset):X}H", end="")
+    return MEM[place(offset)]
+
+for operand in ["1234H", "BX", "[0102H]", "[BX]", "[BX+SI]"]:
+    print(f"MOV AX, {operand:9}", end="")
+    REG["AX"] = value(operand)
+    print(f"   AX = {REG['AX']:X}H")</code></pre><pre class="out" aria-label="Output">MOV AX, 1234H       AX = 1234H
+MOV AX, BX          AX = 102H
+MOV AX, [0102H]     memory 20102H   AX = 55H
+MOV AX, [BX]        memory 20102H   AX = 55H
+MOV AX, [BX+SI]     memory 20104H   AX = 77H</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>print("32-bit addresses:", 2 ** 32 // 2 ** 30, "GB")
+print("one tick at 2.4 GHz:", round(1 / 2.4, 3), "ns")
+
+for name, ghz, per_tick, cores in [("old", 4.0, 1, 2), ("new", 3.0, 4, 4)]:
+    print(name, ghz * per_tick * cores, "billion instructions a second at best")</code></pre><pre class="out" aria-label="Output">32-bit addresses: 4 GB
+one tick at 2.4 GHz: 0.417 ns
+old 8.0 billion instructions a second at best
+new 48.0 billion instructions a second at best</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Mixing up value and address</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>memory = {0x0102: 500}
+ax = 0x0102                  # MOV AX, 0102H : no bracket
+print("price", ax)</code></pre><pre class="out" aria-label="Output">price 258</pre></div><div class="code good"><pre class="py" tabindex="0"><code>memory = {0x0102: 500}
+ax = memory[0x0102]          # MOV AX, [0102H]
+print("price", ax)</code></pre><pre class="out" aria-label="Output">price 500</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RISC means less power</th><td class="plain" data-in="Right:">The instructions are simple, the power is not less</td><td class="plain" data-in="Why:">Some of the fastest computers in the world are built with ARM.</td></tr>
+      <tr><th scope="row">More GHz always means faster</th><td class="plain" data-in="Right:">Roughly true within one family</td><td class="plain" data-in="Why:">Work per tick and the number of cores can differ.</td></tr>
+      <tr><th scope="row">64-bit means twice the speed</th><td class="plain" data-in="Right:">No</td><td class="plain" data-in="Why:">The gain is in large memory and large numbers, and small in ordinary work.</td></tr>
+      <tr><th scope="row">An Arduino is a microprocessor</th><td class="plain" data-in="Right:">Its chip is a microcontroller</td><td class="plain" data-in="Why:">RAM, ROM and pins are all on that one chip.</td></tr>
+      <tr><th scope="row">In immediate mode the data comes from memory</th><td class="plain" data-in="Right:">It comes along with the instruction</td><td class="plain" data-in="Why:">There is no separate trip to memory.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>RISC has few instructions of equal size, CISC has many, short and long.</li>
+    <li>In immediate the value is in the instruction, in register it is in a register, in direct and indirect it is in memory.</li>
+    <li>On the 8086 the real address = segment × 16 + offset.</li>
+    <li>A microcontroller has CPU, RAM and ROM on one chip. A microprocessor has only the CPU.</li>
+    <li>32-bit has the 4 GB limit. GHz alone does not tell the speed.</li>
+  </ul>
+  <p><strong>Practise:</strong> DS = 1000H, BX = 0020H, SI = 0004H. From which real address does <code>MOV AX, [BX+SI]</code> read? Work it out by hand, then change <code>REG</code> in the code above and compare.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Pipeline</strong>. The three or four stages of an instruction do not end in one beat. Yet the CPU finishes one every beat. How?</p>
+    <a href="pipeline.html">Read Pipeline</a>
+    <a class="also" href="assembly.html">Read Assembly again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="processor-types.js"></script>
+</body>
+</html>

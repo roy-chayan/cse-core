@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diode, DAC and Protection · CSE Foundations</title>
+<meta name="description" content="PN junction diode, forward and reverse bias, using a transistor as a switch, resolution of DAC and ADC, op-amp, and how a fuse differs from an MCB. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/electronics.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Diode, DAC and Protection</h1>
+    <p>0 and 1 are really no electricity and electricity. This is the story of making it go one way, stopping it, and measuring it.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#diode">Diode</a>
+  <a href="#dac">DAC and ADC</a>
+  <a href="#opamp">Op-amp</a>
+  <a href="#guard">Fuse and MCB</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>At the gate of a fair there is a <strong>turning gate</strong> that turns only inward. Push in the entering direction and it opens, though it takes a little force. Push the other way as hard as you like, it does not move. But if a thousand people push together, the gate breaks.</p>
+  <p>A <strong>diode</strong> is such a gate for electricity: it lets it go one way and not the other. And the billions of switches inside a computer, the <strong>transistors</strong>, are the next step of the same trick.</p>
+</section>
+
+<section id="diode">
+  <h2>PN junction diode</h2>
+  <p>Pure silicon does not let electricity flow well. Mix in a little of something else and you get two kinds:</p>
+  <ul>
+    <li><strong>N-type:</strong> it has extra <strong>electrons</strong> that can move around.</li>
+    <li><strong>P-type:</strong> it is short of electrons, and the empty places are called <strong>holes</strong>.</li>
+  </ul>
+  <p>Join the two and you have a <strong>PN junction</strong>. At the joint, electrons go and fill the holes, so an empty region forms in the middle, called the <strong>depletion region</strong>. This is the wall. Connect a battery and see what happens to the wall:</p>
+  <div class="play">
+    <div class="tabs" id="bias" role="group" aria-label="Which way round the battery goes"></div>
+    <svg class="junction" id="junction" viewBox="0 0 460 210" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Current <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Forward bias</th><th scope="col">Reverse bias</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Connection</th><td class="plain" data-in="Forward bias:">+ on P, − on N</td><td class="plain" data-in="Reverse bias:">− on P, + on N</td></tr>
+      <tr><th scope="row">Wall</th><td class="plain" data-in="Forward bias:">Gets thinner</td><td class="plain" data-in="Reverse bias:">Gets wider</td></tr>
+      <tr><th scope="row">Current</th><td class="plain" data-in="Forward bias:">Flows after about 0.7 V (silicon)</td><td class="plain" data-in="Reverse bias:">Almost zero</td></tr>
+      <tr><th scope="row">Acts like</th><td class="plain" data-in="Forward bias:">A switch that is on</td><td class="plain" data-in="Reverse bias:">A switch that is off</td></tr>
+    </tbody>
+  </table>
+  <p>Its symbol is like an arrow, <code>—▷|—</code>. Current goes the way the arrow points. The tail of the arrow is the <strong>anode</strong> (P), the side with the bar is the <strong>cathode</strong> (N).</p>
+  <p>Where is it used? To make DC from AC (inside a charger), to save a device when the battery is put in backwards, and a diode that gives light is an <strong>LED</strong>.</p>
+  <h3>Transistor</h3>
+  <p>Put two junctions side by side and you get a device with three legs. A small voltage on one leg opens the way between the other two. So it is <strong>a switch worked by electricity</strong>. Arrange such switches and you have a <a href="logic-gate.html">logic gate</a>.</p>
+</section>
+
+<section id="dac">
+  <h2>From number to voltage</h2>
+  <p>A song is kept in a computer as numbers, but a speaker wants a voltage that goes up and down. A <strong>DAC</strong> (Digital-to-Analog Converter) makes voltage from numbers. An <strong>ADC</strong> does the opposite, for example from a microphone.</p>
+  <p>The more bits, the smaller the steps of the stairs, and the smoother the wave:</p>
+  <figure class="mem">
+    <div class="picks" id="widths" role="group" aria-label="How many bits"></div>
+    <svg class="stairs" id="stairs" viewBox="0 0 640 220" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>The smallest single step is called the <strong>resolution</strong>. With n bits there are 2ⁿ − 1 steps, so:</p>
+  <p><strong>resolution = highest voltage ÷ (2ⁿ − 1)</strong></p>
+  <p>If a 12-bit DAC gives 0 to 3.3 V, one step is 3.3 ÷ 4095 ≈ <strong>0.806 mV</strong>. Many books divide by 2ⁿ instead. With many bits you cannot notice the difference.</p>
+</section>
+
+<section id="opamp">
+  <h2>Making a small signal larger</h2>
+  <p>The signal of a sensor is often a few millivolts. An <strong>op-amp</strong> (operational amplifier) makes it larger. It has two inputs: a <code>+</code> and a <code>−</code>. How much larger is decided by two resistors outside:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Arrangement</th><th scope="col">Output</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Inverting</th><td class="plain" data-in="Output:">Vout = −(Rf ÷ Rin) × Vin, the sign turns over</td></tr>
+      <tr><th scope="row">Non-inverting</th><td class="plain" data-in="Output:">Vout = (1 + Rf ÷ Rin) × Vin</td></tr>
+      <tr><th scope="row">Follower</th><td class="plain" data-in="Output:">Vout = Vin, it only gains strength</td></tr>
+    </tbody>
+  </table>
+  <p>Remember two things and almost every sum works out: no current goes into the two inputs, and with feedback the voltages of the two inputs are almost equal. But the output can never go beyond the supply voltage.</p>
+</section>
+
+<section id="guard">
+  <h2>Safe from too much current</h2>
+  <p>Too much current in a wire makes it hot, and a fire starts. There are two guards:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Fuse</th><th scope="col">MCB (Miniature Circuit Breaker)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">How it cuts</th><td class="plain" data-in="Fuse:">The thin wire inside melts</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">The switch inside jumps to off</td></tr>
+      <tr><th scope="row">After that</th><td class="plain" data-in="Fuse:">You must put in a new fuse</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">Fix the cause and push the switch back up</td></tr>
+      <tr><th scope="row">Price</th><td class="plain" data-in="Fuse:">Cheap</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">Higher, but it works again and again</td></tr>
+      <tr><th scope="row">Room for mistakes</th><td class="plain" data-in="Fuse:">Many people put in a thick wire, which is dangerous</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">The rating is fixed and cannot be changed</td></tr>
+      <tr><th scope="row">Where</th><td class="plain" data-in="Fuse:">Inside devices, in plugs</td><td class="plain" data-in="MCB (Miniature Circuit Breaker):">On the boards of homes and offices</td></tr>
+    </tbody>
+  </table>
+  <p>In a modern office an <strong>MCB</strong> fits better: you can see which line has the problem, and once the cause is fixed you can switch it on at once. A fuse, though, cuts very large currents quickly, so it is still used inside devices.</p>
+</section>
+
+<section id="python">
+  <h2>Working it out in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>def step(bits, top):
+    return top / (2 ** bits - 1)
+
+for bits in (3, 8, 12, 16):
+    print(f"{bits:2} bit: {2 ** bits:6} levels, one step {step(bits, 3.3) * 1000:.4f} mV")
+
+def dac(number, bits, top=3.3):
+    return number * step(bits, top)
+
+def adc(volts, bits, top=3.3):
+    return round(volts / step(bits, top))
+
+number = adc(2.0, 12)
+print("2.0 V ->", number, "->", round(dac(number, 12), 4), "V")</code></pre><pre class="out" aria-label="Output"> 3 bit:      8 levels, one step 471.4286 mV
+ 8 bit:    256 levels, one step 12.9412 mV
+12 bit:   4096 levels, one step 0.8059 mV
+16 bit:  65536 levels, one step 0.0504 mV
+2.0 V -> 2482 -> 2.0001 V</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>def rectify(volts):                       # a diode cuts off the reverse side, and keeps 0.7 V for itself
+    return max(0, round(volts - 0.7, 1))
+
+print([rectify(v) for v in (5, 2, 0.5, 0, -2, -5)])
+
+def inverting(vin, rf, rin, supply=12):
+    return max(-supply, min(supply, -rf / rin * vin))
+
+print(inverting(0.5, 10_000, 1_000), inverting(3, 10_000, 1_000))</code></pre><pre class="out" aria-label="Output">[4.3, 1.3, 0, 0, 0, 0]
+-5.0 -12</pre></div>
+  <p>The last answer should have been −30, but the supply is 12 V, so it got stuck at −12.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Taking the number of bits as the number of steps</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(round(3.3 / 12, 4), "V")            # 12 bits does not mean 12 steps</code></pre><pre class="out" aria-label="Output">0.275 V</pre></div><div class="code good"><pre class="py" tabindex="0"><code>print(round(3.3 / (2 ** 12 - 1), 6), "V")</code></pre><pre class="out" aria-label="Output">0.000806 V</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">In reverse bias the current is exactly zero</th><td class="plain" data-in="Right:">A very small one remains</td><td class="plain" data-in="Why:">It is called leakage. And if the voltage goes past the limit, the junction breaks and a strong current flows.</td></tr>
+      <tr><th scope="row">It flows fully as soon as it is forward</th><td class="plain" data-in="Right:">It must pass 0.7 V</td><td class="plain" data-in="Why:">The wall has to come down first. For germanium it is about 0.3 V.</td></tr>
+      <tr><th scope="row">A fuse protects you from a shock</th><td class="plain" data-in="Right:">It protects from too much current</td><td class="plain" data-in="Why:">To protect people from a shock you need an RCD or RCCB.</td></tr>
+      <tr><th scope="row">More bits always means better sound</th><td class="plain" data-in="Right:">Up to a limit</td><td class="plain" data-in="Why:">When the noise is larger than one step, extra bits only measure the noise.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A diode lets current go one way. The wall is thin in forward, wide in reverse.</li>
+    <li>A transistor is a switch worked by electricity, and logic gates are made from it.</li>
+    <li>DAC goes from number to voltage, ADC from voltage to number. One step = highest ÷ (2ⁿ − 1).</li>
+    <li>The gain of an inverting op-amp is −Rf ÷ Rin.</li>
+    <li>A fuse melts once and is finished, an MCB can be pushed up again.</li>
+  </ul>
+  <p><strong>Practise:</strong> a 10-bit ADC measures 0 to 5 V. How much is one step? Which number comes out for 1.7 V? Do it by hand and check with <code>adc(1.7, 10, 5)</code>.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Logic Gate</strong>. We have written numbers with switches. Now we make the switches add.</p>
+    <a href="logic-gate.html">Read Logic Gate</a>
+    <a class="also" href="binary.html">Read Binary again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="electronics.js"></script>
+</body>
+</html>

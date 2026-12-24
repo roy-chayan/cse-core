@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Probability and Counting · CSE Foundations</title>
+<meta name="description" content="Probability is counting: permutation and combination, the sum of two dice, counting the other way round, conditional probability and Bayes’ rule. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../math/probability.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Discrete Mathematics</a></p>
+    <h1>Probability and Counting</h1>
+    <p>Almost every probability problem is really two counts: how many you want, and how many there could be in all.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#rolls">Two dice</a>
+  <a href="#count">Rules for counting</a>
+  <a href="#news">When news arrives</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A basket has 7 red mangoes and 3 green ones. You take one with your eyes closed. What is the probability that it is green? 3 out of 10, so <strong>3/10</strong>.</p>
+  <p><strong>Probability = how many you want ÷ how many there could be</strong>, if each one is equally likely. The value goes from 0 (impossible) to 1 (certain). So the real work is <strong>counting</strong>, and there is just one hard part: not leaving any out, and not counting any twice.</p>
+</section>
+
+<section id="rolls">
+  <h2>The sum of two dice</h2>
+  <p>Each die has 6 ways, so 6 × 6 = <strong>36</strong> in all. Choose the sum you want:</p>
+  <figure class="mem">
+    <div class="picks" id="sums" role="group" aria-label="Which sum"></div>
+    <div class="dice" id="dice"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>7 comes most often, because whatever the first die shows, exactly one number on the second makes it 7.</p>
+  <h3>From the other side</h3>
+  <p>What is the probability that a random 10-bit number has <strong>at least one 0</strong>? One, two, three 0s... counting them all would take all night. The other side has just one case: all are 1. Its probability is (1/2)¹⁰ = 1/1024. So the answer is 1 − 1/1024 = <strong>1023/1024</strong>.</p>
+  <p>When you see “at least one”, think <strong>1 − none</strong>.</p>
+</section>
+
+<section id="count">
+  <h2>Does the order matter?</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Question</th><th scope="col">Order matters?</th><th scope="col">Formula</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A president and a secretary from 10 people</th><td class="plain" data-in="Order matters?:">Yes, the posts are different</td><td class="plain" data-in="Formula:">P(n, r) = n! ÷ (n−r)!</td><td class="plain" data-in="Example:">10 × 9 = 90</td></tr>
+      <tr><th scope="row">A committee of 2 from 10 people</th><td class="plain" data-in="Order matters?:">No</td><td class="plain" data-in="Formula:">C(n, r) = n! ÷ (r!(n−r)!)</td><td class="plain" data-in="Example:">45</td></tr>
+      <tr><th scope="row">A 4-digit PIN</th><td class="plain" data-in="Order matters?:">Yes, and a digit can come again</td><td class="plain" data-in="Formula:">nʳ</td><td class="plain" data-in="Example:">10⁴ = 10,000</td></tr>
+    </tbody>
+  </table>
+  <p>The only difference between permutation and combination: combination does not count the same group r! times.</p>
+</section>
+
+<section id="news">
+  <h2>News changes the probability</h2>
+  <p>Two servers handle the requests. X takes 60%, Y takes 40%. 2% of X’s requests are late, and 4% of Y’s. <strong>You hear that one request was late. What is the probability that it was X’s?</strong> Take 1000 requests and count:</p>
+  <div class="play">
+    <div class="thousand" id="thousand"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Probability of X <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>As a formula this is <strong>Bayes’ rule</strong>:</p>
+  <p><strong>P(X | late) = P(late | X) × P(X) ÷ P(late)</strong> = 0.02 × 0.6 ÷ 0.028 = <strong>0.43</strong></p>
+  <p>And the total probability of being late, adding both ways: 0.6 × 0.02 + 0.4 × 0.04 = 0.028.</p>
+  <p>Read the bar <code>|</code> as “<strong>given that</strong>”. Before the news X was 60%, after it 43%. From catching spam to finding a disease, this rule is everywhere.</p>
+</section>
+
+<section id="python">
+  <h2>Checking in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>from fractions import Fraction
+from itertools import product
+from math import comb, perm
+
+rolls = list(product(range(1, 7), repeat=2))
+print("sum 7:", Fraction(sum(a + b == 7 for a, b in rolls), len(rolls)))
+print("at least one zero in 10 bits:", 1 - Fraction(1, 2) ** 10)
+print("president and secretary:", perm(10, 2), " committee:", comb(10, 2))
+
+x, y = Fraction(60, 100), Fraction(40, 100)
+late = x * Fraction(2, 100) + y * Fraction(4, 100)
+print("late:", float(late), " X given late:", x * Fraction(2, 100) / late)</code></pre><pre class="out" aria-label="Output">sum 7: 1/6
+at least one zero in 10 bits: 1023/1024
+president and secretary: 90  committee: 45
+late: 0.028  X given late: 3/7</pre></div>
+  <h3>If you do not know the formula, play it</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+random.seed(7)
+
+late_x = late_all = 0
+for _ in range(200_000):
+    from_x = random.random() &lt; 0.6
+    if random.random() &lt; (0.02 if from_x else 0.04):
+        late_all += 1
+        late_x += from_x
+print(round(late_x / late_all, 3), "vs", round(3 / 7, 3))</code></pre><pre class="out" aria-label="Output">0.425 vs 0.429</pre></div>
+  <p>Letting the computer play a hundred thousand times to get the answer is called <strong>Monte Carlo</strong>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Thinking the last result pulls the next one</h3>
+  <p>Five heads in a row, so now surely tails? A coin remembers nothing:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>heads_in_a_row = 5
+print("the probability of tails now", 1 - 0.5 ** (heads_in_a_row + 1))</code></pre><pre class="out" aria-label="Output">the probability of tails now 0.984375</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import random
+random.seed(1)
+after = [random.random() &lt; 0.5 for _ in range(1_000_000)]
+next_ones = [after[i + 5] for i in range(len(after) - 5) if all(after[i:i + 5])]
+print("tails after five heads:", round(1 - sum(next_ones) / len(next_ones), 2))</code></pre><pre class="out" aria-label="Output">tails after five heads: 0.5</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">P(A or B) = P(A) + P(B)</th><td class="plain" data-in="Right:">If both can happen together, take that away once</td><td class="plain" data-in="Why:">Otherwise it is <a href="logic-set.html">counted twice</a>.</td></tr>
+      <tr><th scope="row">P(A and B) = P(A) × P(B) always</th><td class="plain" data-in="Right:">Only for independent events</td><td class="plain" data-in="Why:">Otherwise P(A) × P(B given A).</td></tr>
+      <tr><th scope="row">P(A given B) = P(B given A)</th><td class="plain" data-in="Right:">They are different</td><td class="plain" data-in="Why:">“It is late, is it X’s?” and “It is X’s, is it late?” are not the same question.</td></tr>
+      <tr><th scope="row">Two dice give 11 different sums, so 7 has 1/11</th><td class="plain" data-in="Right:">6/36</td><td class="plain" data-in="Why:">The sums are not equally likely.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Probability = how many you want ÷ how many in all, if all are equally likely.</li>
+    <li>“At least one” means 1 − none.</li>
+    <li>If the order matters, permutation. If not, combination.</li>
+    <li>Bayes: correcting an old belief with new information.</li>
+    <li>When in doubt, count, or play it a thousand times and see.</li>
+  </ul>
+  <p><strong>Practise:</strong> 1 person in 1000 has a disease. The test is right 99% of the time for those who have it, and 99% for those who do not. Your result is positive. What is the probability that you have the disease? Take 100,000 people and count. The answer surprises most people.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Automata</strong>. Now we turn the machine itself into maths. What can the smallest computer you can imagine do, and what can it not do?</p>
+    <a href="automata.html">Read Automata</a>
+    <a class="also" href="logic-set.html">Read Logic and Sets again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="probability.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multicore · CSE Foundations</title>
+<meta name="description" content="What multicore is, cores, cache coherence, MESI, Amdahl's law, Gustafson's law, SIMD, SMT, GPU, false sharing, and Python multiprocessing code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/multicore.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Multicore</h1>
+    <p>One CPU cannot get any faster, so a few more were put beside it. Let us see how far that helps, and where it gets stuck.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#same">The same value for everyone</a>
+  <a href="#law">How far it helps</a>
+  <a href="#kinds">Many ways to do things together</a>
+  <a href="#python">Many cores in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>One cook is working as fast as possible. Any faster and they will burn their hands. So a second cook comes into the kitchen. But two of them still cannot boil one pot of rice in half the time. And if each holds a separate list, how does one know when the other has crossed something out?</p>
+  <p>The same happened to CPUs. When <a href="cpu.html">raising the GHz</a> stopped because of heat, several complete CPUs were put on one chip. Each is a <strong>core</strong>. Each has its own registers, its own L1 and L2 cache, and they all share one L3 and the RAM.</p>
+  <p>That brings two new questions: how does everyone keep the same data, and how far do more cores help.</p>
+</section>
+
+<section id="same">
+  <h2>The same value for everyone</h2>
+  <p>The <a href="cache.html">caches</a> of two cores hold a copy of the same x. When one changes it, the other’s copy is old. So the cores send each other news. Press and see:</p>
+  <div class="play">
+    <div class="servers" id="caches"></div>
+    <div class="acts" id="acts" role="group" aria-label="Who will do what">
+      <button type="button" data-core="0" data-write="0">Core 1 reads</button>
+      <button type="button" data-core="1" data-write="0">Core 2 reads</button>
+      <button type="button" data-core="0" data-write="1">Core 1 adds 1</button>
+      <button type="button" data-core="1" data-write="1">Core 2 adds 1</button>
+    </div>
+    <div class="controls">
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Messages sent <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>This is <strong>cache coherence</strong>. From the first letters of the four states the rule is called <strong>MESI</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">To write</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Modified</th><td class="plain">Only I have it, and the one in RAM is old</td><td>I just write</td></tr>
+      <tr><th scope="row">Exclusive</th><td class="plain">Only I have it, and it matches RAM</td><td>I just write</td></tr>
+      <tr><th scope="row">Shared</th><td class="plain">Others have it too</td><td>First I cancel theirs</td></tr>
+      <tr><th scope="row">Invalid</th><td class="plain">Mine is no longer good</td><td>First I bring a new one</td></tr>
+    </tbody>
+  </table>
+  <p>If two cores keep writing by turns, there must be a message each time, and x runs back and forth between them. If everyone only reads, bringing it once is enough. So the less you write to shared things, the better.</p>
+  <p>Avoid one misunderstanding: coherence does not make <code>x = x + 1</code> safe for two at once. The other can get in between the reading and the writing. For that you need a <a href="../operating-system/synchronization.html">lock</a>.</p>
+</section>
+
+<section id="law">
+  <h2>How far it helps</h2>
+  <p>One part of a job can be split, the rest must be done alone, such as reading a file or joining all the results at the end. Change how much is split:</p>
+  <figure class="mem">
+    <label class="range"><output id="shareout" for="share"></output><input type="range" id="share" min="50" max="100" value="90" aria-label="What percentage of the job can be split"></label>
+    <div class="amdahl" id="amdahl"></div>
+    <div class="keys"><span><i class="alone"></i>must be done alone</span><span><i class="split-part"></i>is split</span></div>
+    <p class="verdict" id="limit" aria-live="polite"></p>
+  </figure>
+  <p>This rule is <strong>Amdahl's law</strong>. The lesson is plain: before you buy cores, make the part done alone smaller.</p>
+  <p>There is good news too. With more cores, people usually take on a larger job rather than doing the same one faster, and in a larger job the part done alone is smaller by comparison. This view is <strong>Gustafson's law</strong>.</p>
+</section>
+
+<section id="kinds">
+  <h2>Many ways to do things together</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Way</th><th scope="col">How</th><th scope="col">Useful for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SIMD</th><td class="plain">4, 8 or 16 numbers side by side in one instruction</td><td>Pictures, sound, NumPy sums</td></tr>
+      <tr><th scope="row">SMT</th><td class="plain">One core holds two <a href="../operating-system/thread.html">threads</a>, and when one waits for RAM the other runs</td><td>Work with a lot of waiting</td></tr>
+      <tr><th scope="row">Multicore</th><td class="plain">Several complete CPUs, each can do a different job</td><td>Servers, several apps at once</td></tr>
+      <tr><th scope="row">GPU</th><td class="plain">Thousands of simple cores, all doing almost the same job</td><td>3D pictures, AI</td></tr>
+    </tbody>
+  </table>
+  <p>A CPU is like a few expert cooks who can make any dish. A GPU is like a thousand people who only know how to cut potatoes. For a hundred thousand potatoes you want the second team, for one complicated dish the first.</p>
+</section>
+
+<section id="python">
+  <h2>Many cores in Python</h2>
+  <h3>Amdahl's law</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def speedup(share, cores):
+    return 1 / ((1 - share) + share / cores)
+
+for cores in (2, 8, 64, 1_000_000):
+    print(cores, round(speedup(0.90, cores), 2))</code></pre><pre class="out" aria-label="Output">2 1.82
+8 4.71
+64 8.77
+1000000 10.0</pre></div>
+
+  <h3>Splitting the work</h3>
+  <p>For heavy CPU work the <a href="../operating-system/thread.html">threads</a> of ordinary Python do not run at the same time, so you need separate processes. Split the range into four, give it to four workers, and add at the end:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from concurrent.futures import ProcessPoolExecutor
+
+def count_primes(limits):
+    low, high = limits
+    return sum(n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+               for n in range(low, high))
+
+if __name__ == "__main__":
+    parts = [(0, 5000), (5000, 10000), (10000, 15000), (15000, 20000)]
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        found = list(pool.map(count_primes, parts))
+    print(found, sum(found))</code></pre><pre class="out" aria-label="Output">[669, 560, 525, 508] 2262</pre></div>
+
+  <p>On a small job it can even be slower, because making processes and sending data has a price too. Measure it.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Thinking 8 cores means 8 times faster</h3>
+  <p>80 percent of the job can be split, and one core takes 100 seconds.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print("needed", 100 / 8, "seconds")</code></pre><pre class="out" aria-label="Output">needed 12.5 seconds</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print("needed", 20 + 80 / 8, "seconds")</code></pre><pre class="out" aria-label="Output">needed 30.0 seconds</pre></div>
+
+  <h3>Different things, but on the same line</h3>
+  <p>Two cores are raising two different counters, neither touches the other’s. But the news goes for a whole 64-byte line. So if they are side by side they pull it back and forth for no reason. This is <strong>false sharing</strong>. In C, Java or Go it really makes things several times slower.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def messages(address_a, address_b, rounds=1000, line=64):
+    owner, count = {}, 0                    # who has which line now
+    for _ in range(rounds):
+        for core, address in (("A", address_a), ("B", address_b)):
+            if owner.get(address // line) != core:
+                owner[address // line] = core
+                count += 1
+    return count
+
+print("messages", messages(0, 8), "times")          # same line</code></pre><pre class="out" aria-label="Output">messages 2000 times</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def messages(address_a, address_b, rounds=1000, line=64):
+    owner, count = {}, 0                    # who has which line now
+    for _ in range(rounds):
+        for core, address in (("A", address_a), ("B", address_b)):
+            if owner.get(address // line) != core:
+                owner[address // line] = core
+                count += 1
+    return count
+
+print("messages", messages(0, 64), "times")         # different lines</code></pre><pre class="out" aria-label="Output">messages 2 times</pre></div>
+
+  <h3>Equal numbers, but unequal work</h3>
+  <p>Large numbers are more work, and one worker got all the large ones. The rest finish and sit idle, and the total time is that of the slowest. Deal them out by turns like cards, or in small pieces, so that whoever finishes takes the next one.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>work = list(range(1, 101))                  # job number n takes n seconds
+parts = [work[i:i + 25] for i in range(0, 100, 25)]
+print("it ends in", max(sum(p) for p in parts), "seconds")</code></pre><pre class="out" aria-label="Output">it ends in 2200 seconds</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>work = list(range(1, 101))
+parts = [work[i::4] for i in range(4)]
+print("it ends in", max(sum(p) for p in parts), "seconds")</code></pre><pre class="out" aria-label="Output">it ends in 1300 seconds</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>GHz stopped growing, so cores grow.</li>
+    <li>Each core has its own cache, so coherence is needed to keep the value the same. The usual rule is MESI.</li>
+    <li>Writing to shared things is expensive, reading is cheap.</li>
+    <li>The part done alone decides the most you can gain.</li>
+    <li>GPU for the same work on a huge amount of data, CPU for all kinds of work.</li>
+  </ul>
+  <p><strong>Practise:</strong> before making a job parallel, write down which part can never be split. Then use Amdahl to work out the most you can gain.</p>
+  <div class="after">
+    <p>Computer Architecture is finished. You started from one bit and came through gates, CPU, assembly, pipeline and cache to many cores. Now you know what happens inside the machine when code runs. The next subject: <strong>Operating System</strong>. Who shares this machine among so many programs?</p>
+    <a href="../operating-system/index.html">Start Operating System</a>
+    <a class="also" href="storage.html">Read RAM, Disk and SSD again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="multicore.js"></script>
+</body>
+</html>

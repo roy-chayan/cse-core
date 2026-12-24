@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CPU · CSE Foundations</title>
+<meta name="description" content="How a CPU works, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, von Neumann architecture, and a CPU in Python. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/cpu.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>CPU</h1>
+    <p>It knows only three things: fetch an instruction, understand it, do it. Going round these three billions of times a second runs all your programs.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run-it">A tiny CPU</a>
+  <a href="#parts">Who does what inside a CPU</a>
+  <a href="#time">Which CPU is fast</a>
+  <a href="#python">A CPU in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A cook who knows nothing themselves, but follows the recipe perfectly. They read line one of the notebook, understand it, do it. Then line two. A finger stays on the next line, so they do not forget.</p>
+  <p>A <strong>CPU</strong> does exactly this, billions of times a second. There are three stages for each instruction:</p>
+  <ol>
+    <li><strong>Fetch</strong>: bring the next instruction from memory.</li>
+    <li><strong>Decode</strong>: understand what it says.</li>
+    <li><strong>Execute</strong>: do it.</li>
+  </ol>
+  <p>A CPU knows nothing beyond this. Games, browsers, videos are all these three stages going round and round.</p>
+</section>
+
+<section id="run-it">
+  <h2>A tiny CPU</h2>
+  <p>The cook’s finger is the <strong>PC</strong>, program counter, the address of the next instruction. The instruction in hand is in the <strong>IR</strong>, instruction register. And R1, R2 are boxes for holding things while calculating. Play it:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which program">
+      <button type="button" data-op="0">Adding two numbers</button>
+      <button type="button" data-op="1">3 + 2 + 1 with a loop</button>
+    </div>
+    <div class="stages" id="stages"></div>
+    <div class="machine">
+      <div>
+        <h4>CPU</h4>
+        <div class="cellist" id="cpu"></div>
+      </div>
+      <div class="code-side">
+        <h4>Memory: program</h4>
+        <div class="cellist" id="ram"></div>
+        <h4>Memory: data</h4>
+        <div class="cellist" id="data"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Instructions run <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p><code>JNZ</code> means jump if not zero. The CPU does not know <code>while</code> or <code>if</code>, it only knows how to send the PC somewhere else. Every loop and condition is really this one trick.</p>
+  <p>Notice one more thing: instructions and data are in the same memory. This design is the <strong>von Neumann architecture</strong>. That is why a new app does not need a new machine, only new instructions in memory.</p>
+</section>
+
+<section id="parts">
+  <h2>Who does what inside a CPU</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Part</th><th scope="col">Task</th><th scope="col">In the kitchen</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Control Unit</th><td class="plain">Understands the instruction and tells the others</td><td>The cook’s head</td></tr>
+      <tr><th scope="row">ALU</th><td class="plain">Adds, subtracts, compares. Made of <a href="logic-gate.html">gates</a></td><td>Knife and stove</td></tr>
+      <tr><th scope="row">Register</th><td class="plain">A few boxes close at hand, the fastest</td><td>The bowl in hand</td></tr>
+      <tr><th scope="row">Program Counter</th><td class="plain">Where the next instruction is</td><td>The finger on the notebook</td></tr>
+      <tr><th scope="row"><a href="cache.html">Cache</a></th><td class="plain">A near place for data used again and again</td><td>The shelf beside</td></tr>
+      <tr><th scope="row">Clock</th><td class="plain">Keeps everyone on the same beat</td><td>The ticking of the clock</td></tr>
+    </tbody>
+  </table>
+  <p>There are usually only 16 or 32 registers, each of 64 bits. Because they are so few, things keep being brought from memory and put back. <a href="../operating-system/process.html">When going from one process to another</a>, these registers are what the operating system saves.</p>
+</section>
+
+<section id="time">
+  <h2>Which CPU is fast</h2>
+  <p>One tick of the <strong>clock</strong> is one beat, or cycle. 3 GHz means 3 billion cycles a second. But how many cycles does one instruction take? That average is the <strong>CPI</strong>, cycles per instruction. So three things decide the time:</p>
+  <p class="formula">time = instructions × CPI ÷ GHz</p>
+  <p>A job of 10 billion instructions. Beat the CPU next door:</p>
+  <figure class="mem">
+    <label class="range"><output id="ghzout" for="ghz"></output><input type="range" id="ghz" min="1" max="5" step="0.1" value="3" aria-label="Clock, in GHz"></label>
+    <label class="range"><output id="cpiout" for="cpi"></output><input type="range" id="cpi" min="0.5" max="4" step="0.1" value="1" aria-label="Average cycles per instruction"></label>
+    <div class="meters" id="race"></div>
+    <p class="verdict" id="winner" aria-live="polite"></p>
+  </figure>
+  <p>CPI can go below one, because a CPU of today can finish several instructions in one cycle. And if it sits waiting for RAM, CPI goes up a lot.</p>
+  <p>Why not raise the GHz as much as you like? The faster the beat, the more the heat. So since about 2005 GHz has almost stood still, and the number of <strong>cores</strong> has grown.</p>
+</section>
+
+<section id="python">
+  <h2>A CPU in Python</h2>
+  <p>The machine above, all of it in one function:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def run(program, memory, limit=100):
+    registers, pc, steps = {"R1": 0, "R2": 0}, 0, 0
+    while steps &lt; limit:
+        name, *parts = program[pc]          # fetch and decode
+        pc += 1
+        steps += 1
+        if name == "LOAD":                  # execute
+            registers[parts[0]] = memory[parts[1]]
+        elif name == "STORE":
+            memory[parts[1]] = registers[parts[0]]
+        elif name == "ADD":
+            registers[parts[0]] += registers[parts[1]]
+        elif name == "SUB":
+            registers[parts[0]] -= parts[1]
+        elif name == "JNZ" and registers[parts[0]] != 0:
+            pc = parts[1]
+        elif name == "HALT":
+            return steps
+    return "it does not stop"
+
+memory = {8: 3, 9: 0, 10: 0}
+steps = run([
+    ("LOAD", "R2", 8),
+    ("ADD", "R1", "R2"),
+    ("SUB", "R2", 1),
+    ("JNZ", "R2", 1),
+    ("STORE", "R1", 10),
+    ("HALT",),
+], memory)
+print("Answer", memory[10], "instructions run", steps)</code></pre><pre class="out" aria-label="Output">Answer 6 instructions run 12</pre></div>
+
+  <p>Six lines were written, twelve instructions ran. How big a program is and how long it runs are two different questions.</p>
+  <h3>Working out the time</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def seconds(instructions, cpi, ghz):
+    return instructions * cpi / (ghz * 1e9)
+
+print(seconds(10e9, 2, 4))
+print(seconds(10e9, 1, 3))</code></pre><pre class="out" aria-label="Output">5.0
+3.3333333333333335</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Choosing a CPU by GHz alone</h3>
+  <p>Comparing the GHz of two CPUs of different design is comparing how many steps two people take, without looking at how long their legs are.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>cpus = {"A": {"ghz": 4.0, "cpi": 2.0}, "B": {"ghz": 3.0, "cpi": 1.0}}
+print("faster:", max(cpus, key=lambda name: cpus[name]["ghz"]))</code></pre><pre class="out" aria-label="Output">faster: A</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>cpus = {"A": {"ghz": 4.0, "cpi": 2.0}, "B": {"ghz": 3.0, "cpi": 1.0}}
+print("faster:", min(cpus, key=lambda name: cpus[name]["cpi"] / cpus[name]["ghz"]))</code></pre><pre class="out" aria-label="Output">faster: B</pre></div>
+
+  <h3>Mixing up the units</h3>
+  <p>3 GHz does not mean 3 ns per cycle. GHz is how many times a second, so the time of one cycle is the opposite of it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>ghz = 3
+print("one cycle", ghz, "ns")</code></pre><pre class="out" aria-label="Output">one cycle 3 ns</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>ghz = 3
+print("one cycle", round(1 / ghz, 2), "ns")</code></pre><pre class="out" aria-label="Output">one cycle 0.33 ns</pre></div>
+
+  <h3>Going back to the wrong place in a loop</h3>
+  <p>If JNZ goes back to 0, R2 becomes 3 again every time. The CPU does not notice, it only follows instructions. The same happens in Python if you set the start value inside the <code>while</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def run(program, memory, limit=100):
+    registers, pc, steps = {"R1": 0, "R2": 0}, 0, 0
+    while steps &lt; limit:
+        name, *parts = program[pc]          # fetch and decode
+        pc += 1
+        steps += 1
+        if name == "LOAD":                  # execute
+            registers[parts[0]] = memory[parts[1]]
+        elif name == "STORE":
+            memory[parts[1]] = registers[parts[0]]
+        elif name == "ADD":
+            registers[parts[0]] += registers[parts[1]]
+        elif name == "SUB":
+            registers[parts[0]] -= parts[1]
+        elif name == "JNZ" and registers[parts[0]] != 0:
+            pc = parts[1]
+        elif name == "HALT":
+            return steps
+    return "it does not stop"
+
+again = [("LOAD", "R2", 8), ("SUB", "R2", 1), ("JNZ", "R2", 0), ("HALT",)]
+print(run(again, {8: 3}))</code></pre><pre class="out" aria-label="Output">it does not stop</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def run(program, memory, limit=100):
+    registers, pc, steps = {"R1": 0, "R2": 0}, 0, 0
+    while steps &lt; limit:
+        name, *parts = program[pc]          # fetch and decode
+        pc += 1
+        steps += 1
+        if name == "LOAD":                  # execute
+            registers[parts[0]] = memory[parts[1]]
+        elif name == "STORE":
+            memory[parts[1]] = registers[parts[0]]
+        elif name == "ADD":
+            registers[parts[0]] += registers[parts[1]]
+        elif name == "SUB":
+            registers[parts[0]] -= parts[1]
+        elif name == "JNZ" and registers[parts[0]] != 0:
+            pc = parts[1]
+        elif name == "HALT":
+            return steps
+    return "it does not stop"
+
+again = [("LOAD", "R2", 8), ("SUB", "R2", 1), ("JNZ", "R2", 1), ("HALT",)]
+print(run(again, {8: 3}))</code></pre><pre class="out" aria-label="Output">8</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A CPU does three things all the time: fetch, decode, execute.</li>
+    <li>The PC holds the address of the next instruction. A loop or an if means changing the PC.</li>
+    <li>Program and data are in the same memory.</li>
+    <li>Registers are the fastest, and very few.</li>
+    <li>Time = instructions × CPI ÷ GHz. GHz alone tells you nothing.</li>
+  </ul>
+  <p><strong>Practise:</strong> with the instructions of the tiny CPU above, write 5 times 4 using only LOAD, ADD, SUB and JNZ.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Assembly</strong>. A CPU knows only LOAD, ADD, JNZ. Then how does the <code>for</code> and <code>if</code> you write reach it?</p>
+    <a href="assembly.html">Read Assembly</a>
+    <a class="also" href="k-map.html">Read K-map and Multiplexer again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="cpu.js"></script>
+</body>
+</html>

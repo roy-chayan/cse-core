@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cache · CSE Foundations</title>
+<meta name="description" content="What a CPU cache is, L1, L2, L3, locality, cache line, block, tag, direct-mapped and set-associative, hit and miss, AMAT, write-back, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/cache.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Cache</h1>
+    <p>The CPU calculates in a blink, then sits and waits for RAM. To end that wait, a small shelf is kept close at hand.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#far">How far each one is</a>
+  <a href="#inside">A small cache</a>
+  <a href="#walk-table">By rows or by columns</a>
+  <a href="#real-size">The real size</a>
+  <a href="#average">How long on average</a>
+  <a href="#python">A cache in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You are writing in a library. You need a book, so you get up and bring it from the shelf. You will need it again, so instead of taking it back you leave it on the table. And while you were there you took the two books beside it too, because books on the same subject stand together.</p>
+  <p>The table is small, but close at hand. The CPU’s table is the <strong>cache</strong>. RAM is the bookshelf. The whole thing stands on two habits:</p>
+  <ul>
+    <li><strong>Temporal locality</strong>: what was just used will be used again soon.</li>
+    <li><strong>Spatial locality</strong>: what stands next to it will be used too.</li>
+  </ul>
+</section>
+
+<section id="far">
+  <h2>How far each one is</h2>
+  <p>If going to L1 took one second, see how long the others would feel:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Place</th><th scope="col">Time</th><th scope="col">If L1 were one second</th><th scope="col">Rough size</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Register</th><td>0.3 ns</td><td>The blink of an eye</td><td>A few hundred bytes</td></tr>
+      <tr><th scope="row">L1 cache</th><td>1 ns</td><td>1 second</td><td>32 to 64 KB</td></tr>
+      <tr><th scope="row">L2 cache</th><td>4 ns</td><td>4 seconds</td><td>Around 1 MB</td></tr>
+      <tr><th scope="row">L3 cache</th><td>20 ns</td><td>20 seconds</td><td>A few tens of MB</td></tr>
+      <tr><th scope="row">RAM</th><td>100 ns</td><td>More than a minute and a half</td><td>8 to 64 GB</td></tr>
+      <tr><th scope="row">SSD</th><td>0.1 ms</td><td>More than a day</td><td>A few hundred GB</td></tr>
+      <tr><th scope="row">Hard disk</th><td>10 ms</td><td>About four months</td><td>A few TB</td></tr>
+    </tbody>
+  </table>
+  <p>What is fast is expensive, so it is small. Cache is made of <strong>SRAM</strong>, six transistors per bit. RAM is <strong>DRAM</strong>, one transistor and one tiny charge box per bit, and it has to be filled again every little while.</p>
+</section>
+
+<section id="inside">
+  <h2>A small cache</h2>
+  <p>Here RAM has 32 boxes and the cache has four <strong>lines</strong>. A box never comes from RAM alone, a whole <strong>block</strong> of four comes. Press and see:</p>
+  <div class="play">
+    <div class="presets" id="runs" role="group" aria-label="Ready made paths"></div>
+    <div class="shelf2">
+      <div><h4>RAM</h4><div id="ram"></div></div>
+      <div><h4>Cache</h4><div id="lines"></div></div>
+    </div>
+    <div class="split" id="split"></div>
+    <div class="facts">
+      <p>Hit <b id="hits"></b></p>
+      <p>Miss <b id="misses"></b></p>
+    </div>
+    <div class="controls">
+      <button class="reset" type="button" id="reset">Empty the cache</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Total time, ns <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The address itself tells which block goes where, there is no searching. In an address written in <a href="binary.html">binary</a>, the last two bits say which box of the block, the middle two say which line. The rest is the <strong>tag</strong>, which shows who is really sitting there now.</p>
+  <p>If a block has only one place, it is <strong>direct-mapped</strong>. Then “0 and 16” fight. So in a real cache a block can usually sit in any of eight or more places, called <strong>set-associative</strong>. When there is no room, usually the one not touched for the longest time goes, much like LRU in <a href="../operating-system/paging.html">paging</a>. And a real block is 64 bytes.</p>
+</section>
+
+<section id="walk-table">
+  <h2>By rows or by columns</h2>
+  <p>An 8 × 8 table, kept in memory row after row. We read every box once, only the order differs. Yellow is a miss:</p>
+  <figure class="mem">
+    <div class="picks words" id="ways" role="group" aria-label="In which order">
+      <button type="button" data-v="row">By rows</button>
+      <button type="button" data-v="column">By columns</button>
+    </div>
+    <div class="picks words" id="room" role="group" aria-label="How large the cache is">
+      <button type="button" data-v="4">Cache of 4 blocks</button>
+      <button type="button" data-v="8">Cache of 8 blocks</button>
+    </div>
+    <div class="walk" id="table"></div>
+    <p class="verdict" id="walked" aria-live="polite"></p>
+  </figure>
+  <p>This is why one of two loops with the same Big-O can be several times slower. And it is why walking an <a href="../data-structures/array.html">array</a> is faster than a <a href="../data-structures/linked-list.html">linked list</a>. In an array the next one is right beside you, in a linked list it can be anywhere.</p>
+</section>
+
+<section id="real-size">
+  <h2>How large a “16 KB cache” really is</h2>
+  <p>The name of a cache gives only the size of its <strong>data</strong>. But each line must also keep a tag and a <strong>valid bit</strong>. Let us measure a direct-mapped cache: 16 KB of data, 4 words (16 bytes) per block, 32-bit addresses.</p>
+  <ol>
+    <li><strong>How many lines:</strong> 16 KB ÷ 16 bytes = 1,024 = 2¹⁰.</li>
+    <li><strong>Splitting the address:</strong> 16 bytes in a block, so an <strong>offset of 4 bits</strong>. 2¹⁰ lines, so an <strong>index of 10 bits</strong>. What is left is a <strong>tag of 18 bits</strong>: 32 − 10 − 4.</li>
+    <li><strong>One line:</strong> data 16 × 8 = 128, tag 18, valid 1, <strong>147 bits</strong> in all.</li>
+    <li><strong>The whole cache:</strong> 1,024 × 147 = 147 Kbit ≈ <strong>18.4 KB</strong>.</li>
+  </ol>
+  <p>So it is 16 by name, and really 15 percent more. Larger blocks need fewer tags, but bring more on each miss.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from math import log2
+
+def cache_bits(data_kb, block_bytes, address=32):
+    lines = data_kb * 1024 // block_bytes
+    offset, index = int(log2(block_bytes)), int(log2(lines))
+    tag = address - index - offset
+    return offset, index, tag, lines * (block_bytes * 8 + tag + 1) / 8 / 1024
+
+for block in (4, 16, 64):
+    print(block, "byte block:", cache_bits(16, block))</code></pre><pre class="out" aria-label="Output">4 byte block: (2, 12, 18, 25.5)
+16 byte block: (4, 10, 18, 18.375)
+64 byte block: (6, 8, 18, 16.59375)</pre></div>
+</section>
+
+<section id="average">
+  <h2>How long on average</h2>
+  <p class="formula">average = hit time + miss rate × extra time</p>
+  <p>It is called <strong>AMAT</strong>, average memory access time. With a hit of 1 ns and 100 ns extra for a miss, at 95 percent hits the average is 1 + 0.05 × 100 = 6 ns. The miss rate is a tiny number, but it is multiplied by a huge one.</p>
+  <h3>When writing</h3>
+  <p>When the CPU changes something, when does it go to RAM? At once is <strong>write-through</strong>, simple but slow. All together when the line is moved out is <strong>write-back</strong>, fast, and almost every CPU does this today. But in between, RAM has old news. With one CPU that is no problem. With several it is, and that story is in <a href="multicore.html">Multicore</a>.</p>
+</section>
+
+<section id="python">
+  <h2>A cache in Python</h2>
+  <p>The cache above, and three paths:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+paths = {
+    "in a row": range(16),
+    "jumping": range(0, 32, 4),
+    "by turns": [0, 16] * 4,
+}
+for name, path in paths.items():
+    cache = Cache()
+    for address in path:
+        cache.visit(address)
+    print(name, "hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">in a row hit 12 miss 4
+jumping hit 0 miss 8
+by turns hit 0 miss 8</pre></div>
+
+  <h3>The average time</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def average_time(hit_time, miss_rate, penalty):
+    return hit_time + miss_rate * penalty
+
+for hit_percent in (90, 95, 99):
+    print(hit_percent, round(average_time(1, 1 - hit_percent / 100, 100), 1), "ns")</code></pre><pre class="out" aria-label="Output">90 11.0 ns
+95 6.0 ns
+99 2.0 ns</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Changing the row in the inner loop</h3>
+  <p>A 100 × 100 table and a cache as large as a real one: 64 lines of 8 boxes. Just swap the two loops, and the misses fall to about a sixth.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for column in range(100):
+    for row in range(100):
+        cache.visit(row * 100 + column)
+print("miss", cache.misses)</code></pre><pre class="out" aria-label="Output">miss 7900</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for row in range(100):
+    for column in range(100):
+        cache.visit(row * 100 + column)
+print("miss", cache.misses)</code></pre><pre class="out" aria-label="Output">miss 1250</pre></div>
+
+  <h3>Thinking 97 and 99 percent are close</h3>
+  <p>In exam marks the two are almost the same. In a cache you must look at the other side: the misses went from 1 to 3 percent, three times as many.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print("it became slower", round((99 / 97 - 1) * 100), "percent")</code></pre><pre class="out" aria-label="Output">it became slower 2 percent</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def average_time(hit_rate):
+    return 1 + (1 - hit_rate) * 100
+
+print("it became slower", round((average_time(0.97) / average_time(0.99) - 1) * 100), "percent")</code></pre><pre class="out" aria-label="Output">it became slower 100 percent</pre></div>
+
+  <h3>Jumps of a power of 2</h3>
+  <p>Each row is exactly 512 boxes. Going down a column, everyone lands on the same line, and the rest of the cache stays empty. A few extra boxes per row spread them out. This is called <strong>padding</strong>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for again in range(10):
+    for row in range(32):
+        cache.visit(row * 512)
+print("hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">hit 0 miss 320</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, lines=4, block=4):
+        self.lines, self.block = [None] * lines, block
+        self.hits = self.misses = 0
+
+    def visit(self, address):
+        block = address // self.block
+        line = block % len(self.lines)
+        if self.lines[line] == block:
+            self.hits += 1
+        else:
+            self.misses += 1
+            self.lines[line] = block
+
+cache = Cache(lines=64, block=8)
+for again in range(10):
+    for row in range(32):
+        cache.visit(row * (512 + 8))
+print("hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">hit 288 miss 32</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>RAM is about a hundred times slower than the CPU. The cache fills the gap between them.</li>
+    <li>It works because we touch the same things, and the things beside them, again and again.</li>
+    <li>A whole block comes from RAM, usually 64 bytes.</li>
+    <li>The bits of the address tell which line and which box, and the tag is compared to see who is there.</li>
+    <li>The miss rate decides the average time, not the hit rate.</li>
+  </ul>
+  <p><strong>Practise:</strong> when you write a loop inside a loop, check whether the inner one walks along neighbouring boxes.</p>
+  <div class="after">
+    <p>Next lesson: <strong>RAM, Disk and SSD</strong>. If it is not in the cache, RAM, and if not there, the disk. What do these floors look like inside?</p>
+    <a href="storage.html">Read RAM, Disk and SSD</a>
+    <a class="also" href="pipeline.html">Read Pipeline again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="cache.js"></script>
+</body>
+</html>

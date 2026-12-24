@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAM, Disk and SSD · CSE Foundations</title>
+<meta name="description" content="SRAM, DRAM and ROM, building large RAM from small chips, measuring memory speed, capacity and access time of a hard disk, pages and blocks of an SSD. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/storage.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>RAM, Disk and SSD</h1>
+    <p>The floors below the cache: RAM built from chips, spinning plates, and an SSD that empties a whole room just to erase.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#chips">RAM chips</a>
+  <a href="#disk">Hard disk</a>
+  <a href="#ssd">SSD</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You are studying. One book is in your <strong>hand</strong>, five more on the <strong>table</strong>, a hundred on the <strong>shelf</strong>, and a hundred thousand in the city <strong>library</strong>. The farther away, the more room and the lower the price, but the longer it takes to bring.</p>
+  <p>A computer’s memory is arranged in floors like this too, called the <strong>memory hierarchy</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Floor</th><th scope="col">Time to fetch (roughly)</th><th scope="col">How much it holds</th><th scope="col">Without power</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Register</th><td class="plain" data-in="Time to fetch (roughly):">less than 1 ns</td><td class="plain" data-in="How much it holds:">a few hundred bytes</td><td class="plain" data-in="Without power:">is lost</td></tr>
+      <tr><th scope="row"><a href="cache.html">Cache</a></th><td class="plain" data-in="Time to fetch (roughly):">1–20 ns</td><td class="plain" data-in="How much it holds:">a few MB</td><td class="plain" data-in="Without power:">is lost</td></tr>
+      <tr><th scope="row">RAM (main memory)</th><td class="plain" data-in="Time to fetch (roughly):">about 100 ns</td><td class="plain" data-in="How much it holds:">a few GB</td><td class="plain" data-in="Without power:">is lost</td></tr>
+      <tr><th scope="row">SSD</th><td class="plain" data-in="Time to fetch (roughly):">about 0.1 ms</td><td class="plain" data-in="How much it holds:">hundreds of GB</td><td class="plain" data-in="Without power:">stays</td></tr>
+      <tr><th scope="row">Hard disk</th><td class="plain" data-in="Time to fetch (roughly):">about 10 ms</td><td class="plain" data-in="How much it holds:">a few TB</td><td class="plain" data-in="Without power:">stays</td></tr>
+    </tbody>
+  </table>
+  <p>What the CPU can read directly is <strong>primary memory</strong>, the rest is <strong>secondary</strong>. RAM and hard disk differ by <strong>one hundred thousand times</strong>. If RAM took one second, the disk would take more than a day.</p>
+</section>
+
+<section id="chips">
+  <h2>Inside RAM</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SRAM</th><th scope="col">DRAM</th><th scope="col">ROM, flash</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Keeps one bit</th><td class="plain" data-in="SRAM:">in 6 transistors</td><td class="plain" data-in="DRAM:">in 1 transistor and 1 tiny capacitor</td><td class="plain" data-in="ROM, flash:">in a cell that stays without power</td></tr>
+      <tr><th scope="row">Speed</th><td class="plain" data-in="SRAM:">Very fast</td><td class="plain" data-in="DRAM:">Medium, the capacitor must be filled again and again (refresh)</td><td class="plain" data-in="ROM, flash:">Reading is fast, writing is slow</td></tr>
+      <tr><th scope="row">Price</th><td class="plain" data-in="SRAM:">High</td><td class="plain" data-in="DRAM:">Low</td><td class="plain" data-in="ROM, flash:">Low</td></tr>
+      <tr><th scope="row">Where</th><td class="plain" data-in="SRAM:">Cache</td><td class="plain" data-in="DRAM:">Sticks of RAM</td><td class="plain" data-in="ROM, flash:">BIOS, SSD, pen drive</td></tr>
+    </tbody>
+  </table>
+  <h3>Large RAM from small chips</h3>
+  <p>16×4 means <strong>16 boxes of 4 bits each</strong>. If you have only 16×4 chips:</p>
+  <figure class="mem">
+    <div class="picks words" id="targets" role="group" aria-label="What you want to build"></div>
+    <svg class="sketch" id="wiring" viewBox="0 0 460 240" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>The formula is plain: chips needed = (total bits you want) ÷ (bits of one chip). Then think whether it gets <strong>wider</strong> or <strong>longer</strong>.</p>
+  <h3>How speed is measured</h3>
+  <ul>
+    <li><strong>Access time (latency):</strong> from asking to getting the first byte.</li>
+    <li><strong>Cycle time:</strong> from one read until you can read again, a little more than the access time.</li>
+    <li><strong>Bandwidth:</strong> how many bytes come per second.</li>
+    <li><strong>Average time:</strong> time when found in the cache + miss rate × extra time.</li>
+  </ul>
+  <p>The CPU is idle, RAM is free, and still the system is slow? Then the fault is usually on a lower floor, the disk or the network. An SSD or a faster line helps there, a new CPU does not.</p>
+</section>
+
+<section id="disk">
+  <h2>Hard disk: spinning plates</h2>
+  <p>Several <strong>platters</strong> spin together. Each has two sides, that is, two <strong>surfaces</strong>. On each side there are rings, called <strong>tracks</strong>. Each track is cut into <strong>sectors</strong>. The tracks at the same place on all sides form a <strong>cylinder</strong>.</p>
+  <p><strong>capacity = surfaces × tracks × sectors × bytes per sector</strong></p>
+  <p>For example 5 two-sided platters, 2000 tracks per side, 50 sectors per track, 512 bytes per sector: 10 × 2000 × 50 × 512 = <strong>512 million bytes</strong>, 512 MB.</p>
+  <p>Reading a sector has three waits:</p>
+  <ol>
+    <li><strong>Seek time:</strong> the arm goes to the right track.</li>
+    <li><strong>Rotational latency:</strong> the sector turns until it is under the arm. <strong>Half a turn</strong> on average.</li>
+    <li><strong>Transfer time:</strong> reading.</li>
+  </ol>
+  <p>7200 rpm is 120 turns a second, 8.33 ms per turn, 4.17 ms for half a turn. The transfer is nothing beside that. So <strong>many small scattered files are slow, one long file is fast</strong>.</p>
+</section>
+
+<section id="ssd">
+  <h2>SSD: writes by page, erases by block</h2>
+  <p>Nothing spins in an SSD, so there is no seek. But flash has a strange rule:</p>
+  <ul>
+    <li>Reading and writing go by <strong>page</strong>, 4 to 16 KB for example.</li>
+    <li>Erasing works only on a whole <strong>block</strong> with hundreds of pages.</li>
+    <li>You <strong>cannot write again</strong> over a written page, it must be erased first.</li>
+  </ul>
+  <p>Then what happens when one page has to change? See it on two small blocks:</p>
+  <div class="play">
+    <div class="flash" id="flash"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Written inside <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>A small controller inside the SSD does all this in secret. You wrote 6 pages, and 8 were written inside. This extra is <strong>write amplification</strong>. Each block can be erased only a few hundred to a few thousand times, so the controller uses all blocks by turns, called <strong>wear leveling</strong>.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">HDD</th><th scope="col">SSD</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Speed</th><td class="plain" data-in="HDD:">Scattered reads, about a hundred a second</td><td class="plain" data-in="SSD:">Hundreds of thousands a second</td></tr>
+      <tr><th scope="row">Shaking, noise</th><td class="plain" data-in="HDD:">Can be damaged, makes noise</td><td class="plain" data-in="SSD:">Nothing moves</td></tr>
+      <tr><th scope="row">Power</th><td class="plain" data-in="HDD:">High</td><td class="plain" data-in="SSD:">Low</td></tr>
+      <tr><th scope="row">Price per GB</th><td class="plain" data-in="HDD:">Low</td><td class="plain" data-in="SSD:">High</td></tr>
+      <tr><th scope="row">Good for</th><td class="plain" data-in="HDD:">Backup, CCTV, huge archives</td><td class="plain" data-in="SSD:">Operating system, database, laptop</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Working it out in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>def disk(surfaces, tracks, sectors, size, overhead=0):
+    return surfaces * tracks * sectors * (size - overhead)
+
+MB = 2 ** 20
+print("raw:", disk(16, 128, 256, 512) / MB, "MB")
+print("with 32 bytes of each sector used for format:", disk(16, 128, 256, 512, 32) / MB, "MB")
+print("five platters:", disk(10, 2000, 50, 512), "bytes")
+
+def access(seek_ms, rpm, sectors_per_track):
+    turn = 60_000 / rpm
+    return seek_ms + turn / 2 + turn / sectors_per_track
+
+one = access(9, 7200, 500)
+print(f"one sector: {one:.2f} ms, 1000 scattered sectors: {one:.1f} s")
+print(f"1000 sectors in a row: {access(9, 7200, 500) + 60_000 / 7200 * 999 / 500:.0f} ms")</code></pre><pre class="out" aria-label="Output">raw: 256.0 MB
+with 32 bytes of each sector used for format: 240.0 MB
+five platters: 512000000 bytes
+one sector: 13.18 ms, 1000 scattered sectors: 13.2 s
+1000 sectors in a row: 30 ms</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>def chips(want_words, want_bits, have_words, have_bits):
+    side, tall = want_bits // have_bits, want_words // have_words
+    return f"{side * tall} chips: {side} side by side, {tall} rows"
+
+print("16x8 from 16x4:", chips(16, 8, 16, 4))
+print("64x4 from 16x4:", chips(64, 4, 16, 4))
+print("64x8 from 16x4:", chips(64, 8, 16, 4))</code></pre><pre class="out" aria-label="Output">16x8 from 16x4: 2 chips: 2 side by side, 1 rows
+64x4 from 16x4: 4 chips: 1 side by side, 4 rows
+64x8 from 16x4: 8 chips: 2 side by side, 4 rows</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Mixing up platters and surfaces</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>platters = 5
+print(platters * 2000 * 50 * 512, "bytes")</code></pre><pre class="out" aria-label="Output">256000000 bytes</pre></div><div class="code good"><pre class="py" tabindex="0"><code>platters = 5
+surfaces = platters * 2              # both sides are written on
+print(surfaces * 2000 * 50 * 512, "bytes")</code></pre><pre class="out" aria-label="Output">512000000 bytes</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">I bought 1 TB and the computer shows 931 GB, I was cheated</th><td class="plain" data-in="Right:">There are two ways to count</td><td class="plain" data-in="Why:">The company counts in 1000s, Windows in 1024s.</td></tr>
+      <tr><th scope="row">Delete a file on an SSD and the space is free at once</th><td class="plain" data-in="Right:">It is only marked “no longer valid”</td><td class="plain" data-in="Why:">The whole block is erased later. The <strong>TRIM</strong> command tells the SSD.</td></tr>
+      <tr><th scope="row">Defragmenting an SSD is good</th><td class="plain" data-in="Right:">It does harm</td><td class="plain" data-in="Why:">There is no seek, so nothing is gained, only useless writing.</td></tr>
+      <tr><th scope="row">ROM can never be changed</th><td class="plain" data-in="Right:">flash ROM can be changed</td><td class="plain" data-in="Why:">That is how a BIOS update works.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>The higher the floor, the faster, the more expensive, the smaller.</li>
+    <li>SRAM is fast, for cache. DRAM is cheap, for RAM, and needs refreshing again and again.</li>
+    <li>For more bits put chips side by side, for more boxes one above the other with a decoder.</li>
+    <li>Capacity of a disk = surfaces × tracks × sectors × bytes. Time = seek + half a turn + transfer.</li>
+    <li>An SSD writes by page and erases by block.</li>
+  </ul>
+  <p><strong>Practise:</strong> how many 32×8 chips do you need to build a 128×16 RAM, how many side by side, and how many address bits go to the decoder? Draw it and check with <code>chips(128, 16, 32, 8)</code>.</p>
+  <div class="after">
+    <p>The last lesson of this subject: <strong>Multicore</strong>. One CPU has been made as fast as it can be. Now let us put another beside it.</p>
+    <a href="multicore.html">Read Multicore</a>
+    <a class="also" href="cache.html">Read Cache again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="storage.js"></script>
+</body>
+</html>

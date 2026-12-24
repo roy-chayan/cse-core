@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>K-map and Multiplexer · CSE Foundations</title>
+<meta name="description" content="Boolean expressions, SOP, simplifying with a K-map, don't care, 7-segment display, multiplexer, demultiplexer, decoder and encoder. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/k-map.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>K-map and Multiplexer</h1>
+    <p>The same rule can take eight gates or three. Here is a trick for finding the short one with your eyes, and a machine that chooses which wire gets to speak.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#write">Writing the rule</a>
+  <a href="#map">K-map</a>
+  <a href="#mux">Multiplexer</a>
+  <a href="#build">Any rule with a MUX</a>
+  <a href="#python">Checking it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Your mother said, “On a holiday, if it rains, khichuri. On a holiday, if it does not rain, khichuri too.” Two sentences, but really only one message: <strong>khichuri on a holiday</strong>. Rain or no rain, the result is the same, so there is no need to mention the rain at all.</p>
+  <p>The rule of a <a href="logic-gate.html">logic gate</a> gets shorter in the same way. If two cases differ in just one input, and the result is 1 in both, that input can go. Fewer inputs mean fewer gates, less power, a faster result. A <strong>K-map</strong> (Karnaugh map) is a truth table arranged so that such pairs <strong>sit side by side</strong>, where the eye catches them.</p>
+  <p>The second machine of this lesson is the <strong>multiplexer</strong>, like the remote of a TV. Many channels come in, and by pressing a number you send one of them to the screen.</p>
+</section>
+
+<section id="write">
+  <h2>Writing a rule like a sum</h2>
+  <p>AND is written side by side, OR with a plus sign, NOT with a mark on the letter:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Written</th><th scope="col">Read</th><th scope="col">When it is 1</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">AB</th><td class="plain">A AND B</td><td>both are 1</td></tr>
+      <tr><th scope="row">A + B</th><td class="plain">A OR B</td><td>at least one is 1</td></tr>
+      <tr><th scope="row">A′</th><td class="plain">NOT A</td><td>when A is 0</td></tr>
+      <tr><th scope="row">AB′ + C</th><td class="plain">(A AND NOT B) OR C</td><td>when C is 1, or A is 1 and B is 0</td></tr>
+    </tbody>
+  </table>
+  <p>You can write the rule from a truth table like a machine. Take a row where the result is 1. For an input of 1 write the letter, for 0 the letter with a mark. With four inputs row number 5 is 0101, so A′BC′D. A full row like that is a <strong>minterm</strong>. Join them all with plus signs and you have the <strong>SOP</strong>, sum of products. In short it is written with the row numbers: <strong>F = Σm(1, 5)</strong>.</p>
+  <p>This is always right, but often long for no reason. There is one main rule for making it shorter:</p>
+  <p><strong>XA + XA′ = X</strong></p>
+  <p>Σm(1, 5) means A′B′C′D + A′BC′D. They differ only in B, so B goes and A′C′D remains. From eight letters to three.</p>
+</section>
+
+<section id="map">
+  <h2>Shorter with a K-map</h2>
+  <p>AB on the left, CD on top. Each box is one row of the truth table, with its number in the corner. Press a box and it goes through 0, 1, X. Play it and you see which boxes form a group, and which letters drop out:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose an example"></div>
+    <div class="kmap" id="kmap"></div>
+    <p class="sop" id="sop"></p>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Letters <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>In the first example the four corner boxes are a single group. They look far apart, but imagine the map rolled round: the right edge is next to the left, the bottom next to the top.</p>
+  <h3>Rules for groups</h3>
+  <ul>
+    <li>A group has 1, 2, 4, 8 or 16 boxes, and its shape is a rectangle. There are no groups of three or six.</li>
+    <li>The <strong>larger</strong> the group, the shorter the term. 2 boxes drop one letter, 4 boxes two, 8 boxes three.</li>
+    <li>Every 1 is in at least one group. The same 1 can be in more than one.</li>
+    <li>The fewer groups the better. Start with a 1 that can be covered in only one way.</li>
+  </ul>
+  <h3>Why the order on top is 00, 01, 11, 10</h3>
+  <p>So that exactly <strong>one</strong> letter changes between two neighbouring boxes. If 10 came after 01, both would change, and neighbours would not make a pair. This order is called <strong>Gray code</strong>.</p>
+  <h3>X means anything you like</h3>
+  <p>Some inputs never come. A single digit goes from 0 to 9, but four bits can also write 10 to 15. It does not matter what the result is there. This is called <strong>don't care</strong> and written X. Count it as 1 if it helps to make a group larger, as 0 if not.</p>
+  <p>Look at the example “7-segment, top line”. The top line of a number on a calculator is lit in 0, 2, 3, 5, 6, 7, 8, 9. Using X, the whole rule becomes A + C + BD + B′D′. Put 0 in place of X, play it, and see how long it gets.</p>
+  <p>With three inputs the map is 2 rows by 4 columns, with two inputs 2 by 2. Beyond five or six the eye cannot manage, and a computer does the same work step by step. And if you group the 0s instead of the 1s you get a rule that looks different, the <strong>POS</strong> (product of sums). Sometimes that one is shorter.</p>
+</section>
+
+<section id="mux">
+  <h2>Which wire gets to speak</h2>
+  <p>A <strong>multiplexer</strong> or MUX has many inputs and one output. The select wires say a number, and only the input with that number goes to the output. A <strong>demultiplexer</strong> is the opposite: one input, sent to one of many by the number. A <strong>decoder</strong> only recognises the number, and puts 1 on the wire with that number.</p>
+  <figure class="mem">
+    <div class="picks words" id="kinds" role="group" aria-label="Which machine"></div>
+    <svg class="chip" id="chip" viewBox="0 0 420 262" role="img" aria-label="A picture of the machine, the result is in the text below"></svg>
+    <div class="picks" id="datas" role="group" aria-label="Data input"></div>
+    <div class="picks" id="selects" role="group" aria-label="Select"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <h3>Writing its rule</h3>
+  <p>A 4-to-1 MUX has two selects, S1 and S0. Each term is a door, and only one door opens at a time:</p>
+  <p><strong>Y = S1′S0′D0 + S1′S0 D1 + S1S0′D2 + S1S0 D3</strong></p>
+  <p>An 8-to-1 has three selects and eight terms. Write the number of the D in binary and you have the look of the selects. For example 5 = 101, so S2S1′S0:</p>
+  <p><strong>Y = S2′S1′S0′D0 + S2′S1′S0 D1 + S2′S1S0′D2 + S2′S1S0 D3 + S2S1′S0′D4 + S2S1′S0 D5 + S2S1S0′D6 + S2S1S0 D7</strong></p>
+  <p>How many selects do you need? With n selects you can say 2<sup>n</sup> numbers. So 3 for 8 inputs, 4 for 16.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Machine</th><th scope="col">In, out</th><th scope="col">Where it is used</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Multiplexer</th><td class="plain">2<sup>n</sup> data and n selects in, 1 out</td><td>In a <a href="cpu.html">CPU</a>, which register’s value goes to the calculating room. Sending the words of many over one wire by turns.</td></tr>
+      <tr><th scope="row">Demultiplexer</th><td class="plain">1 data and n selects in, 2<sup>n</sup> out</td><td>At the other end, splitting that one wire back to each one’s own wire.</td></tr>
+      <tr><th scope="row">Decoder</th><td class="plain">n in, 2<sup>n</sup> out</td><td>Choosing one row of RAM from an address. Four bits in, 16 wires.</td></tr>
+      <tr><th scope="row">Encoder</th><td class="plain">2<sup>n</sup> in, n out</td><td>The opposite of a decoder. The number of the key pressed on a keypad.</td></tr>
+    </tbody>
+  </table>
+  <p>Inside, a demultiplexer and a decoder are almost the same. A decoder has one extra wire, <strong>enable</strong>. Put the data there and it is a demultiplexer.</p>
+  <p>If two wires of an encoder are pressed together, which number should it say? A <strong>priority encoder</strong> picks the larger number.</p>
+</section>
+
+<section id="build">
+  <h2>Any rule with a MUX</h2>
+  <p>Put the inputs on the selects, and the results of the truth table on the D wires. That is all: any rule of eight rows works on one 8-to-1 MUX, with nothing to simplify. It is as if the truth table were written inside the machine, and the selects read one row of it.</p>
+  <p>Half the size works too. Give A and B to the selects, and for each D think how the result depends on C. The rule “1 if at least two of three say yes”, which is really the carry bit of a <a href="logic-gate.html#add">full adder</a>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">A B</th><th scope="col">If C = 0, if C = 1</th><th scope="col">So D gets</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0 0</th><td class="plain">0, 0</td><td>D0 = 0</td></tr>
+      <tr><th scope="row">0 1</th><td class="plain">0, 1</td><td>D1 = C</td></tr>
+      <tr><th scope="row">1 0</th><td class="plain">0, 1</td><td>D2 = C</td></tr>
+      <tr><th scope="row">1 1</th><td class="plain">1, 1</td><td>D3 = 1</td></tr>
+    </tbody>
+  </table>
+  <p>You can also join small MUXes into a big one. Put two 4-to-1 side by side, give their two results to a 2-to-1, and you have an 8-to-1. S1 and S0 go to the first two, S2 to the last.</p>
+  <h3>The name of their family</h3>
+  <p>The result of every machine here depends only on the input <strong>now</strong>, and remembers nothing from before. They are called <strong>combinational circuits</strong>. Those that remember, such as flip-flops and registers, are <strong>sequential circuits</strong>.</p>
+  <p>An adder is combinational too. A <strong>half adder</strong> adds two bits: the bit below is A XOR B, the carry is A AND B. It cannot take the carry of the box before. Two half adders and one OR gate add three bits, and that is a <strong>full adder</strong>.</p>
+</section>
+
+<section id="python">
+  <h2>Checking it in Python</h2>
+  <h3>Are the short one and the long one the same?</h3>
+  <p>Four inputs mean only 16 cases. Checking them all is the surest proof:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>ONES = {0, 1, 2, 5, 8, 9, 10}               # the first example
+
+def short(a, b, c, d):                      # B′D′ + B′C′ + A′C′D
+    return (not b and not d) or (not b and not c) or (not a and not c and d)
+
+wrong = []
+for n in range(16):
+    a, b, c, d = n >> 3 &amp; 1, n >> 2 &amp; 1, n >> 1 &amp; 1, n &amp; 1
+    if bool(short(a, b, c, d)) != (n in ONES):
+        wrong.append(n)
+print("does not match", wrong)</code></pre><pre class="out" aria-label="Output">does not match []</pre></div>
+  <h3>A rule instead of eyes</h3>
+  <p>Join two that differ in exactly one place and put a dash there. Go on until nothing more can be joined. This is the first half of the <strong>Quine–McCluskey</strong> method:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def join(x, y):
+    differ = [i for i in range(4) if x[i] != y[i]]
+    if len(differ) == 1 and "-" not in (x[differ[0]], y[differ[0]]):
+        return x[:differ[0]] + "-" + x[differ[0] + 1:]
+
+def biggest(ones):
+    groups, final = {f"{n:04b}" for n in ones}, set()
+    while groups:
+        bigger, used = set(), set()
+        for x in groups:
+            for y in groups:
+                if made := join(x, y):
+                    bigger.add(made)
+                    used |= {x, y}
+        final |= groups - used
+        groups = bigger
+    return sorted(final)
+
+def name(group):
+    return "".join(letter + ("" if bit == "1" else "'") for letter, bit in zip("ABCD", group) if bit != "-")
+
+found = biggest({0, 1, 2, 5, 8, 9, 10})
+print(found)
+print(" + ".join(name(g) for g in found))</code></pre><pre class="out" aria-label="Output">['-0-0', '-00-', '0-01']
+B'D' + B'C' + A'C'D</pre></div>
+  <p><code>-0-0</code> means both B and D are 0 and the other two are anything. These are the largest possible groups, called <strong>prime implicants</strong>. Here all three are needed. In other examples some can be extra, and then the second half of the method picks the fewest.</p>
+  <h3>A MUX is picking from a list</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def mux(data, *select):
+    number = 0
+    for bit in select:
+        number = number * 2 + bit
+    return data[number]
+
+table = [0, 0, 0, 1, 0, 1, 1, 1]            # at least two say yes
+same = True
+for n in range(8):
+    a, b, c = n >> 2 &amp; 1, n >> 1 &amp; 1, n &amp; 1
+    big = mux(table, a, b, c)               # 8-to-1
+    small = mux([0, c, c, 1], a, b)         # 4-to-1
+    same = same and big == small == (a + b + c >= 2)
+print(same)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Writing 00, 01, 10, 11 on top</h3>
+  <p>From the habit of counting, the hand goes this way. Then the two middle boxes are neighbours but differ in two places, and you get a wrong group.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>order = [f"{n:02b}" for n in range(4)]
+for x, y in zip(order, order[1:]):
+    print(x, y, "the difference", sum(p != q for p, q in zip(x, y)))</code></pre><pre class="out" aria-label="Output">00 01 the difference 1
+01 10 the difference 2
+10 11 the difference 1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>order = [f"{n ^ n >> 1:02b}" for n in range(4)]     # Gray code
+for x, y in zip(order, order[1:]):
+    print(x, y, "the difference", sum(p != q for p, q in zip(x, y)))</code></pre><pre class="out" aria-label="Output">00 01 the difference 1
+01 11 the difference 1
+11 10 the difference 1</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Three 1s make one group</th><td class="plain" data-in="Right:">Two groups of two, with the middle one in both</td><td>With three boxes no letter drops out cleanly.</td></tr>
+      <tr><th scope="row">Missing the edges and corners</th><td class="plain" data-in="Right:">Top joins bottom, left joins right</td><td>The four corners make one group, and two letters go.</td></tr>
+      <tr><th scope="row">Stopping at two boxes</th><td class="plain" data-in="Right:">See whether four is possible</td><td>A small group is also a right answer, but not the shortest.</td></tr>
+      <tr><th scope="row">Every X must be covered</th><td class="plain" data-in="Right:">Covering the 1s is enough</td><td>A group made only for an X is an extra gate.</td></tr>
+      <tr><th scope="row">Everything gets shorter</th><td class="plain" data-in="Right:">Not if it looks like a chessboard</td><td>No two 1s are neighbours. This is really the XOR of four inputs, so use that gate.</td></tr>
+      <tr><th scope="row">An 8-to-1 MUX has 8 selects</th><td class="plain" data-in="Right:">3</td><td>Three bits can say eight numbers.</td></tr>
+      <tr><th scope="row">A MUX and a decoder are the same</th><td class="plain" data-in="Right:">A MUX goes from many to one, a decoder from a number to one wire</td><td>A MUX sends data, a decoder only shows which one.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Two cases differ in one input and give the same result? That input goes.</li>
+    <li>In a K-map groups have 1, 2, 4 or 8 boxes, the larger the better, and the edges are joined.</li>
+    <li>X is 1 or 0, whichever suits you.</li>
+    <li>MUX: many inputs, n selects, one output. A DEMUX is the opposite.</li>
+    <li>With n bits in, a decoder has 2<sup>n</sup> wires.</li>
+  </ul>
+  <p><strong>Practise:</strong> the middle line of a 7-segment is lit in 2, 3, 4, 5, 6, 8, 9. Draw the K-map on paper and find the shortest rule, with 10 to 15 as X. Then put it on the map above and compare.</p>
+  <div class="after">
+    <p>Next lesson: <strong>CPU</strong>. We have a calculating room, a place to remember, and a machine to choose who gets to speak. Now who will say which job to do and when?</p>
+    <a href="cpu.html">Read CPU</a>
+    <a class="also" href="logic-gate.html">Read Logic Gate again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="k-map.js"></script>
+</body>
+</html>

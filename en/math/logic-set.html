@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Logic and Sets · CSE Foundations</title>
+<meta name="description" content="AND, OR, NOT, implication, truth tables, tautology and contradiction, converse and contrapositive, union, intersection and difference of sets, and the counting rule. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../math/logic-set.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Discrete Mathematics</a></p>
+    <h1>Logic and Sets</h1>
+    <p>“If it rains, the road gets wet.” If the road is wet, did it rain? Half of logic is in this one question.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#words">Five words</a>
+  <a href="#truth">Truth table</a>
+  <a href="#sets">Set</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Your mother said, “<strong>If</strong> you pass the exam, <strong>then</strong> I will buy you a bicycle.” You did not pass, but she gave you one anyway. Did she lie? No. She never said what would happen if you did not pass. Her promise would be broken in only one case: <strong>you pass, and there is no bicycle</strong>.</p>
+  <p>The rules for reaching sure conclusions from such statements are called <strong>logic</strong>. And a group of things of the same kind is called a <strong>set</strong>. Every <code>if</code> in a program and every <code>WHERE</code> in SQL stands on these two.</p>
+</section>
+
+<section id="words">
+  <h2>Five words that join statements</h2>
+  <p>P and Q are two statements, each either true (T) or false (F):</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">P</th><th scope="col">Q</th><th scope="col">¬P</th><th scope="col">P ∧ Q</th><th scope="col">P ∨ Q</th><th scope="col">P → Q</th><th scope="col">P ↔ Q</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">T</th><td class="plain" data-in="Q:">T</td><td class="plain" data-in="¬P:">F</td><td class="plain" data-in="P ∧ Q:">T</td><td class="plain" data-in="P ∨ Q:">T</td><td class="plain" data-in="P → Q:">T</td><td class="plain" data-in="P ↔ Q:">T</td></tr>
+      <tr><th scope="row">T</th><td class="plain" data-in="Q:">F</td><td class="plain" data-in="¬P:">F</td><td class="plain" data-in="P ∧ Q:">F</td><td class="plain" data-in="P ∨ Q:">T</td><td class="plain" data-in="P → Q:"><strong>F</strong></td><td class="plain" data-in="P ↔ Q:">F</td></tr>
+      <tr><th scope="row">F</th><td class="plain" data-in="Q:">T</td><td class="plain" data-in="¬P:">T</td><td class="plain" data-in="P ∧ Q:">F</td><td class="plain" data-in="P ∨ Q:">T</td><td class="plain" data-in="P → Q:">T</td><td class="plain" data-in="P ↔ Q:">F</td></tr>
+      <tr><th scope="row">F</th><td class="plain" data-in="Q:">F</td><td class="plain" data-in="¬P:">T</td><td class="plain" data-in="P ∧ Q:">F</td><td class="plain" data-in="P ∨ Q:">F</td><td class="plain" data-in="P → Q:">T</td><td class="plain" data-in="P ↔ Q:">T</td></tr>
+    </tbody>
+  </table>
+  <p>¬ means not, ∧ means and, ∨ means or (both together is fine too), → means if-then, ↔ means if-then in both directions.</p>
+  <p><strong>P → Q is false in only one row:</strong> P true, Q false. And it is the same as ¬P ∨ Q.</p>
+  <h3>Saying it the other way round</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">Form</th><th scope="col">The rain example</th><th scope="col">Same as the original?</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">the original</th><td class="plain" data-in="Form:">P → Q</td><td class="plain" data-in="The rain example:">If it rains, the road gets wet</td><td class="plain" data-in="Same as the original?:">–</td></tr>
+      <tr><th scope="row">Contrapositive</th><td class="plain" data-in="Form:">¬Q → ¬P</td><td class="plain" data-in="The rain example:">If the road is not wet, it did not rain</td><td class="plain" data-in="Same as the original?:"><strong>Yes</strong></td></tr>
+      <tr><th scope="row">Converse</th><td class="plain" data-in="Form:">Q → P</td><td class="plain" data-in="The rain example:">The road is wet, so it rained</td><td class="plain" data-in="Same as the original?:">No, someone may have poured water</td></tr>
+      <tr><th scope="row">Inverse</th><td class="plain" data-in="Form:">¬P → ¬Q</td><td class="plain" data-in="The rain example:">If it does not rain, the road is dry</td><td class="plain" data-in="Same as the original?:">No</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="truth">
+  <h2>Truth table: look at every case</h2>
+  <p>The sure way to know whether a long statement is always true is to look at every case. Break it up and go one column at a time:</p>
+  <div class="play">
+    <div class="tabs" id="claims" role="group" aria-label="Which statement"></div>
+    <div class="sheets" id="truths"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Result <b id="opcost"></b></p>
+    </div>
+  </div>
+  <ul>
+    <li><strong>Tautology:</strong> true in every row.</li>
+    <li><strong>Contradiction:</strong> false in every row.</li>
+    <li><strong>Contingency:</strong> true in some, false in others. Most statements are like this.</li>
+  </ul>
+  <p>With n statements there are 2ⁿ rows.</p>
+</section>
+
+<section id="sets">
+  <h2>Set: a group of things</h2>
+  <p>X = {1, 2, 3, 4, 5}, Y = {4, 5, 6, 7}. Choose an operation:</p>
+  <figure class="mem">
+    <div class="picks words" id="works" role="group" aria-label="Set operation"></div>
+    <svg class="venn" id="venn" viewBox="0 0 440 220" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>A set never holds the same thing twice, and the order does not matter. {1, 2} and {2, 1, 1} are the same set.</p>
+  <h3>Working backwards</h3>
+  <p>X ∪ Y = {1, 2, 3, 5, 6, 8, 9, 10}, X ∩ Y = {1, 5}, and Y − X = {2, 6, 9, 10}. What are X and Y?</p>
+  <ol>
+    <li>Y = (Y − X) ∪ (X ∩ Y), that is, the part only in Y plus the middle: {1, 2, 5, 6, 9, 10}.</li>
+    <li>X = (X ∪ Y) − (Y − X), that is, everything without the part only in Y: {1, 3, 5, 8}.</li>
+  </ol>
+  <h3>Not counting twice</h3>
+  <p>In a class of 40, 25 play cricket, 20 play football, and 10 play both. How many play at least one? If you do 25 + 20, the 10 who play both are counted <strong>twice</strong>. So:</p>
+  <p><strong>|A ∪ B| = |A| + |B| − |A ∩ B|</strong> = 25 + 20 − 10 = 35. The number who play neither is 40 − 35 = 5.</p>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import product
+
+def implies(p, q): return not p or q
+
+def kind(claim, letters):
+    results = {claim(*row) for row in product([True, False], repeat=letters)}
+    return {frozenset([True]): "tautology", frozenset([False]): "contradiction"}.get(frozenset(results), "contingency")
+
+print("(P->Q) -> (~P->~Q):  ", kind(lambda p, q: implies(implies(p, q), implies(not p, not q)), 2))
+print("(P->Q) &lt;-> (~Q->~P): ", kind(lambda p, q: implies(p, q) == implies(not q, not p), 2))
+print("P and ~P:            ", kind(lambda p: p and not p, 1))</code></pre><pre class="out" aria-label="Output">(P->Q) -> (~P->~Q):   contingency
+(P->Q) &lt;-> (~Q->~P):  tautology
+P and ~P:             contradiction</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>both, common, only_y = {1, 2, 3, 5, 6, 8, 9, 10}, {1, 5}, {2, 6, 9, 10}
+y = only_y | common
+x = both - only_y
+print("X =", sorted(x), " Y =", sorted(y))
+print(x | y == both, x &amp; y == common, y - x == only_y)</code></pre><pre class="out" aria-label="Output">X = [1, 3, 5, 8]  Y = [1, 2, 5, 6, 9, 10]
+True True True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Taking “not” inside</h3>
+  <p>“Not admin or not editor” and “not (admin or editor)” are not the same thing. By De Morgan’s rule, ¬(A ∨ B) = ¬A <strong>∧</strong> ¬B:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>role = "admin"
+if role != "admin" or role != "editor":      # always true!
+    print("you cannot come in")</code></pre><pre class="out" aria-label="Output">you cannot come in</pre></div><div class="code good"><pre class="py" tabindex="0"><code>role = "admin"
+if role != "admin" and role != "editor":     # or: if role not in {"admin", "editor"}
+    print("you cannot come in")
+else:
+    print("come in")</code></pre><pre class="out" aria-label="Output">come in</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">If I know P → Q, I know Q → P too</th><td class="plain" data-in="Right:">You do not</td><td class="plain" data-in="Why:">The converse is a different statement.</td></tr>
+      <tr><th scope="row">If P is false, P → Q is false</th><td class="plain" data-in="Right:">It is true</td><td class="plain" data-in="Why:">The promise never had a chance to be broken.</td></tr>
+      <tr><th scope="row">“Or” means only one of the two</th><td class="plain" data-in="Right:">Both are fine too</td><td class="plain" data-in="Why:">If you want exactly one, that is XOR.</td></tr>
+      <tr><th scope="row">{} and {0} are the same</th><td class="plain" data-in="Right:">The first is empty, the second has one thing</td><td class="plain" data-in="Why:">Zero is a number, it is not “nothing”.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>P → Q is false only when P is true and Q is false.</li>
+    <li>The contrapositive is the same as the original, the converse and the inverse are not.</li>
+    <li>True in every row is a tautology, false in every row a contradiction, otherwise a contingency.</li>
+    <li>Union is everything, intersection the middle, difference the part that belongs to one alone.</li>
+    <li>|A ∪ B| = |A| + |B| − |A ∩ B|.</li>
+  </ul>
+  <p><strong>Practise:</strong> make the truth table of (P ∧ (P → Q)) → Q by hand. Is it a tautology or a contingency? Then check with <code>kind</code>, and think of an example from real life.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Probability and Counting</strong>. Logic knows only yes and no. But in real life most answers are “maybe”. Can we measure how much maybe?</p>
+    <a href="probability.html">Read Probability and Counting</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="logic-set.js"></script>
+</body>
+</html>

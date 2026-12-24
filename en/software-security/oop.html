@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OOP · CSE Foundations</title>
+<meta name="description" content="What Object-Oriented Programming is, class, object, self, attribute, method, inheritance, polymorphism, encapsulation, composition, the diamond problem and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/oop.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>OOP</h1>
+    <p>Keep the data in one place and its work scattered in another, and things get lost. Put the two in one wrapper.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">Who is self</a>
+  <a href="#lookup">Not writing again what is already there</a>
+  <a href="#pillars">Four big words</a>
+  <a href="#diamond">Diamond problem</a>
+  <a href="#python">OOP in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>The plan of a house and a house are not the same thing. The plan is a sheet of paper that says where the door is and where the window is. With that same paper you can build ten houses. Each can have a door of a different colour, and opening one door does not open the others.</p>
+  <p>In a program the plan is a <strong>class</strong>, and each house built from it is an <strong>object</strong>. An object has its own data (<strong>attributes</strong>) and its own work (<strong>methods</strong>). Arranging a program this way, with data and its work in one wrapper, is called <strong>Object-Oriented Programming</strong>, or OOP.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Dog:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name}: woof!"
+
+tom = Dog("Tom")
+print(tom.speak())</code></pre><pre class="out" aria-label="Output">Tom: woof!</pre></div>
+
+  <p>You already use objects. <code>"rina".upper()</code> and <code>marks.append(90)</code> are both calls to a method of an object.</p>
+</section>
+
+<section id="steps">
+  <h2>Who is self</h2>
+  <p>What stops most beginners is <code>self</code>. The answer is short: <strong>self is the object whose work is going on right now</strong>. Watch where the yellow name sits:</p>
+  <div class="play">
+    <div class="duo sides long tight">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Account object</h4><div class="things" id="things"></div><h4>Values given to the method</h4><p class="air arg" id="arg"></p><h4>Output</h4><pre class="printed one" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Objects <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p><code>rina.deposit(500)</code> is really a nicer way to write <code>Account.deposit(rina, 500)</code>. Python itself sends what is before the dot as the first argument. So you write two parameters in the method, and give one argument in the call.</p>
+</section>
+
+<section id="lookup">
+  <h2>Not writing again what is already there</h2>
+  <p>A square, a circle, a line are all shapes. What they all share can be written once in <code>Shape</code>, and the others get it from there. This is called <strong>inheritance</strong>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Shape:
+    name = "shape"
+    def area(self):
+        return 0
+    def describe(self):
+        return f"{self.name}: {self.area()}"
+
+class Square(Shape):                        # got everything from Shape
+    name = "square"
+    def __init__(self, size):
+        self.size = size
+    def area(self):                         # only this one is its own
+        return self.size ** 2
+
+print(Square(4).describe())</code></pre><pre class="out" aria-label="Output">square: 16</pre></div>
+
+  <p>When you ask for a name, Python looks from near to far. Choose an object and a name, and see the path:</p>
+  <figure class="mem">
+    <div class="picks" id="objects" role="group" aria-label="Which object"></div>
+    <div class="picks" id="wanted" role="group" aria-label="Which name"></div>
+    <ol class="path" id="path"></ol>
+    <div class="answer"><p><span>You asked for</span><b id="asked"></b></p><p><span>You got</span><b id="made"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>The same <code>describe()</code>, yet a different result for each object. The caller need not know whether it is a square or a circle inside. This is called <strong>polymorphism</strong>, and it is the real strength of OOP.</p>
+</section>
+
+<section id="pillars">
+  <h2>Four big words</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Word</th><th scope="col">In plain words</th><th scope="col">In this lesson</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Encapsulation</th><td class="plain">There is only one way to touch the data, through methods</td><td><code>deposit()</code></td></tr>
+      <tr><th scope="row">Abstraction</th><td class="plain">You can use it without knowing what goes on inside</td><td><code>describe()</code></td></tr>
+      <tr><th scope="row">Inheritance</th><td class="plain">What all share is written once</td><td><code>Square(Shape)</code></td></tr>
+      <tr><th scope="row">Polymorphism</th><td class="plain">The same call, and each does its own work</td><td><code>area()</code></td></tr>
+    </tbody>
+  </table>
+  <h3>Kinds of inheritance</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">Structure</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Single</th><td class="plain" data-in="Structure:">One parent, one child</td><td class="plain" data-in="Example:">Shape → Square</td></tr>
+      <tr><th scope="row">Multilevel</th><td class="plain" data-in="Structure:">Grandparent, parent, child</td><td class="plain" data-in="Example:">Animal → Dog → Puppy</td></tr>
+      <tr><th scope="row">Hierarchical</th><td class="plain" data-in="Structure:">One parent, many children</td><td class="plain" data-in="Example:">Shape → Square, Circle</td></tr>
+      <tr><th scope="row">Multiple</th><td class="plain" data-in="Structure:">One child, many parents</td><td class="plain" data-in="Example:">Teacher and Student → TeachingAssistant</td></tr>
+      <tr><th scope="row">Hybrid</th><td class="plain" data-in="Structure:">Several of the above together</td><td class="plain" data-in="Example:">The diamond below</td></tr>
+    </tbody>
+  </table>
+  <h3>Two kinds of polymorphism, and one thing close to it</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Overloading</th><th scope="col">Overriding</th><th scope="col">Hiding</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it is</th><td class="plain" data-in="Overloading:">One name in one class, different parameters</td><td class="plain" data-in="Overriding:">A parent’s method written anew in the child</td><td class="plain" data-in="Hiding:">A parent’s <strong>static</strong> method written again in the child</td></tr>
+      <tr><th scope="row">Who decides</th><td class="plain" data-in="Overloading:">The compiler, in advance (compile time)</td><td class="plain" data-in="Overriding:">The real object, while it runs (runtime)</td><td class="plain" data-in="Hiding:">The compiler, from the declared type of the variable</td></tr>
+      <tr><th scope="row">In Python</th><td class="plain" data-in="Overloading:">No. Default parameters instead</td><td class="plain" data-in="Overriding:">Yes</td><td class="plain" data-in="Hiding:">Not as a separate thing</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="diamond">
+  <h2>Diamond problem</h2>
+  <p>A teaching assistant is a student and an employee at the same time. So <code>Assistant</code> has two parents: <code>Student</code> and <code>Employee</code>. Having more than one parent is called <strong>multiple inheritance</strong>. The trouble is that those two both come from the same <code>Person</code>. Drawn out, it looks like a diamond, so it is called the <strong>diamond problem</strong>.</p>
+  <p>There are two questions. How many <code>name</code>s does an Assistant have? And if Student and Employee both wrote their own <code>hello()</code>, which one runs?</p>
+  <figure class="mem">
+    <div class="picks words" id="tongues" role="group" aria-label="Which language"></div>
+    <div class="picks" id="calls" role="group" aria-label="What do you want"></div>
+    <svg class="kin" id="kin" viewBox="0 0 440 262" role="img" aria-label="how Person, Student, Employee and Assistant are related"></svg>
+    <p class="verdict" id="kinsays" aria-live="polite"></p>
+  </figure>
+
+  <h3>In C++: virtual inheritance</h3>
+  <p>With ordinary inheritance C++ keeps a separate copy of Person for each path. So if you only say <code>name</code>, the compiler cannot tell which:</p>
+  <div class="code cpp bad"><pre class="py" tabindex="0"><code>#include &lt;iostream>
+#include &lt;string>
+using namespace std;
+
+class Person { public: string name; };
+class Student : public Person {};
+class Employee : public Person {};
+class Assistant : public Student, public Employee {};
+
+int main() {
+    Assistant a;
+    a.name = "Rina";                        // which name?
+    cout &lt;&lt; a.name &lt;&lt; endl;
+}</code></pre><pre class="out" aria-label="Output">error: non-static member 'name' found in multiple base-class subobjects of type 'Person':
+    class Assistant -> Student -> Person
+    class Assistant -> Employee -> Person</pre></div>
+  <div class="code cpp good"><pre class="py" tabindex="0"><code>#include &lt;iostream>
+#include &lt;string>
+using namespace std;
+
+class Person {
+public:
+    string name;
+    Person() { cout &lt;&lt; "a Person is made" &lt;&lt; endl; }
+};
+class Student : public virtual Person {};   // virtual means we share one Person
+class Employee : public virtual Person {};
+class Assistant : public Student, public Employee {};
+
+int main() {
+    Assistant a;                            // Person was made only once
+    a.name = "Rina";
+    cout &lt;&lt; a.name &lt;&lt; endl;
+}</code></pre><pre class="out" aria-label="Output">a Person is made
+Rina</pre></div>
+  <p>Even without <code>virtual</code> you can choose one by writing <code>a.Student::name</code>, but there are still two copies. Changing one does not change the other.</p>
+  <p>Remember one more rule. The constructor of a virtual base is called by the class at the very bottom, that is, by Assistant itself. So if Person’s constructor wants a value, Assistant must give it.</p>
+
+  <h3>In Python: one line</h3>
+  <p>Python makes no copies of Person. To decide whom to ask first, it puts everyone in one line. The line is called the <strong>MRO</strong> (Method Resolution Order). A child comes before its parents, and the parents come in the order they are written. <code>super()</code> means the next one in the line:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Person:
+    def hello(self):
+        print("Person")
+
+class Student(Person):
+    def hello(self):
+        print("Student")
+        super().hello()                     # next in the line: Employee
+
+class Employee(Person):
+    def hello(self):
+        print("Employee")
+        super().hello()
+
+class Assistant(Student, Employee):
+    pass
+
+Assistant().hello()
+print([c.__name__ for c in Assistant.__mro__])</code></pre><pre class="out" aria-label="Output">Student
+Employee
+Person
+['Assistant', 'Student', 'Employee', 'Person', 'object']</pre></div>
+  <p>Look, <code>super()</code> in Student went to Employee, not to Person. That is why Person ran only once.</p>
+
+  <h3>In Java: no chance at all</h3>
+  <p>In Java a class can have only one parent class. It can take many interfaces. If two interfaces have a <code>default</code> method of the same name, the class must write its own, or it does not compile.</p>
+  <p>Whatever the language, when you see a diamond first ask whether you truly need two parents. Often <a href="#mistakes">composition</a> is simpler.</p>
+</section>
+
+<section id="python">
+  <h2>OOP in Python</h2>
+  <h3>Not letting it reach a wrong state at all</h3>
+  <p>If the balance can be changed directly, one day somebody will make it negative. Keep the rule in a method, and everyone enters by that door. A <code>_</code> before a name means “this is internal, do not touch it from outside”:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Account:
+    def __init__(self):
+        self._balance = 0
+
+    @property
+    def balance(self):                      # it can be read, not changed
+        return self._balance
+
+    def deposit(self, amount):
+        if amount &lt;= 0:
+            raise ValueError("the amount must be more than zero")
+        self._balance += amount
+
+a = Account()
+a.deposit(500)
+print(a.balance)
+try:
+    a.balance = 1000000
+except AttributeError:
+    print("you cannot make money like this")</code></pre><pre class="out" aria-label="Output">500
+you cannot make money like this</pre></div>
+
+  <h3>A class only for keeping data</h3>
+  <p>The job of many classes is only to keep a few facts together. <code>dataclass</code> writes the boring part itself:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from dataclasses import dataclass
+
+@dataclass
+class Book:
+    title: str
+    price: int
+
+a = Book("Pather Panchali", 250)
+print(a)
+print(a == Book("Pather Panchali", 250))</code></pre><pre class="out" aria-label="Output">Book(title='Pather Panchali', price=250)
+True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Everyone ends up with the same list</h3>
+  <p>A list written directly inside the class lives in the plan, not in the house. All objects share it, <a href="../programming/memory.html">one list, many names</a>. Make an object’s own things in <code>__init__</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Cart:
+    items = []
+    def add(self, item):
+        self.items.append(item)
+
+rina, karim = Cart(), Cart()
+rina.add("rice")
+print(karim.items)</code></pre><pre class="out" aria-label="Output">['rice']</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Cart:
+    def __init__(self):
+        self.items = []
+    def add(self, item):
+        self.items.append(item)
+
+rina, karim = Cart(), Cart()
+rina.add("rice")
+print(karim.items)</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+
+  <h3>Forgetting to write self.</h3>
+  <p>Without <code>self.</code> it is only a name inside the function, and it is gone when the function ends.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Counter:
+    def __init__(self):
+        self.count = 0
+    def click(self):
+        count = self.count + 1
+
+c = Counter()
+c.click()
+print(c.count)</code></pre><pre class="out" aria-label="Output">0</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Counter:
+    def __init__(self):
+        self.count = 0
+    def click(self):
+        self.count += 1
+
+c = Counter()
+c.click()
+print(c.count)</code></pre><pre class="out" aria-label="Output">1</pre></div>
+
+  <h3>Taking “has a” for “is a”</h3>
+  <p>A stack <strong>is not</strong> a list, a stack <strong>has</strong> a list inside. If it inherits, all the work of a list comes along too, and anybody can put something in the middle. In such cases keep it inside, which is called <strong>composition</strong>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Stack(list):
+    def push(self, x):
+        self.append(x)
+
+s = Stack()
+s.push(1)
+s.push(2)
+s.insert(0, 99)                             # this should not happen to a stack
+print(s)</code></pre><pre class="out" aria-label="Output">[99, 1, 2]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Stack:
+    def __init__(self):
+        self._items = []
+    def push(self, x):
+        self._items.append(x)
+    def pop(self):
+        return self._items.pop()
+
+s = Stack()
+s.push(1)
+s.push(2)
+print(s.pop(), hasattr(s, "insert"))</code></pre><pre class="out" aria-label="Output">2 False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A class is the plan, objects are the things built from it, each with its own data.</li>
+    <li>self means the object of this moment, the one before the dot.</li>
+    <li>A name is looked for in the object, then its class, then the parent class.</li>
+    <li>The same call makes different objects do different work, and that is polymorphism.</li>
+    <li>Two parents with the same ancestor give the diamond problem. C++ solves it with virtual inheritance, Python with the MRO.</li>
+    <li>“Is a” means inheritance, “has a” means composition. When in doubt, composition.</li>
+  </ul>
+  <p>Not everything needs a class. One piece of data and one job? A <a href="../programming/function.html">function</a> is enough. A class is good when several jobs are done again and again with the same data.</p>
+  <p><strong>Practise:</strong> write <code>Triangle(Shape)</code>, with a base and a height. Then make a list of three kinds of shape and call <code>describe()</code> in a loop. Did you need an <code>if</code> inside the loop?</p>
+  <div class="after">
+    <p>Next lesson: <strong>SDLC</strong>. You learned to make classes. But through which steps does a whole piece of software go, from an idea to the user’s hands?</p>
+    <a href="sdlc.html">Read SDLC</a>
+    <a class="also" href="../programming/debugging.html">Read Errors and Debugging again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="oop.js"></script>
+</body>
+</html>

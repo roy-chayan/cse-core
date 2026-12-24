@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Man in the Middle and Session Theft · CSE Foundations</title>
+<meta name="description" content="Man-in-the-middle on Diffie-Hellman, session hijacking, a stolen TLS private key, iframes and the same-origin policy, and ten well-known cyber attacks in one place. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/hijack.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Man in the Middle and Session Theft</h1>
+    <p>You can get in without breaking the lock: by sitting in the middle, or by picking up somebody’s token. How each is done, and how it is stopped.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#middle">The one in the middle</a>
+  <a href="#session">Stealing a session</a>
+  <a href="#key">If the key is stolen</a>
+  <a href="#frames">Two sites on one page</a>
+  <a href="#ten">Ten attacks</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Two friends write letters, with a <strong>postman</strong> in between. One day the postman turns naughty. The postman opens Rahim’s letter, reads it, writes a false one and gives that to Karim, and does the same with Karim’s answer. Both of them think they are talking directly.</p>
+  <p>Such a postman is called a <strong>man-in-the-middle</strong> (MITM). And somebody who does not play postman, but only picks up your <strong>cinema ticket</strong> and sits in your seat, is doing <strong>session hijacking</strong>. Neither of them breaks a lock. Both use a <strong>gap in identity</strong>.</p>
+</section>
+
+<section id="middle">
+  <h2>In the middle of making a secret key</h2>
+  <p>With <a href="../networking/https.html">Diffie–Hellman</a> two people can make a secret key even while talking in front of everyone. Someone who only <strong>listens</strong> gets nothing. But what about someone who <strong>sits in between and can change things</strong>? See it with p = 23, g = 5:</p>
+  <div class="play">
+    <div class="tabs" id="scenes" role="group" aria-label="Who is in the middle"></div>
+    <div class="middleman" id="middleman"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Mallory knows <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>There is nothing wrong with the mathematics. The gap is that Diffie–Hellman does not say <strong>who is on the other side</strong>. So it is not enough alone. The public number needs a <strong>signature</strong>, and the proof that the key of that signature belongs to the real person is a <strong>certificate</strong>. That is exactly why HTTPS uses the two together.</p>
+</section>
+
+<section id="session">
+  <h2>Picking up the ticket</h2>
+  <p>After login, the server knows you only by the <a href="../networking/cookie-cache.html">session cookie</a>. In the server’s eyes, whoever holds it is you. No password is needed, and MFA is already passed.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">How it is taken</th><th scope="col">How it is stopped</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="security-basics.html#attacks">Listening</a> to an HTTP cookie on open Wi-Fi</th><td class="plain" data-in="How it is stopped:">HTTPS everywhere, <code>Secure</code> on the cookie</td></tr>
+      <tr><th scope="row">Running a script through <a href="web-security.html">XSS</a> that reads the cookie</th><td class="plain" data-in="How it is stopped:">Escape what people write, <code>HttpOnly</code> on the cookie</td></tr>
+      <tr><th scope="row">Guessing a session id that is short or goes in order</th><td class="plain" data-in="How it is stopped:">A long random id, for example 128 bits</td></tr>
+      <tr><th scope="row">Handing you in advance an id the thief knows (<strong>session fixation</strong>)</th><td class="plain" data-in="How it is stopped:">A new id as soon as you log in</td></tr>
+      <tr><th scope="row">Malware on your computer takes the cookie from the browser</th><td class="plain" data-in="How it is stopped:">A short life, and the password again before sending money</td></tr>
+    </tbody>
+  </table>
+  <p>How long it stays open matters too. Log out after some time without activity, and at logout erase it from the server’s book as well.</p>
+</section>
+
+<section id="key">
+  <h2>If a website’s private key is stolen</h2>
+  <p>If somebody gets the TLS <strong>private key</strong> of a site, what can they do?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Can they?</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Pretend to be the site</th><td class="plain" data-in="Can they?:">Yes, if they can bring you to their server</td><td class="plain" data-in="Why:">Everyone has the certificate anyway, only this key was needed to prove it</td></tr>
+      <tr><th scope="row">Read old conversations they had saved</th><td class="plain" data-in="Can they?:">No, if there is <strong>forward secrecy</strong></td><td class="plain" data-in="Why:">A new Diffie–Hellman key every time, the private key only signs. It is always so in TLS 1.3</td></tr>
+      <tr><th scope="row">With the old RSA key exchange</th><td class="plain" data-in="Can they?:">Yes, the earlier ones too</td><td class="plain" data-in="Why:">There the secret key was sent using this very key</td></tr>
+      <tr><th scope="row">Read the site’s database</th><td class="plain" data-in="Can they?:">No</td><td class="plain" data-in="Why:">This is not the key for getting into the server</td></tr>
+    </tbody>
+  </table>
+  <p>What to do: <strong>revoke the certificate</strong>, take a new key and certificate, then find out how it got away.</p>
+</section>
+
+<section id="frames">
+  <h2>Two sites on one page</h2>
+  <p>You can put another site inside a page, in what is called an <strong>iframe</strong>. Then can the outer page read the bank’s page inside it? No. The browser’s rule is the <strong>same-origin policy</strong>: unless scheme, host and port are all the same, one cannot read the inside of the other.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Compared with <code>https://bank.com</code></th><th scope="col">Same origin?</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>https://bank.com/loan</code></th><td class="plain" data-in="Same origin?:">Yes, only the path is different</td></tr>
+      <tr><th scope="row"><code>http://bank.com</code></th><td class="plain" data-in="Same origin?:">No, the scheme is different</td></tr>
+      <tr><th scope="row"><code>https://api.bank.com</code></th><td class="plain" data-in="Same origin?:">No, the host is different</td></tr>
+      <tr><th scope="row"><code>https://bank.com:8443</code></th><td class="plain" data-in="Same origin?:">No, the port is different</td></tr>
+    </tbody>
+  </table>
+  <p>It cannot read, but it can do one thing: <strong>send it to another address</strong> (navigate). A frame can take a frame <strong>inside itself</strong> to another address, and the frames inside that one too. It cannot do so to a strange frame beside it, or the advertisement next door could swap the login box for a fake.</p>
+  <p>A bank does not want its page to sit inside anybody else’s. It could be laid transparently on top, so that you press a button without knowing it, which is called <strong>clickjacking</strong>. So the server says <code>Content-Security-Policy: frame-ancestors 'none'</code>.</p>
+</section>
+
+<section id="ten">
+  <h2>Ten well-known attacks</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Attack</th><th scope="col">In short</th><th scope="col">First wall</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Phishing</th><td class="plain" data-in="In short:">Pretending to be someone you know and asking for secrets</td><td class="plain" data-in="First wall:">Training, MFA</td></tr>
+      <tr><th scope="row">Malware, ransomware</th><td class="plain" data-in="In short:">A bad program that locks up your data and asks for money</td><td class="plain" data-in="First wall:">Updates, a backup in a separate place</td></tr>
+      <tr><th scope="row">DoS, DDoS</th><td class="plain" data-in="In short:">Stopping a service with a crowd</td><td class="plain" data-in="First wall:">Filter the crowd, limit the rate</td></tr>
+      <tr><th scope="row">Man-in-the-middle</th><td class="plain" data-in="In short:">Sitting in between, reading and changing</td><td class="plain" data-in="First wall:">HTTPS, checking the certificate</td></tr>
+      <tr><th scope="row"><a href="web-security.html">SQL injection</a></th><td class="plain" data-in="In short:">Putting SQL into a text box</td><td class="plain" data-in="First wall:">Values kept apart with <code>?</code></td></tr>
+      <tr><th scope="row"><a href="web-security.html">XSS</a></th><td class="plain" data-in="In short:">Running a script in someone else’s browser</td><td class="plain" data-in="First wall:">Escape, CSP</td></tr>
+      <tr><th scope="row">Password attack</th><td class="plain" data-in="In short:">Guessing, or using passwords leaked from another site</td><td class="plain" data-in="First wall:">Long passwords, lock after a few mistakes</td></tr>
+      <tr><th scope="row">Session hijacking</th><td class="plain" data-in="In short:">Picking up the cookie</td><td class="plain" data-in="First wall:"><code>HttpOnly</code>, <code>Secure</code>, a short life</td></tr>
+      <tr><th scope="row"><a href="security-basics.html">Zero-day</a></th><td class="plain" data-in="In short:">There is no patch for it yet</td><td class="plain" data-in="First wall:">Several layers of walls, watching</td></tr>
+      <tr><th scope="row">Insider</th><td class="plain" data-in="In short:">Misuse by someone inside</td><td class="plain" data-in="First wall:">Few permissions, logs, two signatures</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Seeing it in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>p, g = 23, 5
+
+def public(secret): return pow(g, secret, p)
+def shared(other, secret): return pow(other, secret, p)
+
+rahim, karim, mallory = 6, 15, 13
+A, B, M = public(rahim), public(karim), public(mallory)
+
+print("honest:", shared(B, rahim), "=", shared(A, karim))
+
+# the one in the middle gives M to both sides in place of A and B
+print("rahim side:", shared(M, rahim), "=", shared(A, mallory))
+print("karim side:", shared(M, karim), "=", shared(B, mallory))</code></pre><pre class="out" aria-label="Output">honest: 2 = 2
+rahim side: 18 = 18
+karim side: 7 = 7</pre></div>
+  <p>Now see what a signature does. Here the seal uses a key known beforehand; in real life the certificate does that job:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib, hmac
+
+def seal(number, key): return hmac.new(key, str(number).encode(), hashlib.sha256).hexdigest()[:12]
+
+key = b"known only to rahim and karim"
+sent = (8, seal(8, key))
+changed = (21, sent[1])                       # Mallory changed the number but could not make the seal
+
+for number, mark in (sent, changed):
+    print(number, "ok" if hmac.compare_digest(mark, seal(number, key)) else "changed! stop talking.")</code></pre><pre class="out" aria-label="Output">8 ok
+21 changed! stop talking.</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>A session id that can be guessed</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>last = 1041
+def new_session():
+    global last
+    last += 1
+    return last
+
+print(new_session(), new_session(), "what will the next one be?")</code></pre><pre class="out" aria-label="Output">1042 1043 what will the next one be?</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import secrets
+print(len(secrets.token_hex(16)) * 4, "bits, guessing takes about 2^127 tries on average")</code></pre><pre class="out" aria-label="Output">128 bits, guessing takes about 2^127 tries on average</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">With encryption MITM is impossible</th><td class="plain" data-in="Right:">You must check identity too</td><td class="plain" data-in="Why:">You can have an encrypted talk with a thief as well.</td></tr>
+      <tr><th scope="row">With MFA a session cannot be stolen</th><td class="plain" data-in="Right:">It can</td><td class="plain" data-in="Why:">MFA is at login, the cookie comes after.</td></tr>
+      <tr><th scope="row">Clicking past a certificate warning</th><td class="plain" data-in="Right:">Stop</td><td class="plain" data-in="Why:">That may be the only sign of the one in the middle.</td></tr>
+      <tr><th scope="row">On public Wi-Fi even HTTPS is unsafe</th><td class="plain" data-in="Right:">If HTTPS is right, nobody can read it</td><td class="plain" data-in="Why:">They may be able to tell which site you visited, but only that.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A MITM makes two separate keys on the two sides, and neither person notices.</li>
+    <li>Diffie–Hellman gives secrecy, not identity. Signatures and certificates give identity.</li>
+    <li>Whoever holds the session cookie is you. So <code>HttpOnly</code>, <code>Secure</code>, a new id, a short life.</li>
+    <li>With forward secrecy, old conversations are safe even if the private key is stolen.</li>
+    <li>The same-origin policy does not let one site read the inside of another.</li>
+  </ul>
+  <p><strong>Practise:</strong> go into three important accounts of yours and look at the list of “active sessions” or “logged in devices”. Is there anything strange? Close the old ones, and think what the server erased at that moment.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Backup and Disaster Recovery</strong>. In spite of all the walls, one day something will break. What will you keep ready today for that day?</p>
+    <a href="recovery.html">Read Backup and Disaster Recovery</a>
+    <a class="also" href="web-security.html">Read Web Security again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="hijack.js"></script>
+</body>
+</html>

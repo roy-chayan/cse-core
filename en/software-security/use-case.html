@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Use-case Diagram · CSE Foundations</title>
+<meta name="description" content="What a UML use-case diagram is, actor, use case, include and extend, the steps for drawing a diagram from a written question, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/use-case.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Use-case Diagram</h1>
+    <p>Two questions before writing code: who will use it, and what do they want to do? The answer is in a picture on one page.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#signs">Six symbols</a>
+  <a href="#run">Drawing step by step</a>
+  <a href="#choose">include or extend</a>
+  <a href="#read">From writing to picture</a>
+  <a href="#others">Other diagrams</a>
+  <a href="#python">Checking it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Before building a house, the builder asks who will live there and what each one needs. The size of the bricks comes later. Software is the same. A shop owner does not know databases, but can say, “Customers will search for products, place orders and pay.”</p>
+  <p>A <strong>use-case diagram</strong> is a picture of just these words. It shows <strong>who can do what</strong>. It does not show how, or what comes after what. So even people who are not programmers can look at it and say, “One thing is missing.”</p>
+  <p>These rules for drawing come from <strong>UML</strong> (Unified Modeling Language). Everyone uses the same symbols, so one person understands what another has drawn.</p>
+</section>
+
+<section id="signs">
+  <h2>Six symbols</h2>
+  <table class="versus tall signs">
+    <thead><tr><th scope="col">Name</th><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Actor</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M55 18v18M43 24h24M55 36l-10 14M55 36l10 14"/><circle cx="55" cy="10" r="8"/></svg></td><td>Uses the system from outside. A person, or another system.</td></tr>
+      <tr><th scope="row">Use case</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="50" ry="22"/></svg></td><td>One goal of an actor. Named with a verb: Place order.</td></tr>
+      <tr><th scope="row">System boundary</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 5h94v44H8z"/></svg></td><td>How far our software goes. Use cases inside, actors outside.</td></tr>
+      <tr><th scope="row">Association</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 27h94"/></svg></td><td>This actor does this. A plain line, no arrow needed.</td></tr>
+      <tr><th scope="row">«include»</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path class="dash" d="M8 36h92"/><path d="M90 29l11 7-11 7"/><text x="52" y="24">«include»</text></svg></td><td>To do this, that is needed <strong>every time</strong>. The arrow goes to the one that is needed.</td></tr>
+      <tr><th scope="row">«extend»</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path class="dash" d="M8 36h92"/><path d="M90 29l11 7-11 7"/><text x="52" y="24">«extend»</text></svg></td><td>Something extra that happens <strong>sometimes</strong>. The arrow goes from the extra one to the main work.</td></tr>
+    </tbody>
+  </table>
+  <p>One more symbol is needed now and then: <strong>generalization</strong>, an arrow with a hollow head. If a “Member” can do everything a “Customer” can and a little more, there is an arrow from Member to Customer. It is like inheritance in <a href="oop.html">OOP</a>.</p>
+</section>
+
+<section id="run">
+  <h2>Online shopping, step by step</h2>
+  <p>Suppose we are told: “A customer searches for products, puts them in a cart, places an order, and sees where the order is. Placing an order always needs login and payment. If there is a coupon, it can be applied. Payment goes through a payment gateway, and the shop’s staff ship the product.” Now let us draw it:</p>
+  <div class="play">
+    <svg id="uml" class="uml" viewBox="-10 0 492 500" role="img" aria-label="Use-case diagram of online shopping"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Step <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Follow this order on paper too: <strong>boundary, actors, use cases, lines, include, extend.</strong> Put the main actors on the left and the helpers on the right, and fewer lines will cross.</p>
+</section>
+
+<section id="choose">
+  <h2>include, or extend?</h2>
+  <p>This is where most mix-ups happen. Ask just one question: <strong>without the second, does the first job get finished?</strong> If not, include. If it does, extend.</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <svg id="pair" class="uml small" viewBox="0 0 480 96" aria-hidden="true"></svg>
+    <div class="picks words" id="kinds" role="group" aria-label="Choose the relationship">
+      <button type="button" data-v="include">include</button>
+      <button type="button" data-v="extend">extend</button>
+      <button type="button" data-v="none">Neither</button>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+  <p>A way to remember the direction: the arrow goes <strong>towards the one it knows</strong>. Place order knows that it needs payment, so the include arrow goes to payment. But Place order does not even know about coupons. The coupon comes and joins by itself, so the extend arrow goes to Place order.</p>
+</section>
+
+<section id="read">
+  <h2>From writing to picture</h2>
+  <p>If you are given a long paragraph, read it twice. The first time mark the <strong>nouns</strong> that do something, they may be actors. The second time mark the <strong>verbs</strong>, they may be use cases. Then filter them:</p>
+  <ul>
+    <li><strong>Is the actor outside?</strong> Customers, banks and SMS services are outside. Our own database is inside, so it is not an actor.</li>
+    <li><strong>Is the use case a whole goal?</strong> “Placing an order” is a goal. “Pressing the button” is a small step of it, not a separate use case.</li>
+    <li><strong>Is anybody left out?</strong> Every actor has at least one job, and every job is reached by an actor in some way.</li>
+  </ul>
+  <h3>A short description with the picture</h3>
+  <p>The picture does not say how the work goes on. So beside the big use cases a few lines are written:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Field</th><th scope="col">Place order</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Actor</th><td class="plain">Customer</td></tr>
+      <tr><th scope="row">Needed beforehand</th><td class="plain">At least one product in the cart</td></tr>
+      <tr><th scope="row">Main path</th><td class="plain">1. The customer wants to place an order. 2. The system checks who they are. 3. The customer gives an address. 4. Payment is made. 5. The system shows the order number.</td></tr>
+      <tr><th scope="row">Other path</th><td class="plain">If payment fails there is no order, and the cart stays as it was.</td></tr>
+      <tr><th scope="row">At the end</th><td class="plain">The order is saved, and the shop’s staff can see it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="others">
+  <h2>Which diagram for which question</h2>
+  <p>UML has more pictures. Each answers a different question:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Diagram</th><th scope="col">Which question it answers</th><th scope="col">In an online shop</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Use case</th><td class="plain">Who can do what?</td><td>The customer places an order, the staff ship the product.</td></tr>
+      <tr><th scope="row">Activity</th><td class="plain">Through which steps does the work go?</td><td>Cart, address, payment, then the order number.</td></tr>
+      <tr><th scope="row">Sequence</th><td class="plain">Who calls whom, and when?</td><td>The app calls the gateway, the gateway answers the app.</td></tr>
+      <tr><th scope="row">Class</th><td class="plain">What is inside, and who goes with whom?</td><td>Many OrderItems inside an Order.</td></tr>
+    </tbody>
+  </table>
+  <p>If the question asks for “steps” or “process flow”, use an activity diagram; if it asks “who does what”, a use case. First understand the question.</p>
+</section>
+
+<section id="python">
+  <h2>Checking it in Python</h2>
+  <h3>The picture as data</h3>
+  <p>A diagram is really a <a href="../data-structures/graph.html">graph</a>. So a program can find out whether anyone is left out. You get to the coupon by way of Place order:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def check(does, include, extend, cases):
+    linked = {a: set() for a in cases}
+    for base, part in include:
+        linked[base].add(part)
+    for extra, base in extend:
+        linked[base].add(extra)             # the arrow is reversed, but we get there from the main work
+
+    seen = set()
+    todo = [case for work in does.values() for case in work]
+    while todo:
+        case = todo.pop()
+        if case not in seen:
+            seen.add(case)
+            todo += linked[case]
+    print("actors with no work:", [a for a, work in does.items() if not work])
+    print("nobody reaches:", sorted(cases - seen))
+
+cases = {"Search product", "Place order", "Log in", "Make payment", "Apply coupon", "Ship order"}
+does = {"Customer": ["Search product", "Place order"], "Payment gateway": ["Make payment"], "Shop staff": []}
+include = [("Place order", "Log in"), ("Place order", "Make payment")]
+extend = [("Apply coupon", "Place order")]
+check(does, include, extend, cases)</code></pre><pre class="out" aria-label="Output">actors with no work: ['Shop staff']
+nobody reaches: ['Ship order']</pre></div>
+  <p>Shop staff and Ship order are both alone. So we forgot to draw the line between them.</p>
+  <h3>From writing to a diagram</h3>
+  <p>In real work many people do not draw by hand, they write it. A tool called <strong>PlantUML</strong> makes the picture from this text. Since it is text, you can also keep it in <a href="git.html">Git</a>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>does = {"Customer": ["Search product", "Place order"], "Shop staff": ["Ship order"]}
+include = [("Place order", "Make payment")]
+extend = [("Apply coupon", "Place order")]
+
+print("@startuml")
+print("left to right direction")
+for actor in does:
+    print(f"actor :{actor}:")
+for actor, work in does.items():
+    for case in work:
+        print(f":{actor}: -- ({case})")
+for base, part in include:
+    print(f"({base}) ..> ({part}) : &lt;&lt;include>>")
+for extra, base in extend:
+    print(f"({extra}) ..> ({base}) : &lt;&lt;extend>>")
+print("@enduml")</code></pre><pre class="out" aria-label="Output">@startuml
+left to right direction
+actor :Customer:
+actor :Shop staff:
+:Customer: -- (Search product)
+:Customer: -- (Place order)
+:Shop staff: -- (Ship order)
+(Place order) ..> (Make payment) : &lt;&lt;include>>
+(Apply coupon) ..> (Place order) : &lt;&lt;extend>>
+@enduml</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">“Click button” and “Enter password” as separate use cases</th><td class="plain" data-in="Right:">Log in</td><td>Those are steps, not goals. The picture then turns into a flowchart.</td></tr>
+      <tr><th scope="row">Named only “Payment”</th><td class="plain" data-in="Right:">Make payment</td><td>A use case is an action, so it needs a verb.</td></tr>
+      <tr><th scope="row">Our own Database as an actor</th><td class="plain" data-in="Right:">Leave it out</td><td>It is a part inside the system. Actors are outside.</td></tr>
+      <tr><th scope="row">An arrow from Search product to Place order</th><td class="plain" data-in="Right:">Both separate, each with a line to Customer</td><td>This picture does not show what comes after what.</td></tr>
+      <tr><th scope="row">extend from Place order to Apply coupon</th><td class="plain" data-in="Right:">From Apply coupon to Place order</td><td>The arrow goes from the extra one to the main one.</td></tr>
+      <tr><th scope="row">include for everything</th><td class="plain" data-in="Right:">Only what is needed every time</td><td>With too many arrows the real message is lost.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A use-case diagram shows who can do what, not how or when.</li>
+    <li>Actors outside, use cases inside, the boundary between them.</li>
+    <li>include means needed every time, and the arrow goes to the one that is needed.</li>
+    <li>extend means sometimes, and the arrow goes to the main work.</li>
+    <li>The name of a use case is a verb and a whole goal.</li>
+  </ul>
+  <p><strong>Practise:</strong> draw three on paper: taking money from an ATM, borrowing a book from a library, and buying a train ticket. In each find at least two actors, one include and one extend.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Class Diagram</strong>. You know who will do what. Now look inside: which classes are needed to do that work, and how are they related?</p>
+    <a href="class-diagram.html">Read Class Diagram</a>
+    <a class="also" href="sdlc.html">Read SDLC again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="use-case.js"></script>
+</body>
+</html>

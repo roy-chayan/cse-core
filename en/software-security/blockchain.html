@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blockchain and Digital Banking · CSE Foundations</title>
+<meta name="description" content="How a blockchain works, the chain of hashes, proof of work and proof of stake, public and private chains, core banking software, the difference between digital and traditional banking, and MICR. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/blockchain.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Blockchain and Digital Banking</h1>
+    <p>A book with a copy in everybody’s hands, where changing one letter on an old page is noticed by all.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#chain">The chain</a>
+  <a href="#agree">Agreeing</a>
+  <a href="#bank">The bank’s book</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>The account book of a village society stays with the cashier. If the cashier adds a zero on an old page, who will notice? Two ideas came up. <strong>One</strong>, at the top of each page is written <strong>a summary of the page before</strong>. Change one page, and none of the later pages agree. <strong>Two</strong>, there is a copy of the book <strong>in everyone’s house</strong>.</p>
+  <p>A <strong>blockchain</strong> is just this. A page is called a <strong>block</strong>, the summary is a <a href="password.html">hash</a>, and the copies in all the houses are the <strong>distributed ledger</strong>.</p>
+</section>
+
+<section id="chain">
+  <h2>Try changing a page</h2>
+  <p>Each block holds a transaction, the hash of the block before, and its own hash. A thief wants to change the amount in block 2:</p>
+  <div class="play">
+    <div class="tabs" id="thief" role="group" aria-label="What the thief does"></div>
+    <div class="blocks" id="blocks"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Does not match <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p class="note-line">In the picture the hashes are shortened to four letters. A real one uses SHA-256, 64 hex characters.</p>
+</section>
+
+<section id="agree">
+  <h2>There is no owner, so who writes the pages</h2>
+  <p>Everyone must agree on who adds the next block. This is called <strong>consensus</strong>. Two well-known ways:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Proof of Work</th><th scope="col">Proof of Stake</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Who writes</th><td class="plain" data-in="Proof of Work:">Whoever solves a hard puzzle first</td><td class="plain" data-in="Proof of Stake:">Chosen among those who put up their own coins as a deposit</td></tr>
+      <tr><th scope="row">If they cheat</th><td class="plain" data-in="Proof of Work:">The cost of electricity and machines is wasted</td><td class="plain" data-in="Proof of Stake:">They lose the deposit</td></tr>
+      <tr><th scope="row">Electricity</th><td class="plain" data-in="Proof of Work:">Huge</td><td class="plain" data-in="Proof of Stake:">Very little</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="Proof of Work:">Bitcoin</td><td class="plain" data-in="Proof of Stake:">Ethereum (since 2022)</td></tr>
+    </tbody>
+  </table>
+  <p>The puzzle: add a number (<strong>nonce</strong>) to the block so that the hash starts with many zeros. Finding it takes billions of tries, checking it takes one. This is called <strong>mining</strong>. To change an old block you must mine it and <strong>all the later ones</strong> again, faster than everyone else. Without more than half of the power (<strong>51%</strong>), that is nearly impossible.</p>
+  <h3>Who can read and who can write</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">Who writes</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Public</th><td class="plain" data-in="Who writes:">Anyone</td><td class="plain" data-in="Where:">Bitcoin, Ethereum</td></tr>
+      <tr><th scope="row">Private</th><td class="plain" data-in="Who writes:">One organisation</td><td class="plain" data-in="Where:">Internal accounts</td></tr>
+      <tr><th scope="row">Consortium</th><td class="plain" data-in="Who writes:">A few known organisations together</td><td class="plain" data-in="Where:">LCs between banks, sending money abroad</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Good:</strong> it cannot be changed in secret, needs no middleman, and everyone sees the same book. <strong>Bad:</strong> it is slow, wrong entries cannot be erased either, and if false information goes in, the blockchain does not notice.</p>
+  <p>A <strong>smart contract</strong> is a small program kept inside the chain that runs by itself when a condition is met: “release the money when the goods reach the port.”</p>
+</section>
+
+<section id="bank">
+  <h2>The bank’s own book</h2>
+  <p>An ordinary bank’s book has an owner, so it needs no blockchain. It needs a strong <a href="../database/transaction.html">database</a>. The software around it is called <strong>core banking software</strong> (CBS). <strong>Core</strong> means one central set of accounts: every branch writes in the same database. So you can open an account in Dhaka and take out money in Khulna.</p>
+  <p>Some known around the world: Temenos T24, Oracle FLEXCUBE, Infosys Finacle. In Bangladesh local software runs beside them, for example BankUltimus by Leads and Ababil by Millennium.</p>
+  <p>Good core banking software needs:</p>
+  <ul>
+    <li><strong>ACID transactions:</strong> money out and money in, either both or neither.</li>
+    <li><strong>Two pairs of hands</strong> (maker-checker): one person enters it, another approves it.</li>
+    <li><strong>Audit log:</strong> who did what and when, and it cannot be erased.</li>
+    <li><strong>One account for every channel:</strong> branch, ATM, app, card.</li>
+    <li><strong>End of day</strong> accounts, interest, and reports to the central bank.</li>
+    <li><a href="recovery.html">Disaster recovery</a>, and coping when the load grows.</li>
+  </ul>
+  <h3>Traditional and digital banking</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Traditional</th><th scope="col">Digital</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Where</th><td class="plain" data-in="Traditional:">At a branch</td><td class="plain" data-in="Digital:">On a phone or computer</td></tr>
+      <tr><th scope="row">When</th><td class="plain" data-in="Traditional:">Office hours</td><td class="plain" data-in="Digital:">24 hours</td></tr>
+      <tr><th scope="row">Opening an account</th><td class="plain" data-in="Traditional:">Paper, in person</td><td class="plain" data-in="Digital:">e-KYC: national ID and a photo of the face</td></tr>
+      <tr><th scope="row">Cost</th><td class="plain" data-in="Traditional:">Buildings and staff, more</td><td class="plain" data-in="Digital:">Less</td></tr>
+      <tr><th scope="row">Risk</th><td class="plain" data-in="Traditional:">Robbery, forged signatures</td><td class="plain" data-in="Digital:">Phishing, stolen phones, the system going down</td></tr>
+      <tr><th scope="row">Hard for</th><td class="plain" data-in="Traditional:">People far away</td><td class="plain" data-in="Digital:">People without a smartphone or internet</td></tr>
+    </tbody>
+  </table>
+  <h3>The strange numbers at the bottom of a cheque</h3>
+  <p>The row of numbers printed at the bottom of a cheque in ink mixed with something magnetic is called <strong>MICR</strong> (Magnetic Ink Character Recognition). It holds the cheque number, the routing number of the bank and branch, and the account number. Even with a stamp or a stain over it, the machine reads it by magnetism. The <strong>amount</strong> of money is not printed there in advance.</p>
+</section>
+
+<section id="python">
+  <h2>A small chain in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def h(block):
+    return hashlib.sha256(f"{block['prev']}|{block['data']}|{block['nonce']}".encode()).hexdigest()
+
+def mine(data, prev, zeros=3):
+    block = {"prev": prev, "data": data, "nonce": 0}
+    while not h(block).startswith("0" * zeros):
+        block["nonce"] += 1
+    return block
+
+chain, prev = [], "0" * 64
+for data in ["Rima -> Karim 500", "Karim -> Tuli 200", "Tuli -> Rima 50"]:
+    chain.append(mine(data, prev))
+    prev = h(chain[-1])
+    print(prev[:10], "nonce", chain[-1]["nonce"], data)
+
+def broken(chain):
+    return [i for i in range(1, len(chain)) if chain[i]["prev"] != h(chain[i - 1])]
+
+print("before:", broken(chain))
+chain[0]["data"] = "Rima -> Karim 5"
+print("after:", broken(chain), " still starts with 000?", h(chain[0]).startswith("000"))</code></pre><pre class="out" aria-label="Output">0007dfb5a6 nonce 7657 Rima -> Karim 500
+000d8eba0f nonce 1733 Karim -> Tuli 200
+00074b763a nonce 2793 Tuli -> Rima 50
+before: []
+after: [1]  still starts with 000? False</pre></div>
+  <h3>Adding one zero</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def tries(name, zeros):
+    n = 1
+    while not hashlib.sha256(f"{name}{n}".encode()).hexdigest().startswith("0" * zeros):
+        n += 1
+    return n
+
+for zeros in (1, 2, 3):
+    runs = [tries(f"block {i} ", zeros) for i in range(100)]
+    print(zeros, "zeros: about", round(sum(runs) / 100), "tries, expected", 16 ** zeros)</code></pre><pre class="out" aria-label="Output">1 zeros: about 17 tries, expected 16
+2 zeros: about 259 tries, expected 256
+3 zeros: about 4568 tries, expected 4096</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Blockchain everywhere</h3>
+  <p>Three questions before you choose:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def choose(owners):
+    return "blockchain"                       # It sounds modern!
+
+print("Office attendance:", choose(owners=1))</code></pre><pre class="out" aria-label="Output">Office attendance: blockchain</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def choose(writers, trust_each_other, can_name_a_keeper):
+    if writers == 1 or trust_each_other or can_name_a_keeper:
+        return "an ordinary database"
+    return "a blockchain is worth a thought"
+
+print("Office attendance:", choose(1, True, True))
+print("LCs of 20 banks:", choose(20, False, False))</code></pre><pre class="out" aria-label="Output">Office attendance: an ordinary database
+LCs of 20 banks: a blockchain is worth a thought</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Blockchain means Bitcoin</th><td class="plain" data-in="Right:">Bitcoin is one use of it</td><td class="plain" data-in="Why:">It is also used for land records and tracking supplies.</td></tr>
+      <tr><th scope="row">Everything on a blockchain is secret</th><td class="plain" data-in="Right:">Anyone can read a public chain</td><td class="plain" data-in="Why:">There are addresses in place of names, but the transactions are open.</td></tr>
+      <tr><th scope="row">Changing it is impossible</th><td class="plain" data-in="Right:">Nearly impossible, and <strong>it is noticed</strong></td><td class="plain" data-in="Why:">With 51% of the power, the latest blocks can be changed.</td></tr>
+      <tr><th scope="row">A helpline if you lose the private key</th><td class="plain" data-in="Right:">Nobody can bring it back</td><td class="plain" data-in="Why:">There is no owner, so there is no “forgot password” either.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Each block holds the hash of the one before, so changing one breaks all the later ones.</li>
+    <li>Everyone has a copy, and all agree on new blocks by consensus.</li>
+    <li>Proof of work solves puzzles, proof of stake puts up a deposit.</li>
+    <li>If there is one trusted owner, an ordinary database is better.</li>
+    <li>In core banking all branches share one set of accounts. MICR lets machines read a cheque by magnetic ink.</li>
+  </ul>
+  <p><strong>Practise:</strong> in the code above, change the data of the third block, not the first. What does <code>broken</code> show, and why? Who protects the last block?</p>
+  <div class="after">
+    <p>Software Engineering and Security is finished. Now you know how to build software in an orderly way, how to test it, and how to keep it safe. The next and last subject: <strong>Artificial Intelligence</strong>. Teaching a machine by showing examples instead of writing rules.</p>
+    <a href="../ai/index.html">Start Artificial Intelligence</a>
+    <a class="also" href="recovery.html">Read Backup and Disaster Recovery again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="blockchain.js"></script>
+</body>
+</html>

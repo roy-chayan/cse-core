@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Security Basics · CSE Foundations</title>
+<meta name="description" content="The CIA triad, the difference between virus, worm and Trojan, ransomware and backup, phishing and social engineering, DDoS, sniffing, spoofing and how to protect yourself. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/security-basics.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Security Basics</h1>
+    <p>Keeping information safe does not only mean keeping it secret. There are three things to protect, and most often the thief comes in by way of a person.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#triad">CIA triad</a>
+  <a href="#malware">Virus, worm, Trojan</a>
+  <a href="#ransomware">Ransomware and backup</a>
+  <a href="#social">Social engineering</a>
+  <a href="#attacks">A few more names</a>
+  <a href="#defend">How to protect yourself</a>
+  <a href="#python">Seeing it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of a school’s mark book. It can be harmed in three ways. Somebody secretly <strong>reads it</strong>. Somebody <strong>turns</strong> a 32 into an 82. Somebody <strong>hides</strong> the book on the morning of the results. There is one book, but three kinds of harm, and each needs a different lock.</p>
+  <p>It is just the same with information in a computer. These three goals are called the <strong>CIA triad</strong>: Confidentiality, Integrity, Availability. When you hear of an incident, let your first question be: which of the three was broken? If you know the answer, you also know what protection is needed.</p>
+</section>
+
+<section id="triad">
+  <h2>Three things to protect</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Goal</th><th scope="col">Meaning</th><th scope="col">What protects it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Confidentiality</th><td class="plain"><strong>Only those</strong> who should see it will see it</td><td><a href="encryption.html">Encryption</a>, <a href="password.html">passwords</a>, <a href="web-security.html#permission">who may do what</a></td></tr>
+      <tr><th scope="row">Integrity</th><td class="plain">Nobody can <strong>change or delete it</strong> without permission</td><td>Hash, digital signature, a log of who changed what</td></tr>
+      <tr><th scope="row">Availability</th><td class="plain">It <strong>is there</strong> when you need it</td><td>Backup, <a href="../operating-system/raid.html">RAID</a>, spare servers, spare power</td></tr>
+    </tbody>
+  </table>
+  <p>See if you can tell. What was broken in each incident?</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="What was broken">
+      <button type="button" data-v="c">Confidentiality</button>
+      <button type="button" data-v="i">Integrity</button>
+      <button type="button" data-v="a">Availability</button>
+    </div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+  <h3>The three pull against each other</h3>
+  <p>Put the information in a safe and throw the key in the river, and nobody can read it any more. Confidentiality is perfect, availability zero. Keep copies in ten places and it will not get lost, but there are ten places to steal it from. So security does not mean making one of them the greatest, but <strong>a balance of the three that suits the work</strong>.</p>
+  <p>You will hear two more words with them. <strong>Authenticity</strong>: the information really came from the person whose name is on it. <strong>Non-repudiation</strong>: after sending something, you cannot say later “I did not send it”. A <a href="encryption.html">digital signature</a> is needed for both.</p>
+</section>
+
+<section id="malware">
+  <h2>Virus, worm, Trojan</h2>
+  <p>Any software made to do harm is called <strong>malware</strong>. A virus is only one kind of it. An office has 16 computers, and only number 1 is infected. Run them side by side and see how a virus and a worm spread:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="What is spreading"></div>
+    <div class="pcs" id="office" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Infected <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The worm took the whole office in four hours, though nobody touched anything. The virus took only four in eight hours, because every time <strong>a person had to open the file</strong>. Those with the patch were saved. And when the network was divided, the fire stopped in one room.</p>
+  <p>The picture is simplified. A real worm does not try one computer an hour but many a second. And if everybody opens the file, a virus spreads fast too.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">Copies itself?</th><th scope="col">How it comes</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Virus</th><td class="plain">Yes, by getting <strong>inside another file</strong></td><td>It wakes when somebody opens the infected program or document. Wherever the file goes, it goes too.</td></tr>
+      <tr><th scope="row">Worm</th><td class="plain">Yes, it is <strong>a program by itself</strong></td><td>It gets in by itself through a hole in some network service. Usually nobody has to do anything.</td></tr>
+      <tr><th scope="row">Trojan</th><td class="plain">No</td><td>It comes dressed as something useful, like a “free” game. People install it themselves.</td></tr>
+    </tbody>
+  </table>
+  <h3>What it does once inside</h3>
+  <p>The three names above say how it <strong>gets in</strong>. The names below say <strong>what it does</strong> once inside. One malware can have names of both kinds:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">What it does</th><th scope="col">What it breaks</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ransomware</th><td class="plain">Encrypts files and asks for money</td><td>Availability. Confidentiality too, if it took a copy first.</td></tr>
+      <tr><th scope="row">Spyware, keylogger</th><td class="plain">Watches quietly, and even writes down which keys you press</td><td>Confidentiality</td></tr>
+      <tr><th scope="row">Rootkit</th><td class="plain">Goes deep into the operating system and hides itself and its friends</td><td>Integrity. The system itself is then telling lies.</td></tr>
+      <tr><th scope="row">Backdoor</th><td class="plain">Leaves a secret door to come back by</td><td>Depends on what it does later</td></tr>
+      <tr><th scope="row">Bot</th><td class="plain">Runs on orders from far away. Thousands of them make a botnet.</td><td>Other people’s availability, in a DDoS</td></tr>
+      <tr><th scope="row">Logic bomb</th><td class="plain">Sleeps, and wakes on a certain day or condition</td><td>Often integrity or availability</td></tr>
+      <tr><th scope="row">Adware</th><td class="plain">Forces advertisements on you</td><td>The lightest, but it often brings spyware along</td></tr>
+    </tbody>
+  </table>
+  <p><strong>WannaCry</strong>, in May 2017, was a worm and ransomware at once. In a few days it infected about three hundred thousand computers in some 150 countries. Yet Microsoft had released a patch for the hole it used about two months before. Mostly those who had not updated suffered.</p>
+</section>
+
+<section id="ransomware">
+  <h2>Ransomware and backup</h2>
+  <p>Ransomware uses the very same <a href="encryption.html">encryption</a> that protects you. Only the key is with the thief. Good encryption cannot be broken by guessing, so what you can really count on is a copy kept beforehand. But not all copies are equal. Choose one and see which dangers it survives:</p>
+  <figure class="mem">
+    <div class="picks words" id="copies" role="group" aria-label="Where the copy is kept"></div>
+    <ul class="fates dangers" id="dangers"></ul>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>The well-known rule is <strong>3-2-1</strong>: 3 copies in all, in 2 kinds of place (for example a hard disk and the cloud), and at least 1 somewhere else. In the age of ransomware add this: at least one copy <strong>unplugged from the network</strong>. And now and then really restore it to see. A backup that has never been restored is a hope, not a backup.</p>
+  <h3>If you are hit, in this order</h3>
+  <ol>
+    <li><strong>Separate it.</strong> Pull the cable, switch off the Wi-Fi, so that it does not spread to others.</li>
+    <li><strong>Tell someone.</strong> The IT team, by phone or in person. The thief may be reading the email too.</li>
+    <li><strong>Do not pay.</strong> Even if you do, there is no promise that you get the key, and you pay for the next attack.</li>
+    <li><strong>Close the hole, then restore.</strong> On a clean system, from a clean backup. Leave the hole open, and it happens again tomorrow.</li>
+  </ol>
+</section>
+
+<section id="social">
+  <h2>Fooling people</h2>
+  <p>It is easier than breaking a strong lock to tell the guard, “I left my key inside.” Getting information or entry <strong>by fooling people</strong>, not computers, is called <strong>social engineering</strong>. It has four tools: fear, hurry, greed and trust.</p>
+  <p>The email below is made up, and so is the bank. Its real address is <code>nodibank.example</code>. Press the parts that look suspicious to you. There are six:</p>
+  <figure class="mem">
+    <div class="mail" id="letter"></div>
+    <p class="verdict" id="clue" aria-live="polite"></p>
+  </figure>
+  <p>Do not count on finding spelling mistakes. The language of fake emails is often perfect these days. The useful question is only this: <strong>what is it asking me to do, and why such a hurry?</strong> If in doubt, do not use the link or number in the email, but phone a number you already know.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">How</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Phishing</th><td class="plain">The same fake email to thousands of people</td><td>“Your account will be closed.”</td></tr>
+      <tr><th scope="row">Spear phishing</th><td class="plain">To one person, after learning about them</td><td>“Here is the file from yesterday’s meeting.” Done to a top boss, it is called whaling.</td></tr>
+      <tr><th scope="row">Smishing, vishing</th><td class="plain">By SMS, and by phone</td><td>“I am calling from head office, please tell me the OTP.”</td></tr>
+      <tr><th scope="row">Pretexting</th><td class="plain">A made-up story and identity</td><td>“I am from the new audit team, I need the list for a moment.”</td></tr>
+      <tr><th scope="row">Baiting</th><td class="plain">A bait for greed or curiosity</td><td>A pen drive marked “Salary list” dropped on the stairs.</td></tr>
+      <tr><th scope="row">Tailgating</th><td class="plain">Walking in behind somebody</td><td>Boxes in both hands, “Could you hold the door, please?”</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="attacks">
+  <h2>A few more names</h2>
+  <h3>Four words, one door</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Word</th><th scope="col">In the story of a door</th><th scope="col">In a computer</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Vulnerability</th><td class="plain">A broken bolt</td><td>A weakness in software or in habits</td></tr>
+      <tr><th scope="row">Threat</th><td class="plain">A thief walking around the neighbourhood</td><td>Whoever or whatever can do harm, even a flood</td></tr>
+      <tr><th scope="row">Exploit</th><td class="plain">The trick for opening the bolt</td><td>The code or the way to use that weakness</td></tr>
+      <tr><th scope="row">Risk</th><td class="plain">How likely a theft is, and how much would be lost</td><td>The two together decide what to repair first</td></tr>
+    </tbody>
+  </table>
+  <p>A <strong>zero-day</strong> is a weakness with no patch yet. The makers have had zero days to repair it. Without a patch you count on the other walls: a divided network, few permissions, and an eye on strange behaviour.</p>
+  <p>A <strong>vulnerability assessment</strong> looks for weaknesses and lists them, with how serious each is. <strong>Penetration testing</strong> goes one step further: with written permission, it really tries to get in.</p>
+  <h3>Attacks on a network</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">What happens</th><th scope="col">What it breaks, what to do</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Sniffing</th><td class="plain">Quietly <strong>reading</strong> packets on the way (interception)</td><td>Confidentiality. <a href="../networking/https.html">HTTPS</a>, VPN.</td></tr>
+      <tr><th scope="row">Spoofing</th><td class="plain">Sending while <strong>pretending</strong> to be someone else (masquerade), for example with a false IP or email address</td><td>Authenticity, and through it integrity. Check identity, use signatures.</td></tr>
+      <tr><th scope="row">Man-in-the-middle</th><td class="plain">Sitting between two people and reading, even changing</td><td>Confidentiality and integrity. Check the <a href="../networking/https.html">certificate</a>.</td></tr>
+      <tr><th scope="row">Falsification</th><td class="plain">Changing information on the way or where it is stored</td><td>Integrity. Hash, HMAC, signature.</td></tr>
+      <tr><th scope="row">DoS</th><td class="plain">So many requests, or such requests, that the server cannot answer any more</td><td>Availability. Limit the rate, <a href="../networking/firewall-proxy.html">firewall</a>.</td></tr>
+      <tr><th scope="row">DDoS</th><td class="plain">The same, from thousands of computers at once</td><td>Availability. Blocking one IP is no use, so the crowd must be filtered in a big network.</td></tr>
+    </tbody>
+  </table>
+  <p>Attacks on websites themselves, like SQL injection and XSS, are in <a href="web-security.html">Web Security</a>.</p>
+</section>
+
+<section id="defend">
+  <h2>One wall after another</h2>
+  <p>In February 2016, 35 false orders went to the Federal Reserve Bank of New York in the name of Bangladesh Bank, to move about 950 million dollars. Five got through, 101 million dollars. Of that, 20 million for Sri Lanka was stopped because the word “Foundation” was misspelt in the receiver’s name. The other 81 million went to the Philippines.</p>
+  <p>What later reports said, arranged by CIA: malware stole the passwords (<strong>confidentiality</strong>), false orders were sent with them (<strong>integrity</strong>), and because the printer for the transaction records had gone silent, the news did not come in time (<strong>availability</strong>). It was timed to fall over the weekend.</p>
+  <p>There is no single magic lock. So build several walls, so that if one breaks the next is there:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wall</th><th scope="col">What it stops</th><th scope="col">Why it is not enough alone</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Regular updates</th><td class="plain">Known holes, worms</td><td>A zero-day has no patch yet.</td></tr>
+      <tr><th scope="row">Antivirus</th><td class="plain">Known malware, and suspicious behaviour</td><td>A brand new one may get past.</td></tr>
+      <tr><th scope="row">Multi-factor (MFA)</th><td class="plain">Stolen passwords</td><td>The OTP can be taken by a trick too.</td></tr>
+      <tr><th scope="row">Least privilege</th><td class="plain">Losing everything when one person is hit</td><td>What that person does need can still be harmed.</td></tr>
+      <tr><th scope="row"><a href="../networking/firewall-proxy.html">Firewall</a>, divided network</th><td class="plain">Attempts from outside, spreading inside</td><td>Email comes in by an open port anyway.</td></tr>
+      <tr><th scope="row">Logs and watching</th><td class="plain">Does not stop, but <strong>notices</strong></td><td>No use if nobody looks, even on holidays.</td></tr>
+      <tr><th scope="row">Offline backup</th><td class="plain">Losing everything</td><td>It does not bring back stolen information.</td></tr>
+      <tr><th scope="row">Teaching people</th><td class="plain">Phishing, baiting</td><td>One day somebody will make a mistake.</td></tr>
+    </tbody>
+  </table>
+  <p>MFA means at least two proofs of different kinds: something you <strong>know</strong> (password), something you <strong>have</strong> (phone), something you <strong>are</strong> (fingerprint). Two passwords do not make MFA, both are things you “know”.</p>
+</section>
+
+<section id="python">
+  <h2>Seeing it in Python</h2>
+  <h3>Counting a worm</h3>
+  <p>The same rule as in the picture above: every hour each infected computer tries one new computer. This only counts numbers, it sends nothing anywhere:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def spread(reach, patched=()):
+    infected, waiting, log = 1, list(range(2, reach + 1)), [1]
+    while waiting:
+        tried, waiting = waiting[:infected], waiting[infected:]
+        infected += sum(c not in patched for c in tried)
+        log.append(infected)
+    return log
+
+patched = {2, 3, 5, 6, 8, 9, 10, 12, 13, 15, 16}
+print("all open  ", spread(16))
+print("divided   ", spread(8))              # eight in a room, no way past the wall
+print("patched", spread(16, patched))</code></pre><pre class="out" aria-label="Output">all open   [1, 2, 4, 8, 16]
+divided    [1, 2, 4, 8]
+patched [1, 1, 1, 2, 2, 3, 4, 5, 5]</pre></div>
+  <p>The first row doubles at each step. So you cannot win a race against a worm by hand, the walls must be there beforehand. In the last row exactly the five without a patch are gone, not one of them was spared.</p>
+  <h3>Did somebody change a file?</h3>
+  <p>An easy way to check integrity: write down the <a href="password.html">hash</a> of each file while all is well, and compare later:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def marks(files):
+    return {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}
+
+files = {"login.py": b"check(password)", "logo.png": b"...", "rates.csv": b"USD,122"}
+good = marks(files)                          # keep this somewhere else
+
+files["login.py"] = b"send(password); check(password)"
+files["update.exe"] = b"?"
+del files["logo.png"]
+
+now = marks(files)
+print("changed", [n for n in good if n in now and now[n] != good[n]])
+print("new  ", [n for n in now if n not in good])
+print("No    ", [n for n in good if n not in now])</code></pre><pre class="out" aria-label="Output">changed ['login.py']
+new   ['update.exe']
+No     ['logo.png']</pre></div>
+  <p>If you keep the list on the same computer, the thief will change that too. So <code>good</code> is kept in a separate place.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>The name is in the link, so it is fine</h3>
+  <p>You know the real owner of an address from the <strong>end</strong> of the host, not from the beginning. On the left anybody can write anything:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def ours(link):
+    return "nodibank.example" in link
+
+print(ours("https://nodibank.example/login"))
+print(ours("https://nodibank.example.check-login.example/"))</code></pre><pre class="out" aria-label="Output">True
+True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from urllib.parse import urlsplit
+
+def ours(link):
+    host = urlsplit(link).hostname or ""
+    return host == "nodibank.example" or host.endswith(".nodibank.example")
+
+print(ours("https://nodibank.example/login"))
+print(ours("https://nodibank.example.check-login.example/"))</code></pre><pre class="out" aria-label="Output">True
+False</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">All malware is a virus</th><td class="plain" data-in="Right:">A virus is one kind</td><td>A worm needs no host file, and a Trojan does not copy itself at all.</td></tr>
+      <tr><th scope="row">Security means keeping secrets</th><td class="plain" data-in="Right:">And also being right, and being there</td><td>A secret but wrong balance is no use to anyone.</td></tr>
+      <tr><th scope="row">It has HTTPS, so the site is real</th><td class="plain" data-in="Right:">HTTPS says the path is safe and the name is right</td><td>A thief can get a certificate in their own name too. You must read the name yourself.</td></tr>
+      <tr><th scope="row">I have antivirus, so no worries</th><td class="plain" data-in="Right:">It is one of many walls</td><td>If you give away the OTP yourself, no software can save you.</td></tr>
+      <tr><th scope="row">What have I got worth stealing?</th><td class="plain" data-in="Right:">You have the computer itself</td><td>A worm does not choose. Your computer can become a bot that attacks others.</td></tr>
+      <tr><th scope="row">I clicked by mistake, let me keep quiet</th><td class="plain" data-in="Right:">Tell someone at once</td><td>It is easiest to stop the spread in the first few minutes.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>CIA: only the right people see it, nobody changes it in secret, and it is there when needed.</li>
+    <li>A virus needs a file and a person, a worm runs alone, a Trojan comes dressed as something useful.</li>
+    <li>The answer to ransomware is a backup made beforehand and unplugged from the network.</li>
+    <li>Social engineering breaks people. When you see fear and hurry, stop.</li>
+    <li>Do not count on one wall, but on several walls and a watchful eye.</li>
+  </ul>
+  <p><strong>Practise:</strong> take a data theft from the news. Write in three lines: which part of CIA was broken, which way the thief came in, and which wall above would have stopped it there.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Password and Hashing</strong>. The very first wall is the password. But what if the place where they are kept is stolen?</p>
+    <a href="password.html">Read Passwords and Hashing</a>
+    <a class="also" href="quality.html">Read Software Quality and Size again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="security-basics.js"></script>
+</body>
+</html>

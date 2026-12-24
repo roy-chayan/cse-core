@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HTTP · CSE Foundations</title>
+<meta name="description" content="What HTTP is, request and response, GET, POST, PUT, DELETE, status codes, cookies, cache, HTTP/2 and HTTP/3, SOAP and REST, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/http.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>HTTP</h1>
+    <p>Behind every web page, picture and app is the same simple conversation: “give me this”, “here you are”. The text is so plain that you can read it with your own eyes.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Send a request and see</a>
+  <a href="#methods">Which method for which job</a>
+  <a href="#answers">The number in the answer</a>
+  <a href="#memory">The server does not remember you</a>
+  <a href="#soap">SOAP and REST</a>
+  <a href="#python">HTTP in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>In a government office it is not enough to ask, you must fill in a form. At the top what you want, below it your name, address and other details. The office gives back a form too, with a stamp on top: “Approved”, “Not found”, “Our server is down”. Everyone knows the layout of the form, so anybody can deal with anybody.</p>
+  <p><strong>HTTP</strong> is that layout for the web. The client sends a <strong>request</strong>, the server returns a <strong>response</strong>. One question, one answer. A browser, a phone app, your Python script: all speak this same language.</p>
+</section>
+
+<section id="run">
+  <h2>Send a request and see</h2>
+  <p>This server keeps a few notes. Press a button to send a request. On both sides you will see exactly the text that travels over the network. Press the same button twice to see the difference too:</p>
+  <div class="play">
+    <div class="presets" id="calls" role="group" aria-label="Which request to send"></div>
+    <div class="talk">
+      <div><h4>Request</h4><pre id="request"></pre></div>
+      <div><h4>Response</h4><pre id="response"></pre></div>
+    </div>
+    <div class="controls"><button class="reset" type="button" id="reset">Restart the server</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Notes on the server <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Both are built the same way:</p>
+  <ul>
+    <li><strong>First line:</strong> in a request, what you want to do and where. In a response, what happened.</li>
+    <li><strong>Headers:</strong> extra information, one on each line. For example what kind of body it is, how many bytes.</li>
+    <li><strong>Empty line:</strong> the headers are over.</li>
+    <li><strong>Body:</strong> the real data. It may be there or not.</li>
+  </ul>
+</section>
+
+<section id="methods">
+  <h2>Which method for which job</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Method</th><th scope="col">If sent twice</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">GET</th><td>The same result</td><td>Asking for something. It should change nothing on the server</td></tr>
+      <tr><th scope="row">POST</th><td>Two are made</td><td>Making or submitting something new</td></tr>
+      <tr><th scope="row">PUT</th><td>The same result</td><td>Replacing the whole thing with this one</td></tr>
+      <tr><th scope="row">DELETE</th><td>The same result</td><td>Deleting</td></tr>
+    </tbody>
+  </table>
+  <p>If the server ends up the same after two sendings as after one, the method is called <strong>idempotent</strong>. Press DELETE twice above and the second gives 404, but the note went only once. So this too is idempotent.</p>
+  <p>This is not just book talk. <a href="tcp-udp.html">When an answer is lost</a>, you do not know if the job was done. With GET or PUT, send again without worry. With POST, you may have paid twice.</p>
+</section>
+
+<section id="answers">
+  <h2>The number in the answer</h2>
+  <p>The first line of a response has a three-digit <strong>status code</strong>. The first digit tells you roughly whose fault it is:</p>
+  <figure class="mem">
+    <div class="picks" id="codes" role="group" aria-label="Status code"></div>
+    <div class="rules" id="families"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="memory">
+  <h2>The server does not remember you</h2>
+  <p>HTTP is <strong>stateless</strong>: every request is separate, and the server knows nothing of the one before. This has a good side, any of ten servers can do the same job. But then how do you stay logged in?</p>
+  <p>The answer is a <strong>cookie</strong>. After login the server gives a long random text, in the <code>Set-Cookie</code> header. From then on the browser sends it by itself with every request to that site. The server looks in its book and knows that this is you. Whoever gets your cookie becomes “you” too, so it is as precious as a password.</p>
+
+  <h3>Not fetching the same thing again and again</h3>
+  <p>There is no sense in downloading a picture every time. If the server writes <code>Cache-Control: max-age=3600</code>, the browser uses its own copy for one hour. When that is over it can ask, “I have this version, has it changed?” If not, the answer is <code>304</code>, with no body.</p>
+
+  <h3>HTTP/1.1, 2 and 3</h3>
+  <p>The meaning is the same, what changed is the way of sending:</p>
+  <ul>
+    <li><strong>HTTP/1.1:</strong> plain text. On one connection the next answer comes only after the last one is complete, so the browser opens several connections.</li>
+    <li><strong>HTTP/2:</strong> many requests together on one connection, mixed in small pieces.</li>
+    <li><strong>HTTP/3:</strong> QUIC in place of TCP. If a packet is lost only that one picture waits, the others go on.</li>
+  </ul>
+</section>
+
+<section id="soap">
+  <h2>SOAP and REST</h2>
+  <p>So far there was a person on one side and a server on the other. But a shop’s program also asks a bank’s program things. When a program gives work to another program over the web, it is called a <strong>web service</strong>. There are two well-known ways of talking:</p>
+  <ul>
+    <li><strong>SOAP</strong> is like a registered letter. A fixed envelope, a fixed layout, everything written in XML.</li>
+    <li><strong>REST</strong> is like a postcard. It works with what HTTP already has: methods, URLs and status codes. No extra envelope.</li>
+  </ul>
+  <p>Send the same question both ways and see:</p>
+  <div class="play">
+    <div class="tabs" id="styles" role="group" aria-label="SOAP or REST"></div>
+    <div class="presets" id="wishes" role="group" aria-label="Which account"></div>
+    <div class="talk plain-talk">
+      <div><h4>Request</h4><pre id="sent"></pre></div>
+      <div><h4>Response</h4><pre id="got"></pre></div>
+    </div>
+    <div class="readout">
+      <p id="apisays" aria-live="polite"></p>
+      <p class="cost">Both bodies together <b id="apisize"></b></p>
+    </div>
+  </div>
+  <p>The SOAP envelope is called <strong>Envelope</strong>. It has two parts: a <strong>Header</strong> (extra information such as a signature, not required) and a <strong>Body</strong> (the real message). If something goes wrong, the Body holds a <strong>Fault</strong>.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SOAP</th><th scope="col">REST</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it is</th><td class="plain" data-in="SOAP:">A protocol with strict rules</td><td class="plain" data-in="REST:">A style of design, a few principles</td></tr>
+      <tr><th scope="row">Format</th><td class="plain" data-in="SOAP:">Only XML</td><td class="plain" data-in="REST:">Usually JSON, others work too</td></tr>
+      <tr><th scope="row">URL</th><td class="plain" data-in="SOAP:">Usually one for all jobs</td><td class="plain" data-in="REST:">One for each thing</td></tr>
+      <tr><th scope="row">Which job</th><td class="plain" data-in="SOAP:">Written inside the XML</td><td class="plain" data-in="REST:">The HTTP method says it</td></tr>
+      <tr><th scope="row">Contract</th><td class="plain" data-in="SOAP:">WSDL file</td><td class="plain" data-in="REST:">Not required, many write OpenAPI</td></tr>
+      <tr><th scope="row">On an error</th><td class="plain" data-in="SOAP:">Fault</td><td class="plain" data-in="REST:">Status code</td></tr>
+      <tr><th scope="row">Cache</th><td class="plain" data-in="SOAP:">Hard, because usually everything is POST</td><td class="plain" data-in="REST:">Easy, a GET can simply be cached</td></tr>
+      <tr><th scope="row">Security</th><td class="plain" data-in="SOAP:">HTTPS, and with WS-Security the letter itself can be signed and locked</td><td class="plain" data-in="REST:">HTTPS, together with a token</td></tr>
+      <tr><th scope="row">Mostly found in</th><td class="plain" data-in="SOAP:">Banks, payments, big old systems</td><td class="plain" data-in="REST:">Websites, phone apps, new APIs</td></tr>
+    </tbody>
+  </table>
+  <p><strong>WSDL</strong> (Web Services Description Language) is itself an XML file. It says which jobs the service knows, what each one needs and what comes back. A tool reads it and writes the client code for you. A SOAP letter can also travel by other roads than HTTP, for example by SMTP, the road of email.</p>
+  <h3>Reading the two answers</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import json
+import xml.etree.ElementTree as ET
+
+soap = """&lt;soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  &lt;soap:Body>
+    &lt;GetBalanceResponse xmlns="http://bank.example/">
+      &lt;Balance>500&lt;/Balance>
+    &lt;/GetBalanceResponse>
+  &lt;/soap:Body>
+&lt;/soap:Envelope>"""
+rest = '{"account": 1024, "balance": 500}'
+
+balance = ET.fromstring(soap).find(".//{http://bank.example/}Balance")
+print("SOAP:", int(balance.text))           # everything in XML is text, you make the number yourself
+print("REST:", json.loads(rest)["balance"])</code></pre><pre class="out" aria-label="Output">SOAP: 500
+REST: 500</pre></div>
+  <p>Which one to choose? For something new, usually REST. SOAP if the other system asks for it, or if every letter needs its own signature.</p>
+</section>
+
+<section id="python">
+  <h2>HTTP in Python</h2>
+  <h3>Opening and reading a request</h3>
+  <p>The text of HTTP/1.1 is so simple that a few lines can read it. A line ends with <code>\r\n</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>raw = (
+    "POST /notes HTTP/1.1\r\n"
+    "Host: example.com\r\n"
+    "Content-Length: 14\r\n"
+    "\r\n"
+    '{"text":"pen"}'
+)
+
+head, body = raw.split("\r\n\r\n", 1)
+first, *lines = head.split("\r\n")
+method, path, version = first.split(" ")
+headers = dict(line.split(": ", 1) for line in lines)
+
+print(method, path)
+print(headers)
+print(body)</code></pre><pre class="out" aria-label="Output">POST /notes
+{'Host': 'example.com', 'Content-Length': '14'}
+{"text":"pen"}</pre></div>
+
+  <h3>A small server, and a question for it</h3>
+  <p>The modules that come with Python are enough. The server runs in a separate thread, inside your own computer:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import json, threading
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+class Notes(BaseHTTPRequestHandler):
+    def do_GET(self):
+        found = self.path == "/notes"
+        body = json.dumps(["milk", "book"] if found else "not found").encode()
+        self.send_response(200 if found else 404)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass                                # do not print every request
+
+server = HTTPServer(("127.0.0.1", 0), Notes)
+threading.Thread(target=server.serve_forever).start()
+
+for path in ["/notes", "/nai"]:
+    link = HTTPConnection("127.0.0.1", server.server_port)
+    link.request("GET", path)
+    reply = link.getresponse()
+    print(reply.status, reply.reason, json.loads(reply.read()))
+    link.close()
+
+server.shutdown()
+server.server_close()</code></pre><pre class="out" aria-label="Output">200 OK ['milk', 'book']
+404 Not Found not found</pre></div>
+
+  <p>This server is for learning. A real site needs something like Flask, Django or FastAPI.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Joining a URL by hand</h3>
+  <p>In a URL, <code>&amp;</code>, <code>+</code> and a space have special meanings. If you do not cover them, the server reads something else.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from urllib.parse import parse_qs
+
+query = "q=" + "C++ &amp; Java"
+print(parse_qs(query))                      # what the server understood</code></pre><pre class="out" aria-label="Output">{'q': ['C   ']}</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from urllib.parse import parse_qs, urlencode
+
+query = urlencode({"q": "C++ &amp; Java"})
+print(query)
+print(parse_qs(query))</code></pre><pre class="out" aria-label="Output">q=C%2B%2B+%26+Java
+{'q': ['C++ &amp; Java']}</pre></div>
+
+  <h3>Using the body without looking at the status</h3>
+  <p>An error answer is also an answer, and it has a body too. Look at the number first.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>status, body = 500, {"error": "database down"}
+
+print("Your balance:", body.get("balance", 0))         # that gave them a fright</code></pre><pre class="out" aria-label="Output">Your balance: 0</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>status, body = 500, {"error": "database down"}
+
+if status == 200:
+    print("Your balance:", body["balance"])
+else:
+    print("Cannot show it now, please try again a little later")</code></pre><pre class="out" aria-label="Output">Cannot show it now, please try again a little later</pre></div>
+
+  <h3>Sending a POST again with closed eyes</h3>
+  <p>The first one had done its job, only the answer was lost. If each job has a number of its own, the server can see that it was done before.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>payments = []
+
+def pay(amount):
+    payments.append(amount)
+
+pay(500)                                    # the answer was lost
+pay(500)                                    # so again
+print("taken out", sum(payments))</code></pre><pre class="out" aria-label="Output">taken out 1000</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>payments = {}
+
+def pay(key, amount):
+    payments.setdefault(key, amount)        # if this number came before, do nothing
+
+pay("order-81", 500)
+pay("order-81", 500)
+print("taken out", sum(payments.values()))</code></pre><pre class="out" aria-label="Output">taken out 500</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>HTTP is one request and one response. Both have a first line, headers, an empty line and a body.</li>
+    <li>GET asks, POST makes, PUT replaces, DELETE deletes. All except POST are safe to send again.</li>
+    <li>2xx it is done, 3xx look somewhere else, 4xx your mistake, 5xx the server’s mistake.</li>
+    <li>The server remembers nothing. It knows your login from a cookie.</li>
+    <li>SOAP means a fixed XML envelope and a WSDL contract. REST works with HTTP’s own methods, URLs and status codes.</li>
+    <li>HTTP/2 and HTTP/3 say the same things, only faster.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> press F12 in the browser and open the Network tab. There you can see every request, header and status of any site.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Cookie and Web Cache</strong>. HTTP is forgetful and thinks you are a new person every time. Then why is it enough to log in once?</p>
+    <a href="cookie-cache.html">Read Cookies and Web Cache</a>
+    <a class="also" href="dns.html">Read DNS again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="http.js"></script>
+</body>
+</html>

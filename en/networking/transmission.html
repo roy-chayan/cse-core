@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Data Transmission · CSE Foundations</title>
+<meta name="description" content="Simplex, half and full duplex, copper, fiber and radio, CAT5 and CAT6, bit rate and baud rate, the limits of Nyquist and Shannon, FDM, TDM and WDM. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/transmission.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Data Transmission</h1>
+    <p>0 and 1 do not travel inside a wire, waves do. And there is a limit to how much information those waves can hold.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#duplex">Who speaks when</a>
+  <a href="#media">Wire or air</a>
+  <a href="#baud">Bit rate and baud</a>
+  <a href="#limit">The highest limit</a>
+  <a href="#share">Many on one wire</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>At night two friends stand on the two banks of a river with torches. On means 1, off means 0. There are two ways to say more: <strong>switch on and off faster</strong>, or <strong>put more into each flash</strong>, for example with light of four colours. Red is 00, green 01, blue 10, white 11.</p>
+  <p>But in fog the colours get mixed up. So you cannot use as many colours as you like. A network’s wire has the same three things: <strong>how fast it changes</strong>, <strong>how many bits per change</strong>, and <strong>how much noise</strong>.</p>
+</section>
+
+<section id="duplex">
+  <h2>One way, in turns, or together</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Mode</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Simplex</th><td class="plain" data-in="Meaning:">In one direction only</td><td class="plain" data-in="Example:">Radio, TV, keyboard to computer</td></tr>
+      <tr><th scope="row">Half duplex</th><td class="plain" data-in="Meaning:">Both ways, but in turns</td><td class="plain" data-in="Example:">Walkie-talkies, old <a href="devices.html">hub</a> networks</td></tr>
+      <tr><th scope="row">Full duplex</th><td class="plain" data-in="Meaning:">Both ways together</td><td class="plain" data-in="Example:">Phones, the wires of today’s switches</td></tr>
+    </tbody>
+  </table>
+  <p>There are two ways of arranging bits as well. In <strong>parallel</strong>, many bits go together on many wires. In <strong>serial</strong>, they go one after another on one wire. In serial the two sides must keep in step. In <strong>asynchronous</strong> mode a start and a stop bit stand before and after each letter. In <strong>synchronous</strong> mode many bits run on without a break, in time with a clock.</p>
+</section>
+
+<section id="media">
+  <h2>Copper, light, or air</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Medium</th><th scope="col">Good side</th><th scope="col">Bad side</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Twisted pair</strong></th><td class="plain" data-in="Good side:">Cheap, easy to lay</td><td class="plain" data-in="Bad side:">Weak after 100 metres, picks up noise from power lines nearby</td></tr>
+      <tr><th scope="row"><strong>Coaxial</strong></th><td class="plain" data-in="Good side:">Less noise gets in, used for TV lines</td><td class="plain" data-in="Bad side:">Thick, hard to bend</td></tr>
+      <tr><th scope="row"><strong>Optical fiber</strong></th><td class="plain" data-in="Good side:">Carries light, very fast, many kilometres, picks up no electrical noise</td><td class="plain" data-in="Bad side:">Expensive, joining it takes skill</td></tr>
+      <tr><th scope="row"><strong>Radio, Wi-Fi</strong></th><td class="plain" data-in="Good side:">No wire needed, talk while you move</td><td class="plain" data-in="Bad side:">Walls weaken it, everyone can hear it, it must be shared</td></tr>
+      <tr><th scope="row"><strong>Microwave, satellite</strong></th><td class="plain" data-in="Good side:">Crosses mountains and seas</td><td class="plain" data-in="Bad side:">Nothing may stand in between. If a satellite is far away, the delay is long</td></tr>
+    </tbody>
+  </table>
+  <p>The first three are <strong>guided</strong>, their path is fixed. The others are <strong>unguided</strong>.</p>
+  <p>Why are the wires in a twisted pair twisted? Noise from outside hits both wires almost equally, and when you take the difference of the two it cancels out.</p>
+  <h3>CAT5 and CAT6</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">CAT5</th><th scope="col">CAT5e</th><th scope="col">CAT6</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Frequency</th><td class="plain" data-in="CAT5:">100 MHz</td><td class="plain" data-in="CAT5e:">100 MHz</td><td class="plain" data-in="CAT6:">250 MHz</td></tr>
+      <tr><th scope="row">Speed</th><td class="plain" data-in="CAT5:">100 Mbps</td><td class="plain" data-in="CAT5e:">1 Gbps</td><td class="plain" data-in="CAT6:">1 Gbps, and 10 Gbps over a short distance (about 55 metres)</td></tr>
+      <tr><th scope="row">Keeping noise out</th><td class="plain" data-in="CAT5:">Less</td><td class="plain" data-in="CAT5e:">A little better</td><td class="plain" data-in="CAT6:">The pairs are twisted more, often with a wall between them</td></tr>
+      <tr><th scope="row">Today</th><td class="plain" data-in="CAT5:">No longer installed</td><td class="plain" data-in="CAT5e:">In use</td><td class="plain" data-in="CAT6:">Mostly for new work</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="baud">
+  <h2>How many bits in one wave</h2>
+  <p>Below are the same 12 bits. Give the wave more levels and see how many waves are needed:</p>
+  <figure class="mem">
+    <div class="picks" id="levels" role="group" aria-label="Levels of the wave"></div>
+    <svg class="wave" id="wave" viewBox="0 0 640 200" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <ul>
+    <li><strong>Bit rate:</strong> how many <strong>bits</strong> per second.</li>
+    <li><strong>Baud rate:</strong> how many times per second the <strong>wave changes</strong>.</li>
+  </ul>
+  <p>The link is simple: <strong>bit rate = baud rate × bits per wave</strong>. Say the bit rate is 8000 bps and the baud is 1000. Then one wave carries 8 bits, and to cover every combination of 8 bits the wave needs 2⁸ = 256 levels.</p>
+  <h3>The cost of start and stop bits</h3>
+  <p>An asynchronous line at 9600 baud, one bit per wave. Each letter takes 1 start, 8 data, 1 parity and 2 stop bits, 12 in all. So per second it carries 9600 ÷ 12 = <strong>800 letters</strong>. A third of the line went into keeping in step.</p>
+</section>
+
+<section id="limit">
+  <h2>The most one wire can carry</h2>
+  <p>You cannot pack in as many bits as you like by adding levels. Two formulas set the limit. B is the bandwidth, in Hz:</p>
+  <ul>
+    <li><strong>Nyquist</strong>, with no noise: 2B × log₂(number of levels).</li>
+    <li><strong>Shannon</strong>, with noise: B × log₂(1 + S/N). S/N is how many times stronger the signal is than the noise.</li>
+  </ul>
+  <p>An old telephone line has B = 3000 Hz and S/N = 3162. The limit comes to about <strong>34,880 bps</strong>. That is why old dial-up modems got stuck near 33.6 kbps on those lines.</p>
+  <p>Drag the bandwidth and see, and the noise too:</p>
+  <figure class="mem">
+    <div class="range"><label for="band">Bandwidth</label><input type="range" id="band" min="1" max="20" value="3"></div>
+    <div class="range"><label for="snr">S/N</label><input type="range" id="snr" min="0" max="12" value="12"></div>
+    <p class="verdict" id="limit-text" aria-live="polite"></p>
+  </figure>
+  <p>Double the bandwidth and the limit doubles too. But a signal twice as strong adds only about 1 bit per second for each Hz.</p>
+</section>
+
+<section id="share">
+  <h2>Many on one wire: multiplexing</h2>
+  <p>A long wire is expensive. So many people’s talk is sent on one wire together. Three are sending: A, B and C. B is silent now and then:</p>
+  <div class="play">
+    <div class="tabs" id="shares" role="group" aria-label="Which method"></div>
+    <p class="head-line" id="axis"></p>
+    <div class="airtime" id="airtime"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Went empty <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Method</th><th scope="col">What is divided</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>FDM</strong></th><td class="plain" data-in="What is divided:">Frequency. All together, on different notes</td><td class="plain" data-in="Where:">FM radio, old cable TV</td></tr>
+      <tr><th scope="row"><strong>TDM</strong></th><td class="plain" data-in="What is divided:">Time. One at a time, in turns</td><td class="plain" data-in="Where:">Old digital telephone lines</td></tr>
+      <tr><th scope="row"><strong>WDM</strong></th><td class="plain" data-in="What is divided:">Colour of light. It is FDM too, but with the light in a fiber</td><td class="plain" data-in="Where:">Fiber under the sea</td></tr>
+    </tbody>
+  </table>
+  <p>In <strong>synchronous TDM</strong> each one’s slot is fixed in advance. The slot goes even if it is empty, but you do not have to write whose it is. <strong>Statistical TDM</strong> gives empty slots to others, and in return each slot must carry its owner’s name.</p>
+</section>
+
+<section id="python">
+  <h2>Working it out in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>from math import log2
+
+def shannon(bandwidth, snr):
+    return bandwidth * log2(1 + snr)
+
+print("telephone line:", round(shannon(3000, 3162)), "bps")
+print("twice the bandwidth:", round(shannon(6000, 3162)), "bps")
+print("twice the signal:", round(shannon(3000, 6324)), "bps")
+
+bit_rate, baud = 8000, 1000
+bits = bit_rate // baud
+print("bits per signal:", bits, " levels needed:", 2 ** bits)
+
+start, data, parity, stop = 1, 8, 1, 2
+print("characters per second:", 9600 // (start + data + parity + stop))</code></pre><pre class="out" aria-label="Output">telephone line: 34881 bps
+twice the bandwidth: 69762 bps
+twice the signal: 37881 bps
+bits per signal: 8  levels needed: 256
+characters per second: 800</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>S/N sometimes comes in dB</h3>
+  <p>If you see “S/N 35 dB” and put 35 straight into the formula, the answer is wrong. First turn it back into a ratio:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from math import log2
+print(round(3000 * log2(1 + 35)), "bps")</code></pre><pre class="out" aria-label="Output">15510 bps</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from math import log2
+snr = 10 ** (35 / 10)                    # from dB to a ratio
+print(round(snr), "times;", round(3000 * log2(1 + snr)), "bps")</code></pre><pre class="out" aria-label="Output">3162 times; 34882 bps</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Baud and bps are the same</th><td class="plain" data-in="Right:">Only when one wave carries one bit</td><td class="plain" data-in="Why:">With 4 levels the bps is double.</td></tr>
+      <tr><th scope="row">Bandwidth simply means bps</th><td class="plain" data-in="Right:">Its real meaning is Hz</td><td class="plain" data-in="Why:">People use the word for both, but Hz goes into the formula.</td></tr>
+      <tr><th scope="row">Fiber is light, so there is no delay</th><td class="plain" data-in="Right:">Light in glass goes about 200,000 kilometres a second</td><td class="plain" data-in="Why:">From Dhaka to New York and back takes more than 100 ms.</td></tr>
+      <tr><th scope="row">Mbps and MB/s are the same</th><td class="plain" data-in="Right:">They differ 8 times</td><td class="plain" data-in="Why:">On a 100 Mbps line a file comes down at 12.5 MB/s at most.</td></tr>
+      <tr><th scope="row">Install CAT6 and you have 10 Gbps</th><td class="plain" data-in="Right:">The devices at both ends must support it, and the distance must be short</td><td class="plain" data-in="Why:">The slowest part decides the speed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Simplex goes one way, half duplex takes turns, full duplex goes both ways together.</li>
+    <li>Fiber is the fastest and goes farthest, twisted pair is cheap, radio needs no wire.</li>
+    <li>Bit rate = baud rate × bits per wave.</li>
+    <li>Shannon: B × log₂(1 + S/N). No clever trick goes beyond this.</li>
+    <li>FDM divides frequency, TDM time, WDM the colour of light.</li>
+  </ul>
+  <p><strong>Practise:</strong> a line has a bandwidth of 4000 Hz and S/N = 255. Work out its top speed by hand (remembering log₂ 256 is enough). Then use Nyquist to find how many levels a noiseless line would need for that speed.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Catching Errors and Sending Again</strong>. There will always be noise on the wire, and noise turns 0 into 1. How will the receiver know that what arrived is right?</p>
+    <a href="error-control.html">Read Catching Errors and Sending Again</a>
+    <a class="also" href="topology.html">Read Network Types and Topology again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="transmission.js"></script>
+</body>
+</html>

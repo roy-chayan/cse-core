@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Catching Errors and Sending Again · CSE Foundations</title>
+<meta name="description" content="Catching errors with parity, checksum and CRC, stop-and-wait ARQ, sliding window, and how flow control differs from congestion control. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/error-control.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Catching Errors and Sending Again</h1>
+    <p>On the way a bit flips, and sometimes a whole message is lost. How does the receiver notice, and what happens then?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#detect">Catching errors</a>
+  <a href="#arq">Sending again</a>
+  <a href="#window">Not standing still</a>
+  <a href="#control">Two kinds of brake</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You are reading a shopping list over the phone: rice 2, lentils 1, eggs 12. At the end you say, “15 in all.” The person at the other end adds up and gets 16. They heard some number wrong. Which one, they do not know. But they are <strong>certain</strong> that there is a mistake. They say, “Please say it again.”</p>
+  <p>A network does exactly this. A small <strong>checking number</strong> goes with the message. If it does not match, the message is thrown away and <strong>sent again</strong>.</p>
+</section>
+
+<section id="detect">
+  <h2>Three kinds of guard</h2>
+  <p>A message of eight bits. Press any bit to flip it, as if it was damaged on the way. See which of the three guards notices:</p>
+  <figure class="mem">
+    <div class="bitrow" id="bitrow" role="group" aria-label="Press to flip a bit"></div>
+    <div class="guards" id="guards"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Guard</th><th scope="col">How</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Parity</strong></th><td class="plain" data-in="How:">One extra bit, to make the number of 1s even</td><td class="plain" data-in="Where:">Memory, old serial lines</td></tr>
+      <tr><th scope="row"><strong>Checksum</strong></th><td class="plain" data-in="How:">Cut the message into pieces and add them, and send the opposite of the sum with it</td><td class="plain" data-in="Where:">IP, TCP and UDP</td></tr>
+      <tr><th scope="row"><strong>CRC</strong></th><td class="plain" data-in="How:">Divide the message by a fixed number, and send the remainder with it</td><td class="plain" data-in="Where:">Ethernet, Wi-Fi, hard disk</td></tr>
+    </tbody>
+  </table>
+  <p>Parity notices one flipped bit, but <strong>not two</strong>, because even stays even. Checksum is better, but two mistakes can cancel each other. CRC is the strongest.</p>
+  <h3>CRC by hand</h3>
+  <p>The division is a little different: <strong>XOR</strong> in place of subtraction, and nothing to carry. If the generator has r+1 bits, put r zeros at the end of the message and divide. The remainder goes in place of those zeros. When the receiver divides the whole thing, the remainder should be 0.</p>
+  <p>Bits damaged in a row are called a <strong>burst error</strong>. An r-bit CRC (whose last bit is 1) <strong>surely catches every burst of length r or less</strong>. For example the generator 11101010111 has 11 bits, so r = 10. The chance of catching a burst 10 bits long is therefore 100%.</p>
+  <h3>Catching, not correcting</h3>
+  <p>These three only <strong>catch</strong> a mistake. If you send a few more extra bits, the receiver can <strong>correct</strong> it alone, as with a <strong>Hamming code</strong>. Where you cannot ask again or cannot wait, as in a spacecraft or in RAM, correcting is the only hope.</p>
+</section>
+
+<section id="arq">
+  <h2>Stop-and-wait: one step, then stand</h2>
+  <p>A mistake was caught, and now the message must be sent again. The simplest rule is <strong>stop-and-wait ARQ</strong> (Automatic Repeat reQuest): send one, and stand still until “I got it” (<strong>ACK</strong>) comes. See three cases:</p>
+  <div class="play">
+    <div class="tabs" id="troubles" role="group" aria-label="What happened"></div>
+    <svg class="sketch" id="ladder" viewBox="0 0 440 380" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Sent <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Three things together make it reliable:</p>
+  <ol>
+    <li><strong>ACK:</strong> the receiver says, I got it.</li>
+    <li><strong>Timer:</strong> if no ACK comes within a certain time, send again. You do not have to know whether the data or the ACK was lost.</li>
+    <li><strong>Sequence number:</strong> 0 and 1 in turn. Otherwise, when an ACK is lost, the receiver would get the same thing twice and keep it twice.</li>
+  </ol>
+</section>
+
+<section id="window">
+  <h2>Not standing still: sliding window</h2>
+  <p>Stop-and-wait is slow. Say putting a packet on the wire takes 1 ms and the ACK takes 99 ms to come back. Then in 100 ms only 1 ms of work was done. The wire is empty 99% of the time.</p>
+  <p>The answer: <strong>send several one after another</strong> while still waiting for the ACKs. How many is called the <strong>window</strong>. If one in the middle is lost, there are two rules:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Go-Back-N</th><th scope="col">Selective Repeat</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">If number 3 is lost</th><td class="plain" data-in="Go-Back-N:">Everything from 3 again</td><td class="plain" data-in="Selective Repeat:">Only 3 again</td></tr>
+      <tr><th scope="row">The receiver</th><td class="plain" data-in="Go-Back-N:">Throws away what is out of order</td><td class="plain" data-in="Selective Repeat:">Saves the later ones</td></tr>
+      <tr><th scope="row">Good side</th><td class="plain" data-in="Go-Back-N:">The receiver is simple</td><td class="plain" data-in="Selective Repeat:">Less of the line is wasted</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="control">
+  <h2>Flow control and congestion control</h2>
+  <p>Both slow you down, but to protect two different parties:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Flow control</th><th scope="col">Congestion control</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Protects whom</th><td class="plain" data-in="Flow control:"><strong>The receiver</strong>, so that its buffer does not overflow</td><td class="plain" data-in="Congestion control:"><strong>The network</strong> in between, so that the routers do not drown</td></tr>
+      <tr><th scope="row">Compare</th><td class="plain" data-in="Flow control:">Turning down the tap when the bucket is nearly full</td><td class="plain" data-in="Congestion control:">Taking fewer cars out when you see a traffic jam</td></tr>
+      <tr><th scope="row">Who tells you</th><td class="plain" data-in="Flow control:">The receiver itself, “I have this much room left”</td><td class="plain" data-in="Congestion control:">Nobody, you guess from lost packets or delay</td></tr>
+      <tr><th scope="row">In TCP</th><td class="plain" data-in="Flow control:">Receive window</td><td class="plain" data-in="Congestion control:">Congestion window: slow start, then growing slowly</td></tr>
+    </tbody>
+  </table>
+  <p><a href="tcp-udp.html">TCP</a> sends only as much as the <strong>smaller</strong> of the two.</p>
+  <p>Two layers of OSI have flow control. <strong>Data link</strong> handles it between two neighbouring devices, <strong>transport</strong> from one end to the other. And if the delay is steady, the timer can be set well, and a sudden delay shows that a crowd is gathering. If the delay jumps up and down, things are sent again for nothing and the crowd gets even bigger.</p>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>CRC</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def remainder(bits, generator):
+    work = [int(b) for b in bits]
+    for i in range(len(work) - len(generator) + 1):
+        if work[i]:                                    # XOR only if there is a 1 in front
+            for k, g in enumerate(generator):
+                work[i + k] ^= int(g)
+    return "".join(map(str, work[-(len(generator) - 1):]))
+
+message, generator = "11010110", "1011"
+crc = remainder(message + "000", generator)
+sent = message + crc
+print("sent:", sent, " check:", remainder(sent, generator))
+
+broken = sent[:3] + ("0" if sent[3] == "1" else "1") + sent[4:]
+print("broken:", broken, " check:", remainder(broken, generator))</code></pre><pre class="out" aria-label="Output">sent: 11010110111  check: 000
+broken: 11000110111  check: 001</pre></div>
+  <h3>How slow stop-and-wait is</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def useful(send_ms, round_trip_ms, window=1):
+    return min(1, window * send_ms / (send_ms + round_trip_ms))
+
+for window in (1, 10, 100):
+    print(f"window {window:3}: {useful(1, 99, window):.0%} of the line used")</code></pre><pre class="out" aria-label="Output">window   1: 1% of the line used
+window  10: 10% of the line used
+window 100: 100% of the line used</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Sending again without a sequence number</h3>
+  <p>The ACK was lost, so the sender sent again. Without a number, the receiver thinks it is something new:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>arrived = ["paid in 500 taka", "paid in 500 taka"]          # the second is really the same message
+total = 0
+for message in arrived:
+    total += 500
+print("paid in", total)</code></pre><pre class="out" aria-label="Output">paid in 1000</pre></div><div class="code good"><pre class="py" tabindex="0"><code>arrived = [(0, "paid in 500 taka"), (0, "paid in 500 taka")]
+total, waiting_for = 0, 0
+for number, message in arrived:
+    if number == waiting_for:
+        total += 500
+        waiting_for = 1 - waiting_for                  # now I want number 1
+print("paid in", total)</code></pre><pre class="out" aria-label="Output">paid in 500</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">If the checksum matches, the file is genuine</th><td class="plain" data-in="Right:">Only there is no accidental damage</td><td class="plain" data-in="Why:">Someone who changes it on purpose will change the checksum too. Then you need a <a href="../software-security/encryption.html">hash and a signature</a>.</td></tr>
+      <tr><th scope="row">CRC corrects mistakes</th><td class="plain" data-in="Right:">It only catches them</td><td class="plain" data-in="Why:">To correct, you must ask again or use a Hamming code.</td></tr>
+      <tr><th scope="row">An ACK means the program has read the data</th><td class="plain" data-in="Right:">It has reached the device at the other end</td><td class="plain" data-in="Why:">The app can crash before reading it.</td></tr>
+      <tr><th scope="row">Flow and congestion are the same</th><td class="plain" data-in="Right:">One is about the receiver, the other about the road</td><td class="plain" data-in="Why:">The road can be jammed even when the receiver is free.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Parity catches a mistake in one bit, checksum catches more, CRC is the best.</li>
+    <li>Stop-and-wait: send one, stand for the ACK, and send again when time is up.</li>
+    <li>Without sequence numbers the same message is counted twice.</li>
+    <li>With a window, the line is useful even while waiting for an ACK.</li>
+    <li>Flow control protects the receiver, congestion control the network.</li>
+  </ul>
+  <p><strong>Practise:</strong> message 1101, generator 1011. Work out the CRC by hand, then check it with <code>remainder("1101000", "1011")</code>. Now XOR the generator itself into the message. Did the CRC catch it? Why not?</p>
+  <div class="after">
+    <p>Next lesson: <strong>IP Address</strong>. What do the numbers in 10.0.1.5 mean, and how does a router know which one is on its own network?</p>
+    <a href="ip-address.html">Read IP Address</a>
+    <a class="also" href="transmission.html">Read Data Transmission again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="error-control.js"></script>
+</body>
+</html>

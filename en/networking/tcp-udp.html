@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TCP and UDP · CSE Foundations</title>
+<meta name="description" content="The difference between TCP and UDP, three-way handshake, ACK, timeout, window, congestion control, port, and Python socket code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/tcp-udp.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>TCP and UDP</h1>
+    <p>The network does not promise that a packet will arrive. On top of that broken road TCP gives a service you can rely on, and UDP says, what is lost is lost, I am not stopping.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">What happens when a packet is lost</a>
+  <a href="#speed">How hard to send</a>
+  <a href="#compare">Which one when</a>
+  <a href="#python">TCP and UDP in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You can send news in two ways. One is a registered letter: when it arrives the receiver’s signature comes back, and if it does not, you send it again. The other is a loudspeaker in a field: whoever hears it hears it. If someone misses a word you will never know, and you will not stop.</p>
+  <p><a href="routing.html">Routers</a> promise nothing. When it is crowded they throw packets away, and two packets can take two roads and arrive in the wrong order. On top of this stand two different ways:</p>
+  <ul>
+    <li><strong>TCP:</strong> the registered letter. Everything will arrive, in the right order, once each. If it cannot, it will at least tell you so.</li>
+    <li><strong>UDP:</strong> the loudspeaker. Once sent, the job is done. Light, and no waiting.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>What happens when a packet is lost</h2>
+  <p>You are on the left, the server on the right, and time runs downwards. Three pieces of data must be sent. See TCP first, then the same thing with UDP:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="TCP or UDP">
+      <button type="button" data-op="tcp">TCP</button>
+      <button type="button" data-op="udp">UDP</button>
+    </div>
+    <div class="presets" id="cases" role="group" aria-label="What will happen">
+      <button type="button" data-v="fine">All correct</button>
+      <button type="button" data-v="data">Data is lost</button>
+      <button type="button" data-v="ack">ACK is lost</button>
+    </div>
+    <svg id="arr" class="seq" viewBox="0 0 420 462" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">The program got <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The first three messages of TCP are called the <strong>three-way handshake</strong>. Both sides learn that the other is listening, and from which number the counting will start. After that, three tricks do the work:</p>
+  <ul>
+    <li><strong>Sequence number:</strong> the number of each piece. With it the order can be put right, and a piece that comes twice is recognised.</li>
+    <li><strong>ACK:</strong> “give me the next one”. ACK 3 means I have everything up to 2.</li>
+    <li><strong>Timeout:</strong> if no ACK comes within a certain time, take it as lost. Send again.</li>
+  </ul>
+  <p>The picture counts pieces: 1, 2, 3. Real TCP counts bytes.</p>
+</section>
+
+<section id="speed">
+  <h2>How hard to send</h2>
+  <p>Sending one and then sitting and waiting for its ACK would be very slow. So TCP sends several at once. How much may be on the way without an ACK is its <strong>window</strong>.</p>
+  <p>But how big? Nobody tells you how much room there is on the road. TCP goes by guessing: if all is well it sends more, and if a packet is lost it takes that as a crowd and sends less. Try it yourself:</p>
+  <figure class="mem">
+    <div class="columns" id="columns"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess">
+      <button class="step" type="button" id="round">Next round</button>
+      <button class="plain" type="button" id="lose">Lose a packet</button>
+      <button class="plain" type="button" id="clear">Restart</button>
+    </div>
+  </figure>
+  <p>At first it doubles each time. This is called <strong>slow start</strong>, though it is not slow at all. Past a certain limit it grows one by one. The whole thing is <strong>congestion control</strong>. The internet does not end up in one big traffic jam because everyone steps aside like this.</p>
+  <p>It has a curious result: with a window of 64 KB and 100 ms to go and come back, the speed is at most 640 KB a second, however fast your line is. That is why downloading from a far-away server needs a big window.</p>
+  <p>Another limit comes from the other side. If the server reads slowly, it tells you, “I have this much room”. This is called <strong>flow control</strong>.</p>
+</section>
+
+<section id="compare">
+  <h2>Which one when</h2>
+  <table class="versus">
+    <thead><tr><th scope="col"></th><th scope="col">TCP</th><th scope="col">UDP</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Handshake at the start</th><td data-in="TCP">Needed</td><td data-in="UDP">Not needed</td></tr>
+      <tr><th scope="row">Sends again if lost</th><td data-in="TCP">Yes</td><td data-in="UDP">No</td></tr>
+      <tr><th scope="row">Keeps the order</th><td data-in="TCP">Yes</td><td data-in="UDP">No</td></tr>
+      <tr><th scope="row">Slows down in a crowd</th><td data-in="TCP">Yes</td><td data-in="UDP">No</td></tr>
+      <tr><th scope="row">Header</th><td data-in="TCP">20 byte</td><td data-in="UDP">8 byte</td></tr>
+      <tr><th scope="row">One to many</th><td data-in="TCP">No</td><td data-in="UDP">Yes</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>TCP:</strong> web pages, files, email, databases. Not even one byte may be wrong.</li>
+    <li><strong>UDP:</strong> video calls, games, DNS. There is no use in sending again a sound from half a second ago, you want the new one. And a DNS question is so small that a handshake would be a waste.</li>
+  </ul>
+  <p>HTTP/3 runs on <strong>QUIC</strong>, which builds its own reliability on top of UDP. So UDP does not mean “an unreliable program”. It means the responsibility is now yours.</p>
+
+  <h3>Port</h3>
+  <p>A browser, a game and music are all running on one computer. Whose packet is this? Both TCP and UDP have a <strong>port</strong>, from 0 to 65,535. Servers sit at well-known ports: HTTP 80, HTTPS 443, DNS 53, SSH 22. On your side, the OS picks a free port for you.</p>
+  <p>A TCP connection is known by four things together: the IPs of both sides and the ports of both sides. So a thousand people can be connected to port 443 of one server at the same time.</p>
+</section>
+
+<section id="python">
+  <h2>TCP and UDP in Python</h2>
+  <h3>UDP: send it and that is all</h3>
+  <p>We are sending inside our own computer. Port 0 means “give me any free one”:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+client.sendto(b"hello", server.getsockname())       # no connect needed
+
+data, sender = server.recvfrom(1024)
+print(data, sender[0])
+client.close()
+server.close()</code></pre><pre class="out" aria-label="Output">b'hello' 127.0.0.1</pre></div>
+
+  <h3>TCP: connection first</h3>
+  <p>The server waits in a separate <a href="../operating-system/thread.html">thread</a>. Before <code>create_connection</code> returns, the handshake is already done. The OS did it:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket, threading
+
+server = socket.create_server(("127.0.0.1", 0))
+
+def serve():
+    link, _ = server.accept()
+    with link:
+        link.sendall(link.recv(1024).upper())
+
+t = threading.Thread(target=serve)
+t.start()
+with socket.create_connection(server.getsockname()) as link:
+    link.sendall(b"hello")
+    print(link.recv(1024))
+t.join()
+server.close()</code></pre><pre class="out" aria-label="Output">b'HELLO'</pre></div>
+
+  <h3>Bringing back a lost packet</h3>
+  <p>The main trick of TCP in a few lines. <code>lost</code> says which sendings will be lost:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def deliver(parts, lost):
+    got, tries, number = [], 0, 0
+    while number &lt; len(parts):
+        tries += 1
+        if tries in lost:
+            print("timeout, sending again:", parts[number])
+            continue                        # no ACK came, the number did not move on
+        got.append(parts[number])
+        number += 1
+    return got, tries
+
+print(deliver(["a", "b", "c"], lost={2, 3}))</code></pre><pre class="out" aria-label="Output">timeout, sending again: b
+timeout, sending again: b
+(['a', 'b', 'c'], 5)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Thinking you will get as much as you asked for</h3>
+  <p><code>recv(10)</code> means at most 10 bytes, not exactly 10. You must keep reading until you have it all.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall(b"hello")                      # the rest is still on the way
+print(there.recv(10))
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">b'hello'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+def read_exactly(link, count):
+    data = b""
+    while len(data) &lt; count:
+        part = link.recv(count - len(data))
+        if not part:
+            raise ConnectionError("it was closed midway")
+        data += part
+    return data
+
+here, there = socket.socketpair()
+here.sendall(b"hello")
+here.sendall(b"world")
+print(read_exactly(there, 10))
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">b'helloworld'</pre></div>
+
+  <h3>Holding out a small bowl in UDP</h3>
+  <p>Each UDP message is separate. What does not fit in the bowl is lost, and does not come with the next <code>recv</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+client.sendto(b"0123456789", server.getsockname())
+client.sendto(b"next", server.getsockname())
+print(server.recv(4), server.recv(4))       # where is 456789?
+client.close()
+server.close()</code></pre><pre class="out" aria-label="Output">b'0123' b'next'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+server.bind(("127.0.0.1", 0))
+client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+client.sendto(b"0123456789", server.getsockname())
+client.sendto(b"next", server.getsockname())
+print(server.recv(2048), server.recv(2048))
+client.close()
+server.close()</code></pre><pre class="out" aria-label="Output">b'0123456789' b'next'</pre></div>
+
+  <h3>Two servers on one port</h3>
+  <p>If you see “Address already in use”, somebody is already sitting at that port, perhaps a program you started earlier yourself.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+first = socket.create_server(("127.0.0.1", 0))
+port = first.getsockname()[1]
+try:
+    socket.create_server(("127.0.0.1", port))
+except OSError:
+    print("the port is already in use")
+first.close()</code></pre><pre class="out" aria-label="Output">the port is already in use</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+first = socket.create_server(("127.0.0.1", 0))
+second = socket.create_server(("127.0.0.1", 0))         # the OS gave a free port
+print("different ports:", first.getsockname()[1] != second.getsockname()[1])
+first.close()
+second.close()</code></pre><pre class="out" aria-label="Output">different ports: True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A network can lose packets and change their order. TCP hides that, UDP does not.</li>
+    <li>TCP works with sequence numbers, ACKs and timeouts. It begins with the three-way handshake.</li>
+    <li>The window decides how much may be on the way at once. When a packet is lost, TCP slows down.</li>
+    <li>If you want all of it correct, TCP. If you want it on time and can lose a little, UDP.</li>
+    <li>The port says which program it is for.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> before reading anything from a network, ask three questions. What if less comes? How long do I wait if nothing comes? What if it closes midway?</p>
+  <div class="after">
+    <p>Next lesson: <strong>DNS</strong>. To send a packet you need an IP address, but we write example.com. Where does the name become a number?</p>
+    <a href="dns.html">Read DNS</a>
+    <a class="also" href="routing.html">Read Routing again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="tcp-udp.js"></script>
+</body>
+</html>

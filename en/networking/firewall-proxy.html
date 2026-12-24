@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Firewall and Proxy · CSE Foundations</title>
+<meta name="description" content="How a firewall stops packets, packet filter and stateful firewall, forward and reverse proxy, DMZ, how NAT and VPN differ, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/firewall-proxy.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Firewall and Proxy</h1>
+    <p>A bank’s website is open to all, yet nobody can get into the database beside it. Who sits at the door, and what do they look at before deciding?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Send a packet and see</a>
+  <a href="#kinds">How deep it looks</a>
+  <a href="#proxy">Whom a proxy works for</a>
+  <a href="#dmz">DMZ</a>
+  <a href="#others">NAT and VPN</a>
+  <a href="#python">A firewall in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>At the gate of a big office sits a guard with a list. Who may come in, who may go out: the guard checks the list and lets them pass or turns them back. Inside there is also an assistant. The assistant sends your letters out in their own name, and brings you the answers. People outside know only the assistant.</p>
+  <ul>
+    <li>A <strong>firewall</strong> is the guard. It compares with rules and decides whether a packet goes on or is dropped.</li>
+    <li>A <strong>proxy</strong> is the assistant. It speaks to one side on behalf of the other, with a separate connection on each side.</li>
+  </ul>
+  <p>In a word, a firewall <strong>stops</strong>, a proxy <strong>stands in the middle</strong>. If you stand in the middle you can also stop things, so some firewalls are really proxies.</p>
+</section>
+
+<section id="run">
+  <h2>Send a packet and see</h2>
+  <p>The office’s web server is 10.0.0.5, and an employee’s computer is 10.0.0.20. The firewall reads the rules <strong>from top to bottom</strong> and obeys the first that matches. NAT is left out here to keep it simple. Choose a packet:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Kind of firewall"></div>
+    <div class="presets" id="packets" role="group" aria-label="Which packet"></div>
+    <p class="fromto" id="wire"></p>
+    <ol class="guard" id="guard"></ol>
+    <p class="known" id="known"></p>
+    <div class="presets"><button type="button" id="swap" aria-pressed="false">Swap rules 1 and 2</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Result <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Try three things:</p>
+  <ol>
+    <li>Choose “Known attacker” and swap rules 1 and 2. The rules are the same, only the order changed, and yet the attacker got in.</li>
+    <li>Send “False answer” to the packet filter. By its port it looks like an answer, so it gets in.</li>
+    <li>Send the same packet to the stateful one. Now it is caught, because nobody inside had asked it anything.</li>
+  </ol>
+  <p>The last rule is called <strong>default deny</strong>: whatever is not clearly allowed is closed.</p>
+</section>
+
+<section id="kinds">
+  <h2>How deep it looks</h2>
+  <p>A guard may read only the address on the envelope, or open it and read the letter too. The deeper one looks, the more one catches, and the more time it takes.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">What it looks at</th><th scope="col">What it is like</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Packet filter</th><td class="plain">IP address, port, protocol</td><td>Looks at each packet alone and does not remember the one before. Fast and simple.</td></tr>
+      <tr><th scope="row">Stateful</th><td class="plain">The ones above, and a book of running connections</td><td>Can tell an answer from a false one. Almost every firewall today does at least this.</td></tr>
+      <tr><th scope="row">Circuit-level gateway</th><td class="plain">Whether the connection began properly</td><td>Stands in the middle and joins the connection, but does not read what is inside. For example a SOCKS proxy.</td></tr>
+      <tr><th scope="row">Application gateway</th><td class="plain">The text inside, for example the URL in HTTP</td><td>This is the proxy firewall. It catches a lot, but it is slow.</td></tr>
+      <tr><th scope="row">Next-generation</th><td class="plain">All of them together, and which app is running</td><td>A stateful firewall, knowing apps and stopping attacks, all in one device.</td></tr>
+      <tr><th scope="row">WAF</th><td class="plain">Only web requests</td><td>Sits in front of a website and looks for the familiar shapes of SQL injection or XSS.</td></tr>
+    </tbody>
+  </table>
+  <p>There are also two kinds by place. A <strong>network firewall</strong> sits at the mouth of the whole network. A <strong>host firewall</strong> runs inside one computer and guards only that. It is good to have both.</p>
+
+  <h3>What a firewall cannot do</h3>
+  <p>If port 443 is open, every request to the website gets in, the bad ones too. To an ordinary firewall, <a href="../software-security/web-security.html">SQL injection</a> and an ordinary search look the same. And if an employee runs a harmful file, or the attack comes from inside, the guard at the gate never sees it.</p>
+
+  <h3>IDS and IPS</h3>
+  <p>When an <strong>IDS</strong> (Intrusion Detection System) sees something suspicious it <strong>tells you</strong>, like CCTV. An <strong>IPS</strong> (Intrusion Prevention System) sits right on the road, so it <strong>stops it</strong> at once. If an IPS makes a mistake, good people are stopped too, so its rules must be set with care.</p>
+</section>
+
+<section id="proxy">
+  <h2>Whom a proxy speaks for</h2>
+  <p>The two kinds of proxy look the same, one computer in the middle. The difference is <strong>whose side it is on</strong>. Rina’s address is 203.0.113.5. Notice who sees whom:</p>
+  <figure class="mem">
+    <div class="picks words" id="modes" role="group" aria-label="Who is in the middle"></div>
+    <div class="picks words" id="asks" role="group" aria-label="What Rina wants"></div>
+    <ol class="path" id="path"></ol>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>With the reverse proxy, press “My account” several times and “Picture” twice.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Forward proxy</th><th scope="col">Reverse proxy</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">On whose behalf</th><td class="plain" data-in="Forward:">Those who ask (clients)</td><td class="plain" data-in="Reverse:">The one who gives (the server)</td></tr>
+      <tr><th scope="row">Who sets it up</th><td class="plain" data-in="Forward:">An office, a school, you yourself</td><td class="plain" data-in="Reverse:">The owner of the website</td></tr>
+      <tr><th scope="row">Whom it hides</th><td class="plain" data-in="Forward:">The client, from the server</td><td class="plain" data-in="Reverse:">The servers, from the client</td></tr>
+      <tr><th scope="row">Used for</th><td class="plain" data-in="Forward:">Blocking sites, noting who goes where, hiding an address</td><td class="plain" data-in="Reverse:">Sharing out work, caching, handling TLS, stopping attacks</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="Forward:">Squid</td><td class="plain" data-in="Reverse:">Nginx, HAProxy, CDN</td></tr>
+    </tbody>
+  </table>
+  <p>Sharing the work among several servers is called <strong>load balancing</strong>.</p>
+  <p><strong>What about HTTPS?</strong> A forward proxy usually sees only which site you go to, not what is inside. The <a href="https.html">TLS</a> pipe goes straight through it. To read inside, the office must put its own certificate on every computer. With a reverse proxy the pipe usually ends at the proxy, so it can read everything, and cache it too.</p>
+</section>
+
+<section id="dmz">
+  <h2>DMZ: the yard in between</h2>
+  <p>A website is open to all, so it is the first that may be attacked. If it stands beside the database, one break-in gives everything away. So the network keeps a separate yard, called a <strong>DMZ</strong> (Demilitarized Zone). People from outside come as far as the yard, not into the house.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">From where</th><th scope="col">Where</th><th scope="col">Firewall</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Internet</th><td class="plain">Web server in the DMZ, port 443</td><td class="plain" data-in="Firewall:">Let it pass</td></tr>
+      <tr><th scope="row">Internet</th><td class="plain">The network inside</td><td class="plain" data-in="Firewall:">Drop it</td></tr>
+      <tr><th scope="row">DMZ</th><td class="plain">The database inside, only its port</td><td class="plain" data-in="Firewall:">Let it pass</td></tr>
+      <tr><th scope="row">DMZ</th><td class="plain">Everything else inside</td><td class="plain" data-in="Firewall:">Drop it</td></tr>
+    </tbody>
+  </table>
+  <p>Even if the web server is taken over, the attacker faces another wall. The reverse proxy, mail server and DNS server are usually kept here too.</p>
+</section>
+
+<section id="others">
+  <h2>Are NAT and VPN the same thing?</h2>
+  <p>Like firewalls and proxies, <a href="ip-address.html#private">NAT</a> and VPN also deal with addresses and roads, so they are easily mixed up. Their purposes differ:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">What it does</th><th scope="col">What it does not do</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Firewall</th><td class="plain">Compares with rules and passes or drops packets</td><td>By itself it hides nobody’s address</td></tr>
+      <tr><th scope="row">NAT</th><td class="plain">Changes a packet’s address and port</td><td>It does not look inside or judge good and bad</td></tr>
+      <tr><th scope="row">Proxy</th><td class="plain">Makes a separate connection on your behalf</td><td>It works only for the app where it is set, and does not encrypt by itself</td></tr>
+      <tr><th scope="row">VPN</th><td class="plain">A locked pipe from your computer to the VPN server</td><td>It does not cover the road beyond the VPN server</td></tr>
+    </tbody>
+  </table>
+  <p>That is why you need a VPN to enter the office network from home. And with a proxy or a VPN, your trust only moves to another place: before, the ISP saw where you go, now the owner of the proxy or VPN does.</p>
+</section>
+
+<section id="python">
+  <h2>Firewall and proxy in Python</h2>
+  <h3>Matching rules</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+RULES = [                                   # from where, which port, what to do
+    ("203.0.113.9/32", None, "drop"),       # None means any port
+    ("0.0.0.0/0", 443, "pass"),
+    ("198.51.100.7/32", 22, "pass"),
+]
+
+def check(source, port):
+    for network, wanted, action in RULES:
+        if ip_address(source) in ip_network(network) and wanted in (None, port):
+            return action                   # the first one that matches
+    return "drop"                           # default deny
+
+print("customer, 443:", check("192.0.2.10", 443))
+print("attacker, 443:", check("203.0.113.9", 443))
+print("stranger, 22:", check("192.0.2.10", 22))
+print("admin, 22:", check("198.51.100.7", 22))</code></pre><pre class="out" aria-label="Output">customer, 443: pass
+attacker, 443: drop
+stranger, 22: drop
+admin, 22: pass</pre></div>
+  <h3>Remembering who called whom</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>known = set()
+
+def going_out(inside, outside):
+    known.add((inside, outside))
+
+def coming_in(outside, inside):
+    return "pass" if (inside, outside) in known else "drop"
+
+going_out("10.0.0.20:51000", "198.51.100.80:443")
+print("real answer:", coming_in("198.51.100.80:443", "10.0.0.20:51000"))
+print("false answer:", coming_in("192.0.2.66:443", "10.0.0.20:3389"))</code></pre><pre class="out" aria-label="Output">real answer: pass
+false answer: drop</pre></div>
+  <p>A real firewall wipes a connection from its book when it ends, or when it has been silent for a long time.</p>
+  <h3>A small reverse proxy</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import cycle
+
+servers = cycle(["server-1", "server-2", "server-3"])
+cache = {}
+
+def handle(path):
+    if path in cache:
+        return f"{path}: from the cache"
+    server = next(servers)                  # in turn
+    if path.startswith("/photo"):           # the same for everyone, so it may be kept
+        cache[path] = "picture"
+    return f"{path}: from {server}"
+
+for path in ["/account", "/photo/1", "/photo/1", "/account"]:
+    print(handle(path))</code></pre><pre class="out" aria-label="Output">/account: from server-1
+/photo/1: from server-2
+/photo/1: from the cache
+/account: from server-3</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Writing the wide rule first</h3>
+  <p>The first one that matches is the one that counts. So special rules go on top, wide rules below.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>rules = [("everyone", "pass"), ("203.0.113.9", "drop")]
+
+def check(source):
+    return next(action for who, action in rules if who in ("everyone", source))
+
+print(check("203.0.113.9"))</code></pre><pre class="out" aria-label="Output">pass</pre></div><div class="code good"><pre class="py" tabindex="0"><code>rules = [("203.0.113.9", "drop"), ("everyone", "pass")]
+
+def check(source):
+    return next(action for who, action in rules if who in ("everyone", source))
+
+print(check("203.0.113.9"))</code></pre><pre class="out" aria-label="Output">drop</pre></div>
+  <h3>Listing only the bad ones</h3>
+  <p>You cannot know the name of every danger in advance. Someone started a new database, and it was open to everyone by itself.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>blocked = {23, 3389}
+port = 5432                                 # new database
+print("drop" if port in blocked else "pass")</code></pre><pre class="out" aria-label="Output">pass</pre></div><div class="code good"><pre class="py" tabindex="0"><code>allowed = {443}
+port = 5432
+print("pass" if port in allowed else "drop")</code></pre><pre class="out" aria-label="Output">drop</pre></div>
+  <h3>Trusting X-Forwarded-For with closed eyes</h3>
+  <p>Behind a reverse proxy, the server sees only the proxy’s address. So the proxy adds the real address to the <strong>end</strong> of the <code>X-Forwarded-For</code> header. But the user can send that header ready-made, so its beginning may be a lie.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>header = "10.0.0.1, 203.0.113.9"            # the user wrote the first one
+ip = header.split(",")[0].strip()
+print(ip, "one of us" if ip.startswith("10.") else "an outsider")</code></pre><pre class="out" aria-label="Output">10.0.0.1 one of us</pre></div><div class="code good"><pre class="py" tabindex="0"><code>header = "10.0.0.1, 203.0.113.9"
+ip = header.split(",")[-1].strip()          # the one our proxy wrote
+print(ip, "one of us" if ip.startswith("10.") else "an outsider")</code></pre><pre class="out" aria-label="Output">203.0.113.9 an outsider</pre></div>
+  <p>This is right if there is exactly one proxy of your own in front, and the server accepts connections only from it.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A firewall stops by rules. They are read from the top, and the first match counts.</li>
+    <li>At the end, always default deny.</li>
+    <li>A packet filter looks at each packet alone, a stateful firewall remembers connections.</li>
+    <li>A forward proxy works for the client, a reverse proxy for the server.</li>
+    <li>Servers open to all stay in the DMZ, the database inside.</li>
+    <li>A firewall is one wall, not the only wall.</li>
+  </ul>
+  <div class="after">
+    <p>That is the end of Networking. From putting a message into envelopes, you came by way of addresses, routers, TCP, DNS, HTTP and locks to the guard at the gate. Now you know what happens when you press a link. Next subject: <strong>Database</strong>. Where does the server keep so much data, and how does it find things so quickly?</p>
+    <a href="../database/index.html">Start Database</a>
+    <a class="also" href="https.html">Read HTTPS again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="firewall-proxy.js"></script>
+</body>
+</html>

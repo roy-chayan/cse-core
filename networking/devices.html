@@ -26,6 +26,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </a>
     <nav aria-label="প্রধান মেনু">
       <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/networking/devices.html" hreflang="en" lang="en">English</a>
       <button type="button" id="theme"></button>
     </nav>
   </header>
@@ -104,12 +105,12 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <table class="versus tall">
     <thead><tr><th scope="col"></th><th scope="col">Switch</th><th scope="col">Router</th></tr></thead>
     <tbody>
-      <tr><th scope="row">কী জোড়ে</th><td class="plain" data-in="Switch:">একই network-এর যন্ত্র</td><td data-in="Router:">আলাদা আলাদা network</td></tr>
-      <tr><th scope="row">কোন ঠিকানা</th><td class="plain" data-in="Switch:">MAC</td><td data-in="Router:">IP</td></tr>
-      <tr><th scope="row">Table</th><td class="plain" data-in="Switch:">কোন MAC কোন port-এ, নিজে দেখে শেখে</td><td data-in="Router:">কোন network কোন দিকে, হাতে লেখা বা অন্য router-এর কাছে শোনা</td></tr>
-      <tr><th scope="row">না চিনলে</th><td class="plain" data-in="Switch:">সবাইকে পাঠায়</td><td data-in="Router:">Default route-এ, সেটিও না থাকলে ফেলে দেয়</td></tr>
-      <tr><th scope="row">Broadcast</th><td class="plain" data-in="Switch:">সবার কাছে যেতে দেয়</td><td data-in="Router:">আটকায়</td></tr>
-      <tr><th scope="row">খাম</th><td class="plain" data-in="Switch:">যেমন আসে তেমনই যায়</td><td data-in="Router:">বাইরের খাম বদলায়, TTL এক কমায়</td></tr>
+      <tr><th scope="row">কী জোড়ে</th><td class="plain" data-in="Switch:">একই network-এর যন্ত্র</td><td class="plain" data-in="Router:">আলাদা আলাদা network</td></tr>
+      <tr><th scope="row">কোন ঠিকানা</th><td class="plain" data-in="Switch:">MAC</td><td class="plain" data-in="Router:">IP</td></tr>
+      <tr><th scope="row">Table</th><td class="plain" data-in="Switch:">কোন MAC কোন port-এ, নিজে দেখে শেখে</td><td class="plain" data-in="Router:">কোন network কোন দিকে, হাতে লেখা বা অন্য router-এর কাছে শোনা</td></tr>
+      <tr><th scope="row">না চিনলে</th><td class="plain" data-in="Switch:">সবাইকে পাঠায়</td><td class="plain" data-in="Router:">Default route-এ, সেটিও না থাকলে ফেলে দেয়</td></tr>
+      <tr><th scope="row">Broadcast</th><td class="plain" data-in="Switch:">সবার কাছে যেতে দেয়</td><td class="plain" data-in="Router:">আটকায়</td></tr>
+      <tr><th scope="row">খাম</th><td class="plain" data-in="Switch:">যেমন আসে তেমনই যায়</td><td class="plain" data-in="Router:">বাইরের খাম বদলায়, TTL এক কমায়</td></tr>
     </tbody>
   </table>
   <p>দুটির কাজ এক যন্ত্রেও হয়, নাম <strong>layer 3 switch</strong>। বড় অফিসের ভেতরের network-গুলোর মাঝে এটি বসে।</p>

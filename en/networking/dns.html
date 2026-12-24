@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DNS · CSE Foundations</title>
+<meta name="description" content="What DNS is, resolver, root and authoritative server, cache, TTL, A, CNAME and MX records, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/dns.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>DNS</h1>
+    <p>You write example.com, a packet wants a number. The translation comes from one book shared across the whole world, usually before you can blink.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Looking up a name</a>
+  <a href="#ttl">How long to remember</a>
+  <a href="#records">What else is in DNS</a>
+  <a href="#python">DNS in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>To call a friend you press their name on your phone, you do not know the number by heart. The contact list finds the number from the name. If your friend changes numbers you only change the list, and the name stays the same.</p>
+  <p>The contact list of the internet is <strong>DNS</strong> (Domain Name System). Give it <code>www.example.com</code> and it returns the <a href="ip-address.html">IP address</a>. But a list of hundreds of millions of names in one place could not be managed, and if that place stopped, everything would stop. So the list is divided, and each part is looked after by someone else.</p>
+  <p>The division is written in the name itself, and you read it <strong>from right to left</strong>: first <code>com</code>, inside it <code>example</code>, inside that <code>www</code>. Just like the <a href="../operating-system/file-system.html">path of a file</a>, only the other way round.</p>
+</section>
+
+<section id="run">
+  <h2>Looking up a name</h2>
+  <p>Your computer does not search by itself, it gives the job to a <strong>resolver</strong>. Usually an ISP runs it, or someone like Google at 8.8.8.8. Look up a name, then press <strong>the same name again</strong>, then the others:</p>
+  <div class="play">
+    <div class="presets" id="names" role="group" aria-label="Which name to look up"></div>
+    <div class="asks" id="asks"></div>
+    <div class="kept" id="kept"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Time, ms <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The first time, the resolver had to go to three servers. Root knows only who looks after <code>com</code>, and <code>com</code> knows only who looks after <code>example.com</code>. The last one knows the real answer. It is called the <strong>authoritative server</strong>.</p>
+  <p>But the resolver remembers everything it learned on the way. So for <code>mail.example.com</code> it does not have to go to root again. In real life your browser and OS remember too, so most of the time no question goes out to the network at all.</p>
+</section>
+
+<section id="ttl">
+  <h2>How long to remember</h2>
+  <p>The danger of remembering is that the answer may change. So every answer comes with a <strong>TTL</strong>: for how many seconds you may trust it. (The <a href="routing.html">TTL of a packet</a> is a different thing, only the name is the same.)</p>
+  <p>Say your site has just moved to a new server and you wrote the new IP in DNS. Move time forward and see who finds out when:</p>
+  <figure class="mem">
+    <div class="picks words" id="ttls" role="group" aria-label="TTL"></div>
+    <label class="range"><output id="clock"></output><input id="time" type="range" min="0" max="11" value="0" aria-label="How long since the IP changed"></label>
+    <div class="rules" id="cities"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Some asked a moment ago, some long ago, so they do not all expire together. That is why people lower the TTL a day before changing servers, and keep the old server running for a while too.</p>
+</section>
+
+<section id="records">
+  <h2>What else is in DNS</h2>
+  <p>It is not only IPs. Every entry has a type:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">What it holds</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>203.0.113.10</td><td>The IPv4 address of a name</td></tr>
+      <tr><th scope="row">AAAA</th><td>2001:db8::10</td><td>The IPv6 address of a name</td></tr>
+      <tr><th scope="row">CNAME</th><td>example.com</td><td>“This name is really that name”, so look up again</td></tr>
+      <tr><th scope="row">MX</th><td>mail.example.com</td><td>Where email for this domain goes</td></tr>
+      <tr><th scope="row">NS</th><td>ns1.example.com</td><td>Who is responsible for this part</td></tr>
+      <tr><th scope="row">TXT</th><td>Any text</td><td>Proof that the domain is yours, checking email</td></tr>
+    </tbody>
+  </table>
+  <p>One name can have several A records, and that shares the load among several servers. Big sites also guess where you are and give you the IP of a server nearby.</p>
+  <p>DNS usually runs over <a href="tcp-udp.html">UDP</a>, port 53. One small question, one small answer. These used to be open, and anyone on the way could see which site you were looking for. Now many browsers send the question hidden inside HTTPS. This is called <strong>DNS over HTTPS</strong>.</p>
+</section>
+
+<section id="python">
+  <h2>DNS in Python</h2>
+  <h3>From right to left</h3>
+  <p>A <a href="../data-structures/tree.html">tree</a> of names. At each step one server knows only the part below it:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>root = {
+    "com": {"example": {"www": "203.0.113.10", "mail": "203.0.113.25"}},
+    "org": {"example": {"www": "198.51.100.7"}},
+}
+
+def resolve(name):
+    node = root
+    for label in reversed(name.split(".")):
+        if label not in node:
+            return "no such name"
+        node = node[label]
+    return node
+
+for name in ["www.example.com", "www.example.org", "nai.example.com"]:
+    print(name, "->", resolve(name))</code></pre><pre class="out" aria-label="Output">www.example.com -> 203.0.113.10
+www.example.org -> 198.51.100.7
+nai.example.com -> no such name</pre></div>
+
+  <h3>A cache with an expiry time</h3>
+  <p>We give <code>now</code> from outside, so that we can move time forward without waiting:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Cache:
+    def __init__(self, ask, ttl):
+        self.ask, self.ttl = ask, ttl
+        self.saved = {}                     # name: (ip, good until when)
+
+    def get(self, name, now):
+        if name in self.saved:
+            ip, until = self.saved[name]
+            if now &lt; until:
+                return ip + " (cache)"
+        ip = self.ask(name)
+        self.saved[name] = (ip, now + self.ttl)
+        return ip
+
+real = {"example.com": "203.0.113.10"}
+cache = Cache(real.get, ttl=300)
+print(cache.get("example.com", now=0))
+real["example.com"] = "203.0.113.99"        # the server changed
+print(cache.get("example.com", now=200))
+print(cache.get("example.com", now=300))</code></pre><pre class="out" aria-label="Output">203.0.113.10
+203.0.113.10 (cache)
+203.0.113.99</pre></div>
+
+  <h3>What the real question looks like</h3>
+  <p>Each part has its length before it, and there is a 0 at the end. The whole question is only 33 bytes. Send this over UDP to port 53 and a real answer would come back:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import struct
+
+def question(name):
+    header = struct.pack("!6H", 0x1234, 0x0100, 1, 0, 0, 0)
+    labels = b"".join(bytes([len(p)]) + p.encode() for p in name.split("."))
+    return header + labels + b"\x00" + struct.pack("!2H", 1, 1)     # A record
+
+data = question("www.example.com")
+print(len(data), "byte")
+print(data[12:29])</code></pre><pre class="out" aria-label="Output">33 byte
+b'\x03www\x07example\x03com\x00'</pre></div>
+
+  <p>For ordinary work one line is enough, and the OS does the rest:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+print(socket.gethostbyname("localhost"))</code></pre><pre class="out" aria-label="Output">127.0.0.1</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Taking the whole URL for the name</h3>
+  <p>DNS knows only the name. <code>https://</code>, the port and the path are not its business.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>url = "https://example.com:8080/notes?page=2"
+print(url.split("//")[1])</code></pre><pre class="out" aria-label="Output">example.com:8080/notes?page=2</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from urllib.parse import urlsplit
+
+url = "https://example.com:8080/notes?page=2"
+print(urlsplit(url).hostname)</code></pre><pre class="out" aria-label="Output">example.com</pre></div>
+
+  <h3>Getting the IP once and keeping it forever</h3>
+  <p>If the server changes, the program will keep going to the old address until you restart it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>dns = {"db.example.com": "10.0.0.5"}
+
+ip = dns["db.example.com"]                  # once, when the program starts
+dns["db.example.com"] = "10.0.0.9"
+print("going to", ip)</code></pre><pre class="out" aria-label="Output">going to 10.0.0.5</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>dns = {"db.example.com": "10.0.0.5"}
+
+def connect():
+    print("going to", dns["db.example.com"])  # fresh each time
+
+dns["db.example.com"] = "10.0.0.9"
+connect()</code></pre><pre class="out" aria-label="Output">going to 10.0.0.9</pre></div>
+
+  <h3>Stopping at a CNAME</h3>
+  <p>A CNAME is not the answer, it is another name. You must go on until you have an IP, but you must also stop if you are going in a circle.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>records = {
+    "blog.example.com": ("CNAME", "pages.example.net"),
+    "pages.example.net": ("A", "198.51.100.20"),
+}
+print(records["blog.example.com"][1])</code></pre><pre class="out" aria-label="Output">pages.example.net</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>records = {
+    "blog.example.com": ("CNAME", "pages.example.net"),
+    "pages.example.net": ("A", "198.51.100.20"),
+}
+
+def resolve(name):
+    for _ in range(8):                      # more than this means something is wrong
+        kind, value = records[name]
+        if kind == "A":
+            return value
+        name = value
+    raise ValueError("the CNAMEs go in a circle")
+
+print(resolve("blog.example.com"))</code></pre><pre class="out" aria-label="Output">198.51.100.20</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>DNS finds the IP address from a name. The name is read from right to left.</li>
+    <li>The resolver asks one after another: root, then com, then the domain’s own server.</li>
+    <li>Everything learned on the way is cached, so the next time is much faster.</li>
+    <li>The TTL says how long it may be remembered. So when DNS changes, not everyone finds out at once.</li>
+    <li>A and AAAA give an address, CNAME another name, MX the address for email.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> run <code>nslookup example.com</code> and look at the answer. If a site does not open, first check whether its name gives an IP.</p>
+  <div class="after">
+    <p>Next lesson: <strong>HTTP</strong>. You know the server’s address and you are connected. Now what does the browser really write to it?</p>
+    <a href="http.html">Read HTTP</a>
+    <a class="also" href="tcp-udp.html">Read TCP and UDP again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="dns.js"></script>
+</body>
+</html>

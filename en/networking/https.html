@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HTTPS · CSE Foundations</title>
+<meta name="description" content="What HTTPS is, TLS, Diffie-Hellman, certificates, public and private keys, what HTTPS does not hide, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/https.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>HTTPS</h1>
+    <p>You typed a password and pressed Enter. So many unknown routers on the way, yet none of them could read it. And the key was agreed right in front of all those strangers.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">A secret key in front of everyone</a>
+  <a href="#cert">Who is really there</a>
+  <a href="#two">Two kinds of lock</a>
+  <a href="#hide">What it hides, what it does not</a>
+  <a href="#python">HTTPS in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Sending over <a href="http.html">HTTP</a> is like writing a postcard. From the postman onwards everyone on the way can read it, and can even change two words with a pen. In a network, the people on the way are someone on the same Wi-Fi, the owner of a router, your ISP.</p>
+  <p><strong>HTTPS</strong> is not another language. It is the same HTTP, only sent through a locked pipe. The pipe is called <strong>TLS</strong>. It promises three things:</p>
+  <ul>
+    <li><strong>Secret:</strong> nobody in between can read it.</li>
+    <li><strong>Unchanged:</strong> if anyone in between alters something, it will be noticed.</li>
+    <li><strong>Real:</strong> it is truly example.com at the other end, not someone pretending.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>A secret key in front of everyone</h2>
+  <p>To lock it, both sides need the same key. But how do you send it at the first meeting? People on the way would see the key too. The answer is almost like magic, and is called <strong>Diffie–Hellman</strong>. Change the two secret numbers and see:</p>
+  <div class="play">
+    <div class="secrets">
+      <label class="range"><output id="mine"></output><input id="a" type="range" min="2" max="20" value="6" aria-label="Your secret number"></label>
+      <label class="range"><output id="theirs"></output><input id="b" type="range" min="2" max="20" value="15" aria-label="The server’s secret number"></label>
+    </div>
+    <div class="duo" id="sides"></div>
+    <div class="kept short" id="seen"></div>
+    <div class="controls"><button class="go" type="button" id="crack">Break it by trying all</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Key of both <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Nobody sent the two secret numbers, yet both have the same key. That is because raising 5 first to a and then to b, or first to b and then to a, gives the same result.</p>
+  <p>The person on the way saw 5, 23 and the two numbers that were sent. To get a secret number from them, they must try one after another. Here the numbers are small, so it is easy. In real TLS they are so large that all of today’s computers together could not do it. What is mostly used now is a faster form, with elliptic curves.</p>
+</section>
+
+<section id="cert">
+  <h2>Who is really there</h2>
+  <p>You have a secret key, but with whom? What if the person in the middle pretended to be the server and made the key? So the server must show an identity card, a <strong>certificate</strong>. It carries the name and the server’s public key, and is signed by a <strong>certificate authority</strong> (CA) that your browser and OS already know.</p>
+  <p>The browser checks three things. If even one is wrong, it stops:</p>
+  <figure class="mem">
+    <div class="picks words" id="cards" role="group" aria-label="Choose a certificate"></div>
+    <div class="rules" id="proof"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Then the server proves that it holds the <strong>private key</strong> that goes with the public key in the certificate. Anyone can copy a certificate, but not the private key. Certificates are free now, for example from Let’s Encrypt.</p>
+</section>
+
+<section id="two">
+  <h2>Two kinds of lock</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">Speed</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Symmetric</th><td>Very fast</td><td>One key both locks and opens, for example AES. The real data goes this way</td></tr>
+      <tr><th scope="row">Asymmetric</th><td>Slow</td><td>Two keys: the public one for everyone, the private one only for its owner. For proving identity and signing</td></tr>
+    </tbody>
+  </table>
+  <p>TLS uses both. First the slow one checks identity, and Diffie–Hellman makes a key. Then all the data goes with the fast one. Together this is the TLS handshake:</p>
+  <ol>
+    <li>Browser: “I know these locks, and here is my Diffie–Hellman number.”</li>
+    <li>Server: “Let us use this one. Here is my number, my certificate and my proof.”</li>
+    <li>The browser checks the certificate. Both now have the same key.</li>
+    <li>Now ordinary HTTP requests, but locked.</li>
+  </ol>
+  <p>In TLS 1.3 this costs only one extra trip there and back. A new key is made each time and thrown away afterwards. So even if somebody saves all of today’s packets and later steals the server’s private key, they cannot read the old talk. This is called <strong>forward secrecy</strong>.</p>
+</section>
+
+<section id="hide">
+  <h2>What it hides, what it does not</h2>
+  <p>You opened <code>https://example.com/notes?q=pen</code>. What did the person on the way learn?</p>
+  <table class="versus">
+    <thead><tr><th scope="col"></th><th scope="col">HTTP</th><th scope="col">HTTPS</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">The server’s IP</th><td data-in="HTTP">Seen</td><td data-in="HTTPS">Seen</td></tr>
+      <tr><th scope="row">Name of the site</th><td data-in="HTTP">Seen</td><td data-in="HTTPS">Usually seen</td></tr>
+      <tr><th scope="row">Which page, what you search for</th><td data-in="HTTP">Seen</td><td data-in="HTTPS">Not seen</td></tr>
+      <tr><th scope="row">Passwords, cookies, text</th><td data-in="HTTP">Seen</td><td data-in="HTTPS">Not seen</td></tr>
+      <tr><th scope="row">Roughly how much data</th><td data-in="HTTP">Seen</td><td data-in="HTTPS">Seen</td></tr>
+    </tbody>
+  </table>
+  <p>And the most useful thing to know: <strong>a lock does not mean honest</strong>. The lock says that you really are talking in secret with the site of this name. But if someone opens <code>examp1e.com</code> to cheat people, its certificate can be perfectly fine too. You must read the name with your own eyes.</p>
+</section>
+
+<section id="python">
+  <h2>HTTPS in Python</h2>
+  <h3>Diffie–Hellman</h3>
+  <p><code>pow</code> with three arguments raises to the power and takes the remainder in one go, fast even for huge numbers:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>p, g = 23, 5                                # everyone knows these
+a, b = 6, 15                                # each one's own secret
+
+sent_a = pow(g, a, p)                       # these two travel
+sent_b = pow(g, b, p)
+print("seen on the way:", sent_a, sent_b)
+print("your key:", pow(sent_b, a, p))
+print("the server's key:", pow(sent_a, b, p))</code></pre><pre class="out" aria-label="Output">seen on the way: 8 19
+your key: 2
+the server's key: 2</pre></div>
+
+  <h3>One key to lock and to open</h3>
+  <p>A toy to show the idea of a symmetric lock. For real work, never use a lock you made yourself:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def lock(data, key):                        # run it again and it opens
+    stream = hashlib.sha256(key).digest()
+    return bytes(d ^ s for d, s in zip(data, stream))
+
+key = b"2"
+closed = lock(b"password: 1234", key)
+print(closed.hex())
+print(lock(closed, key))
+print(lock(closed, b"3") == b"password: 1234")</code></pre><pre class="out" aria-label="Output">a4122d495131648ada1f6843b8af
+b'password: 1234'
+False</pre></div>
+
+  <h3>What Python checks by itself</h3>
+  <p>For real work the <code>ssl</code> module does it all. The default context checks both the name and the signature:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ssl
+
+context = ssl.create_default_context()
+print(context.verify_mode.name)
+print("checks the name:", context.check_hostname)</code></pre><pre class="out" aria-label="Output">CERT_REQUIRED
+checks the name: True</pre></div>
+
+  <p>Give <code>urllib.request.urlopen</code> any https address and all this is used automatically.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Turning off the check because of a certificate error</h3>
+  <p>Search the internet and you will find this “solution” everywhere. The error goes away, and so does half the work of HTTPS: anyone could be sitting at the other end. Fix the real cause.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import ssl
+
+context = ssl.create_default_context()
+context.check_hostname = False
+context.verify_mode = ssl.CERT_NONE         # trust anyone
+print(context.verify_mode.name)</code></pre><pre class="out" aria-label="Output">CERT_NONE</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import ssl
+
+context = ssl.create_default_context()      # if you have your own CA, give cafile=
+print(context.verify_mode.name)</code></pre><pre class="out" aria-label="Output">CERT_REQUIRED</pre></div>
+
+  <h3>Making secrets with <code>random</code></h3>
+  <p><code>random</code> is for games. If someone can guess where it started, they can work out all the rest.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import random
+
+random.seed(1766448000)                     # when the server started
+token = random.getrandbits(64)
+
+random.seed(1766448000)                     # someone else guessed it
+print("caught:", random.getrandbits(64) == token)</code></pre><pre class="out" aria-label="Output">caught: True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import secrets
+
+token = secrets.token_hex(16)
+print(len(token), token != secrets.token_hex(16))</code></pre><pre class="out" aria-label="Output">32 True</pre></div>
+
+  <h3>Thinking that hidden means safe</h3>
+  <p>Even without reading it, someone can change it. Here 1 was turned into 9 without knowing the key. So you also need a seal that cannot be made without the key.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import hashlib
+
+def lock(data, key):
+    return bytes(d ^ s for d, s in zip(data, hashlib.sha256(key).digest()))
+
+closed = bytearray(lock(b"pay 100", b"key"))
+closed[4] ^= ord("1") ^ ord("9")            # the person on the way does not know the key
+print(lock(closed, b"key"))</code></pre><pre class="out" aria-label="Output">b'pay 900'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import hashlib, hmac
+
+def lock(data, key):
+    return bytes(d ^ s for d, s in zip(data, hashlib.sha256(key).digest()))
+
+def seal(data):
+    return hmac.new(b"seal key", data, "sha256").digest()
+
+closed = bytearray(lock(b"pay 100", b"key"))
+stamp = seal(closed)
+closed[4] ^= ord("1") ^ ord("9")
+print("the seal is right:", hmac.compare_digest(stamp, seal(closed)))</code></pre><pre class="out" aria-label="Output">the seal is right: False</pre></div>
+
+  <p>TLS does both jobs together, and you need not think about them separately. It is when people build their own locks that these holes remain.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>HTTPS is HTTP inside TLS. The talk is secret, unchanged, and with the real other side.</li>
+    <li>With Diffie–Hellman, two sides can make a secret key while talking in front of everyone.</li>
+    <li>The certificate says who is at the other end. The browser checks the name, the date and the signature.</li>
+    <li>An asymmetric lock for identity, a symmetric one for the real data.</li>
+    <li>It usually does not hide which site you visited. And a lock does not mean the site is honest.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> press the sign beside a site’s name in the browser and look at its certificate: whose name, who gave it, when it ends.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Firewall and Proxy</strong>. The people on the way cannot read any more. But who decides who may enter your network?</p>
+    <a href="firewall-proxy.html">Read Firewall and Proxy</a>
+    <a class="also" href="cookie-cache.html">Read Cookies and Web Cache again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="https.js"></script>
+</body>
+</html>

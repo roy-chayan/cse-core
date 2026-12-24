@@ -3,15 +3,21 @@
 The core concepts of Computer Science and Engineering, for CSE students.
 This is for understanding, not for any exam: no question bank, no marks.
 
-- **Language:** Bangla explanations with English technical terms
+- **Languages:** Bangla (with English technical terms), and the same site in simple English in `en/`
 - **Code examples:** Python
 - **Subjects (10, 97 lessons):** Programming Basics (10), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (2)
 
 A static site with no build step. Open `index.html` in a browser to see it.
 
+Every page has two versions: `networking/dns.html` is Bangla, `en/networking/dns.html` is English,
+and the button at the top goes from one to the other. When you change a lesson, change both.
+Links, numbers and code are the same in the two; only the words differ. `style.css`, `lesson.css`,
+`lesson.js`, `theme.js`, `app.js`, `hero.js`, `subjects.js` and `icon.svg` are shared, so change those once.
+
 | File | What it does |
 |---|---|
 | `index.html` | Home page |
+| `en/` | The English version, with the same file names as below |
 | `subjects.js` | The list of subjects, in learning order |
 | `app.js` | Draws the subject tiles |
 | `theme.js` | Light/dark button, used by every page |

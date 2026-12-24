@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deep Learning and Generative AI · CSE Foundations</title>
+<meta name="description" content="How a neural network runs and learns, CNN, RNN and Transformer, generative AI and LLMs, the design of a government chatbot, explainable AI and federated learning. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../ai/deep-learning.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Artificial Intelligence</a></p>
+    <h1>Deep Learning and Generative AI</h1>
+    <p>One neuron can do almost nothing. Put a few hundred thousand side by side, and they recognise pictures and write stories. And now and then they say something wrong with full confidence.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#inside">Inside</a>
+  <a href="#train">How it learns</a>
+  <a href="#kinds-of">Three structures</a>
+  <a href="#generate">Making something new</a>
+  <a href="#chatbot">Designing a service</a>
+  <a href="#why">Why it said so</a>
+  <a href="#federated">Learning without sending the data</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>An application comes to an office. The people at the first tables look at small things: is there a signature? A photo? The next table puts those together: are the papers complete? The last table says: accepted, or sent back. Nobody understands the whole of it alone, but the decision is made <strong>layer by layer</strong>.</p>
+  <p>A <strong>neural network</strong> is just like this. One <strong>neuron</strong> in it does three simple things:</p>
+  <ol>
+    <li>It multiplies each input by its <strong>weight</strong>. The weight is how much each one’s word counts.</li>
+    <li>It adds them all up, together with a <strong>bias</strong>.</li>
+    <li>It gives the sum to an <strong>activation function</strong>, which decides how strongly it answers.</li>
+  </ol>
+  <p>When there are many layers it is called <strong>deep learning</strong>. “Deep” does not mean deep knowledge, but <strong>many layers</strong>.</p>
+</section>
+
+<section id="inside">
+  <h2>Inside a small network</h2>
+  <p>The question: is <strong>exactly one</strong> of the two switches on? One neuron cannot do this alone, because one straight line cannot separate the answers. Three together can:</p>
+  <div class="play">
+    <div class="tabs" id="pairs" role="group" aria-label="Two switches"></div>
+    <svg class="neural" id="net" viewBox="0 0 440 250" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Answer <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Here the weights are set by hand. A real network <strong>learns</strong> them itself.</p>
+</section>
+
+<section id="train">
+  <h2>How it learns</h2>
+  <ol>
+    <li><strong>Forward pass:</strong> an example goes in, an answer comes out. At first the answer is a guess.</li>
+    <li><strong>Loss:</strong> how far the answer is from the real one, as one number.</li>
+    <li><strong>Backpropagation:</strong> walking back from the last layer to work out how much each weight is to blame for the error.</li>
+    <li><strong>Gradient descent:</strong> moving each weight a little in the direction that makes the error smaller.</li>
+  </ol>
+  <p>Then again, hundreds of thousands of times.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Parameter</strong></th><td class="plain" data-in="Meaning:">What is learned: all the weights and biases</td></tr>
+      <tr><th scope="row"><strong>Epoch</strong></th><td class="plain" data-in="Meaning:">Having seen all the examples once</td></tr>
+      <tr><th scope="row"><strong>Batch</strong></th><td class="plain" data-in="Meaning:">How many examples it sees together before it changes the weights</td></tr>
+      <tr><th scope="row"><strong>Learning rate</strong></th><td class="plain" data-in="Meaning:">How much it moves each time. Too much and it jumps about, too little and it gets nowhere</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="kinds-of">
+  <h2>CNN, RNN, Transformer</h2>
+  <p>For pictures, <strong>CNN</strong>. A small window (<strong>filter</strong>) walks over the picture looking for one pattern. Change the filter and see what is caught in the same picture:</p>
+  <figure class="mem">
+    <div class="picks words" id="filters" role="group" aria-label="Which filter"></div>
+    <div class="grids"><div><h4>Picture</h4><p id="photo"></p></div><div><h4>Filter</h4><p id="filter"></p></div><div><h4>What was caught</h4><p id="found"></p></div></div>
+    <p class="verdict" id="filter-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Structure</th><th scope="col">How it looks</th><th scope="col">Good at</th><th scope="col">Bad side</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>CNN</strong></th><td class="plain" data-in="How it looks:">Moving a small window along</td><td class="plain" data-in="Good at:">Pictures, X-rays, recognising faces</td><td class="plain" data-in="Bad side:">It is hard to catch the relation of two things far apart</td></tr>
+      <tr><th scope="row"><strong>RNN</strong>, LSTM</th><td class="plain" data-in="How it looks:">One after another, remembering what came before</td><td class="plain" data-in="Good at:">Short texts, streams from sensors</td><td class="plain" data-in="Bad side:">Slow, and forgets the beginning of a long text</td></tr>
+      <tr><th scope="row"><strong>Transformer</strong></th><td class="plain" data-in="How it looks:">All words at once. Each word measures how much every other word matters to it (<strong>attention</strong>)</td><td class="plain" data-in="Good at:">Language, translation, nearly all of today’s big models</td><td class="plain" data-in="Bad side:">A lot of memory and electricity</td></tr>
+    </tbody>
+  </table>
+  <p>“The <strong>cat</strong> did not cross the <strong>road</strong>, because <strong>it</strong> was tired.” It is because of attention that “it” looks to “cat”, and not to “road”.</p>
+</section>
+
+<section id="generate">
+  <h2>Generative AI</h2>
+  <p>The earlier models <strong>chose</strong> an answer: spam or not, ripe or not. <strong>Generative AI</strong> <strong>makes</strong> new things: text, pictures, music, code.</p>
+  <p>An <strong>LLM</strong> (Large Language Model) really does just one job: from the text so far, it works out how likely each <strong>next piece (token)</strong> is, picks one, and then does it again.</p>
+  <figure class="mem">
+    <p class="so-far" id="so-far"></p>
+    <div class="guesses" id="guesses" role="group" aria-label="The next word"></div>
+    <p class="verdict" id="next-say" aria-live="polite"></p>
+  </figure>
+  <p>It looks for words that <strong>fit</strong>, not words that are <strong>true</strong>. So sometimes it is wrong in beautiful sentences. This is called a <strong>hallucination</strong>.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">What it makes</th><th scope="col">Structure</th><th scope="col">How</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Text, code</th><td class="plain" data-in="Structure:">Transformer (LLM)</td><td class="plain" data-in="How:">One token after another</td></tr>
+      <tr><th scope="row">Picture</th><td class="plain" data-in="Structure:">Diffusion</td><td class="plain" data-in="How:">Starting from random dots and cleaning up the noise step by step</td></tr>
+      <tr><th scope="row">Pictures, faces</th><td class="plain" data-in="Structure:">GAN</td><td class="plain" data-in="How:">One makes fakes, the other catches them. Both get better</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="chatbot">
+  <h2>A government chatbot</h2>
+  <p>A citizen writes, “My father’s name is misspelt on my birth certificate, what do I do?” If you ask only an LLM, it may make up a rule. So first the real papers are searched, and then it answers by looking at them. This is called <strong>RAG</strong> (Retrieval-Augmented Generation):</p>
+  <figure class="mem">
+    <svg class="sketch" id="rag" viewBox="0 0 460 264" role="img" aria-label="From the question, search the rule papers, then the LLM, then a check, then the answer. If in doubt, to a person."></svg>
+  </figure>
+  <ol>
+    <li><strong>Understanding:</strong> misspellings, dialects, questions that mix Bangla and English, all of it.</li>
+    <li><strong>Searching:</strong> the matching parts of the government’s rule papers.</li>
+    <li><strong>Writing:</strong> an answer from those parts only, with <strong>which section of which paper</strong>.</li>
+    <li><strong>Checking:</strong> is any personal information getting out, and is the answer really in the paper?</li>
+    <li><strong>If in doubt, a person.</strong> And a chatbot will not decide alone about money or rights.</li>
+  </ol>
+</section>
+
+<section id="why">
+  <h2>Explainable AI: the answer to “why?”</h2>
+  <p>A loan application was refused. If they ask for the reason, “the computer said so” is no answer. People cannot understand anything by looking at a hundred thousand weights, so such a model is called a <strong>black box</strong>. <strong>Explainable AI</strong> (XAI) shows which fact pulled the decision which way, and how much:</p>
+  <figure class="mem">
+    <div class="pulls" id="pulls"></div>
+    <p class="verdict" id="pulls-say" aria-live="polite"></p>
+  </figure>
+  <p>Press a row to see whether the decision would change if that fact were different.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Way</th><th scope="col">How</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A model you can understand by itself</th><td class="plain" data-in="How:">A small decision tree, a linear model</td></tr>
+      <tr><th scope="row"><strong>LIME</strong></th><td class="plain" data-in="How:">Putting a simple model around one decision to see</td></tr>
+      <tr><th scope="row"><strong>SHAP</strong></th><td class="plain" data-in="How:">The fair share of each fact in the result</td></tr>
+      <tr><th scope="row">“What if” (counterfactual)</th><td class="plain" data-in="How:">“With an income of 30 thousand it would have passed”</td></tr>
+    </tbody>
+  </table>
+  <p>For accountability an explanation alone is not enough. You need a log of every decision, which model of which date made it, and a way to object.</p>
+</section>
+
+<section id="federated">
+  <h2>Federated learning</h2>
+  <p>Ten hospitals want to train one model together, but patients’ data may not go outside. The way: <strong>the data does not go out, the model comes in</strong>.</p>
+  <figure class="mem">
+    <svg class="sketch" id="fed" viewBox="0 0 460 230" role="img" aria-label="The centre sends the model, each hospital trains it on its own data, and sends back only the weights."></svg>
+    <p class="verdict" id="fed-say" aria-live="polite"></p>
+    <button class="step" type="button" id="fed-next">Next</button>
+  </figure>
+  <p>A phone’s keyboard can learn in this way which words you write often, without sending what you wrote. But something can be guessed even from the weights, so a few random numbers are mixed in (<strong>differential privacy</strong>).</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Deep learning</th><th scope="col">Reinforcement</th><th scope="col">Federated</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Main idea</th><td class="plain" data-in="Deep learning:">A network of many layers</td><td class="plain" data-in="Reinforcement:">Learning from rewards</td><td class="plain" data-in="Federated:">Learning while each keeps their own data</td></tr>
+      <tr><th scope="row">Data</th><td class="plain" data-in="Deep learning:">In one place, a lot</td><td class="plain" data-in="Reinforcement:">Gets it by acting</td><td class="plain" data-in="Federated:">Spread out, private</td></tr>
+      <tr><th scope="row">Task</th><td class="plain" data-in="Deep learning:">Pictures, language</td><td class="plain" data-in="Reinforcement:">Robot, game</td><td class="plain" data-in="Federated:">Hospitals, banks, phones</td></tr>
+    </tbody>
+  </table>
+  <p>They do not replace one another. All three can be in one job.</p>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <p>The very network above, in a few lines:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def neuron(inputs, weights, bias):
+    total = sum(x * w for x, w in zip(inputs, weights)) + bias
+    return 1 if total > 0 else 0
+
+def exactly_one(a, b):
+    any_on = neuron([a, b], [1, 1], -0.5)
+    both_on = neuron([a, b], [1, 1], -1.5)
+    return neuron([any_on, both_on], [1, -1], -0.5)
+
+print([exactly_one(a, b) for a, b in [(0, 0), (0, 1), (1, 0), (1, 1)]])</code></pre><pre class="out" aria-label="Output">[0, 1, 1, 0]</pre></div>
+  <h3>The smallest language model</h3>
+  <p>It only counts which word came after which, and how often. The job of an LLM is also “what comes next”, only it looks a long way back:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import Counter, defaultdict
+
+text = "I eat rice . I read books . I eat fish . We eat rice too ."
+after = defaultdict(Counter)
+words = text.split()
+for now, nxt in zip(words, words[1:]):
+    after[now][nxt] += 1
+
+word, out = "I", ["I"]
+while word != ".":
+    word = after[word].most_common(1)[0][0]
+    out.append(word)
+print(after["I"].most_common())
+print(" ".join(out))</code></pre><pre class="out" aria-label="Output">[('eat', 2), ('read', 1)]
+I eat rice .</pre></div>
+  <h3>Federated: only the average of the weights</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>hospitals = {"A": [2.1, 1.9, 2.0, 2.2], "B": [2.6, 2.4], "C": [1.8, 2.0, 1.9, 1.9, 2.4, 2.0]}
+
+sent = {name: (sum(v) / len(v), len(v)) for name, v in hospitals.items()}     # not the data, only the result
+total = sum(n for _, n in sent.values())
+shared = sum(w * n for w, n in sent.values()) / total
+everyone = [x for v in hospitals.values() for x in v]
+print(round(shared, 3), "==", round(sum(everyone) / len(everyone), 3))</code></pre><pre class="out" aria-label="Output">2.1 == 2.1</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Leaving out the activation</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def two_layers(x):
+    hidden = 3 * x + 1                     # there is no activation
+    return 2 * hidden - 5
+
+print([two_layers(x) for x in (-2, -1, 0, 1, 2)], "== 6x - 3")</code></pre><pre class="out" aria-label="Output">[-15, -9, -3, 3, 9] == 6x - 3</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def two_layers(x):
+    hidden = max(0, 3 * x + 1)             # ReLU: 0 if negative
+    return 2 * hidden - 5
+
+print([two_layers(x) for x in (-2, -1, 0, 1, 2)])</code></pre><pre class="out" aria-label="Output">[-5, -5, -3, 3, 9]</pre></div>
+  <p>Without activation, however many layers you give, together they are one straight line. The bend comes from the activation.</p>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What a chatbot answers is true</th><td class="plain" data-in="Right:">Check the source</td><td class="plain" data-in="Why:">It picks words that fit, it does not check the truth.</td></tr>
+      <tr><th scope="row">Deep learning for every job</th><td class="plain" data-in="Right:">With little data or a table, a simple model first</td><td class="plain" data-in="Why:">With little data it learns by heart, and it is hard to explain.</td></tr>
+      <tr><th scope="row">Typing secrets into a chatbot</th><td class="plain" data-in="Right:">Leave out names, numbers and passwords</td><td class="plain" data-in="Why:">What you write goes outside your computer.</td></tr>
+      <tr><th scope="row">Federated means fully safe</th><td class="plain" data-in="Right:">It needs extra protection</td><td class="plain" data-in="Why:">Some information can be drawn even from weights.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A neuron: multiply, add, activation. Many layers make deep learning.</li>
+    <li>Learning means measuring the error, walking back, and moving the weights a little.</li>
+    <li>CNN for pictures, RNN for streams, Transformer for language.</li>
+    <li>An LLM guesses the next token, so there are hallucinations. RAG hands it the real papers.</li>
+    <li>XAI says why, federated learning learns without moving the data.</li>
+  </ul>
+  <p><strong>Practise:</strong> with the <code>neuron</code> above, make a neuron that gives 1 when <strong>at least two</strong> of three inputs are on. Keep all three weights at 1. What will the bias be?</p>
+  <div class="after">
+    <p>All ten subjects are finished. You started with one variable. Now you know how a program runs, where data lives, how computers talk to each other, how to keep all that safe, and how a machine learns. There is just one next step: build something of your own.</p>
+    <a href="../index.html#subjects-h">See all the subjects</a>
+    <a class="also" href="machine-learning.html">Read Machine Learning again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="deep-learning.js"></script>
+</body>
+</html>

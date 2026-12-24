@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Function · CSE Foundations</title>
+<meta name="description" content="Python functions: parameters, arguments, return, default and keyword arguments, scope, the call stack and common mistakes. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/function.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Function</h1>
+    <p>Explain the job once and give it a name. After that, just call the name.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">What happens on a call</a>
+  <a href="#parameters">Which value goes where</a>
+  <a href="#python">Functions in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>At the tea stall you say, “Two cups of tea, less sugar”. You do not say how long to boil the water or when to add the leaves. The seller knows the job. You ask for it by name and give a few details, and soon the tea is in your hand.</p>
+  <p>A <strong>function</strong> is exactly this. It is a name for a few lines. You can give it some values, and it gives one value back.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def tea(cups, sugar):
+    return f"{cups} cups of tea, {sugar} spoons of sugar"
+
+print(tea(2, 1))
+print(tea(1, 0))</code></pre><pre class="out" aria-label="Output">2 cups of tea, 1 spoons of sugar
+1 cups of tea, 0 spoons of sugar</pre></div>
+
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Here</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">parameter</th><td class="plain">the name that holds a value inside the function</td><td><code>cups</code>, <code>sugar</code></td></tr>
+      <tr><th scope="row">argument</th><td class="plain">the value you give when calling</td><td><code>2</code>, <code>1</code></td></tr>
+      <tr><th scope="row">call</th><td class="plain">calling it, with the name and brackets</td><td><code>tea(2, 1)</code></td></tr>
+      <tr><th scope="row">return</th><td class="plain">giving back the answer, and the work is over</td><td><code>return ..</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="steps">
+  <h2>What happens on a call</h2>
+  <p>On every call the function gets a room of its own, and all the names inside live there. When the work ends, the room is wiped away. Watch the rooms:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which program"></div>
+    <div class="duo sides">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Which names are in which room</h4><div class="frames" id="frames"></div><h4>Output</h4><pre class="printed one" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Open rooms <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Where a name can be seen from is called its <strong>scope</strong>. Names inside cannot be seen from outside. That is why you can safely use a function someone else wrote. The <code>total</code> inside it will never touch your <code>total</code>.</p>
+  <p>The rooms pile up one on another, and the last one leaves first. It is a <a href="../data-structures/stack.html">Stack</a>, called the <strong>call stack</strong>.</p>
+</section>
+
+<section id="parameters">
+  <h2>Which value goes where</h2>
+  <p>You can fix a value for some parameters in advance, and that value is used if you give nothing. You can also give a value by name when calling. Say this is written:</p>
+  <p><code>def tea(cups, sugar=1, milk=True):</code></p>
+  <figure class="mem">
+    <div class="picks" id="calls" role="group" aria-label="How to call it"></div>
+    <div class="given" id="given"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Reading <code>tea(2, 3, False)</code>, nobody can tell what 3 and False are. <code>tea(2, sugar=3, milk=False)</code> explains itself. When you pass True, False or several numbers, pass them by name.</p>
+</section>
+
+<section id="python">
+  <h2>Functions in Python</h2>
+  <h3>Returning more than one value</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def spread(marks):
+    """The lowest and the highest mark."""
+    return min(marks), max(marks)
+
+low, high = spread([72, 45, 88])
+print(low, high)</code></pre><pre class="out" aria-label="Output">45 88</pre></div>
+
+  <p>The text in triple quotes is a <strong>docstring</strong>. It says what the function does.</p>
+  <h3>Joining small functions together</h3>
+  <p>Each one does a single job, and the name tells you which. Read the last one. It is almost an ordinary sentence:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def total(prices):
+    return sum(prices)
+
+def discount(amount):
+    return amount * 0.1 if amount >= 500 else 0
+
+def to_pay(prices):
+    amount = total(prices)
+    return amount - discount(amount)
+
+print(to_pay([200, 150]))
+print(to_pay([400, 200]))</code></pre><pre class="out" aria-label="Output">350
+540.0</pre></div>
+
+  <h3>A function is a value too</h3>
+  <p>You can hand its name to another function. No brackets, because we are not calling it now, only pointing it out:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def last_letter(word):
+    return word[-1]
+
+words = ["banana", "kiwi", "mango"]
+print(sorted(words, key=len))
+print(sorted(words, key=last_letter))</code></pre><pre class="out" aria-label="Output">['kiwi', 'mango', 'banana']
+['banana', 'kiwi', 'mango']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>print where return belongs</h3>
+  <p>print shows something to people, return gives it to the program. You saw 5 on the screen, but nothing came into your hand.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def add(a, b):
+    print(a + b)
+
+result = add(2, 3)
+print("result:", result)</code></pre><pre class="out" aria-label="Output">5
+result: None</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def add(a, b):
+    return a + b
+
+result = add(2, 3)
+print("result:", result)</code></pre><pre class="out" aria-label="Output">result: 5</pre></div>
+
+  <h3>return pushed in too far</h3>
+  <p>return means the function is over. Inside the loop, it leaves in the very first round.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def total(prices):
+    amount = 0
+    for p in prices:
+        amount += p
+        return amount
+
+print(total([40, 60, 50]))</code></pre><pre class="out" aria-label="Output">40</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def total(prices):
+    amount = 0
+    for p in prices:
+        amount += p
+    return amount
+
+print(total([40, 60, 50]))</code></pre><pre class="out" aria-label="Output">150</pre></div>
+
+  <h3>Forgetting the brackets</h3>
+  <p>Without brackets the name means the function itself, not its answer. And a function <a href="condition.html#truth-value">is not an empty thing</a>, so it is always true.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def is_raining():
+    return False
+
+if is_raining:
+    print("Take an umbrella")
+else:
+    print("No umbrella needed")</code></pre><pre class="out" aria-label="Output">Take an umbrella</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def is_raining():
+    return False
+
+if is_raining():
+    print("Take an umbrella")
+else:
+    print("No umbrella needed")</code></pre><pre class="out" aria-label="Output">No umbrella needed</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A function is a name for a job: written once, called many times.</li>
+    <li>Every call gets a new room, and the room is wiped when the work ends.</li>
+    <li>return gives a value back and ends the function at once. Without it, None comes back.</li>
+    <li>With a default value, the argument can be left out.</li>
+    <li>One function, one job, one clear name.</li>
+  </ul>
+  <p><strong>Practise:</strong> write <code>is_prime(n)</code>, which returns True when the number is prime. Then use it to write <code>primes(limit)</code>. <code>primes(20)</code> should give eight numbers.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Small Programs</strong>. Time to train your hands. Prime, palindrome, matrix: all of them are really a game of a few patterns.</p>
+    <a href="number-programs.html">Read Small Programs</a>
+    <a class="also" href="flowchart.html">Read Flowchart and Pseudocode again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="function.js"></script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Small Programs · CSE Foundations</title>
+<meta name="description" content="Taking digits apart, digit sum, palindrome, Armstrong, primes, GCD and LCM, series, Floyd’s triangle, and small programs on arrays and matrices. Which pattern fits when, with visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/number-programs.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Small Programs</h1>
+    <p>Hundreds of small programs are really four or five patterns. Once you know the patterns, you can write a new one yourself.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#digits">Taking digits apart</a>
+  <a href="#divide">Testing by division</a>
+  <a href="#series">Series and shapes</a>
+  <a href="#matrix">Lists and matrices</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A tailor makes a hundred kinds of clothes but has only about five paper <strong>patterns</strong>. When a new design comes, the first thought is “which pattern is this?” After that comes a little cutting here and there.</p>
+  <p>Small number programs are the same. By heart there are hundreds, by pattern there are five:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Pattern</th><th scope="col">What it does</th><th scope="col">Where it is used</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Taking digits apart</strong></th><td class="plain" data-in="What it does:"><code>% 10</code> gives the last digit, <code>// 10</code> drops it</td><td class="plain" data-in="Where it is used:">Digit sum, palindrome, Armstrong</td></tr>
+      <tr><th scope="row"><strong>Testing by division</strong></th><td class="plain" data-in="What it does:">if <code>n % d == 0</code>, then d is a factor</td><td class="plain" data-in="Where it is used:">Prime, GCD, LCM</td></tr>
+      <tr><th scope="row"><strong>Keep collecting</strong></th><td class="plain" data-in="What it does:"><code>total</code> starts at 0 and grows each round</td><td class="plain" data-in="Where it is used:">Sum, series, average</td></tr>
+      <tr><th scope="row"><strong>Hold on to the best</strong></th><td class="plain" data-in="What it does:">Take the first as the best, compare with the rest</td><td class="plain" data-in="Where it is used:">Largest, smallest</td></tr>
+      <tr><th scope="row"><strong>A loop inside a loop</strong></th><td class="plain" data-in="What it does:">Row by row, then column by column</td><td class="plain" data-in="Where it is used:">Drawing shapes, matrix</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="digits">
+  <h2>Taking a number apart</h2>
+  <div class="play">
+    <div class="tabs" id="tasks" role="group" aria-label="Which task"></div>
+    <div class="peel" id="peel"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Kept <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Three tasks, one loop. Only one line in the middle changes:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def digit_sum(n):
+    total = 0
+    while n:
+        total += n % 10                   # collect the last digit
+        n //= 10                          # then drop it
+    return total
+
+def one_digit(n):                         # until one digit is left
+    while n > 9:
+        n = digit_sum(n)
+    return n
+
+def backwards(n):
+    result = 0
+    while n:
+        result = result * 10 + n % 10
+        n //= 10
+    return result
+
+def is_armstrong(n):                      # 153 = 1³ + 5³ + 3³
+    size, rest, total = len(str(n)), n, 0
+    while rest:
+        total += (rest % 10) ** size
+        rest //= 10
+    return total == n
+
+print(digit_sum(12345), one_digit(12345))
+print(backwards(1221) == 1221, backwards(1234) == 1234)
+print([n for n in range(100, 1000) if is_armstrong(n)])</code></pre><pre class="out" aria-label="Output">15 6
+True False
+[153, 370, 371, 407]</pre></div>
+</section>
+
+<section id="divide">
+  <h2>Prime, GCD and LCM</h2>
+  <h3>Prime</h3>
+  <p>A number that only 1 and itself can divide is a <strong>prime</strong>. You do not have to try every number. <strong>Up to √n</strong> is enough, because if n = a × b, the smaller of the two cannot be more than √n.</p>
+  <p>To find all primes from 1 to n, think the other way round: cross out the multiples of each prime. This is the <strong>Sieve of Eratosthenes</strong>. Keep crossing out:</p>
+  <figure class="mem">
+    <div class="picks words" id="cuts" role="group" aria-label="Crossed out up to where"></div>
+    <div class="sieve" id="sieve"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <div class="code "><pre class="py" tabindex="0"><code>def is_prime(n):
+    if n &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= n:                     # up to √n
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+def sieve(n):
+    keep = [False, False] + [True] * (n - 1)
+    for p in range(2, n + 1):
+        if keep[p]:
+            for m in range(p * p, n + 1, p):
+                keep[m] = False
+    return [i for i in range(n + 1) if keep[i]]
+
+print([n for n in range(1, 50) if is_prime(n)])
+print(len(sieve(1000)))</code></pre><pre class="out" aria-label="Output">[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+168</pre></div>
+  <h3>GCD and LCM</h3>
+  <p>The largest number that divides both numbers is the <strong>GCD</strong>. Euclid’s trick is over two thousand years old: divide the larger by the smaller and keep the remainder, until the remainder is 0. And <strong>LCM</strong> = a × b ÷ GCD.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def gcd(a, b):
+    while b:
+        print(f"  {a} % {b} = {a % b}")
+        a, b = b, a % b
+    return a
+
+g = gcd(48, 18)
+print("GCD", g, " LCM", 48 * 18 // g)</code></pre><pre class="out" aria-label="Output">  48 % 18 = 12
+  18 % 12 = 6
+  12 % 6 = 0
+GCD 6  LCM 144</pre></div>
+</section>
+
+<section id="series">
+  <h2>Series and shapes</h2>
+  <p>When you see a series, first ask: <strong>what changes from one step to the next?</strong> In 1 + 2 + 4 + 7 + 11 the gaps are 1, 2, 3, 4. So the amount we add goes up by one each time.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def series(count):                        # 1 + 2 + 4 + 7 + 11 + ...
+    term, total = 1, 0
+    for step in range(1, count + 1):
+        total += term
+        term += step
+    return total
+
+print(series(5), "=", 1 + 2 + 4 + 7 + 11)
+
+# 1, 2, 2, 3, 3, 3 ...: n is written n times
+print(*[n for n in range(1, 6) for _ in range(n)])
+
+# Floyd's triangle, with 0 and 1
+for row in range(1, 6):
+    print(*[(row + col) % 2 for col in range(row)])</code></pre><pre class="out" aria-label="Output">25 = 25
+1 2 2 3 3 3 4 4 4 4 5 5 5 5 5
+1
+0 1
+1 0 1
+0 1 0 1
+1 0 1 0 1</pre></div>
+</section>
+
+<section id="matrix">
+  <h2>Lists and matrices</h2>
+  <p>The pattern of holding on to the best, and a loop inside a loop:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def smallest(numbers):
+    best = numbers[0]                     # the first one, not 0
+    for x in numbers:
+        if x &lt; best:
+            best = x
+    return best
+
+def multiply(a, b):                       # rows of a × columns of b
+    return [[sum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))]
+
+print(smallest([7, 3, 9, 4]), [x for x in [3, 10, 12, 7, 21] if x % 3 == 0])
+
+m = [[1, 2, 3], [4, 5, 6]]
+print("rows", [sum(row) for row in m], " columns", [sum(row[j] for row in m) for j in range(3)])
+
+c = multiply([[1, 2], [3, 4]], [[5, 6], [7, 8]])
+flat = [x for row in c for x in row]
+print(c, " average", sum(flat) / len(flat), " largest", max(flat))</code></pre><pre class="out" aria-label="Output">3 [3, 12, 21]
+rows [6, 15]  columns [5, 7, 9]
+[[19, 22], [43, 50]]  average 33.5  largest 50</pre></div>
+  <h3>Shifting letters</h3>
+  <p>Letters are numbers inside too. <code>ord</code> turns a letter into a number, <code>chr</code> turns a number into a letter. And <code>% 26</code> takes z round to a:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def shift(text):
+    return "".join(chr((ord(c) - 97 + 1) % 26 + 97) if "a" &lt;= c &lt;= "z" else c for c in text)
+
+print(shift("dhaka zoo"))</code></pre><pre class="out" aria-label="Output">eiblb app</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Starting the best from 0</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def largest(numbers):
+    best = 0
+    for x in numbers:
+        if x > best: best = x
+    return best
+
+print(largest([-8, -3, -12]))</code></pre><pre class="out" aria-label="Output">0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def largest(numbers):
+    best = numbers[0]
+    for x in numbers:
+        if x > best: best = x
+    return best
+
+print(largest([-8, -3, -12]))</code></pre><pre class="out" aria-label="Output">-3</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1 is a prime</th><td class="plain" data-in="Right:">It is not</td><td class="plain" data-in="Why:">A prime needs exactly two factors. 1 has only one.</td></tr>
+      <tr><th scope="row">Looping up to n to test a prime</th><td class="plain" data-in="Right:">Up to √n</td><td class="plain" data-in="Why:">For n = 1,000,000 that is a thousand rounds, not a million.</td></tr>
+      <tr><th scope="row"><code>/ 10</code> to take digits apart</th><td class="plain" data-in="Right:"><code>// 10</code></td><td class="plain" data-in="Why:"><code>/</code> gives fractions, and the loop no longer stops where it should.</td></tr>
+      <tr><th scope="row">Armstrong always means cubes</th><td class="plain" data-in="Right:">The power is the number of digits</td><td class="plain" data-in="Why:">9474 has four digits, so the fourth power.</td></tr>
+      <tr><th scope="row">Breaking the real n while testing a palindrome</th><td class="plain" data-in="Right:">Keep a copy</td><td class="plain" data-in="Why:">After the loop n is 0, and there is nothing left to compare.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li><code>% 10</code> and <code>// 10</code> together take digits apart.</li>
+    <li>To test one prime go up to √n. For many primes, use the sieve.</li>
+    <li>GCD: <code>a, b = b, a % b</code> until the remainder is 0.</li>
+    <li>In a series, first find what changes and by how much.</li>
+    <li>To find the largest or smallest, start with the first item.</li>
+  </ul>
+  <p><strong>Practise:</strong> on paper, without looking at code, write the sum of the <strong>even</strong> digits of a number. Which pattern did you take, and which one line did you change? Then run it with 27384. The answer should be 14.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Memory</strong>. You gave a list to a function, and it changed the list inside. Will the one outside change?</p>
+    <a href="memory.html">Read Memory</a>
+    <a class="also" href="function.html">Read Function again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="number-programs.js"></script>
+</body>
+</html>

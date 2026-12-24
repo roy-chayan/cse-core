@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tree · CSE Foundations</title>
+<meta name="description" content="What a tree is, root, leaf and height, Binary Search Tree, traversal, balanced trees, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/tree.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Tree</h1>
+    <p>Until now the data stood in rows. Now it stands in branches. Arranged well, one item among a million is found by looking at only about 20.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#try">Binary Search Tree</a>
+  <a href="#walk">Walking a tree</a>
+  <a href="#rebuild">From lists to a tree</a>
+  <a href="#cost">What each task costs</a>
+  <a href="#python">Tree in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of the folders on your computer. Inside a folder there are more folders, and files inside those. There is one beginning at the top, and branches spread out below. That is a <strong>tree</strong>, only upside down: the root is on top and the leaves are below.</p>
+  <p>Press any box and see how it is related to the others:</p>
+  <figure class="mem">
+    <svg class="lite" id="family" viewBox="0 0 536 222" role="group" aria-label="A tree of folders"></svg>
+    <p class="verdict" id="role" aria-live="polite"></p>
+  </figure>
+  <ul>
+    <li><strong>Root:</strong> the node at the very top. It has no parent.</li>
+    <li><strong>Parent and child:</strong> the node above is the parent, the nodes joined right below it are the children. Everyone except the root has exactly one parent.</li>
+    <li><strong>Leaf:</strong> a node with no children.</li>
+    <li><strong>Depth:</strong> how many steps below the root. The depth of the root is 0.</li>
+    <li><strong>Height:</strong> how many steps from the root to the farthest leaf.</li>
+    <li><strong>Subtree:</strong> any node with everything below it is a small tree by itself.</li>
+  </ul>
+  <p>The last point is the most useful. Since every part is itself a tree, most tree code is written with <strong>recursion</strong>.</p>
+</section>
+
+<section id="try">
+  <h2>Binary Search Tree</h2>
+  <p>A tree where each node has at most two children is a <strong>binary tree</strong>. Add one rule and it becomes a <strong>Binary Search Tree</strong>, or BST:</p>
+  <p><strong>Everything in the left subtree is smaller, everything in the right subtree is larger.</strong></p>
+  <p>So when you search, each step asks one question: left or right? The other side is dropped completely.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a task">
+      <button type="button" data-op="insert">Insert</button>
+      <button type="button" data-op="search">Search</button>
+      <button type="button" data-op="remove">Delete</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 -12 536 328" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Value <input id="value" inputmode="numeric" maxlength="2" value="33"></label>
+      <button class="go" type="submit">Run</button>
+    </form>
+    <div class="presets" role="group" aria-label="Choose a tree">
+      <button type="button" id="even">Balanced tree</button>
+      <button type="button" id="lean">A tree leaning to one side</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Height of this tree <b id="opcost"></b></p>
+    </div>
+  </div>
+
+  <h3>The same data, but a leaning tree</h3>
+  <p>Take “A tree leaning to one side” and search for 80, then do the same in the balanced tree. Both have the same seven numbers, only the order of inserting was different. Insert from small to large and everyone sits to the right of the one before, and the tree becomes one long row like a linked list.</p>
+  <p>That is why real programs use a <strong>self-balancing tree</strong>, such as an AVL tree or a Red-Black tree. After an insert or delete they tidy themselves as needed, so they never lean too far.</p>
+
+  <h3>Why delete is a little harder</h3>
+  <ul>
+    <li><strong>No child:</strong> simply remove it.</li>
+    <li><strong>One child:</strong> the child moves up and takes its place.</li>
+    <li><strong>Two children:</strong> bring the <strong>smallest</strong> node of the right subtree. It is larger than everyone on the left and smaller than everyone else on the right, so the rule holds. Try deleting 42 from the balanced tree.</li>
+  </ul>
+</section>
+
+<section id="walk">
+  <h2>Walking a tree</h2>
+  <p>In a row, going from one end shows you everything. A tree has branches, so there are several orders of walking. Each is called a <strong>traversal</strong>.</p>
+  <figure class="mem">
+    <div class="picks words" id="orders" role="group" aria-label="Choose an order of walking"></div>
+    <p class="verdict" id="rule"></p>
+    <svg class="lite" id="walker" viewBox="0 0 536 240" aria-hidden="true"></svg>
+    <p class="walkout" id="walked" aria-live="polite"></p>
+    <button class="step" type="button" id="next"></button>
+  </figure>
+  <ul>
+    <li><strong>Inorder:</strong> in a BST it gives all the values from small to large.</li>
+    <li><strong>Preorder:</strong> the parent comes first, which is handy for copying a tree.</li>
+    <li><strong>Postorder:</strong> the work of the children ends first. Useful for deleting a folder or finding its total size.</li>
+    <li><strong>Level order:</strong> from top to bottom, one floor at a time. It needs a queue, which you met in an earlier lesson.</li>
+  </ul>
+</section>
+
+<section id="rebuild">
+  <h2>From lists back to a tree</h2>
+  <p>You cannot draw a tree from its preorder alone, because many trees can share one preorder. You need two lists:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">What you have</th><th scope="col">Is there only one tree?</th><th scope="col">How</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Preorder + inorder</th><td class="plain" data-in="Is there only one tree?:">Yes</td><td class="plain" data-in="How:">The first one in preorder is the root. In inorder, the left branch is to its left and the right branch to its right</td></tr>
+      <tr><th scope="row">Postorder + inorder</th><td class="plain" data-in="Is there only one tree?:">Yes</td><td class="plain" data-in="How:">The same, but the root is at the end of postorder</td></tr>
+      <tr><th scope="row">Preorder + postorder</th><td class="plain" data-in="Is there only one tree?:">Only when every node has either 0 or 2 children</td><td class="plain" data-in="How:">The one after the root is the left child. In postorder, the left branch goes up to where that child is</td></tr>
+      <tr><th scope="row">The preorder of a BST alone</th><td class="plain" data-in="Is there only one tree?:">Yes</td><td class="plain" data-in="How:">Sort it and you have the inorder</td></tr>
+    </tbody>
+  </table>
+  <p>For example, preorder 1 2 4 5 3 6 7 and inorder 4 2 5 1 6 3 7. The root is 1, to the left 4 2 5, to the right 6 3 7. Then the same again for each part:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def from_inorder(pre, ino):
+    if not pre:
+        return None
+    k = ino.index(pre[0])                            # k nodes on the left
+    return (pre[0], from_inorder(pre[1:k + 1], ino[:k]), from_inorder(pre[k + 1:], ino[k + 1:]))
+
+def from_postorder(pre, post):                       # every node has 0 or 2 children
+    if len(pre) == 1:
+        return (pre[0], None, None)
+    k = post.index(pre[1]) + 1
+    return (pre[0], from_postorder(pre[1:k + 1], post[:k]), from_postorder(pre[k + 1:], post[k:-1]))
+
+def show(tree, depth=0):
+    if tree:
+        print("   " * depth + str(tree[0]))
+        show(tree[1], depth + 1)
+        show(tree[2], depth + 1)
+
+tree = from_inorder([1, 2, 4, 5, 3, 6, 7], [4, 2, 5, 1, 6, 3, 7])
+show(tree)
+print(tree == from_postorder([1, 2, 4, 5, 3, 6, 7], [4, 5, 2, 6, 7, 3, 1]))</code></pre><pre class="out" aria-label="Output">1
+   2
+      4
+      5
+   3
+      6
+      7
+True</pre></div>
+</section>
+
+<section id="cost">
+  <h2>What each task costs</h2>
+  <p>In a BST the cost depends on the height. Balanced, the height is about log n. Leaning completely, it is about n.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Task</th><th scope="col">Balanced</th><th scope="col">Leaning</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Search</th><td data-in="Balanced">O(log n)</td><td data-in="Leaning">O(n)</td><td>Each step goes down one floor.</td></tr>
+      <tr><th scope="row">Insert</th><td data-in="Balanced">O(log n)</td><td data-in="Leaning">O(n)</td><td>The right place must be found first.</td></tr>
+      <tr><th scope="row">Delete</th><td data-in="Balanced">O(log n)</td><td data-in="Leaning">O(n)</td><td>Find it, then bring a replacement if needed.</td></tr>
+      <tr><th scope="row">Smallest or largest</th><td data-in="Balanced">O(log n)</td><td data-in="Leaning">O(n)</td><td>Just keep going left, or keep going right.</td></tr>
+      <tr><th scope="row">See everything in sorted order</th><td data-in="Balanced">O(n)</td><td data-in="Leaning">O(n)</td><td>Inorder visits every node once.</td></tr>
+    </tbody>
+  </table>
+  <p>A hash table already finds things in O(1) on average, so why a tree? Because a hash table has no order. A balanced BST can quickly answer questions like “who is between 50 and 70” or “which is the next larger number”. A database index is usually a kind of tree too, called a B-tree.</p>
+</section>
+
+<section id="python">
+  <h2>Tree in Python</h2>
+  <p>A linked list node had one <code>next</code>. Here there are two: <code>left</code> and <code>right</code>. Notice that both <code>insert()</code> and <code>inorder()</code> call themselves:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(node, value):
+    if node is None:              # found the empty place
+        return Node(value)
+    if value &lt; node.value:
+        node.left = insert(node.left, value)
+    elif value > node.value:
+        node.right = insert(node.right, value)
+    return node
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.value] + inorder(node.right)
+
+root = None
+for value in [42, 17, 68, 9, 25, 51, 80]:
+    root = insert(root, value)
+
+print(inorder(root))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 51, 68, 80]</pre></div>
+  <p>If you give the same value twice, this code does not keep the second one. All the other code on this page assumes that the part above has been run. Copy it first if you want to run them.</p>
+
+  <h3>Search</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def search(node, value):
+    while node and node.value != value:
+        if value &lt; node.value:
+            node = node.left
+        else:
+            node = node.right
+    return node is not None
+
+print(search(root, 51))
+print(search(root, 50))</code></pre><pre class="out" aria-label="Output">True
+False</pre></div>
+  <h3>Delete</h3>
+  <p>The three cases above are the last three branches here:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def delete(node, value):
+    if node is None:
+        return None
+    if value &lt; node.value:
+        node.left = delete(node.left, value)
+    elif value > node.value:
+        node.right = delete(node.right, value)
+    elif node.left is None:         # no child, or only on the right
+        return node.right
+    elif node.right is None:        # only on the left
+        return node.left
+    else:                           # two children
+        small = node.right
+        while small.left:
+            small = small.left
+        node.value = small.value
+        node.right = delete(node.right, small.value)
+    return node
+
+root = delete(root, 42)
+print(root.value)
+print(inorder(root))</code></pre><pre class="out" aria-label="Output">51
+[9, 17, 25, 51, 68, 80]</pre></div>
+  <h3>Level order</h3>
+  <p>Take one out of the queue and make its children stand at the back:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([root])
+while queue:
+    node = queue.popleft()
+    print(node.value, end=" ")
+    if node.left:
+        queue.append(node.left)
+    if node.right:
+        queue.append(node.right)</code></pre><pre class="out" aria-label="Output">42 17 68 9 25 51 80</pre></div>
+  <p>Python does not come with a ready BST. For fast search in a sorted list there is <code>bisect</code>. And if you keep needing the smallest one there is <code>heapq</code>, which works on another kind of binary tree called a <strong>heap</strong>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Not returning the node from insert()</h3>
+  <p>If the last <code>return node</code> is missing, the function gives back <code>None</code>. Then root becomes <code>None</code> too, and all the earlier data is lost.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value &lt; node.value:
+        node.left = insert(node.left, value)
+    else:
+        node.right = insert(node.right, value)
+
+root = None
+for value in [42, 17, 9]:
+    root = insert(root, value)
+print(inorder(root))        # 42 and 17 are gone</code></pre><pre class="out" aria-label="Output">[9]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def insert(node, value):
+    if node is None:
+        return Node(value)
+    if value &lt; node.value:
+        node.left = insert(node.left, value)
+    else:
+        node.right = insert(node.right, value)
+    return node
+
+root = None
+for value in [42, 17, 9]:
+    root = insert(root, value)
+print(inorder(root))</code></pre><pre class="out" aria-label="Output">[9, 17, 42]</pre></div>
+  <h3>Forgetting to stop at an empty node</h3>
+  <p>In recursion, first write where to stop. In a tree that is usually <code>None</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def count(node):
+    return 1 + count(node.left) + count(node.right)
+
+print(count(root))</code></pre><pre class="out" aria-label="Output">AttributeError: 'NoneType' object has no attribute 'left'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def count(node):
+    if node is None:
+        return 0
+    return 1 + count(node.left) + count(node.right)
+
+print(count(root))</code></pre><pre class="out" aria-label="Output">7</pre></div>
+  <h3>Calling it a BST after checking only the children</h3>
+  <p>The rule is for the whole subtree, not only for the child right below. In the tree below, 50 is on the left of 42, so it is not a BST. But if you compare only with the children, you do not catch it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def is_bst(node):
+    if node is None:
+        return True
+    if node.left and node.left.value >= node.value:
+        return False
+    if node.right and node.right.value &lt;= node.value:
+        return False
+    return is_bst(node.left) and is_bst(node.right)
+
+root = Node(42)
+root.left = Node(17)
+root.left.right = Node(50)    # larger than 17, but on the left of 42
+print(is_bst(root))</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def is_bst(node):
+    values = inorder(node)
+    for i in range(1, len(values)):
+        if values[i - 1] >= values[i]:
+            return False
+    return True
+
+root = Node(42)
+root.left = Node(17)
+root.left.right = Node(50)
+print(is_bst(root))           # inorder: 17, 50, 42</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A tree begins at the root. Every node except the root has exactly one parent.</li>
+    <li>In a BST everything on the left is smaller, everything on the right larger. So each step drops one side.</li>
+    <li>Balanced, search, insert and delete are all O(log n). Leaning to one side, O(n).</li>
+    <li>Walk a BST inorder and the values come from small to large.</li>
+  </ul>
+  <p><strong>When to use a tree:</strong> when the data itself is arranged in branches, or when you need sorted order along with fast search. If you only search by key, a hash table is enough.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Heap and Priority Queue</strong>. A search tree keeps everyone sorted. But if you only need the largest one, why be so tidy?</p>
+    <a href="heap.html">Read Heap and Priority Queue</a>
+    <a class="also" href="hash-table.html">Read Hash Table again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="tree.js"></script>
+</body>
+</html>

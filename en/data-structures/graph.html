@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Graph · CSE Foundations</title>
+<meta name="description" content="What a graph is, nodes and edges, adjacency list and matrix, BFS and DFS, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/graph.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Graph</h1>
+    <p>Who is connected to whom: that is a graph. Cities and roads, friends and friendship, web pages and links all fit in one shape.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#draw">Draw it yourself</a>
+  <a href="#walk">BFS and DFS</a>
+  <a href="#cost">What each task costs</a>
+  <a href="#same-shape">The same graph?</a>
+  <a href="#python">Graph in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+  <a href="#choose">Which one when</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of friends on Facebook. Each person is a dot, and between two friends there is a line. Nobody is on top here, and there is no beginning or end. That is a <strong>graph</strong>.</p>
+  <p>A dot is called a <strong>node</strong> or <strong>vertex</strong>, and a line is called an <strong>edge</strong>. A few more words you need:</p>
+  <ul>
+    <li><strong>Neighbour:</strong> a node joined directly by an edge.</li>
+    <li><strong>Degree:</strong> how many edges are joined to a node.</li>
+    <li><strong>Path:</strong> a way from one node to another along the edges.</li>
+    <li><strong>Cycle:</strong> a path that comes back to where it began.</li>
+    <li><strong>Directed graph:</strong> the edges have a direction. If you follow someone, they do not follow you automatically.</li>
+    <li><strong>Undirected graph:</strong> the edge is the same both ways, like friendship.</li>
+    <li><strong>Weighted graph:</strong> the edge has a value, such as the length of a road.</li>
+  </ul>
+  <p>The tree of the earlier lesson is really a kind of graph too. But it has no cycle, and there is exactly one path between any two nodes.</p>
+</section>
+
+<section id="draw">
+  <h2>Draw it yourself</h2>
+  <p>Press two nodes one after the other and an edge appears between them. Do it again and the edge goes away. Notice how the two forms below change with the picture.</p>
+  <figure class="mem">
+    <div class="picks words" id="kind" role="group" aria-label="Kind of graph">
+      <button type="button">Undirected</button>
+      <button type="button">Directed</button>
+    </div>
+    <svg class="lite" id="sketch" viewBox="0 -14 536 284" role="group" aria-label="A graph of five nodes"></svg>
+    <p class="verdict" id="note" aria-live="polite"></p>
+    <div class="forms">
+      <div><h4>Adjacency list</h4><div class="adj" id="list"></div></div>
+      <div><h4>Adjacency matrix</h4><div class="matrix" id="matrix" aria-hidden="true"></div></div>
+    </div>
+  </figure>
+  <ul>
+    <li><strong>Adjacency list:</strong> the names of its neighbours beside each node. It takes only as much space as there are edges.</li>
+    <li><strong>Adjacency matrix:</strong> one box for each pair of nodes. 1 if there is an edge, 0 if not. For an undirected graph the matrix is exactly the same on both sides of the diagonal.</li>
+  </ul>
+</section>
+
+<section id="walk">
+  <h2>BFS and DFS</h2>
+  <p>There are two main ways to visit every node of a graph:</p>
+  <ul>
+    <li><strong>Breadth-First Search (BFS):</strong> first all the near neighbours, then their neighbours, the way ripples spread in water. It needs a <strong>queue</strong>.</li>
+    <li><strong>Depth-First Search (DFS):</strong> go as far as you can along one path, and when it ends step back and take another, as we do in a maze. It needs a <strong>stack</strong>.</li>
+  </ul>
+  <p>Run both on the same graph and compare the order. To start from another node, press it.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a method">
+      <button type="button" data-op="bfs">BFS</button>
+      <button type="button" data-op="dfs">DFS</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 0 536 290" role="group" aria-label="A graph of seven nodes"></svg>
+    <div class="lanes">
+      <div><span id="lane"></span><p id="held"></p></div>
+      <div><span>Order</span><p id="order"></p></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="next"></button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Visited <b id="opcost"></b></p>
+    </div>
+  </div>
+
+  <h3>Why BFS gives the shortest path</h3>
+  <p>BFS first visits everyone 1 step away, then 2 steps away, then 3. So no path has fewer edges than the one by which it first reaches a node. DFS gives no such promise.</p>
+  <p>But if the edges have weights, such as road lengths, fewer edges do not mean less distance. Then you need an algorithm like <strong>Dijkstra</strong>. It is in the <a href="../algorithms/shortest-path.html">Shortest Path</a> lesson.</p>
+
+  <h3>Where you find graphs</h3>
+  <ul>
+    <li><strong>Maps:</strong> a crossing is a node, a road is a weighted edge.</li>
+    <li><strong>Computer networks:</strong> routers and the links between them.</li>
+    <li><strong>Order of courses:</strong> which course must come before which is a directed graph.</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>What each task costs</h2>
+  <p>Here V is the number of nodes and E is the number of edges.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Task</th><th scope="col">List</th><th scope="col">Matrix</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Memory</th><td data-in="List">O(V + E)</td><td data-in="Matrix">O(V²)</td><td>The matrix keeps a box for every pair, edge or no edge.</td></tr>
+      <tr><th scope="row">Are two nodes joined?</th><td data-in="List">O(degree)</td><td data-in="Matrix">O(1)</td><td>In a matrix you look at the box directly, in a list you search among the neighbours.</td></tr>
+      <tr><th scope="row">See all the neighbours</th><td data-in="List">O(degree)</td><td data-in="Matrix">O(V)</td><td>In a matrix you must read a whole row.</td></tr>
+      <tr><th scope="row">Add an edge</th><td data-in="List">O(1)</td><td data-in="Matrix">O(1)</td><td>It goes to the end of the list, or changes one box of the matrix.</td></tr>
+      <tr><th scope="row">BFS or DFS</th><td data-in="List">O(V + E)</td><td data-in="Matrix">O(V²)</td><td>Every neighbour of every node is looked at once.</td></tr>
+    </tbody>
+  </table>
+  <p>Most real graphs have only a small part of all possible edges. Facebook has billions of people, but one person has a few thousand friends at most. Such a graph is <strong>sparse</strong>, and an adjacency list suits it best. If almost everyone is joined to everyone, that is, <strong>dense</strong>, a matrix is more convenient.</p>
+</section>
+
+<section id="same-shape">
+  <h2>They look different but are the same</h2>
+  <figure class="mem">
+    <svg class="sketch" viewBox="0 0 460 190" role="img" aria-label="On the left a square: A-B, B-C, C-D, D-A. On the right 1-2, 2-3, 3-4, 4-1, which looks crossed."><path class="tie" d="M50 40H170V150H50ZM290 40H410L290 150H410Z"/><circle cx="50" cy="40" r="20"/><circle cx="170" cy="40" r="20"/><circle cx="170" cy="150" r="20"/><circle cx="50" cy="150" r="20"/><circle cx="290" cy="40" r="20"/><circle cx="410" cy="40" r="20"/><circle cx="290" cy="150" r="20"/><circle cx="410" cy="150" r="20"/><text x="50" y="47">A</text><text x="170" y="47">B</text><text x="170" y="157">C</text><text x="50" y="157">D</text><text x="290" y="47">1</text><text x="410" y="47">2</text><text x="290" y="157">3</text><text x="410" y="157">4</text></svg>
+  </figure>
+  <p>Two pictures, one graph. Rename A→1, B→2, C→3, D→4 and every edge matches. Two such graphs are <strong>isomorphic</strong>. A graph is about who is joined to whom, not about where it is drawn.</p>
+  <p>Proving they are <strong>not the same</strong> is easy. One difference is enough:</p>
+  <ol>
+    <li>Is the number of nodes different?</li>
+    <li>Is the number of edges different?</li>
+    <li>Are the sorted lists of degrees different?</li>
+    <li>Does one have a triangle and the other not?</li>
+  </ol>
+  <p>Even if all of these match, they may still differ. Then you really have to match the names. For a small graph you can try every arrangement:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import permutations
+
+def same(g, h):
+    a, b = sorted({x for e in g for x in e}), sorted({x for e in h for x in e})
+    if len(a) != len(b) or len(g) != len(h):
+        return None
+    target = {frozenset(e) for e in h}
+    for order in permutations(b):
+        name = dict(zip(a, order))
+        if {frozenset((name[x], name[y])) for x, y in g} == target:
+            return name
+
+square = ["AB", "BC", "CD", "DA"]
+print(same(square, ["12", "23", "34", "41"]))
+print(same(square, ["12", "23", "31", "34"]))       # it has a triangle, so not the same</code></pre><pre class="out" aria-label="Output">{'A': '1', 'B': '2', 'C': '3', 'D': '4'}
+None</pre></div>
+</section>
+
+<section id="python">
+  <h2>Graph in Python</h2>
+  <p>A <code>dict</code> and <code>list</code> are enough to make an adjacency list. This is the graph from the BFS and DFS visual:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>edges = [("A", "B"), ("A", "C"), ("B", "D"), ("B", "E"),
+         ("C", "E"), ("D", "F"), ("E", "F"), ("F", "G")]
+
+graph = {}
+for a, b in edges:
+    graph.setdefault(a, []).append(b)
+    graph.setdefault(b, []).append(a)   # undirected, so both ways
+
+print(graph["B"])</code></pre><pre class="out" aria-label="Output">['A', 'D', 'E']</pre></div>
+  <p>The three pieces of code below use this <code>graph</code>. Copy it first if you want to run them.</p>
+
+  <h3>BFS</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def bfs(graph, start):
+    seen = {start}
+    queue = deque([start])
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for other in graph[node]:
+            if other not in seen:
+                seen.add(other)
+                queue.append(other)
+    return order
+
+print(bfs(graph, "A"))</code></pre><pre class="out" aria-label="Output">['A', 'B', 'C', 'D', 'E', 'F', 'G']</pre></div>
+  <h3>DFS</h3>
+  <p>You do not see a separate stack here, because recursion uses the call stack by itself:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def dfs(graph, node, seen, order):
+    seen.add(node)
+    order.append(node)
+    for other in graph[node]:
+        if other not in seen:
+            dfs(graph, other, seen, order)
+    return order
+
+print(dfs(graph, "A", set(), []))</code></pre><pre class="out" aria-label="Output">['A', 'B', 'D', 'F', 'E', 'C', 'G']</pre></div>
+  <h3>The path with the fewest edges</h3>
+  <p>While running BFS, remember from where we reached each node. At the end, follow those marks backwards and you have the path:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def shortest_path(graph, start, goal):
+    came_from = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == goal:
+            break
+        for other in graph[node]:
+            if other not in came_from:
+                came_from[other] = node
+                queue.append(other)
+    if goal not in came_from:
+        return None                 # there is no path
+    path = []
+    node = goal
+    while node is not None:
+        path.append(node)
+        node = came_from[node]
+    return path[::-1]
+
+print(shortest_path(graph, "A", "G"))</code></pre><pre class="out" aria-label="Output">['A', 'B', 'D', 'F', 'G']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Not remembering where you have been</h3>
+  <p>A tree has no cycles, so it is not needed there. A graph can have them. Without marks the program goes round the same place forever.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["A"]}
+
+def dfs(node):
+    for other in graph[node]:
+        dfs(other)              # A to B, B to A again...
+
+dfs("A")</code></pre><pre class="out" aria-label="Output">RecursionError: maximum recursion depth exceeded</pre></div><div class="code good"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["A"]}
+seen = set()
+
+def dfs(node):
+    seen.add(node)
+    print(node)
+    for other in graph[node]:
+        if other not in seen:
+            dfs(other)
+
+dfs("A")</code></pre><pre class="out" aria-label="Output">A
+B</pre></div>
+  <h3>Marking late in BFS</h3>
+  <p>Marking when a node leaves the queue is too late. By then someone else may have put the same node in the queue again. Mark it when it goes in.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"], "D": ["B", "C"]}
+seen = set()
+queue = deque(["A"])
+while queue:
+    node = queue.popleft()
+    seen.add(node)                  # too late
+    print(node, end=" ")
+    for other in graph[node]:
+        if other not in seen:
+            queue.append(other)</code></pre><pre class="out" aria-label="Output">A B C D D </pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"], "D": ["B", "C"]}
+seen = {"A"}
+queue = deque(["A"])
+while queue:
+    node = queue.popleft()
+    print(node, end=" ")
+    for other in graph[node]:
+        if other not in seen:
+            seen.add(other)         # mark it as it goes in
+            queue.append(other)</code></pre><pre class="out" aria-label="Output">A B C D </pre></div>
+  <h3>Keeping an undirected edge on one side only</h3>
+  <p>If A and B are friends, each must be in the other’s list. Forget one and there is no way from B to A.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>graph = {"A": [], "B": []}
+graph["A"].append("B")
+print(graph["B"])</code></pre><pre class="out" aria-label="Output">[]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>graph = {"A": [], "B": []}
+graph["A"].append("B")
+graph["B"].append("A")
+print(graph["B"])</code></pre><pre class="out" aria-label="Output">['A']</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A graph is nodes and the edges between them. Edges can have a direction or a weight.</li>
+    <li>An adjacency list suits a sparse graph, a matrix suits a dense one.</li>
+    <li>BFS runs on a queue, and without weights it gives the path with the fewest edges.</li>
+    <li>DFS runs on a stack or recursion. It finishes one path before it comes back.</li>
+    <li>You must remember which nodes have been visited.</li>
+  </ul>
+  <p><strong>When to use a graph:</strong> when the connections between things matter more than the things.</p>
+</section>
+
+<section id="choose">
+  <h2>Which one when</h2>
+  <p>You have now seen all eight data structures. When you meet a new problem, first ask yourself: which task will I do most often?</p>
+  <ul>
+    <li><strong>Read by index, add at the end:</strong> <a href="array.html">Array</a></li>
+    <li><strong>Keep adding or removing at the start:</strong> <a href="linked-list.html">Linked List</a></li>
+    <li><strong>Need the last one first:</strong> <a href="stack.html">Stack</a></li>
+    <li><strong>Need the first one first:</strong> <a href="queue.html">Queue</a></li>
+    <li><strong>Find by name or id:</strong> <a href="hash-table.html">Hash Table</a></li>
+    <li><strong>Fast search and sorted order too:</strong> <a href="tree.html">Tree</a></li>
+    <li><strong>Keep needing the largest or smallest:</strong> <a href="heap.html">Heap</a></li>
+    <li><strong>Who is connected to whom:</strong> Graph</li>
+  </ul>
+  <div class="after">
+    <p>Data Structures is finished. The next subject: <strong>Algorithms</strong>. There we run searching, sorting and Dijkstra on these structures.</p>
+    <a href="../algorithms/index.html">Start Algorithms</a>
+    <a class="also" href="heap.html">Read Heap and Priority Queue again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="graph.js"></script>
+</body>
+</html>

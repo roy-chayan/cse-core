@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Linked List · CSE Foundations</title>
+<meta name="description" content="What a linked list is, how node and next work, how it compares with an array, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/linked-list.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Linked List</h1>
+    <p>Data does not have to sit side by side if each piece knows where the next one is. Where an array moves everybody, here you only change two links.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#try">Run it yourself</a>
+  <a href="#cost">Compared with an array</a>
+  <a href="#python">Linked list in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of a treasure hunt. The first note says where the second one is, and the second says where the third one is. The notes can be anywhere in the house. With only the first note in hand, you can find them all.</p>
+  <p>A linked list is the same. Each part is called a <strong>node</strong>. A node holds two things: its own <strong>value</strong>, and the address of the next node, called <strong>next</strong>. The address of the first node is kept in <strong>head</strong>. The next of the last node is <code>None</code>, which means nothing comes after it.</p>
+
+  <h3>Nodes are spread out in memory</h3>
+  <p>Below is a piece of memory. The nodes are not side by side, yet the order is not lost. Start from head and follow next:</p>
+  <figure class="mem">
+    <div class="heap" id="heap"></div>
+    <p class="trail" id="trail" aria-live="polite"></p>
+    <button class="step" type="button" id="hop"></button>
+  </figure>
+  <p>In an array we could calculate the address from the index, because the boxes were side by side. Not here. Only the second node knows where the third one is. So to reach an index we walk from head one by one, which costs <b class="o">O(n)</b>.</p>
+</section>
+
+<section id="try">
+  <h2>Run it yourself</h2>
+  <p>First insert at index 0, then at index 3. Notice that the time goes into reaching the place. Putting the node in is always the same small job.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a task">
+      <button type="button" data-op="read">Read</button>
+      <button type="button" data-op="insert">Insert</button>
+      <button type="button" data-op="delete">Delete</button>
+      <button type="button" data-op="search">Search</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 200" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label id="f-index">Index <input id="index" inputmode="numeric" maxlength="2" value="0"></label>
+      <label id="f-value">Value <input id="value" inputmode="numeric" maxlength="2" value="33"></label>
+      <button class="go" type="submit">Run</button>
+      <button class="reset" type="button" id="reset">Reset</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Cost of this task <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>Compared with an array</h2>
+  <p>Neither is best at everything. Where one is strong, the other is weak.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Task</th><th scope="col">Array</th><th scope="col">Linked List</th><th scope="col">Why the linked list is like this</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Read by index</th><td data-in="Array">O(1)</td><td data-in="Linked List">O(n)</td><td>You must walk from head.</td></tr>
+      <tr><th scope="row">Search for a value</th><td data-in="Array">O(n)</td><td data-in="Linked List">O(n)</td><td>Both have to look one by one.</td></tr>
+      <tr><th scope="row">Insert or delete at the start</th><td data-in="Array">O(n)</td><td data-in="Linked List">O(1)</td><td>Only head has to change.</td></tr>
+      <tr><th scope="row">Insert or delete in the middle</th><td data-in="Array">O(n)</td><td data-in="Linked List">O(n)</td><td>Changing the links is O(1), but reaching the place is O(n).</td></tr>
+      <tr><th scope="row">Insert at the end</th><td data-in="Array">O(1)</td><td data-in="Linked List">O(n)</td><td>The last node must be found. Keep its address in tail and it is O(1).</td></tr>
+      <tr><th scope="row">Delete from the end</th><td data-in="Array">O(1)</td><td data-in="Linked List">O(n)</td><td>You must find the node before it and set its next to None.</td></tr>
+    </tbody>
+  </table>
+  <p>Inserting in the middle is O(n) for both, but for different reasons. An array spends the time moving items, a linked list spends it finding the place. If you already hold the node to insert after, a linked list needs only O(1).</p>
+  <p>Two more things to remember. Keeping next in each node takes extra memory. And the CPU cache cannot help much with nodes that are spread out. So even for plain reading one by one, an array is usually faster in practice.</p>
+</section>
+
+<section id="python">
+  <h2>Linked list in Python</h2>
+  <p>One small class is enough to make a node. <code>show()</code> starts from head and follows next to the end:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+def show(head):
+    node = head
+    while node:
+        print(node.value, end=" → ")
+        node = node.next
+    print("None")
+
+head = Node(42, Node(17, Node(68)))
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 17 → 68 → None</pre></div>
+  <p>The rest of the code on this page uses the <code>Node</code> and <code>show()</code> above. Copy that part first if you want to run it.</p>
+
+  <h3>Insert at the start</h3>
+  <p>The next of the new node becomes the old head, and then the new node becomes head. However long the list is, that is all:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>head = Node(42, Node(17, Node(68)))
+head = Node(33, head)
+show(head)</code></pre><pre class="out" aria-label="Output">33 → 42 → 17 → 68 → None</pre></div>
+  <h3>Insert in the middle</h3>
+  <p>First reach the node just before the place, then set two links:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def insert_at(head, index, value):
+    if index == 0:
+        return Node(value, head)
+    prev = head
+    for _ in range(index - 1):
+        prev = prev.next
+    prev.next = Node(value, prev.next)
+    return head
+
+head = Node(42, Node(17, Node(68)))
+head = insert_at(head, 2, 33)
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 17 → 33 → 68 → None</pre></div>
+  <h3>Delete</h3>
+  <p>To delete a node, let the next of the previous node skip one step. After that nobody in the list has the address of the middle node:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def delete_at(head, index):
+    if index == 0:
+        return head.next
+    prev = head
+    for _ in range(index - 1):
+        prev = prev.next
+    prev.next = prev.next.next
+    return head
+
+head = Node(42, Node(17, Node(68)))
+head = delete_at(head, 1)
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 68 → None</pre></div>
+  <h3>Two more kinds</h3>
+  <ul>
+    <li><strong>Doubly linked list:</strong> every node has <strong>prev</strong> as well as next, so you can walk both ways. It takes a little more memory.</li>
+    <li><strong>Circular linked list:</strong> the next of the last node points to the first node again. Useful for taking turns round and round.</li>
+  </ul>
+  <p>In real work you rarely need to write a linked list yourself. For fast adding and removing at both ends, Python has <code>deque</code>, which uses a kind of doubly linked list inside:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+line = deque([42, 17, 68])
+line.appendleft(33)   # add at the start, O(1)
+line.pop()            # remove the last one, O(1)
+print(line)</code></pre><pre class="out" aria-label="Output">deque([33, 42, 17])</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Changing the links in the wrong order</h3>
+  <p>If you change <code>prev.next</code> first, the address of the rest of the list is lost. The new node then points to itself, and the list never ends.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>prev = Node(42, Node(17))
+new = Node(33)
+prev.next = new
+new.next = prev.next    # prev.next is now new itself
+print(new.next is new)</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>prev = Node(42, Node(17))
+new = Node(33)
+new.next = prev.next    # hold on to the rest first
+prev.next = new
+show(prev)</code></pre><pre class="out" aria-label="Output">42 → 33 → 17 → None</pre></div>
+  <h3>Losing head while walking</h3>
+  <p>If you move head itself forward, the address of the start is gone. Use a separate variable for walking.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>head = Node(42, Node(17))
+while head:
+    head = head.next
+show(head)              # the whole list is lost</code></pre><pre class="out" aria-label="Output">None</pre></div><div class="code good"><pre class="py" tabindex="0"><code>head = Node(42, Node(17))
+node = head
+while node:
+    node = node.next
+show(head)</code></pre><pre class="out" aria-label="Output">42 → 17 → None</pre></div>
+  <h3>Forgetting the empty list</h3>
+  <p>If the list is empty, head itself is <code>None</code>. It has no next, so check first.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>head = None
+last = head
+while last.next:
+    last = last.next</code></pre><pre class="out" aria-label="Output">AttributeError: 'NoneType' object has no attribute 'next'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>head = None
+last = head
+while last and last.next:
+    last = last.next
+print(last)</code></pre><pre class="out" aria-label="Output">None</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A linked list is a chain of nodes. Each node has a value and the address of the next node.</li>
+    <li>Insert and delete at the start are O(1), because nobody has to move.</li>
+    <li>Reading by index is O(n), because you walk from head.</li>
+    <li>When putting in a new node, set the next of the new one first, then the next of the previous one.</li>
+  </ul>
+  <p><strong>When to use a linked list:</strong> when you often add or remove at the start and rarely read by index. For most other work an array is better.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Stack</strong>. You can build one with either an array or a linked list.</p>
+    <a href="stack.html">Read Stack</a>
+    <a class="also" href="array.html">Read Array again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="linked-list.js"></script>
+</body>
+</html>

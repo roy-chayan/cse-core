@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Memory · CSE Foundations</title>
+<meta name="description" content="References in Python, aliasing, mutable and immutable, shallow and deep copy, is and ==, garbage collection, mutable default arguments. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/memory.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Memory</h1>
+    <p>One list, two names. Change it through one and the other changes too. That is not a bug, it is the rule.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">Following the arrows</a>
+  <a href="#kinds">What can be changed</a>
+  <a href="#depth">How deep a copy goes</a>
+  <a href="#python">Checking it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You send a friend the link to a Google Doc, and your friend deletes a line. The line is gone for you too, because there is one document and two links. But what if you had downloaded it and sent the file? Then your friend can do anything, and yours stays whole.</p>
+  <p>In Python a variable is that link. In the <a href="variable.html">Variable lesson</a> you saw that a variable is not a box, it is a name. With numbers this causes no trouble. With lists it does, because <strong>a list can be changed while it stays where it is</strong>.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>a = [1, 2]
+b = a
+b.append(3)
+print(a)</code></pre><pre class="out" aria-label="Output">[1, 2, 3]</pre></div>
+
+  <p>When one thing has more than one name, it is called <strong>aliasing</strong>. Most of the mysterious bugs of the early days come from here.</p>
+</section>
+
+<section id="steps">
+  <h2>Following the arrows</h2>
+  <p>Four programs that look almost the same. Before each one ends, guess what <code>print(a)</code> will show:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which program"></div>
+    <div class="duo sides short six">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Names and lists</h4><svg class="arrows" id="names" viewBox="0 0 340 104" role="img" aria-label="Which name belongs to which list"></svg><h4>Output</h4><pre class="printed one" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Lists <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>An easy way to remember: a new name is not a new thing. <code>=</code> never copies anything.</p>
+  <p>When the last name of a thing is gone, there is no way to reach it. Python then frees the space by itself, which is called <strong>garbage collection</strong>. In C you do this job by hand.</p>
+</section>
+
+<section id="kinds">
+  <h2>What can be changed</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Can be changed</th><th scope="col">Cannot be changed</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Name</th><td class="plain">mutable</td><td>immutable</td></tr>
+      <tr><th scope="row">Which ones</th><td class="plain"><code>list</code>, <code>dict</code>, <code>set</code></td><td><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>tuple</code></td></tr>
+      <tr><th scope="row">When you try to change it</th><td class="plain">The same thing changes</td><td>A new thing is made</td></tr>
+      <tr><th scope="row">With two names</th><td class="plain">Be careful</td><td>Nothing to worry about</td></tr>
+      <tr><th scope="row">Can be a key in a dict</th><td class="plain">No</td><td>Yes, if a tuple has no list inside</td></tr>
+    </tbody>
+  </table>
+  <p>So <code>name.upper()</code> does not change <code>name</code>. It gives back a new text. To keep it, you must name it: <code>name = name.upper()</code>.</p>
+</section>
+
+<section id="depth">
+  <h2>How deep a copy goes</h2>
+  <p>When a list holds lists, the outer one really holds the addresses of the inner ones. <code>copy()</code> makes only the outer one new and copies the addresses as they are. We begin with <code>a = [[1, 2], [3, 4]]</code>. Compare:</p>
+  <figure class="mem">
+    <p class="pick-title">b is made</p>
+    <div class="picks" id="ways" role="group" aria-label="How to copy"></div>
+    <p class="pick-title">Then something is changed</p>
+    <div class="picks" id="changes" role="group" aria-label="Which change"></div>
+    <svg class="arrows" id="nested" viewBox="0 0 340 204" role="img"></svg>
+    <div class="answer"><p><span>a</span><b id="result"></b></p><p><span>b</span><b id="resultb"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Copying only the outer one is a <strong>shallow copy</strong>, copying everything is a <strong>deep copy</strong>. You get a deep copy with <code>from copy import deepcopy</code>. If there are only numbers or text inside, <code>copy()</code> is enough, and much faster.</p>
+</section>
+
+<section id="python">
+  <h2>Checking it in Python</h2>
+  <h3>is and ==</h3>
+  <p><code>==</code> asks whether they look the same, <code>is</code> asks whether they are the same thing:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>a = [1, 2]
+b = a
+c = [1, 2]
+print(a == c, a is c)
+print(a == b, a is b)</code></pre><pre class="out" aria-label="Output">True False
+True True</pre></div>
+
+  <p><code>is</code> is needed in almost one place only: <code>if x is None</code>. Everywhere else, <code>==</code>.</p>
+  <h3>Change it, or give back a new one</h3>
+  <p>Two of Python’s own functions show the difference best:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>marks = [70, 90, 80]
+print(sorted(marks), marks)                 # a new list, the original is untouched
+marks.sort()                                # the original itself changes
+print(marks)</code></pre><pre class="out" aria-label="Output">[70, 80, 90] [70, 90, 80]
+[70, 80, 90]</pre></div>
+
+  <p>Your own function should do one of the two, never both. If in doubt, return a new one and leave the caller’s list alone:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def with_bonus(marks, bonus):
+    return [m + bonus for m in marks]
+
+old = [70, 90, 80]
+print(with_bonus(old, 5))
+print(old)</code></pre><pre class="out" aria-label="Output">[75, 95, 85]
+[70, 90, 80]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>An empty list as a default value</h3>
+  <p>The default value is made once, when the def line runs. After that every call gets the same list, with the old things still in it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def add(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add("rice"))
+print(add("lentils"))</code></pre><pre class="out" aria-label="Output">['rice']
+['rice', 'lentils']</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def add(item, basket=None):
+    if basket is None:
+        basket = []
+    basket.append(item)
+    return basket
+
+print(add("rice"))
+print(add("lentils"))</code></pre><pre class="out" aria-label="Output">['rice']
+['lentils']</pre></div>
+
+  <h3>Making a grid by multiplying</h3>
+  <p>The outer <code>* 3</code> does not make three rows. It keeps the address of one row three times. Change one cell and all three change.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>grid = [[0] * 3] * 3
+grid[0][0] = 1
+print(grid)</code></pre><pre class="out" aria-label="Output">[[1, 0, 0], [1, 0, 0], [1, 0, 0]]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>grid = [[0] * 3 for row in range(3)]
+grid[0][0] = 1
+print(grid)</code></pre><pre class="out" aria-label="Output">[[1, 0, 0], [0, 0, 0], [0, 0, 0]]</pre></div>
+
+  <h3>Naming the result of something that changes in place</h3>
+  <p><code>sort</code>, <code>append</code> and <code>reverse</code> change the original and give back None. This is how lists get lost.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>marks = [70, 90, 80]
+marks = marks.sort()
+print(marks)</code></pre><pre class="out" aria-label="Output">None</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>marks = [70, 90, 80]
+marks.sort()
+print(marks)</code></pre><pre class="out" aria-label="Output">[70, 80, 90]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li><code>=</code> never copies, it only gives another name.</li>
+    <li>A list, dict or set can be changed in place. Numbers and text cannot.</li>
+    <li>When you pass a list to a function, the original itself goes in.</li>
+    <li><code>copy()</code> covers only the outer layer, <code>deepcopy</code> covers every layer.</li>
+    <li><code>==</code> checks for the same value, <code>is</code> checks for the same thing.</li>
+  </ul>
+  <p><strong>Practise:</strong> <code>a = [1, 2]</code>, <code>b = [a, a]</code>, then <code>a.append(3)</code>. What is <code>b</code> now? Draw the arrows on paper, answer, then run it to check.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Recursion</strong>. Can a function call itself? And if it can, when will it stop?</p>
+    <a href="recursion.html">Read Recursion</a>
+    <a class="also" href="number-programs.html">Read Small Programs again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="memory.js"></script>
+</body>
+</html>

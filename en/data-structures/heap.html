@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heap and Priority Queue · CSE Foundations</title>
+<meta name="description" content="Max-heap and min-heap, keeping a tree in an array, insert, extract and heapify, what they cost, and the priority queue. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/heap.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Heap and Priority Queue</h1>
+    <p>You want the most urgent one first, and do not care about the order of the rest. Being tidy just that much is a heap.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#array">A tree, but in an array</a>
+  <a href="#cost">What it costs</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>The emergency ward of a hospital. Who came first is not the point. <strong>Whoever is worst off</strong> is called first. The doctor needs the answer to one question only: “Who is next?” Knowing who is eighth after the seventh helps nobody now.</p>
+  <p>Such a line is a <strong>priority queue</strong>, and the best known way to build one is a <strong>heap</strong>. A heap is a binary tree with just two rules:</p>
+  <ul>
+    <li><strong>Order rule:</strong> every parent is larger than or equal to its children (<strong>max-heap</strong>). If smaller or equal, it is a <strong>min-heap</strong>.</li>
+    <li><strong>Shape rule:</strong> every floor is full. Only the last floor may have gaps, and it fills from the left.</li>
+  </ul>
+  <p>There is no “smaller on the left, larger on the right” here as in a <a href="tree.html">search tree</a>. A heap does not say which of two brothers is larger.</p>
+</section>
+
+<section id="run">
+  <h2>Putting in and taking out</h2>
+  <p>A max-heap. Insert a number, or take out the largest one, then watch it step by step:</p>
+  <div class="play">
+    <div class="presets heap-form">
+      <label for="value">Number</label><input id="value" inputmode="numeric" value="50">
+      <button type="button" id="insert">Insert</button>
+      <button type="button" id="extract">Extract max</button>
+    </div>
+    <svg class="sketch" id="tree" viewBox="0 0 460 250" aria-hidden="true"></svg>
+    <div class="squares small" id="row"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Comparisons <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p><strong>Insert:</strong> the new one takes the last empty place. Then, as long as it is larger than its parent, they swap and it <strong>moves up</strong> (sift up).</p>
+  <p><strong>Extract:</strong> take the one at the peak. Put the <strong>last one</strong> at the peak. Then it swaps with the <strong>larger</strong> of its two children and <strong>moves down</strong> (sift down).</p>
+  <p>Why the last one? Because removing it does not spoil the shape of the tree.</p>
+</section>
+
+<section id="array">
+  <h2>A tree that lives in an array</h2>
+  <p>The shape is always full, so a heap needs no pointers. Write it into an <a href="array.html">array</a> floor by floor, from left to right. With indexes from 0:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Whom you want</th><th scope="col">Formula</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Parent of i</th><td class="plain" data-in="Formula:">(i − 1) // 2</td></tr>
+      <tr><th scope="row">Left child of i</th><td class="plain" data-in="Formula:">2i + 1</td></tr>
+      <tr><th scope="row">Right child of i</th><td class="plain" data-in="Formula:">2i + 2</td></tr>
+    </tbody>
+  </table>
+  <p>Press a box and see where its relatives are:</p>
+  <figure class="mem">
+    <div class="cells ten" id="family" role="group" aria-label="The array of the heap"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>What each task costs</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Task</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">See the largest</th><td class="plain" data-in="Cost:">O(1)</td><td class="plain" data-in="Why:">It is always at the peak</td></tr>
+      <tr><th scope="row">Insert</th><td class="plain" data-in="Cost:">O(log n)</td><td class="plain" data-in="Why:">At most one floor at a time up to the peak</td></tr>
+      <tr><th scope="row">Extract</th><td class="plain" data-in="Cost:">O(log n)</td><td class="plain" data-in="Why:">At most from the peak down to the bottom</td></tr>
+      <tr><th scope="row">Build a heap from n items</th><td class="plain" data-in="Cost:">O(n)</td><td class="plain" data-in="Why:">Most of them are near the bottom and hardly have to move down</td></tr>
+      <tr><th scope="row">Find any other one</th><td class="plain" data-in="Cost:">O(n)</td><td class="plain" data-in="Why:">There is no order, you may have to look at all</td></tr>
+    </tbody>
+  </table>
+  <p>In a heap of a million numbers the tree is only 19 high, so inserting takes at most 19 comparisons.</p>
+  <p>A heap is used in <a href="../algorithms/more-sorting.html">heap sort</a>, in <a href="../algorithms/shortest-path.html">Dijkstra</a>, in CPU <a href="../operating-system/cpu-scheduling.html">scheduling</a>, and for jobs like “find the best ten”.</p>
+</section>
+
+<section id="python">
+  <h2>Heap in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>class MaxHeap:
+    def __init__(self):
+        self.a = []
+
+    def insert(self, x):
+        a, i = self.a, len(self.a)
+        a.append(x)                                        # put it at the end
+        while i and a[(i - 1) // 2] &lt; a[i]:                # while the parent is smaller
+            a[i], a[(i - 1) // 2] = a[(i - 1) // 2], a[i]  # move up
+            i = (i - 1) // 2
+
+    def extract(self):
+        a = self.a
+        top, last = a[0], a.pop()
+        if a:
+            a[0], i = last, 0
+            while True:
+                big = max((k for k in (i, 2 * i + 1, 2 * i + 2) if k &lt; len(a)), key=a.__getitem__)
+                if big == i:
+                    break
+                a[i], a[big] = a[big], a[i]                # swap with the larger child
+                i = big
+        return top
+
+h = MaxHeap()
+for x in [10, 30, 20, 50, 40]:
+    h.insert(x)
+    print("insert", x, h.a)
+for _ in range(2):
+    print("extract", h.extract(), h.a)</code></pre><pre class="out" aria-label="Output">insert 10 [10]
+insert 30 [30, 10]
+insert 20 [30, 10, 20]
+insert 50 [50, 30, 20, 10]
+insert 40 [50, 40, 20, 10, 30]
+extract 50 [40, 30, 20, 10]
+extract 40 [30, 10, 20]</pre></div>
+  <p>You do not have to write it yourself. Python comes with <code>heapq</code>, which is a <strong>min-heap</strong>. Here is the emergency ward with it:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+waiting = []
+for level, name in [(3, "a cut hand"), (1, "chest pain"), (2, "a broken bone"), (1, "trouble breathing")]:
+    heapq.heappush(waiting, (level, name))        # 1 is the most urgent
+while waiting:
+    print(*heapq.heappop(waiting))</code></pre><pre class="out" aria-label="Output">1 chest pain
+1 trouble breathing
+2 a broken bone
+3 a cut hand</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Swapping with any child</h3>
+  <p>On the way down you must choose the <strong>larger</strong> child. Otherwise the smaller one becomes the parent, with a larger one beside it:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>a = [5, 40, 30, 10, 20]                 # 5 at the peak, now it will move down
+a[0], a[2] = a[2], a[0]                 # swapped with the right child, 30
+print(a, "is the largest at the peak?", a[0] == max(a))</code></pre><pre class="out" aria-label="Output">[30, 40, 5, 10, 20] is the largest at the peak? False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>a, i = [5, 40, 30, 10, 20], 0
+while True:
+    big = max((k for k in (i, 2 * i + 1, 2 * i + 2) if k &lt; len(a)), key=a.__getitem__)
+    if big == i:
+        break
+    a[i], a[big], i = a[big], a[i], big
+print(a, "is the largest at the peak?", a[0] == max(a))</code></pre><pre class="out" aria-label="Output">[40, 20, 30, 10, 5] is the largest at the peak? True</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A heap is a sorted array</th><td class="plain" data-in="Right:">Only the peak is certain</td><td class="plain" data-in="Why:">[50, 40, 20, 10, 30] is a correct heap, but it is not sorted.</td></tr>
+      <tr><th scope="row">Extract takes out the last one</th><td class="plain" data-in="Right:">It takes out the peak</td><td class="plain" data-in="Why:">The last one only goes to fill the empty peak.</td></tr>
+      <tr><th scope="row">Searching a heap is O(log n)</th><td class="plain" data-in="Right:">O(n)</td><td class="plain" data-in="Why:">Nothing tells you which way to go. That is a virtue of the search tree.</td></tr>
+      <tr><th scope="row">The heap data structure and the heap in memory are the same</th><td class="plain" data-in="Right:">Only the names match</td><td class="plain" data-in="Why:">The heap in memory is the place where objects are kept.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>In a max-heap a parent is always larger than or equal to its children, so the largest is at the peak.</li>
+    <li>The tree lives in an array: children 2i+1 and 2i+2, parent (i−1)//2.</li>
+    <li>Insert sits at the end and moves up. In extract the last one goes to the peak and moves down.</li>
+    <li>Both are O(log n), seeing the peak is O(1), building is O(n).</li>
+  </ul>
+  <p><strong>Practise:</strong> put 15, 40, 30, 50 and 10 one by one into an empty max-heap, and draw the tree each time. Then extract twice. Compare with the visual above and with the code.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Graph</strong>. There is no root there. Anyone can be connected to anyone.</p>
+    <a href="graph.html">Read Graph</a>
+    <a class="also" href="tree.html">Read Tree again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="heap.js"></script>
+</body>
+</html>

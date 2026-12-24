@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compiler and Interpreter · CSE Foundations</title>
+<meta name="description" content="Compiler, interpreter, bytecode and JIT compared, the phases of a compiler, linker and loader, compile-time and run-time errors, platform independence. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/compiler.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Compiler and Interpreter</h1>
+    <p>The computer does not understand the code you write. Somebody translates it, either all of it beforehand or bit by bit as it runs.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#race">The same program</a>
+  <a href="#between">A middle way</a>
+  <a href="#inside">Phases of a compiler</a>
+  <a href="#errors">Which mistake when</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You get a cookbook in Japanese. There are two ways. <strong>One</strong>, a translator turns the whole book into English. It takes time, but afterwards you can read it yourself every time you cook. <strong>Two</strong>, an interpreter stands beside you and reads one line, and you cook one step. You start at once, but you need them every time, and a line used ten times is translated ten times.</p>
+  <p>The first is a <strong>compiler</strong>, the second an <strong>interpreter</strong>. A CPU only understands <a href="../architecture/assembly.html">machine code</a>, so one of the two is always needed.</p>
+</section>
+
+<section id="race">
+  <h2>One program, three ways</h2>
+  <p>A program of four lines. There is a mistake in line four, <code>prit</code>. See who notices it, and when:</p>
+  <div class="play">
+    <div class="tabs" id="ways" role="group" aria-label="Which way"></div>
+    <div class="duo-code">
+      <div class="listing" id="source"></div>
+      <div class="screen" id="screen"></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Translated <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Compiler</th><th scope="col">Interpreter</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">When it translates</th><td class="plain" data-in="Compiler:">Before running, all at once</td><td class="plain" data-in="Interpreter:">While running, one part at a time</td></tr>
+      <tr><th scope="row">Result</th><td class="plain" data-in="Compiler:">A separate file, such as <code>.exe</code></td><td class="plain" data-in="Interpreter:">No separate file needed</td></tr>
+      <tr><th scope="row">Speed</th><td class="plain" data-in="Compiler:">Runs fast</td><td class="plain" data-in="Interpreter:">Slower in comparison</td></tr>
+      <tr><th scope="row">Wrong</th><td class="plain" data-in="Compiler:">Many are caught before it runs</td><td class="plain" data-in="Interpreter:">Only on reaching that line</td></tr>
+      <tr><th scope="row">Needed to run it</th><td class="plain" data-in="Compiler:">Only the finished file</td><td class="plain" data-in="Interpreter:">The interpreter and the source code, every time</td></tr>
+      <tr><th scope="row">On another kind of CPU</th><td class="plain" data-in="Compiler:">You must compile again</td><td class="plain" data-in="Interpreter:">It runs wherever there is an interpreter</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="Compiler:">C, C++, Go, Rust</td><td class="plain" data-in="Interpreter:">Bash, old BASIC</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="between">
+  <h2>Bytecode and JIT: a middle way</h2>
+  <p>Most languages today mix the two. <strong>Java</strong> is compiled first, but not for any real CPU. It is compiled for an imaginary machine, into <strong>bytecode</strong>. Then the <strong>JVM</strong> (Java Virtual Machine) on each computer runs it.</p>
+  <p>So the same <code>.class</code> file runs on Windows, Linux and phones alike. This is <strong>platform independence</strong>: “write once, run anywhere”. Note that the bytecode is platform independent, but the JVM itself is not. Every system needs its own JVM.</p>
+  <p>And the speed? The JVM watches which parts run again and again. It turns those hot parts into machine code while the program is running. This is a <strong>JIT</strong> (Just-In-Time) compiler. JavaScript in the browser works this way too.</p>
+  <p><strong>Python</strong> also builds bytecode quietly inside, and then interprets it. So “Python is an interpreted language” is only half true.</p>
+</section>
+
+<section id="inside">
+  <h2>The phases inside a compiler</h2>
+  <p>How the line <code>total = price + 5</code> looks in each phase. Choose one:</p>
+  <figure class="mem">
+    <div class="picks words" id="phases" role="group" aria-label="Which phase"></div>
+    <pre class="plain-code" id="phase-out" tabindex="0"></pre>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Beside every phase stands the <strong>symbol table</strong>: which name is what, its type, and where it will live.</p>
+  <h3>And then until it runs</h3>
+  <p>A big program is written in many files. The full path in C looks like this:</p>
+  <ol>
+    <li>The <strong>preprocessor</strong> deals with <code>#include</code> and <code>#define</code>.</li>
+    <li>The <strong>compiler</strong> makes assembly.</li>
+    <li>The <strong>assembler</strong> makes an object file: machine code, but incomplete.</li>
+    <li>The <strong>linker</strong> joins all the object files and libraries into one executable.</li>
+    <li>The <strong>loader</strong> puts it into memory when it runs.</li>
+  </ol>
+</section>
+
+<section id="errors">
+  <h2>When each mistake is caught</h2>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="When will it be caught"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+</section>
+
+<section id="python">
+  <h2>A look inside Python</h2>
+  <p>You can see Python’s own phases with your own hands. First the tokens, then the tree:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ast, io, tokenize
+
+line = "total = price + 5"
+print([t.string for t in tokenize.generate_tokens(io.StringIO(line).readline) if t.string.strip()])
+print(ast.dump(ast.parse(line).body[0]))</code></pre><pre class="out" aria-label="Output">['total', '=', 'price', '+', '5']
+Assign(targets=[Name(id='total', ctx=Store())], value=BinOp(left=Name(id='price', ctx=Load()), op=Add(), right=Constant(value=5)))</pre></div>
+  <p>Now a tiny compiler and a tiny interpreter of our own, for sums like <code>2 + 3 * 4</code>. The compiler makes instructions for a <a href="../data-structures/stack.html">stack</a> machine:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ast
+NAMES = {ast.Add: "ADD", ast.Mult: "MUL"}
+
+def interpret(node):                              # walks the tree and calculates now
+    if isinstance(node, ast.Constant):
+        return node.value
+    a, b = interpret(node.left), interpret(node.right)
+    return a + b if isinstance(node.op, ast.Add) else a * b
+
+def compile_to(node):                             # no calculation, only writes instructions
+    if isinstance(node, ast.Constant):
+        return [("PUSH", node.value)]
+    return compile_to(node.left) + compile_to(node.right) + [(NAMES[type(node.op)],)]
+
+def machine(program):
+    stack = []
+    for op, *value in program:
+        if op == "PUSH":
+            stack.append(value[0])
+        else:
+            b, a = stack.pop(), stack.pop()
+            stack.append(a + b if op == "ADD" else a * b)
+    return stack[0]
+
+tree = ast.parse("2 + 3 * 4", mode="eval").body
+print("interpreted:", interpret(tree))
+program = compile_to(tree)
+print("compiled:", program)
+print("then run:", machine(program))</code></pre><pre class="out" aria-label="Output">interpreted: 14
+compiled: [('PUSH', 2), ('PUSH', 3), ('PUSH', 4), ('MUL',), ('ADD',)]
+then run: 14</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Thinking that if it ran, it is right</h3>
+  <p>An interpreter finds a mistake only on the lines it visits. On a path it never took, the mistake stays hidden:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def fee(age):
+    if age &lt; 12:
+        return 50
+    return prise * 2                 # a spelling mistake
+
+print(fee(8), "All correct!")</code></pre><pre class="out" aria-label="Output">50 All correct!</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def fee(age):
+    price = 50
+    if age &lt; 12:
+        return price
+    return price * 2
+
+for age in (8, 12, 40):              # run every path once
+    print(age, fee(age))</code></pre><pre class="out" aria-label="Output">8 50
+12 100
+40 100</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A compiler catches every mistake</th><td class="plain" data-in="Right:">It catches those that break the language rules</td><td class="plain" data-in="Why:">Subtracting where you should add breaks no rule, so it goes through.</td></tr>
+      <tr><th scope="row">The language itself is compiled or interpreted</th><td class="plain" data-in="Right:">That describes the way it is run</td><td class="plain" data-in="Why:">There are interpreters for C, and compilers for Python.</td></tr>
+      <tr><th scope="row">Java’s JVM is platform independent</th><td class="plain" data-in="Right:">Bytecode independent</td><td class="plain" data-in="Why:">The bytecode is</td></tr>
+      <tr><th scope="row">An assembler is the same as a compiler</th><td class="plain" data-in="Right:">An assembler turns one line into one instruction</td><td class="plain" data-in="Why:">A compiler makes many instructions from one line, and tidies them too.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A compiler translates everything first, an interpreter translates as it goes.</li>
+    <li>A compiled program is fast, and language mistakes are caught early. An interpreted one runs easily anywhere.</li>
+    <li>Java’s bytecode is the same everywhere, the JVM differs from place to place.</li>
+    <li>JIT turns the hot parts into machine code while the program runs.</li>
+    <li>The phases: tokens, tree, checking the meaning, middle code, tidying, machine code.</li>
+  </ul>
+  <p><strong>Practise:</strong> add subtraction to the compiler above (<code>ast.Sub</code>). Which three places did you have to touch? Run <code>10 - 2 * 3</code> and see whether you get 4.</p>
+  <div class="after">
+    <p>Programming Basics is finished. You started with a variable and came through conditions, loops, functions, memory and recursion to finding your own mistakes. Now you have a full toolbox. The next subject: <strong>Data Structures</strong>. Instead of leaving thousands of facts in a heap, how do you arrange them so that you find any one in a blink?</p>
+    <a href="../data-structures/index.html">Start Data Structures</a>
+    <a class="also" href="debugging.html">Read Errors and Debugging again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="compiler.js"></script>
+</body>
+</html>

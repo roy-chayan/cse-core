@@ -1466,3 +1466,37 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .chip .label{font-weight:500;fill:var(--ink-2)}
 .chip .big{font-size:26px}
 @media (max-width:640px){.kmap div{grid-template-columns:62px repeat(4,minmax(0,1fr))}.kmap span{font-size:14.5px}.kmap button{height:52px}.kmap small{left:4px;font-size:12px}.sop{min-height:3.4em;font-size:18px}.play:has(.kmap) #status{min-height:6.8em}}
+
+/* ---------- hub, switch and router ---------- */
+.lan{display:block;width:100%;max-width:520px;margin:14px 0 14px}
+.lan path{fill:none;stroke:var(--blue-line);stroke-width:3}
+.lan path.now{stroke:var(--amber);stroke-width:5}
+.lan rect{fill:var(--blue);stroke:var(--blue-line);stroke-width:2}
+.lan text{font:600 20px var(--mono);text-anchor:middle;fill:#fff}
+.lan .note{font:500 16px var(--sans)}
+.lan .port{font-size:16px;font-weight:500;fill:var(--on-blue-2)}
+.lan .now rect{fill:var(--amber);stroke:var(--amber)}
+.lan .now text{fill:var(--amber-ink)}
+.lan .took rect{fill:#fff;stroke:#fff}
+.lan .took text{fill:#17309A}
+.lan .lost rect{stroke-dasharray:6 5}
+.lan .box{fill:var(--blue-deep);stroke:#fff}
+.lan .boxname{font-family:var(--sans)}
+.macs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:520px;margin-bottom:20px}
+.macs p{max-width:none;padding:6px 4px;border:2px dashed var(--blue-line);border-radius:7px;color:var(--on-blue-2);text-align:center}
+.macs span{display:block;font:500 14px/1.5 var(--mono)}
+.macs b{font:600 17px/1.5 var(--mono)}
+.macs .has{border:2px solid #fff;color:#fff}
+.macs .now{border:2px solid var(--amber);background:var(--amber);color:var(--amber-ink)}
+.areas{display:block;width:100%;max-width:560px;margin:18px 0 0}
+.areas .reach{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:8 6}
+.areas rect.clash{fill:color-mix(in srgb,var(--draw) 18%,var(--page))}
+.areas path.clash{fill:none;stroke:color-mix(in srgb,var(--draw) 18%,var(--page));stroke-width:34;stroke-linecap:round}
+.areas .cord{fill:none;stroke:var(--draw);stroke-width:3}
+.areas .pc{fill:var(--page);stroke:var(--draw);stroke-width:2}
+.areas .dev{fill:var(--draw)}
+.areas .mid{fill:var(--amber)}
+.areas text{font:600 16px var(--sans);text-anchor:middle;fill:var(--ink)}
+.areas .dev+text{fill:var(--page)}
+.areas .mid+text{fill:var(--amber-ink)}
+@media (max-width:640px){.lan text{font-size:22px}.lan .note{font-size:18px}.lan .port{font-size:18px}.macs{gap:4px}.macs b{font-size:15px}.play:has(.lan) #status{min-height:6.8em}.areas~#verdict{min-height:6.8em}}

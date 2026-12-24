@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hub, Switch ও Router · CSE ভিত্তি</title>
+<meta name="description" content="Repeater, hub, bridge, switch, router ও gateway-এর কাজ আর তফাত, MAC table, collision domain ও broadcast domain, ARP, VLAN। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Hub, Switch ও Router</h1>
+    <p>কেউ শুধু জোরে বলে, কেউ মুখ চেনে, কেউ ঠিকানা পড়ে। Network-এর যন্ত্রগুলোর তফাত এটুকুই।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#learn">Hub আর switch</a>
+  <a href="#devices">যন্ত্রগুলো পাশাপাশি</a>
+  <a href="#domains">কতদূর শোনা যায়</a>
+  <a href="#arp">IP থেকে MAC</a>
+  <a href="#choose">কোনটি লাগবে</a>
+  <a href="#python">Python-এ বানানো</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি অফিসে চিঠি বিলি করার তিন রকম লোক। প্রথমজন দরজায় দাঁড়িয়ে চিঠিটি <strong>চেঁচিয়ে সবাইকে পড়ে শোনান</strong>, যার দরকার সে শুনবে। দ্বিতীয়জন এই অফিসের <strong>সবার মুখ চেনেন</strong>, সোজা ঠিক টেবিলে দেন। তৃতীয়জন বসেন গেটে। অন্য অফিসের চিঠি হলে <strong>ঠিকানা পড়ে</strong> ঠিক রাস্তায় পাঠান।</p>
+  <p>প্রথমজন <strong>hub</strong>, দ্বিতীয়জন <strong>switch</strong>, তৃতীয়জন <strong>router</strong>। কোন যন্ত্র কত বুদ্ধিমান, তা বোঝার একটি সহজ প্রশ্ন আছে: <strong>সে খামের কতটুকু পড়ে?</strong> কিছুই না, <a href="network-model.html">বাইরের খামের</a> MAC address, না ভেতরের খামের <a href="ip-address.html">IP address</a>?</p>
+</section>
+
+<section id="learn">
+  <h2>একই চারটি বার্তা, দুই যন্ত্রে</h2>
+  <p>চারটি computer একটি যন্ত্রে লাগানো। চারটি বার্তা যাবে: A থেকে C, C থেকে A, B থেকে C, আর শেষে D ডাকবে সবাইকে। কার কাছে কী পৌঁছায়, দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন যন্ত্র"></div>
+    <svg class="lan" id="lan" viewBox="0 0 440 290" aria-hidden="true"></svg>
+    <div class="macs" id="macs"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">অকারণে পেল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Switch কাউকে আগে থেকে চেনে না। সে <strong>পাঠানেওয়ালার</strong> MAC address দেখে শেখে: “A আছে ১ নম্বর port-এ”। প্রাপক অচেনা হলে সবাইকে পাঠায়, এর নাম <strong>flooding</strong>। একবার উত্তর এলেই তাকেও চেনা হয়ে যায়। তাই কিছু ঠিক করে না দিলেও switch কাজ করে।</p>
+  <p>Hub-এর আরও দুটি অসুবিধা। সবার কথা সবাই শুনতে পায়, তাই <a href="../software-security/security-basics.html#attacks">sniffing</a> সহজ। আর দুজন একসঙ্গে বললে কথা জড়িয়ে যায়, নাম <strong>collision</strong>। তখন দুজনকেই থেমে, এলোমেলো কিছুক্ষণ অপেক্ষা করে আবার বলতে হয়। Ethernet-এ এই নিয়মের নাম CSMA/CD।</p>
+</section>
+
+<section id="devices">
+  <h2>যন্ত্রগুলো পাশাপাশি</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">যন্ত্র</th><th scope="col">কী দেখে (OSI layer)</th><th scope="col">কী করে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Repeater</th><td class="plain">শুধু signal (১)</td><td>তারে যেতে যেতে দুর্বল হওয়া signal নতুন করে বানিয়ে পাঠায়। দুটি port। দূরত্ব বাড়ায়, আর কিছু নয়।</td></tr>
+      <tr><th scope="row">Hub</th><td class="plain">শুধু signal (১)</td><td>অনেক port-এর repeater। এক port-এ যা আসে, বাকি সব port-এ পাঠায়।</td></tr>
+      <tr><th scope="row">Bridge</th><td class="plain">MAC address (২)</td><td>দুটি অংশ জোড়ে, আর ওপারে দরকার না হলে যেতে দেয় না।</td></tr>
+      <tr><th scope="row">Switch</th><td class="plain">MAC address (২)</td><td>অনেক port-এর bridge, কাজটি hardware-এ হয় বলে দ্রুত। এখন প্রায় সব তারের network-এ এটিই।</td></tr>
+      <tr><th scope="row">Router</th><td class="plain">IP address (৩)</td><td><strong>আলাদা</strong> network জোড়ে, আর <a href="routing.html">কোন পথে যাবে</a> ঠিক করে।</td></tr>
+      <tr><th scope="row">Gateway</th><td class="plain">দরকারে সব layer</td><td>দুই রকম নিয়মের network-এর মাঝে দোভাষী, যেমন internet-এর ফোন থেকে সাধারণ ফোনে।</td></tr>
+    </tbody>
+  </table>
+  <p>“Gateway” শব্দের আরেকটি অর্থ আছে। Computer-এর setting-এ <strong>default gateway</strong> মানে বাইরে যাওয়ার দরজা, আর সেটি একটি router।</p>
+  <p>আরও তিনটি নাম পাবেন:</p>
+  <ul>
+    <li><strong>Access point:</strong> Wi-Fi-র যন্ত্রগুলোকে তারের network-এর সঙ্গে জোড়ে। এটিও layer 2।</li>
+    <li><strong>Modem:</strong> computer-এর bit-কে লাইনের উপযোগী signal বানায়, আর উল্টোটাও।</li>
+    <li><strong>NIC:</strong> computer-এর ভেতরের network card। MAC address এরই।</li>
+  </ul>
+  <p>বাড়ির যে বাক্সটিকে আমরা router বলি, তার ভেতরে আসলে কয়েকটি যন্ত্র একসঙ্গে: router, ছোট switch, access point, সঙ্গে <a href="firewall-proxy.html">firewall</a>, আর কখনো modem-ও।</p>
+  <h3>Switch আর router</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Switch</th><th scope="col">Router</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী জোড়ে</th><td class="plain" data-in="Switch:">একই network-এর যন্ত্র</td><td data-in="Router:">আলাদা আলাদা network</td></tr>
+      <tr><th scope="row">কোন ঠিকানা</th><td class="plain" data-in="Switch:">MAC</td><td data-in="Router:">IP</td></tr>
+      <tr><th scope="row">Table</th><td class="plain" data-in="Switch:">কোন MAC কোন port-এ, নিজে দেখে শেখে</td><td data-in="Router:">কোন network কোন দিকে, হাতে লেখা বা অন্য router-এর কাছে শোনা</td></tr>
+      <tr><th scope="row">না চিনলে</th><td class="plain" data-in="Switch:">সবাইকে পাঠায়</td><td data-in="Router:">Default route-এ, সেটিও না থাকলে ফেলে দেয়</td></tr>
+      <tr><th scope="row">Broadcast</th><td class="plain" data-in="Switch:">সবার কাছে যেতে দেয়</td><td data-in="Router:">আটকায়</td></tr>
+      <tr><th scope="row">খাম</th><td class="plain" data-in="Switch:">যেমন আসে তেমনই যায়</td><td data-in="Router:">বাইরের খাম বদলায়, TTL এক কমায়</td></tr>
+    </tbody>
+  </table>
+  <p>দুটির কাজ এক যন্ত্রেও হয়, নাম <strong>layer 3 switch</strong>। বড় অফিসের ভেতরের network-গুলোর মাঝে এটি বসে।</p>
+</section>
+
+<section id="domains">
+  <h2>কার কথা কতদূর যায়</h2>
+  <p>দুটি এলাকা আলাদা করে চিনুন:</p>
+  <ul>
+    <li><strong>Collision domain:</strong> যেখানে দুজন একসঙ্গে বললে কথা জড়িয়ে যায়।</li>
+    <li><strong>Broadcast domain:</strong> “সবাই শোনো” বললে যতদূর পৌঁছায়।</li>
+  </ul>
+  <p>দুটি ঘর, প্রতিটিতে দুটি করে computer। মাঝখানের যন্ত্রটি বদলান। রঙিন অংশ একেকটি collision domain, কাটা দাগের ঘের একেকটি broadcast domain:</p>
+  <figure class="mem">
+    <div class="picks words" id="joiners" role="group" aria-label="মাঝখানে কোন যন্ত্র"></div>
+    <svg class="areas" id="areas" viewBox="0 0 440 220" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>মনে রাখার সূত্র: <strong>hub কিছুই ভাগ করে না। Switch আর bridge collision domain ভাগ করে। Router দুটিই ভাগ করে।</strong> Switch-এর প্রতিটি port একটি আলাদা collision domain।</p>
+  <p>আজকের switch-এ প্রতিটি তারে দুদিকের কথা একসঙ্গে চলে (<strong>full duplex</strong>), তাই সেখানে collision হয়ই না। হিসাবটি বেশি কাজে লাগে network বোঝার জন্য।</p>
+  <h3>VLAN</h3>
+  <p>Broadcast domain বড় হলে সবাই অকারণে সবার ডাক শোনে। নতুন switch না কিনেও একটিকে কয়েকটি আলাদা network-এ ভাগ করা যায়: ১ থেকে ৮ নম্বর port হিসাব বিভাগের, বাকিগুলো অতিথিদের। এর নাম <strong>VLAN</strong>। এক VLAN-এর broadcast আরেকটিতে যায় না, আর দুটির মধ্যে কথা বলতে হলে লাগে router বা layer 3 switch।</p>
+</section>
+
+<section id="arp">
+  <h2>IP জানি, MAC জানি না</h2>
+  <p>আপনি লেখেন IP address, কিন্তু switch চেনে MAC। মাঝের কাজটি করে <strong>ARP</strong> (Address Resolution Protocol):</p>
+  <ol>
+    <li>A সবাইকে জিজ্ঞেস করে, “10.0.0.3 কার?” প্রশ্নটি broadcast, যায় FF:FF:FF:FF:FF:FF ঠিকানায়।</li>
+    <li>শুধু C উত্তর দেয়, “আমার, আমার MAC এই।” উত্তরটি সরাসরি A-র কাছে।</li>
+    <li>A সেটি কিছুক্ষণ মনে রাখে, নাম <strong>ARP cache</strong>, যাতে বারবার জিজ্ঞেস না করতে হয়।</li>
+  </ol>
+  <p>গন্তব্য <strong>অন্য network-এ</strong> হলে? তার MAC জিজ্ঞেস করে লাভ নেই, প্রশ্নটি router পার হয় না। A তখন জিজ্ঞেস করে <strong>router-এর</strong> MAC, আর packet তার হাতে দেয়। ভেতরের খামে IP থাকে আসল গন্তব্যের, বাইরের খামে MAC router-এর।</p>
+  <p>ARP যে কারও উত্তর বিশ্বাস করে। তাই খারাপ কেউ “10.0.0.1 আমি” বলে মাঝখানে বসে পড়তে পারে, নাম <strong>ARP spoofing</strong>।</p>
+</section>
+
+<section id="choose">
+  <h2>কোন কাজে কোন যন্ত্র</h2>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="যন্ত্র বেছে নিন">
+      <button type="button" data-v="repeater">Repeater</button>
+      <button type="button" data-v="switch">Switch</button>
+      <button type="button" data-v="router">Router</button>
+      <button type="button" data-v="ap">Access point</button>
+    </div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+</section>
+
+<section id="python">
+  <h2>Python-এ বানানো</h2>
+  <h3>শেখে এমন switch</h3>
+  <p>পুরো বুদ্ধিটি একটি dictionary। ওপরের সেই চারটি বার্তাই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PORTS = {"A": 1, "B": 2, "C": 3, "D": 4}
+MESSAGES = [("A", "C"), ("C", "A"), ("B", "C"), ("D", "সবাই")]
+
+def switch(source, target, port, table):
+    table[source] = port                                # পাঠানেওয়ালাকে চিনে রাখা
+    if target in table:
+        return [table[target]]
+    return [p for p in PORTS.values() if p != port]     # অচেনা, বা সবাইকে ডাক
+
+table, wasted = {}, 0
+for source, target in MESSAGES:
+    out = switch(source, target, PORTS[source], table)
+    wasted += sum(target != "সবাই" and p != PORTS[target] for p in out)
+    print(source, "->", target, "port", out, table)
+print("অকারণে", wasted)</code></pre><pre class="out" aria-label="Output">A -> C port [2, 3, 4] {'A': 1}
+C -> A port [1] {'A': 1, 'C': 3}
+B -> C port [3] {'A': 1, 'C': 3, 'B': 2}
+D -> সবাই port [1, 2, 3] {'A': 1, 'C': 3, 'B': 2, 'D': 4}
+অকারণে 2</pre></div>
+  <h3>Domain গোনা</h3>
+  <p>প্রতিটি তার শুরুতে একা। যে যন্ত্র কথা আটকায় না, সে তার গায়ের তারগুলোকে এক দলে আনে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def count(links, joins):
+    groups = [{link} for link in links]
+    for box in joins:
+        touching = [g for g in groups if any(box in link for link in g)]
+        groups = [g for g in groups if g not in touching] + [set().union(*touching)]
+    return len(groups)
+
+rooms = [("pc1", "L"), ("pc2", "L"), ("pc3", "R"), ("pc4", "R")]
+middle = rooms + [("L", "M"), ("M", "R")]               # M মাঝখানের যন্ত্র
+
+print("hub   ", count(middle, "LRM"), count(middle, "LRM"))
+print("bridge", count(middle, "LR"), count(middle, "LRM"))
+print("router", count(middle, "LR"), count(middle, "LR"))
+print("switch", count(rooms + [("L", "R")], ""), count(rooms + [("L", "R")], "LR"))</code></pre><pre class="out" aria-label="Output">hub    1 1
+bridge 2 1
+router 2 2
+switch 5 1</pre></div>
+  <p>প্রতি সারিতে আগে collision domain, পরে broadcast domain। শেষ সারিতে দুই ঘরের hub দুটিও বদলে switch, তাই পাঁচটি তারে পাঁচটি collision domain।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Switch-গুলো গোল করে জোড়া</h3>
+  <p>একটি তার ছিঁড়লে যেন আরেকটি থাকে, তাই চারটি switch-এর প্রতিটি প্রতিটির সঙ্গে জোড়া হলো। এবার একটি broadcast এল। Switch-এর খামে TTL নেই, তাই কপি ঘুরতেই থাকে, আর বাড়তেই থাকে। নাম <strong>broadcast storm</strong>:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>links = {"A": "BCD", "B": "ACD", "C": "ABD", "D": "ABC"}
+
+flying = [("A", to) for to in links["A"]]
+for step in range(10):
+    flying = [(here, to) for source, here in flying for to in links[here] if to != source]
+print("১০ ধাপ পরে ঘুরছে", len(flying), "কপি")</code></pre><pre class="out" aria-label="Output">১০ ধাপ পরে ঘুরছে 3072 কপি</pre></div><div class="code good"><pre class="py" tabindex="0"><code>links = {"A": "BCD", "B": "A", "C": "A", "D": "A"}      # বাড়তি তার আছে, তবে বন্ধ রাখা
+
+flying = [("A", to) for to in links["A"]]
+for step in range(10):
+    flying = [(here, to) for source, here in flying for to in links[here] if to != source]
+print("১০ ধাপ পরে ঘুরছে", len(flying), "কপি")</code></pre><pre class="out" aria-label="Output">১০ ধাপ পরে ঘুরছে 0 কপি</pre></div>
+  <p>বাড়তি তার খুলে ফেলতে হয় না। <strong>STP</strong> (Spanning Tree Protocol) switch-দের দিয়ে নিজেরাই ঠিক করায় কোন তার বন্ধ থাকবে, আর কোনোটি ছিঁড়লে আবার খোলে। নামটি এসেছে <a href="../algorithms/minimum-spanning-tree.html">spanning tree</a> থেকেই।</p>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Hub আর switch একই</th><td class="plain" data-in="ঠিক:">দেখতে এক, কাজে নয়</td><td>Hub MAC পড়েই না, switch পড়ে আর মনে রাখে।</td></tr>
+      <tr><th scope="row">Switch প্রাপক দেখে শেখে</th><td class="plain" data-in="ঠিক:">পাঠানেওয়ালা দেখে শেখে</td><td>কে কোন port-এ, তার প্রমাণ শুধু তার নিজের পাঠানো বার্তা।</td></tr>
+      <tr><th scope="row">Switch broadcast আটকায়</th><td class="plain" data-in="ঠিক:">আটকায় router, বা VLAN</td><td>সবাইকে ডাকা বার্তা switch সবাইকেই দেয়।</td></tr>
+      <tr><th scope="row">Repeater ভুল data ঠিক করে</th><td class="plain" data-in="ঠিক:">শুধু signal তাজা করে</td><td>সে bit-এর মানে বোঝে না, ভুলটিও যত্ন করে পাঠায়।</td></tr>
+      <tr><th scope="row">দূরের server-এর MAC লাগে</th><td class="plain" data-in="ঠিক:">লাগে পরের router-এর MAC</td><td>MAC শুধু পাশের যন্ত্র পর্যন্ত, পুরো পথের জন্য IP।</td></tr>
+      <tr><th scope="row">Internet-এর জন্য শুধু switch</th><td class="plain" data-in="ঠিক:">একটি router লাগবে</td><td>Internet অন্য network, switch সেখানে নিতে পারে না।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Repeater আর hub চেনে signal, bridge আর switch চেনে MAC, router চেনে IP।</li>
+    <li>Switch পাঠানেওয়ালাকে দেখে শেখে, প্রাপক অচেনা হলে সবাইকে পাঠায়।</li>
+    <li>Switch একই network-এর ভেতরে, router আলাদা network-এর মাঝে।</li>
+    <li>Switch collision domain ভাগ করে, router broadcast domain-ও।</li>
+    <li>ARP জানা IP থেকে MAC খুঁজে দেয়, একই network-এর ভেতরে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি router-এর দুই পাশে দুটি switch, প্রতিটিতে ৫টি computer। Collision domain কয়টি, broadcast domain কয়টি? Router-এর তার দুটিও গুনতে ভুলবেন না। তারপর <code>count</code> দিয়ে মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Routing</strong>। Packet এবার router-এর হাতে। সামনে কয়েকটি রাস্তা, সে কোনটি বাছবে?</p>
+    <a href="routing.html">Routing পড়ুন</a>
+    <a class="also" href="ip-address.html">IP Address আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="devices.js"></script>
+</body>
+</html>

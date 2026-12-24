@@ -1561,3 +1561,15 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 /* ---------- sql commands and data types ---------- */
 #shop{min-height:178px}
 #shop p{align-self:center}
+
+/* ---------- nosql and data warehouse ---------- */
+.plain-code{max-width:640px;margin:16px 0;padding:16px 18px;border:2px solid var(--draw);border-radius:8px;background:none;color:var(--ink);font:500 15.5px/1.7 var(--mono);overflow-x:auto}
+#shape{min-height:196px}
+.baskets{display:grid;gap:8px;max-width:420px;margin:18px 0 22px}
+.baskets p{display:flex;align-items:center;gap:8px;max-width:none;padding:6px 10px;border:2px solid var(--blue-line);border-radius:8px;background:var(--blue-deep)}
+.baskets small{width:20px;color:var(--on-blue-2);font:500 16px var(--mono),var(--sans)}
+.baskets b{padding:2px 12px;border-radius:5px;font-weight:600;background:var(--blue)}
+.baskets .on{background:#fff;color:#17309A}
+.baskets .at{border-color:var(--amber)}
+.baskets .later{opacity:.55}
+@media (max-width:640px){.plain-code{font-size:12.5px;padding:12px}#shape{min-height:330px}.play:has(.baskets) #status{min-height:5.1em}}

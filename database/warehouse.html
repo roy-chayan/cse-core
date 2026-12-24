@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NoSQL ও Data Warehouse · CSE ভিত্তি</title>
+<meta name="description" content="SQL ও NoSQL-এর তফাত, চার রকম NoSQL, OLTP ও OLAP, data warehouse, ETL, star schema আর data mining। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>NoSQL ও Data Warehouse</h1>
+    <p>সব data table-এ মানায় না। আর যে database-এ বেচাকেনা চলে, সেখানে বসে দশ বছরের হিসাব কষাও ঠিক নয়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#shapes">চার রকম গঠন</a>
+  <a href="#warehouse">Data warehouse</a>
+  <a href="#mining">Data mining</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি বড় দোকানের দুটি ঘর। সামনে <strong>ক্যাশ কাউন্টার</strong>: প্রতি মিনিটে নতুন বিল, প্রতিটি ছোট, আর ভুল হওয়া চলবে না। পেছনে <strong>হিসাবঘর</strong>: সেখানে কেউ বিল কাটে না। দশ বছরের সব বিল সাজানো আছে, আর একজন ভাবছেন, “বর্ষায় কোন জিনিস বেশি চলে?”</p>
+  <p>কাউন্টারে দাঁড়িয়ে দশ বছরের হিসাব কষলে লাইন আটকে যাবে। তাই দুই কাজে দুই জায়গা। সামনেরটি রোজকার <strong>database</strong>, পেছনেরটি <strong>data warehouse</strong>। আর হিসাবঘরে বসে লুকোনো অভ্যাস খুঁজে বের করার নাম <strong>data mining</strong>।</p>
+  <p>আরেকটি প্রশ্নও আছে। সব জিনিস কি একই মাপের তাকে মানায়? না মানলে আসে <strong>NoSQL</strong>।</p>
+</section>
+
+<section id="shapes">
+  <h2>একই ছাত্রী, পাঁচ রকম গঠনে</h2>
+  <p>Rima দুটি course নিয়েছে, আর তার বন্ধু Karim। এই তথ্যটুকু রাখার ধরন বদলে দেখুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="forms" role="group" aria-label="কোন গঠন"></div>
+    <div id="shape"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>NoSQL মানে “SQL নয়” না, বরং <strong>not only SQL</strong>। Table ছাড়া অন্য গঠনও চলে, এটুকুই কথা।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SQL (relational)</th><th scope="col">NoSQL</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">গঠন</th><td class="plain" data-in="SQL (relational):">আগে ঠিক করা, সব row এক রকম</td><td class="plain" data-in="NoSQL:">দরকারমতো বদলায়, একেকটি একেক রকম হতে পারে</td></tr>
+      <tr><th scope="row">সম্পর্ক</th><td class="plain" data-in="SQL (relational):">Foreign key আর <a href="join.html">JOIN</a></td><td class="plain" data-in="NoSQL:">প্রায়ই সব তথ্য একসঙ্গে রাখা</td></tr>
+      <tr><th scope="row">বড় করা</th><td class="plain" data-in="SQL (relational):">সাধারণত আরও শক্তিশালী machine</td><td class="plain" data-in="NoSQL:">শুরু থেকেই অনেক machine-এ ভাগ করার জন্য বানানো</td></tr>
+      <tr><th scope="row">ভরসা</th><td class="plain" data-in="SQL (relational):"><a href="transaction.html">ACID</a> শক্তভাবে</td><td class="plain" data-in="NoSQL:">অনেকগুলোয় কপি একটু পরে মেলে, নাম eventual consistency</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="SQL (relational):">MySQL, PostgreSQL, Oracle</td><td class="plain" data-in="NoSQL:">Redis, MongoDB, Cassandra, Neo4j</td></tr>
+      <tr><th scope="row">মানায়</th><td class="plain" data-in="SQL (relational):">ব্যাংক, হিসাব, ভর্তি</td><td class="plain" data-in="NoSQL:">Cache, পণ্যের তালিকা, sensor-এর data, বন্ধুত্বের জাল</td></tr>
+    </tbody>
+  </table>
+  <p>তফাতটি এখন আর দেয়ালের মতো নয়। PostgreSQL JSON রাখতে পারে, MongoDB-তেও transaction আছে।</p>
+</section>
+
+<section id="warehouse">
+  <h2>কাউন্টার আর হিসাবঘর</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">OLTP (রোজকার database)</th><th scope="col">OLAP (data warehouse)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কাজ</th><td class="plain" data-in="OLTP (রোজকার database):">ছোট ছোট লেনদেন</td><td class="plain" data-in="OLAP (data warehouse):">বড় বড় প্রশ্ন</td></tr>
+      <tr><th scope="row">প্রশ্ন</th><td class="plain" data-in="OLTP (রোজকার database):">“এই হিসাবে কত টাকা?”</td><td class="plain" data-in="OLAP (data warehouse):">“পাঁচ বছরে কোন জেলায় ঋণ বেড়েছে?”</td></tr>
+      <tr><th scope="row">Data</th><td class="plain" data-in="OLTP (রোজকার database):">এখনকার অবস্থা</td><td class="plain" data-in="OLAP (data warehouse):">বহু বছরের ইতিহাস</td></tr>
+      <tr><th scope="row">বদল</th><td class="plain" data-in="OLTP (রোজকার database):">সারাক্ষণ</td><td class="plain" data-in="OLAP (data warehouse):">নির্দিষ্ট সময় পরপর যোগ হয়, সাধারণত মোছে না</td></tr>
+      <tr><th scope="row">গঠন</th><td class="plain" data-in="OLTP (রোজকার database):"><a href="normalization.html">Normalized</a>, পুনরাবৃত্তি কম</td><td class="plain" data-in="OLAP (data warehouse):">পড়া সহজ করতে ইচ্ছে করেই কিছু পুনরাবৃত্তি</td></tr>
+      <tr><th scope="row">কারা ব্যবহার করে</th><td class="plain" data-in="OLTP (রোজকার database):">কর্মচারী, app</td><td class="plain" data-in="OLAP (data warehouse):">বিশ্লেষক, ব্যবস্থাপক</td></tr>
+    </tbody>
+  </table>
+  <h3>ETL: এক ঘর থেকে আরেক ঘরে</h3>
+  <p>Data warehouse-এ data নিজে থেকে আসে না। সাধারণত রাতে, তিন ধাপে:</p>
+  <ol>
+    <li><strong>Extract:</strong> নানা জায়গা থেকে তোলা: branch-এর database, app-এর log, Excel file।</li>
+    <li><strong>Transform:</strong> এক রকম করা। কোথাও “ঢাকা”, কোথাও “Dhaka”, কোথাও “DHK” থাকলে মিলবে না।</li>
+    <li><strong>Load:</strong> Warehouse-এ ঢোকানো।</li>
+  </ol>
+  <h3>Star schema</h3>
+  <p>মাঝখানে একটি বড় <strong>fact table</strong>: কী ঘটেছে, কত। চারপাশে ছোট <strong>dimension table</strong>: কে, কোথায়, কবে, কী।</p>
+  <figure class="mem">
+    <svg class="sketch" id="star" viewBox="0 0 520 250" role="img" aria-label="মাঝখানে sales, চারপাশে date, product, branch ও customer"></svg>
+  </figure>
+  <p>একটি বিষয়ের ছোট warehouse-কে বলে <strong>data mart</strong>, যেমন শুধু ঋণ বিভাগেরটি।</p>
+</section>
+
+<section id="mining">
+  <h2>কোন দুটি জিনিস একসঙ্গে বিকোয়</h2>
+  <p><strong>Data mining</strong> মানে অনেক data ঘেঁটে এমন নিয়ম বের করা, যা আগে কেউ জানত না। পুরোনো একটি উদাহরণ <strong>market basket analysis</strong>। পাঁচজন ক্রেতার ঝুড়ি দেখি:</p>
+  <div class="play">
+    <div class="tabs" id="rules" role="group" aria-label="কোন নিয়ম"></div>
+    <div class="baskets" id="baskets"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Confidence <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>দুটি মাপ দিয়ে নিয়মের জোর বোঝা যায়:</p>
+  <ul>
+    <li><strong>Support:</strong> সব ঝুড়ির কত ভাগে জিনিসগুলো একসঙ্গে আছে।</li>
+    <li><strong>Confidence:</strong> যারা প্রথমটি নিয়েছে, তাদের কত ভাগ দ্বিতীয়টিও নিয়েছে।</li>
+  </ul>
+  <p>লক্ষ করুন, উল্টো করলে confidence বদলে যায়। “ডিম নিলে রুটি নেয়” আর “রুটি নিলে ডিম নেয়” এক কথা নয়।</p>
+  <p>Data mining-এর আরও কাজ: ক্রেতাদের দলে ভাগ করা (<strong>clustering</strong>), ঋণ ফেরত দেবে কি না আন্দাজ করা (<strong>classification</strong>), আর হঠাৎ অদ্ভুত লেনদেন ধরা (<strong>anomaly detection</strong>)।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>Market basket</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import permutations
+
+BASKETS = [{"bread", "egg", "milk"}, {"bread", "egg"}, {"bread", "milk"}, {"bread", "egg", "tea"}, {"milk", "tea"}]
+
+def share(items):
+    return sum(items &lt;= b for b in BASKETS) / len(BASKETS)          # items &lt;= b: সবগুলো কি ঝুড়িতে আছে
+
+for a, b in permutations(["bread", "egg", "milk"], 2):
+    both = share({a, b})
+    print(f"{a:5} -> {b:5} support {both:.0%}, confidence {both / share({a}):.0%}")</code></pre><pre class="out" aria-label="Output">bread -> egg   support 60%, confidence 75%
+bread -> milk  support 40%, confidence 50%
+egg   -> bread support 60%, confidence 100%
+egg   -> milk  support 20%, confidence 33%
+milk  -> bread support 40%, confidence 67%
+milk  -> egg   support 20%, confidence 33%</pre></div>
+  <h3>Fact আর dimension</h3>
+  <p>Warehouse-এর প্রশ্ন প্রায় সব সময় এক ছাঁচের: fact-এর সঙ্গে dimension জুড়ে দল করে যোগ।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE branch (id INTEGER PRIMARY KEY, district TEXT);
+CREATE TABLE sales  (branch_id INT, year INT, amount INT);
+INSERT INTO branch VALUES (1, 'Dhaka'), (2, 'Dhaka'), (3, 'Khulna');
+INSERT INTO sales  VALUES (1, 2024, 50), (2, 2024, 30), (3, 2024, 20), (1, 2025, 60), (2, 2025, 45), (3, 2025, 40);
+""")
+for row in db.execute("""SELECT district, year, SUM(amount) FROM sales JOIN branch ON branch.id = branch_id
+                         GROUP BY district, year ORDER BY district, year"""):
+    print(row)</code></pre><pre class="out" aria-label="Output">('Dhaka', 2024, 80)
+('Dhaka', 2025, 105)
+('Khulna', 2024, 20)
+('Khulna', 2025, 40)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>একসঙ্গে মানেই কারণ নয়</h3>
+  <p>Mining বলে দেয় কী কী একসঙ্গে ঘটে, <strong>কেন</strong> ঘটে তা বলে না। আর confidence বেশি হলেই নিয়মটি কাজের, তা-ও নয়:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>buyers, tea, bag, both = 100, 10, 90, 9          # ১০০ জনের ৯০ জনই এমনিতে bag নেয়
+print(f"চা নিলে bag নেয়: {both / tea:.0%}! দারুণ নিয়ম!")</code></pre><pre class="out" aria-label="Output">চা নিলে bag নেয়: 90%! দারুণ নিয়ম!</pre></div><div class="code good"><pre class="py" tabindex="0"><code>buyers, tea, bag, both = 100, 10, 90, 9
+confidence, usual = both / tea, bag / buyers
+print(f"চা নিলে {confidence:.0%}, এমনিতেও {usual:.0%}। Lift = {confidence / usual:.1f}, মানে কোনো সম্পর্ক নেই")</code></pre><pre class="out" aria-label="Output">চা নিলে 90%, এমনিতেও 90%। Lift = 1.0, মানে কোনো সম্পর্ক নেই</pre></div>
+  <p><strong>Lift</strong> ১ হলে সম্পর্ক নেই, ১-এর বেশি হলে একটি থাকলে অন্যটির সম্ভাবনা বাড়ে।</p>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">NoSQL সব সময় দ্রুত</th><td class="plain" data-in="ঠিক:">কাজের ধরনের ওপর নির্ভর করে</td><td class="plain" data-in="কেন:">অনেক সম্পর্ক জুড়তে হলে SQL-ই সহজ, প্রায়ই দ্রুতও।</td></tr>
+      <tr><th scope="row">NoSQL-এ কোনো গঠন নেই</th><td class="plain" data-in="ঠিক:">গঠন থাকে, তবে দায়িত্ব program-এর</td><td class="plain" data-in="কেন:">Database না দেখলে ভুল গঠনের data চুপচাপ ঢুকে যায়।</td></tr>
+      <tr><th scope="row">Warehouse মানে backup</th><td class="plain" data-in="ঠিক:">দুটি আলাদা</td><td class="plain" data-in="কেন:">Backup হারালে ফেরানোর জন্য, warehouse প্রশ্ন করার জন্য।</td></tr>
+      <tr><th scope="row">Data mining মানে data তোলা</th><td class="plain" data-in="ঠিক:">নিয়ম বের করা</td><td class="plain" data-in="কেন:">তোলার নাম extract। খনি থেকে মাটি নয়, সোনা চাই।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>NoSQL চার রকম: key-value, document, wide-column আর graph।</li>
+    <li>গঠন পাকা আর হিসাব হুবহু হলে SQL। গঠন বদলায় বা অনেক machine-এ ছড়াতে হলে NoSQL ভাবুন।</li>
+    <li>OLTP রোজকার লেনদেন, OLAP ইতিহাস ঘেঁটে বড় প্রশ্ন।</li>
+    <li>ETL দিয়ে data warehouse-এ যায়। ভেতরে fact মাঝখানে, dimension চারপাশে।</li>
+    <li>Data mining লুকোনো নিয়ম খোঁজে। Support আর confidence তার জোর মাপে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> ঝুড়িগুলোতে “চা নিলে দুধ নেয়” নিয়মটির support আর confidence হাতে বের করুন। তারপর code-এ <code>"tea"</code> যোগ করে মিলিয়ে নিন। উল্টো নিয়মটির মান কেন আলাদা, এক লাইনে লিখুন।</p>
+  <div class="after">
+    <p>Database শেষ। Table আর key থেকে শুরু করে SQL, JOIN, normalization, index আর transaction হয়ে অনেক server পর্যন্ত এলেন। এখন জানেন, একটি app তার data রাখে কোথায়, খুঁজে পায় কীভাবে, আর হারায় না কেন। এর পরের বিষয়: <strong>Software Engineering ও Security</strong>। সব টুকরো তো চেনা হলো। এগুলো জুড়ে বড় একটি software বানানো, আর সেটি নিরাপদ রাখা যায় কীভাবে?</p>
+    <a href="../software-security/index.html">Software Engineering ও Security শুরু করুন</a>
+    <a class="also" href="scaling.html">Scaling আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="warehouse.js"></script>
+</body>
+</html>

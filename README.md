@@ -69,6 +69,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `database/indexing.html`, `indexing.js` | The Index lesson and its visuals |
 | `database/transaction.html`, `transaction.js` | The Transaction lesson and its visuals |
 | `database/scaling.html`, `scaling.js` | The Scaling lesson and its visuals |
+| `database/warehouse.html`, `warehouse.js` | The NoSQL and Data Warehouse lesson and its visuals |
 | `architecture/index.html` | List of Computer Architecture lessons |
 | `architecture/binary.html`, `binary.js` | The Binary lesson and its visuals |
 | `architecture/logic-gate.html`, `logic-gate.js` | The Logic Gate lesson and its visuals |

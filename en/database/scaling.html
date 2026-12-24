@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scaling · CSE Foundations</title>
+<meta name="description" content="What database scaling is, cache, replication, replication lag, failover, sharding, rendezvous hashing, NoSQL, CAP theorem, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/scaling.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Scaling</h1>
+    <p>Users grew from a hundred to ten million, and one computer is not enough. Keeping copies, splitting the data, and what each costs: it is all here.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#replicas">The same data in several places</a>
+  <a href="#sharding">Splitting the data</a>
+  <a href="#others">Databases other than SQL</a>
+  <a href="#python">Seeing it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A tea stall with one person. When the crowd grows, first comes a bigger kettle. If that is not enough, a second person stands beside. If that is not enough either, another stall opens at another corner.</p>
+  <p>A database is the same. Buying a bigger computer is <strong>vertical scaling</strong>: easy, but one day there is no bigger one to buy. Splitting over several computers is <strong>horizontal scaling</strong>: the limit is far away, but there is much more trouble.</p>
+  <p>So it is good to go in order. Each step is harder than the one before, and most sites stop at the second or third:</p>
+  <ol>
+    <li>Find the slow queries and add an <a href="indexing.html">index</a>.</li>
+    <li>Keep answers that are asked again and again in a <strong>cache</strong>.</li>
+    <li>A bigger computer.</li>
+    <li><strong>Replicas</strong> to share the load of reading.</li>
+    <li><strong>Sharding</strong>, when the writing or the data itself is too much.</li>
+  </ol>
+</section>
+
+<section id="replicas">
+  <h2>The same data in several places</h2>
+  <p>Most sites read far more than they write. So one server, the <strong>leader</strong>, takes all the writing. The others, the <strong>replicas</strong>, keep copies of it and answer the reading. A copy takes a little time to arrive, and that is where it gets interesting:</p>
+  <div class="play">
+    <div class="servers" id="servers"></div>
+    <div class="controls">
+      <button class="go" type="button" id="write">Write a post</button>
+      <button class="reset" type="button" id="read">Read</button>
+      <button class="reset" type="button" id="copy">Let the copies arrive</button>
+      <button class="reset" type="button" id="crash">Stop the leader</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Furthest behind, posts <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Being behind like this is called <strong>replication lag</strong>. And making a replica the leader is called <strong>failover</strong>.</p>
+  <p>If you want, the leader can wait for an answer from at least one replica before saying “done”. This is <strong>synchronous replication</strong>. Then if that replica becomes the leader nothing is lost, but every write is a little slower.</p>
+  <p>But a replica is not a <strong>backup</strong>. If you delete everything by mistake, that deletion also reaches everywhere.</p>
+</section>
+
+<section id="sharding">
+  <h2>Splitting the data</h2>
+  <p>Every replica holds all the data, so it does not help with too much writing or too little space. Then the data itself must be cut into pieces. One piece is called a <strong>shard</strong>. Which row goes where is decided by one column, the <strong>shard key</strong>.</p>
+  <p>The real test is the day you add a new server. The yellow ones changed place:</p>
+  <figure class="mem">
+    <div class="picks words" id="ways" role="group" aria-label="Which rule"></div>
+    <div class="picks" id="grow" role="group" aria-label="How many servers"></div>
+    <div class="shards" id="shards"></div>
+    <p class="verdict" id="moved" aria-live="polite"></p>
+  </figure>
+  <p>In <strong>rendezvous hashing</strong> each key works out a number for each server, and goes to the one with the biggest number. When a new server comes, only the keys for which its number is the biggest move. Another well-known way to do the same is <strong>consistent hashing</strong>.</p>
+  <p>Sharding has a price. <a href="join.html">JOIN</a> and <a href="transaction.html">transactions</a> between two shards become hard. So it comes last of all.</p>
+</section>
+
+<section id="others">
+  <h2>Databases other than SQL</h2>
+  <p>Some databases were made from the start to spread over many servers, or for data of another shape. Together they are called <strong>NoSQL</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">What it is like</th><th scope="col">Good for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Key-value</th><td class="plain">One key, one value. For example Redis</td><td>Cache, login session</td></tr>
+      <tr><th scope="row">Document</th><td class="plain">A whole object, like JSON. For example MongoDB</td><td>Things where each has a different structure</td></tr>
+      <tr><th scope="row">Wide-column</th><td class="plain">Huge tables spread over many servers. For example Cassandra</td><td>Lots of writing every second, for example sensors</td></tr>
+      <tr><th scope="row">Graph</th><td class="plain">Points and relations. For example Neo4j</td><td>Friends of friends, searching along a <a href="../data-structures/graph.html">graph</a></td></tr>
+    </tbody>
+  </table>
+  <h3>CAP</h3>
+  <p>The cable between two servers is cut. If someone now asks one of them a question, there are two ways. Either say “I cannot right now”, so that no wrong answer goes out (<strong>consistency</strong>). Or give what you have, knowing it may be old (<strong>availability</strong>). You cannot have both at once, and that is the <strong>CAP theorem</strong>. A bank takes the first, a count of likes the second.</p>
+  <p>If you do not know which to choose for new work, just start with an ordinary SQL database like PostgreSQL.</p>
+</section>
+
+<section id="python">
+  <h2>Seeing it in Python</h2>
+  <h3>Cache</h3>
+  <p>When the same question comes again and again, there is no need to go to the database at all. But when the data changes, the old answer must be thrown away:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>table = {1: "Rina", 2: "Karim"}             # think of this as the real database
+cache = {}
+trips = 0
+
+def read(key):
+    global trips
+    if key not in cache:
+        trips += 1
+        cache[key] = table[key]
+    return cache[key]
+
+def write(key, value):
+    table[key] = value
+    cache.pop(key, None)                    # threw away the old answer
+
+for _ in range(1000):
+    read(1)
+print(trips)
+write(1, "Rina Akter")
+print(read(1), trips)</code></pre><pre class="out" aria-label="Output">1
+Rina Akter 2</pre></div>
+
+  <h3>How many keys move</h3>
+  <p>The test above with ten thousand keys, from 10 to 11 servers:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def number(text):
+    return int(hashlib.sha256(text.encode()).hexdigest(), 16)
+
+def by_remainder(key, servers):
+    return number(key) % servers
+
+def rendezvous(key, servers):
+    return max(range(servers), key=lambda s: number(f"{key}:{s}"))
+
+keys = [f"user{i}" for i in range(10_000)]
+for choose in (by_remainder, rendezvous):
+    moved = sum(choose(k, 10) != choose(k, 11) for k in keys)
+    print(f"{choose.__name__}: {moved / len(keys):.0%}")</code></pre><pre class="out" aria-label="Output">by_remainder: 91%
+rendezvous: 9%</pre></div>
+
+  <p>One of the eleven servers is new, so moving one part in eleven, that is 9%, is the least possible.</p>
+  <h3>An answer from all the shards</h3>
+  <p>We want the three biggest, but do not know which shard they are in. Bring the best three from each, then put them together:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+shards = [[120, 900, 60], [450, 80, 700], [300, 250, 40]]
+best_of_each = [heapq.nlargest(3, shard) for shard in shards]
+print(heapq.nlargest(3, (x for best in best_of_each for x in best)))</code></pre><pre class="out" aria-label="Output">[900, 700, 450]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Reading your own writing from a replica</h3>
+  <p>You changed your name and saved, and the page opens with the old name. The user thinks it was not saved. For someone who has just written, give their reads from the leader for a while.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Store:
+    def __init__(self):
+        self.leader, self.replica = {}, {}
+
+    def write(self, key, value):
+        self.leader[key] = value            # will reach the replica a little later
+
+store = Store()
+store.write("name", "Rina")
+print(store.replica.get("name", "No"))</code></pre><pre class="out" aria-label="Output">No</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Store:
+    def __init__(self):
+        self.leader, self.replica = {}, {}
+
+    def write(self, key, value):
+        self.leader[key] = value            # will reach the replica a little later
+
+    def read(self, key, just_wrote=False):
+        source = self.leader if just_wrote else self.replica
+        return source.get(key, "No")
+
+store = Store()
+store.write("name", "Rina")
+print(store.read("name", just_wrote=True))</code></pre><pre class="out" aria-label="Output">Rina</pre></div>
+
+  <h3>Python’s hash() to choose a shard</h3>
+  <p>The <code>hash()</code> of a text changes each time the program starts. You keep it in one shard today and look for it in another tomorrow. <code>hashlib</code> always gives the same answer.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import subprocess, sys
+
+def start_program(code, seed):              # Python takes a new seed by itself each time it starts
+    done = subprocess.run([sys.executable, "-c", code], env={"PYTHONHASHSEED": seed},
+                          capture_output=True, text=True)
+    return done.stdout.strip()
+
+code = "print(hash('rina') % 4)"
+print("today shard", start_program(code, "1"), "and tomorrow shard", start_program(code, "2"))</code></pre><pre class="out" aria-label="Output">today shard 2 and tomorrow shard 1</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import subprocess, sys
+
+def start_program(code, seed):              # Python takes a new seed by itself each time it starts
+    done = subprocess.run([sys.executable, "-c", code], env={"PYTHONHASHSEED": seed},
+                          capture_output=True, text=True)
+    return done.stdout.strip()
+
+code = "import hashlib; print(hashlib.sha256(b'rina').digest()[0] % 4)"
+print("today shard", start_program(code, "1"), "and tomorrow shard", start_program(code, "2"))</code></pre><pre class="out" aria-label="Output">today shard 0 and tomorrow shard 0</pre></div>
+
+  <h3>Sharding by date</h3>
+  <p>It sounds tidy, but all of today’s orders go to one server while the others sit idle. This is a <strong>hot shard</strong>. Choose a key that has many different values and spreads the load.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import Counter
+
+today = [{"day": 23, "customer": n} for n in range(1, 1001)]
+print(Counter(order["day"] % 4 for order in today))</code></pre><pre class="out" aria-label="Output">Counter({3: 1000})</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from collections import Counter
+
+today = [{"day": 23, "customer": n} for n in range(1, 1001)]
+print(Counter(order["customer"] % 4 for order in today))</code></pre><pre class="out" aria-label="Output">Counter({1: 250, 2: 250, 3: 250, 0: 250})</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>First index and cache, then a bigger computer, then replicas, and sharding last of all.</li>
+    <li>Replicas lower the load of reading, but may be a little behind.</li>
+    <li>Sharding splits both the data and the writing, but makes JOIN and transactions hard.</li>
+    <li>Rendezvous or consistent hashing, so that few keys move when you add a server.</li>
+    <li>When the connection is cut you must choose: a right answer, or always an answer.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> before you add a new server, write down what exactly is running short now: reading, writing, or space. The medicine depends on the answer.</p>
+  <div class="after">
+    <p>Next lesson: <strong>NoSQL and Data Warehouse</strong>. So far all the data was in tables, and all the work in one database. Neither is compulsory.</p>
+    <a href="warehouse.html">Read NoSQL and Data Warehouse</a>
+    <a class="also" href="transaction.html">Read Transaction again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="scaling.js"></script>
+</body>
+</html>

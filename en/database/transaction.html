@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Transaction · CSE Foundations</title>
+<meta name="description" content="What a database transaction is, COMMIT, ROLLBACK, ACID, write-ahead log, isolation levels, dirty read, phantom, lock, MVCC, lost update, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/transaction.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Transaction</h1>
+    <p>The money was taken out, and the power went before it was put in. The promise that such half-done work never remains is called a transaction.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#transfer">If the power goes halfway</a>
+  <a href="#acid">Four promises</a>
+  <a href="#together">Two people at once</a>
+  <a href="#failures">What can go wrong</a>
+  <a href="#python">Transactions in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You give the shopkeeper money, and the shopkeeper gives you the goods. The two together are one job. If you pay and get nothing, or get the goods and do not pay, nobody says “half bought”. It is either all or nothing.</p>
+  <p>In a database too, many jobs have several steps. Tying them together is called a <strong>transaction</strong>. It starts with <code>BEGIN</code>. If all goes well, <code>COMMIT</code>, and all the changes become final at once. If something goes wrong, <code>ROLLBACK</code>, as if nothing had happened.</p>
+</section>
+
+<section id="transfer">
+  <h2>If the power goes halfway</h2>
+  <p>Rina is sending 500 taka to Karim. Together they have 1200 taka, and it should be the same at the end. Try cutting the power between taking out and putting in:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="How">
+      <button type="button" data-op="0">Without a transaction</button>
+      <button type="button" data-op="1">With a transaction</button>
+    </div>
+    <div class="query transfer" id="query"></div>
+    <div class="sheets" id="accounts"></div>
+    <div class="controls">
+      <button class="go" type="button" id="step">Next</button>
+      <button class="reset" type="button" id="cut">Cut the power</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Total taka <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>This works because before touching the real place, the database writes what it is about to do in a separate book. It is called the <strong>write-ahead log</strong>. When it starts again it reads that book: if COMMIT is written there it finishes the work, if not it takes it back. The journal of a <a href="../operating-system/file-system.html">file system</a> is the same idea.</p>
+</section>
+
+<section id="acid">
+  <h2>Four promises</h2>
+  <p>A transaction promises four things. Their first letters make <strong>ACID</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">The promise</th><th scope="col">Without it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Atomicity</th><td class="plain">All of it or nothing</td><td>Money taken out, but not put in</td></tr>
+      <tr><th scope="row">Consistency</th><td class="plain">It will not end in a state that breaks the rules</td><td>The balance went below zero</td></tr>
+      <tr><th scope="row">Isolation</th><td class="plain">Even when run together, nobody sees another’s half-done work</td><td>Someone is adding up, and a number changes in the middle</td></tr>
+      <tr><th scope="row">Durability</th><td class="plain">Once COMMIT is done, it is never lost</td><td>Everything vanished after it had said “money sent”</td></tr>
+    </tbody>
+  </table>
+  <p>Consistency is not fully in the database’s hands. It keeps only the rules you told it with <a href="table-and-key.html">keys and constraints</a>.</p>
+</section>
+
+<section id="together">
+  <h2>Two people at once</h2>
+  <p>Making everyone stand in a line brings no mistakes, but it is very slow. So a database offers a few levels, called <strong>isolation levels</strong>. The stricter, the safer, and the more waiting. A reads the same thing twice, and B works in between:</p>
+  <figure class="mem">
+    <div class="picks" id="levels" role="group" aria-label="Isolation level"></div>
+    <div class="picks words" id="effects" role="group" aria-label="Which problem"></div>
+    <div class="sheets" id="schedule"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <figcaption>According to the SQL standard. Some databases are stricter: in PostgreSQL, for example, there is no dirty read even in READ UNCOMMITTED.</figcaption>
+  </figure>
+  <p>It is done in two ways. <strong>Lock</strong>: the row being changed is locked and others wait. If two wait for each other’s lock it is a <a href="../operating-system/deadlock.html">deadlock</a>, and the database does a ROLLBACK on one of them. And <strong>MVCC</strong>: the old version is kept too, so a reader sees the picture from the time they started. Reading and writing do not block each other. PostgreSQL, MySQL and Oracle work this way.</p>
+</section>
+
+<section id="failures">
+  <h2>The ways it can break</h2>
+  <p>Not all the dangers to a database are alike. The way back depends on what was lost:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Danger</th><th scope="col">What happens</th><th scope="col">What is lost</th><th scope="col">The way back</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Transaction failure</strong></th><td class="plain" data-in="What happens:">An error in the sums, too little balance, or one was stopped because of a <a href="../operating-system/deadlock.html">deadlock</a></td><td class="plain" data-in="What is lost:">Only that transaction</td><td class="plain" data-in="The way back:">ROLLBACK, and try again if needed</td></tr>
+      <tr><th scope="row"><strong>System crash</strong></th><td class="plain" data-in="What happens:">The power went, the OS stopped</td><td class="plain" data-in="What is lost:">Everything in RAM. The disk is fine</td><td class="plain" data-in="The way back:">Put right by reading the log</td></tr>
+      <tr><th scope="row"><strong>Media failure</strong></th><td class="plain" data-in="What happens:">The disk is broken</td><td class="plain" data-in="What is lost:">Everything on the disk</td><td class="plain" data-in="The way back:">Backup, then the log</td></tr>
+    </tbody>
+  </table>
+  <p>After a system crash two things are done from the log:</p>
+  <ul>
+    <li><strong>Redo:</strong> COMMIT was done, but the change had not reached the disk. It is written again.</li>
+    <li><strong>Undo:</strong> COMMIT was not done, but half the change had gone to the disk. It is taken back.</li>
+  </ul>
+  <p>So there is one rule: write in the log before the change. It is called <strong>write-ahead logging</strong>. And if a fire or flood takes the whole room, you need a copy far away, as in <a href="../software-security/recovery.html">Backup and Disaster Recovery</a>.</p>
+</section>
+
+<section id="python">
+  <h2>Transactions in Python</h2>
+  <h3>Using with</h3>
+  <p>If the block ends well, COMMIT, if there is an exception inside, ROLLBACK. The CHECK rule does not let the balance go below zero:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+def send(giver, taker, amount):
+    try:
+        with db:
+            db.execute("UPDATE accounts SET balance = balance + ? WHERE name = ?", (amount, taker))
+            db.execute("UPDATE accounts SET balance = balance - ? WHERE name = ?", (amount, giver))
+        return "done"
+    except sqlite3.IntegrityError:
+        return "not done"
+
+for amount in (500, 900):
+    print(amount, send("Rina", "Karim", amount), db.execute("SELECT * FROM accounts").fetchall())</code></pre><pre class="out" aria-label="Output">500 done [('Rina', 500), ('Karim', 700)]
+900 not done [('Rina', 500), ('Karim', 700)]</pre></div>
+
+  <p>The second time, 900 had already been put in Karim’s row. When it got stuck at Rina, that was taken back too.</p>
+  <h3>Nobody sees it before COMMIT</h3>
+  <p>Two separate connections to the same file, as if they were two users:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "bank.db")
+mine = sqlite3.connect(path)
+mine.execute("CREATE TABLE accounts (name TEXT, balance INTEGER)")
+mine.execute("INSERT INTO accounts VALUES ('Rina', 1000)")
+mine.commit()
+
+other = sqlite3.connect(path)
+
+def seen_by(db):
+    return db.execute("SELECT balance FROM accounts").fetchone()[0]
+
+mine.execute("UPDATE accounts SET balance = 400")
+print("before", seen_by(mine), seen_by(other))
+mine.commit()
+print("after", seen_by(mine), seen_by(other))</code></pre><pre class="out" aria-label="Output">before 400 1000
+after 400 400</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Forgetting to commit</h3>
+  <p>In your own program everything looks right, because you can see your own changes. When you close it, they vanish.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "bank.db")
+mine = sqlite3.connect(path)
+mine.execute("CREATE TABLE accounts (name TEXT, balance INTEGER)")
+mine.execute("INSERT INTO accounts VALUES ('Rina', 1000)")
+mine.commit()
+
+mine.execute("UPDATE accounts SET balance = 400")
+mine.close()                                # no commit
+print(sqlite3.connect(path).execute("SELECT balance FROM accounts").fetchone())</code></pre><pre class="out" aria-label="Output">(1000,)</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "bank.db")
+mine = sqlite3.connect(path)
+mine.execute("CREATE TABLE accounts (name TEXT, balance INTEGER)")
+mine.execute("INSERT INTO accounts VALUES ('Rina', 1000)")
+mine.commit()
+
+with mine:
+    mine.execute("UPDATE accounts SET balance = 400")
+mine.close()
+print(sqlite3.connect(path).execute("SELECT balance FROM accounts").fetchone())</code></pre><pre class="out" aria-label="Output">(400,)</pre></div>
+
+  <h3>Read, calculate in Python, write back</h3>
+  <p>Two people read 1000 at the same time, both added 100 and wrote 1100. One deposit was lost. This is called a <strong>lost update</strong>. Let the calculation happen inside the UPDATE.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+def read():
+    return db.execute("SELECT balance FROM accounts WHERE name = 'Rina'").fetchone()[0]
+
+first, second = read(), read()              # both read at the same time
+for old in (first, second):
+    db.execute("UPDATE accounts SET balance = ? WHERE name = 'Rina'", (old + 100,))
+print(read())</code></pre><pre class="out" aria-label="Output">1100</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+def read():
+    return db.execute("SELECT balance FROM accounts WHERE name = 'Rina'").fetchone()[0]
+
+for person in ("first", "second"):
+    db.execute("UPDATE accounts SET balance = balance + 100 WHERE name = 'Rina'")
+print(read())</code></pre><pre class="out" aria-label="Output">1200</pre></div>
+
+  <h3>Sending the news before COMMIT</h3>
+  <p>ROLLBACK brings back the database, not an SMS already sent. Do outside work after COMMIT.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+try:
+    with db:
+        print("SMS: Karim, you have received 5000 taka")
+        db.execute("UPDATE accounts SET balance = balance + 5000 WHERE name = 'Karim'")
+        db.execute("UPDATE accounts SET balance = balance - 5000 WHERE name = 'Rina'")
+except sqlite3.IntegrityError:
+    print("the money did not go")</code></pre><pre class="out" aria-label="Output">SMS: Karim, you have received 5000 taka
+the money did not go</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE accounts (name TEXT PRIMARY KEY, "
+           "balance INTEGER CHECK (balance >= 0))")
+db.execute("INSERT INTO accounts VALUES ('Rina', 1000), ('Karim', 200)")
+db.commit()
+
+try:
+    with db:
+        db.execute("UPDATE accounts SET balance = balance + 5000 WHERE name = 'Karim'")
+        db.execute("UPDATE accounts SET balance = balance - 5000 WHERE name = 'Rina'")
+    print("SMS: Karim, you have received 5000 taka")
+except sqlite3.IntegrityError:
+    print("the money did not go")</code></pre><pre class="out" aria-label="Output">the money did not go</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A transaction makes several steps one job. Either COMMIT or ROLLBACK.</li>
+    <li>ACID: all or nothing, keeping the rules, staying apart, not being lost.</li>
+    <li>It can come back from a stop halfway because it writes in the log first.</li>
+    <li>The stricter the isolation, the fewer the mistakes and the longer the waiting.</li>
+    <li>Calculate inside the UPDATE, and do outside work after COMMIT.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> when you write several changes together, think what happens if the power goes between two of them. If you do not like the answer, you need a transaction there.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Scaling</strong>. There are now so many users that one computer cannot cope. What then?</p>
+    <a href="scaling.html">Read Scaling</a>
+    <a class="also" href="indexing.html">Read Index again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="transaction.js"></script>
+</body>
+</html>

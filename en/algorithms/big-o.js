@@ -49,7 +49,7 @@
       curves[i].classList.toggle("on", i === chosen);
       names[i].classList.toggle("on", i === chosen);
       buttons[i].setAttribute("aria-pressed", i === chosen);
-      buttons[i].querySelector("b").textContent = Math.ceil(k[1](n)).toLocaleString("en-IN");
+      buttons[i].querySelector("b").textContent = Math.ceil(k[1](n)).toLocaleString("en-US");
     });
     var v = KINDS[chosen][1](n), inside = v <= TOP;
     $("at").setAttribute("d", "M" + x(n) + " " + ROOF + "V" + FLOOR);

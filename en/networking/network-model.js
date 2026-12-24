@@ -53,7 +53,7 @@
 (function () {
   var SIZES = [1, 100, 1460, 1461, 10000], MOST = 1460, HEAD = 58, SMALLEST = 64, FULL = MOST + HEAD;
   function $(id) { return document.getElementById(id); }
-  function num(n) { return n.toLocaleString("en-IN"); }
+  function num(n) { return n.toLocaleString("en-US"); }
   $("sizes").innerHTML = SIZES.map(function (s) { return '<button type="button" data-v="' + s + '">' + num(s) + "</button>"; }).join("");
   function draw(size) {
     var html = "", total = 0, count = Math.ceil(size / MOST), short = false;

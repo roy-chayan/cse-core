@@ -29,7 +29,7 @@
     $("facts").innerHTML = [["Mask", toIp(mask)], ["Network", toIp(network)], ["First host", toIp(network + 1)], ["Last host", toIp(last - 1)], ["Broadcast", toIp(last)]].map(function (f) {
       return "<p>" + f[0] + "<b>" + f[1] + "</b></p>";
     }).join("");
-    $("opcost").textContent = (size - 2).toLocaleString("en-IN");
+    $("opcost").textContent = (size - 2).toLocaleString("en-US");
     var text = toIp(number) + "/" + prefix + ": the first " + prefix + " bits are the network, the other " + (32 - prefix) + " are the host.";
     if (touched !== null) text += touched < prefix ? " You changed a bit of the network part, so this is another network now." : " You changed a bit of the host part, the network is the same.";
     if (number === network) text += " All host bits are 0, so this is the network address.";

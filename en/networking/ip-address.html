@@ -117,10 +117,10 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <table class="versus tall">
     <thead><tr><th scope="col">Range</th><th scope="col">How many</th><th scope="col">Where you see it</th></tr></thead>
     <tbody>
-      <tr><th scope="row">10.0.0.0/8</th><td>1,67,77,216</td><td>Big offices, campuses, cloud</td></tr>
-      <tr><th scope="row">172.16.0.0/12</th><td>10,48,576</td><td>Offices, Docker</td></tr>
+      <tr><th scope="row">10.0.0.0/8</th><td>16,777,216</td><td>Big offices, campuses, cloud</td></tr>
+      <tr><th scope="row">172.16.0.0/12</th><td>1,048,576</td><td>Offices, Docker</td></tr>
       <tr><th scope="row">192.168.0.0/16</th><td>65,536</td><td>Home Wi-Fi</td></tr>
-      <tr><th scope="row">127.0.0.0/8</th><td>1,67,77,216</td><td>Your own computer itself. Another name for 127.0.0.1 is localhost</td></tr>
+      <tr><th scope="row">127.0.0.0/8</th><td>16,777,216</td><td>Your own computer itself. Another name for 127.0.0.1 is localhost</td></tr>
     </tbody>
   </table>
   <p>The first three are <strong>private addresses</strong>. Then how does the internet work with them? Your home router has one real, <strong>public address</strong>. When a packet goes out, the router replaces its address with its own, and writes in a table which port belongs to whom. When the answer comes, it looks in the table and passes it back. This is called <strong>NAT</strong>.</p>

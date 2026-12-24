@@ -109,7 +109,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
       <tr><th scope="row">Best case</th><td data-in="Linear">O(1)</td><td data-in="Binary">O(1)</td><td>In linear at the very start, in binary exactly in the middle.</td></tr>
       <tr><th scope="row">Worst case</th><td data-in="Linear">O(n)</td><td data-in="Binary">O(log n)</td><td>Each step, linear drops one item and binary drops half.</td></tr>
       <tr><th scope="row">n = 1,000</th><td data-in="Linear">1,000</td><td data-in="Binary">10</td><td>Steps in the worst case.</td></tr>
-      <tr><th scope="row">n = one million</th><td data-in="Linear">10,00,000</td><td data-in="Binary">20</td><td>n grew a thousand times, binary grew by only 10 steps.</td></tr>
+      <tr><th scope="row">n = one million</th><td data-in="Linear">1,000,000</td><td data-in="Binary">20</td><td>n grew a thousand times, binary grew by only 10 steps.</td></tr>
       <tr><th scope="row">Extra memory</th><td data-in="Linear">O(1)</td><td data-in="Binary">O(1)</td><td>Remembering a few indexes is enough.</td></tr>
     </tbody>
   </table>

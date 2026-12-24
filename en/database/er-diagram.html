@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ER Diagram · CSE Foundations</title>
+<meta name="description" content="Entity, attribute, relationship, cardinality, weak entity, crow's foot symbols, and the rules for making tables from an ER diagram, with a train ticket example. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/er-diagram.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>ER Diagram</h1>
+    <p>A one-page picture before you make any table. What things will I keep facts about, and how are they related?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#shapes">The symbols</a>
+  <a href="#draw">Drawing it step by step</a>
+  <a href="#cardinality">How many with how many</a>
+  <a href="#tables">From picture to tables</a>
+  <a href="#python">Building it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Before a house is built, a plan is drawn. Moving a wall on paper takes an eraser, moving a brick wall takes a hammer. A database is the same. Changing a table after millions of rows have piled up is painful, changing a picture takes one stroke.</p>
+  <p>That plan is called an <strong>ER diagram</strong>, Entity-Relationship diagram. Peter Chen introduced it in 1976. The picture answers three questions:</p>
+  <ul>
+    <li><strong>Entity:</strong> <strong>what</strong> will I keep facts about? Passenger, train, station.</li>
+    <li><strong>Attribute:</strong> <strong>what</strong> will I know about each? A passenger’s name, phone.</li>
+    <li><strong>Relationship:</strong> <strong>how</strong> is one tied to another? A passenger <em>buys</em> a ticket.</li>
+  </ul>
+  <p>One small difference: “passenger” is an <strong>entity type</strong>, and the person called Rina is one <strong>entity</strong> of it. Just like a table and a row.</p>
+</section>
+
+<section id="shapes">
+  <h2>The symbols</h2>
+  <table class="versus tall signs">
+    <thead><tr><th scope="col">Symbol</th><th scope="col">Name</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M10 10h90v34h-90z"/><text x="55" y="32">Train</text></svg></th><td class="plain">Entity</td><td>Has an identity of its own.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 7h94v40h-94zM13 12h84v30h-84z"/><text x="55" y="32">Seat</text></svg></th><td class="plain">Weak entity</td><td>Cannot be known alone. Say “seat number 12” and the question comes: on which train?</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="46" ry="20"/><text x="55" y="32">name</text></svg></th><td class="plain">Attribute</td><td>One piece of information.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="46" ry="20"/><text x="55" y="31">number</text><path d="M29 36h52"/></svg></th><td class="plain">Key attribute</td><td>Underlined. This is what identifies one.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="46" ry="22"/><ellipse cx="55" cy="27" rx="41" ry="17"/><text x="55" y="32">phone</text></svg></th><td class="plain">Multivalued</td><td>One person can have several.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse class="dash" cx="55" cy="27" rx="46" ry="20"/><text x="55" y="32">age</text></svg></th><td class="plain">Derived</td><td>Can be worked out from other facts. With a date of birth, you need not store the age.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M55 4l50 23-50 23-50-23z"/><text x="55" y="32">buys</text></svg></th><td class="plain">Relationship</td><td>Usually a verb.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M55 3l52 24-52 24-52-24zM55 9l39 18-39 18-39-18z"/><text x="55" y="32">has</text></svg></th><td class="plain">Identifying relationship</td><td>Ties a weak entity to its owner.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 24h94M8 30h94"/></svg></th><td class="plain">Total participation</td><td>A double line means everyone must take part. There is no ticket without a passenger.</td></tr>
+    </tbody>
+  </table>
+  <p>There is one more kind of attribute, <strong>composite</strong>: one that can be split. An address splits into district, area, street. In the picture, smaller ovals come out of the address oval.</p>
+</section>
+
+<section id="draw">
+  <h2>From story to picture</h2>
+  <p>Usually nobody tells you, “I have five entities.” They tell you a story:</p>
+  <p><strong>“A passenger buys a ticket. Each ticket is for one seat on one date. Each train has many seats. A train stops at many stations, at a fixed time at each.”</strong></p>
+  <p>Mark the <strong>nouns</strong> in the story: they are entities or attributes. Mark the <strong>verbs</strong>: they are relationships. Then the picture grows like this:</p>
+  <div class="play">
+    <svg class="er" id="er" viewBox="0 0 460 596" role="img" aria-label="ER diagram of a train ticket system: Passenger, Ticket, Seat, Train and Station"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Step <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Which is an entity and which an attribute? Ask, <strong>does it have facts of its own?</strong> If we only needed a station’s name, it could have been an attribute. But it has a code, and many trains stop there, so it is an entity.</p>
+  <p>The picture is simplified. Here a ticket is for the whole journey. In a real system the same seat on the same day can belong to one person from Dhaka to Cumilla and to another from Cumilla to Chattogram.</p>
+</section>
+
+<section id="cardinality">
+  <h2>How many with how many</h2>
+  <p>The most important fact about a relationship is its <strong>cardinality</strong>: at most how many can be tied to one. Ask <strong>two separate questions</strong>, one from each side. When the answers change, the picture changes, and so do the tables:</p>
+  <figure class="mem">
+    <p class="pick-title">How many courses does one teacher teach?</p>
+    <div class="picks words" id="lefts" role="group" aria-label="How many courses one teacher teaches"></div>
+    <p class="pick-title">How many teachers teach one course?</p>
+    <div class="picks words" id="rights" role="group" aria-label="How many teachers teach one course"></div>
+    <svg class="bonds" id="bonds" viewBox="0 0 420 176" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="sheets" id="bondtables"></div>
+  </figure>
+  <p>The right answer is only in the rules of the organisation, not in your guess. In one college a course has one teacher, in another two share it. So <strong>ask</strong> before you draw.</p>
+  <h3>At least how many</h3>
+  <p>Cardinality tells the most. There is another question, <strong>participation</strong>: can it be without the relationship? Every ticket must have a passenger, so on the ticket’s side it is <strong>total</strong>. But some passenger may not have bought a ticket yet, so on the passenger’s side it is <strong>partial</strong>. In a table, total often means <code>NOT NULL</code>.</p>
+  <h3>Crow's foot</h3>
+  <p>At work you will rarely see Chen’s diamonds. There people use <strong>crow's foot</strong>: the attributes are written inside the box, and the sign at the end of the line tells both the least and the most. The sign nearer the box is the most, the one a little further is the least:</p>
+  <table class="versus tall signs">
+    <thead><tr><th scope="col">End of the line</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h84M90 6v42h16M66 15v24M78 15v24M90 6h16"/></svg></th><td class="plain">Exactly one</td><td>From ticket towards passenger.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h44M64 27h26M90 6v42h16M78 15v24M90 6h16"/><circle cx="57" cy="27" r="7"/></svg></th><td class="plain">Zero or one</td><td>From person towards passport.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h84M90 6v42h16M58 15v24M70 27l20-14M70 27l20 14M90 6h16"/></svg></th><td class="plain">One or many</td><td>From train towards seat.</td></tr>
+      <tr><th scope="row"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M6 27h42M62 27h28M90 6v42h16M70 27l20-14M70 27l20 14M90 6h16"/><circle cx="55" cy="27" r="7"/></svg></th><td class="plain">Zero or many</td><td>From passenger towards ticket.</td></tr>
+    </tbody>
+  </table>
+  <h3>How many entities take part</h3>
+  <ul>
+    <li><strong>Unary</strong> (recursive): one with itself. An employee is the manager of another employee.</li>
+    <li><strong>Binary:</strong> two. This is by far the most common.</li>
+    <li><strong>Ternary:</strong> three together. <em>Which</em> doctor gave <em>which</em> patient <em>which</em> medicine.</li>
+  </ul>
+</section>
+
+<section id="tables">
+  <h2>From picture to tables</h2>
+  <p>If the picture is right, making tables is almost mechanical. Choose one part of the train picture at a time and see where it goes:</p>
+  <figure class="mem">
+    <div class="picks words" id="bits" role="group" aria-label="Which part of the picture"></div>
+    <div class="sheets" id="parttables"></div>
+    <p class="verdict" id="clue" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">In the picture</th><th scope="col">In the tables</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Entity</th><td class="plain">A table of its own, with the key as <a href="table-and-key.html">primary key</a></td><td>Each row is one thing.</td></tr>
+      <tr><th scope="row">Composite attribute</th><td class="plain">The parts inside become separate columns</td><td>You can search by district.</td></tr>
+      <tr><th scope="row">Multivalued attribute</th><td class="plain">A separate table</td><td><a href="normalization.html">Only one value in a cell</a>.</td></tr>
+      <tr><th scope="row">Derived attribute</th><td class="plain">Not stored, worked out</td><td>A stored age is wrong next year.</td></tr>
+      <tr><th scope="row">Weak entity</th><td class="plain">A separate table, with the owner’s key inside its key</td><td>It cannot be known alone.</td></tr>
+      <tr><th scope="row">1:1</th><td class="plain">A foreign key on either side, with <code>UNIQUE</code></td><td>Put it on the side that must take part, and there are no empty cells.</td></tr>
+      <tr><th scope="row">1:N</th><td class="plain">A foreign key <strong>on the N side</strong></td><td>Each one on the N side has just one owner, so it fits in one cell.</td></tr>
+      <tr><th scope="row">M:N</th><td class="plain">A new table in between, with the keys of both sides</td><td>On neither side does it fit in one cell.</td></tr>
+    </tbody>
+  </table>
+  <p>If the relationship has its own attribute, for example the stopping time, that goes to the table in between too. The time belongs not to the train alone, nor to the station alone, but to the <strong>pair</strong>.</p>
+  <h3>When an entity splits</h3>
+  <p>Sometimes several entities share much and differ in a little. Express and Mail are both trains, but only one has goods wagons. The relation between the general one above and those below is <strong>ISA</strong>, “it is a kind of”. It is like <a href="../software-security/oop.html">inheritance in OOP</a>. Finding the general one by looking at the separate ones is <strong>generalization</strong>, and splitting the general one into separate ones is <strong>specialization</strong>. A picture that grows with these is called an <strong>EER diagram</strong>.</p>
+</section>
+
+<section id="python">
+  <h2>Building it in Python</h2>
+  <h3>Rules in the picture, guarded by the database</h3>
+  <p>The whole picture in SQLite. The table itself also guards the rule that one seat cannot go to two people on one day:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("PRAGMA foreign_keys = ON")
+db.executescript("""
+    CREATE TABLE passenger (id INTEGER PRIMARY KEY, name TEXT NOT NULL, birth TEXT);
+    CREATE TABLE phone (passenger INTEGER REFERENCES passenger(id), number TEXT,
+                        PRIMARY KEY (passenger, number));
+    CREATE TABLE train (number INTEGER PRIMARY KEY, name TEXT NOT NULL);
+    CREATE TABLE seat (train INTEGER REFERENCES train(number), coach TEXT, seat INTEGER,
+                       PRIMARY KEY (train, coach, seat));
+    CREATE TABLE ticket (
+        no        INTEGER PRIMARY KEY,
+        passenger INTEGER NOT NULL REFERENCES passenger(id),
+        train INTEGER NOT NULL, coach TEXT NOT NULL, seat INTEGER NOT NULL,
+        day   TEXT NOT NULL,
+        FOREIGN KEY (train, coach, seat) REFERENCES seat(train, coach, seat),
+        UNIQUE (train, coach, seat, day)
+    );
+    INSERT INTO passenger VALUES (1, 'Rina', '2001-04-09'), (2, 'Karim', '1998-11-20');
+    INSERT INTO train VALUES (11, 'Nodi'), (12, 'Pahar');
+    INSERT INTO seat VALUES (11, 'KA', 1), (11, 'KA', 2), (12, 'KA', 1);
+""")
+
+def buy(*ticket):
+    try:
+        db.execute("INSERT INTO ticket (passenger, train, coach, seat, day) VALUES (?, ?, ?, ?, ?)", ticket)
+        print("ticket made")
+    except sqlite3.IntegrityError as error:
+        print(error)
+
+buy(1, 11, "KA", 1, "2027-01-05")
+buy(2, 11, "KA", 1, "2027-01-05")           # same seat, same day
+buy(2, 11, "KA", 1, "2027-01-06")           # same seat, next day
+buy(2, 12, "KA", 2, "2027-01-05")           # no such seat on this train
+buy(None, 11, "KA", 2, "2027-01-05")        # a ticket without a passenger</code></pre><pre class="out" aria-label="Output">ticket made
+UNIQUE constraint failed: ticket.train, ticket.coach, ticket.seat, ticket.day
+ticket made
+FOREIGN KEY constraint failed
+NOT NULL constraint failed: ticket.passenger</pre></div>
+  <p>“<code>train, coach, seat</code> together are the key” is the rule of the weak entity, and <code>NOT NULL</code> is the double line of the picture.</p>
+  <h3>The other way, from tables to picture</h3>
+  <p>You are given an old database with no picture. Just read the foreign keys, and the relationships come out:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE train   (number INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE station (code TEXT PRIMARY KEY, name TEXT);
+    CREATE TABLE stop    (train INTEGER REFERENCES train(number),
+                          station TEXT REFERENCES station(code), time TEXT,
+                          PRIMARY KEY (train, station));
+    CREATE TABLE seat    (train INTEGER REFERENCES train(number), coach TEXT, seat INTEGER,
+                          PRIMARY KEY (train, coach, seat));
+""")
+names = [row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+for name in names:
+    keys = [c[1] for c in db.execute(f"PRAGMA table_info({name})") if c[5]]
+    links = sorted(link[2] for link in db.execute(f"PRAGMA foreign_key_list({name})"))
+    print(f"{name}: key {keys}, points to {links}")</code></pre><pre class="out" aria-label="Output">train: key ['number'], points to []
+station: key ['code'], points to []
+stop: key ['train', 'station'], points to ['station', 'train']
+seat: key ['train', 'coach', 'seat'], points to ['train']</pre></div>
+  <p>Both parts of the key of <code>stop</code> belong to other tables, so it is an M:N relationship. One part of the key of <code>seat</code> belongs to another, so it is a weak entity. In big work, tools like DBeaver or MySQL Workbench draw this picture for you.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Turning “many” into columns</h3>
+  <p>A train stops at several stations, so <code>stop1</code>, <code>stop2</code>. To search you must look in each column separately, and forgetting one gives a wrong answer. And what if a third station comes?</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE train (number INTEGER, stop1 TEXT, stop2 TEXT)")
+db.execute("INSERT INTO train VALUES (11, 'DHA', 'CTG'), (12, 'CTG', 'SYL')")
+print(db.execute("SELECT number FROM train WHERE stop1 = 'CTG'").fetchall())
+db.execute("INSERT INTO train VALUES (13, 'DHA', 'CTG', 'COX')")</code></pre><pre class="out" aria-label="Output">[(12,)]
+sqlite3.OperationalError: table train has 3 columns but 4 values were supplied</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE stop (train INTEGER, station TEXT, PRIMARY KEY (train, station))")
+db.executemany("INSERT INTO stop VALUES (?, ?)", [
+    (11, "DHA"), (11, "CTG"), (12, "CTG"), (12, "SYL"),
+    (13, "DHA"), (13, "CTG"), (13, "COX")])
+print(db.execute("SELECT train FROM stop WHERE station = 'CTG' ORDER BY train").fetchall())</code></pre><pre class="out" aria-label="Output">[(11,), (12,), (13,)]</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">An entity called “Railway system”</th><td class="plain" data-in="Right:">That is the whole picture itself</td><td>There is no use in a table that will only ever have one row.</td></tr>
+      <tr><th scope="row"><code>passenger_id</code> as an oval on Ticket</th><td class="plain" data-in="Right:">Only the relationship line in the picture</td><td>The line itself says it. The foreign key comes when you make the tables.</td></tr>
+      <tr><th scope="row">Foreign key on the 1 side</th><td class="plain" data-in="Right:">On the N side</td><td>If the ticket is written in the passenger’s row, there is no place for a second ticket.</td></tr>
+      <tr><th scope="row">The key of Seat is only its number</th><td class="plain" data-in="Right:">train, coach and seat together</td><td>Every train has a seat number 1.</td></tr>
+      <tr><th scope="row">Asking from one side only</th><td class="plain" data-in="Right:">From both sides</td><td>From one side you cannot tell 1:N from M:N.</td></tr>
+      <tr><th scope="row">Stopping time as an attribute of the train</th><td class="plain" data-in="Right:">An attribute of the Stops relationship</td><td>The same train stops at different stations at different times.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Nouns become entities or attributes, verbs become relationships.</li>
+    <li>Two questions from two sides give 1:1, 1:N or M:N.</li>
+    <li>In 1:N the foreign key goes to the N side, M:N needs a table in between.</li>
+    <li>The key of a weak entity includes its owner’s key.</li>
+    <li>A multivalued attribute gets its own table, a derived one is not stored.</li>
+  </ul>
+  <p><strong>Practise:</strong> a hospital story: “One doctor sees many patients, one patient sees many doctors. Each visit has a date and a fee. Each doctor belongs to one department.” Draw the picture, then write the tables. How many tables did you get? A hint: what if the same patient comes to the same doctor twice?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Normalization</strong>. The picture has become tables. Now check: is any fact still kept in two places?</p>
+    <a href="normalization.html">Read Normalization</a>
+    <a class="also" href="join.html">Read JOIN again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="er-diagram.js"></script>
+</body>
+</html>

@@ -149,7 +149,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <tbody>
       <tr><th scope="row">Found in the TLB</th><td>100 ns</td><td>One trip to RAM, only for the data</td></tr>
       <tr><th scope="row">Not in the TLB</th><td>200 ns</td><td>First the page table, then the data. More if the table has several levels</td></tr>
-      <tr><th scope="row">Page fault</th><td>1,00,000 ns</td><td>The page must come from the SSD, about 1,000 times slower</td></tr>
+      <tr><th scope="row">Page fault</th><td>100,000 ns</td><td>The page must come from the SSD, about 1,000 times slower</td></tr>
     </tbody>
   </table>
   <p>If 99 of 100 are found in the TLB, the average time is 0.99 × 100 + 0.01 × 200 = <strong>101 ns</strong>. So paging costs almost nothing, as long as locality is good.</p>

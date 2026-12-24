@@ -51,12 +51,16 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `operating-system/virtualization.html`, `virtualization.js` | The Virtualization and Cloud lesson and its visuals |
 | `networking/index.html` | List of Networking lessons |
 | `networking/network-model.html`, `network-model.js` | The Network Model lesson and its visuals |
+| `networking/topology.html`, `topology.js` | The Network Types and Topology lesson and its visuals |
+| `networking/transmission.html`, `transmission.js` | The Transmission lesson and its visuals |
+| `networking/error-control.html`, `error-control.js` | The Error Control lesson and its visuals |
 | `networking/ip-address.html`, `ip-address.js` | The IP Address lesson and its visuals |
 | `networking/devices.html`, `devices.js` | The Hub, Switch and Router lesson and its visuals |
 | `networking/routing.html`, `routing.js` | The Routing lesson and its visuals |
 | `networking/tcp-udp.html`, `tcp-udp.js` | The TCP and UDP lesson and its visuals |
 | `networking/dns.html`, `dns.js` | The DNS lesson and its visuals |
 | `networking/http.html`, `http.js` | The HTTP lesson and its visuals |
+| `networking/cookie-cache.html`, `cookie-cache.js` | The Cookie and Web Cache lesson and its visuals |
 | `networking/https.html`, `https.js` | The HTTPS lesson and its visuals |
 | `networking/firewall-proxy.html`, `firewall-proxy.js` | The Firewall and Proxy lesson and its visuals |
 | `database/index.html` | List of Database lessons |

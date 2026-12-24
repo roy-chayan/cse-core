@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Data Transmission · CSE ভিত্তি</title>
+<meta name="description" content="Simplex, half ও full duplex, তার, fiber ও radio, CAT5 ও CAT6, bit rate ও baud rate, Nyquist ও Shannon-এর সীমা, FDM, TDM ও WDM। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Data Transmission</h1>
+    <p>তারের ভেতরে 0 আর 1 যায় না, যায় ঢেউ। সেই ঢেউয়ে কতটা তথ্য ধরে, তারও একটি সীমা আছে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#duplex">কে কখন বলে</a>
+  <a href="#media">তার না বাতাস</a>
+  <a href="#baud">Bit rate আর baud</a>
+  <a href="#limit">সর্বোচ্চ সীমা</a>
+  <a href="#share">এক তারে অনেকে</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>রাতে নদীর দুই পাড়ে দুই বন্ধু, হাতে টর্চ। জ্বালানো মানে 1, নেভানো মানে 0। বেশি কথা পাঠাতে হলে দুটি উপায়: <strong>তাড়াতাড়ি জ্বালানো-নেভানো</strong>, নয়তো এক ঝলকেই <strong>বেশি কথা ভরা</strong>, যেমন চার রঙের আলো। লাল মানে 00, সবুজ 01, নীল 10, সাদা 11।</p>
+  <p>কিন্তু কুয়াশা থাকলে রঙ গুলিয়ে যায়। তাই যত খুশি রঙ নেওয়া যায় না। Network-এর তারেও ঠিক এই তিনটি জিনিস: <strong>কত দ্রুত বদলায়</strong>, <strong>এক বদলে কত bit</strong>, আর <strong>কত গোলমাল</strong>।</p>
+</section>
+
+<section id="duplex">
+  <h2>একমুখী, পালা করে, না একসঙ্গে</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Mode</th><th scope="col">মানে</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Simplex</th><td class="plain" data-in="মানে:">শুধু এক দিকে</td><td class="plain" data-in="উদাহরণ:">Radio, TV, keyboard থেকে computer</td></tr>
+      <tr><th scope="row">Half duplex</th><td class="plain" data-in="মানে:">দুই দিকেই, তবে পালা করে</td><td class="plain" data-in="উদাহরণ:">Walkie-talkie, পুরোনো <a href="devices.html">hub</a>-এর network</td></tr>
+      <tr><th scope="row">Full duplex</th><td class="plain" data-in="মানে:">দুই দিকে একসঙ্গে</td><td class="plain" data-in="উদাহরণ:">Phone, এখনকার switch-এর তার</td></tr>
+    </tbody>
+  </table>
+  <p>Bit সাজানোরও দুটি ধরন। <strong>Parallel</strong>-এ অনেক তারে একসঙ্গে অনেক bit, <strong>serial</strong>-এ এক তারে পরপর। আর serial-এ দুজনে তাল মেলাতে হয়। <strong>Asynchronous</strong> হলে প্রতিটি অক্ষরের আগে-পরে start আর stop bit বসে। <strong>Synchronous</strong> হলে একটানা অনেক bit, ঘড়ি মিলিয়ে।</p>
+</section>
+
+<section id="media">
+  <h2>তার, আলো, না বাতাস</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">মাধ্যম</th><th scope="col">সুবিধা</th><th scope="col">অসুবিধা</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Twisted pair</strong></th><td class="plain" data-in="সুবিধা:">সস্তা, বসানো সহজ</td><td class="plain" data-in="অসুবিধা:">১০০ মিটারের পরে দুর্বল, পাশের বিদ্যুতের গোলমাল ধরে</td></tr>
+      <tr><th scope="row"><strong>Coaxial</strong></th><td class="plain" data-in="সুবিধা:">গোলমাল কম ঢোকে, TV-র লাইনে চলে</td><td class="plain" data-in="অসুবিধা:">মোটা, বাঁকানো কঠিন</td></tr>
+      <tr><th scope="row"><strong>Optical fiber</strong></th><td class="plain" data-in="সুবিধা:">আলো যায়, খুব দ্রুত, বহু কিলোমিটার, বিদ্যুতের গোলমাল ধরে না</td><td class="plain" data-in="অসুবিধা:">দামি, জোড়া দিতে দক্ষতা লাগে</td></tr>
+      <tr><th scope="row"><strong>Radio, Wi-Fi</strong></th><td class="plain" data-in="সুবিধা:">তার লাগে না, চলতে চলতে কথা</td><td class="plain" data-in="অসুবিধা:">দেয়ালে কমে, সবাই শুনতে পায়, ভাগাভাগি করতে হয়</td></tr>
+      <tr><th scope="row"><strong>Microwave, satellite</strong></th><td class="plain" data-in="সুবিধা:">পাহাড়, সমুদ্র পেরোয়</td><td class="plain" data-in="অসুবিধা:">মাঝে বাধা চলে না। Satellite বেশি দূরে হলে দেরি অনেক</td></tr>
+    </tbody>
+  </table>
+  <p>প্রথম তিনটি <strong>guided</strong>, পথ বাঁধা। বাকিগুলো <strong>unguided</strong>।</p>
+  <p>Twisted pair-এর তারগুলো পেঁচানো কেন? বাইরের গোলমাল দুটি তারে প্রায় সমান লাগে, আর দুটির বিয়োগফল নিলে তা কেটে যায়।</p>
+  <h3>CAT5 আর CAT6</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">CAT5</th><th scope="col">CAT5e</th><th scope="col">CAT6</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Frequency</th><td class="plain" data-in="CAT5:">100 MHz</td><td class="plain" data-in="CAT5e:">100 MHz</td><td class="plain" data-in="CAT6:">250 MHz</td></tr>
+      <tr><th scope="row">গতি</th><td class="plain" data-in="CAT5:">100 Mbps</td><td class="plain" data-in="CAT5e:">1 Gbps</td><td class="plain" data-in="CAT6:">1 Gbps, আর কম দূরত্বে (প্রায় ৫৫ মিটার) 10 Gbps</td></tr>
+      <tr><th scope="row">গোলমাল ঠেকানো</th><td class="plain" data-in="CAT5:">কম</td><td class="plain" data-in="CAT5e:">একটু ভালো</td><td class="plain" data-in="CAT6:">জোড়াগুলো বেশি পেঁচানো, প্রায়ই মাঝে আলাদা করার দেয়াল</td></tr>
+      <tr><th scope="row">এখন</th><td class="plain" data-in="CAT5:">আর বসানো হয় না</td><td class="plain" data-in="CAT5e:">চলে</td><td class="plain" data-in="CAT6:">নতুন কাজে বেশি</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="baud">
+  <h2>এক ঢেউয়ে কত bit</h2>
+  <p>নিচে একই ১২টি bit। ঢেউয়ের ধাপ বাড়ালে কয়টি ঢেউ লাগে, দেখুন:</p>
+  <figure class="mem">
+    <div class="picks" id="levels" role="group" aria-label="ঢেউয়ের কয়টি ধাপ"></div>
+    <svg class="wave" id="wave" viewBox="0 0 640 200" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <ul>
+    <li><strong>Bit rate:</strong> সেকেন্ডে কত <strong>bit</strong>।</li>
+    <li><strong>Baud rate:</strong> সেকেন্ডে কতবার <strong>ঢেউ বদলায়</strong>।</li>
+  </ul>
+  <p>সম্পর্কটি সোজা: <strong>bit rate = baud rate × এক ঢেউয়ে কত bit</strong>। ধরুন, bit rate 8000 bps আর baud 1000। তাহলে এক ঢেউয়ে ৮ bit, আর ৮ bit-এর সব রকম মেলাতে ঢেউয়ের ধাপ লাগে 2⁸ = 256টি।</p>
+  <h3>Start আর stop bit-এর খরচ</h3>
+  <p>9600 baud-এর asynchronous লাইন, এক ঢেউয়ে এক bit। প্রতি অক্ষরে ১টি start, ৮টি data, ১টি parity, ২টি stop, মোট ১২ bit। তাহলে সেকেন্ডে 9600 ÷ 12 = <strong>800টি অক্ষর</strong>। লাইনের এক-তৃতীয়াংশই গেল তাল মেলাতে।</p>
+</section>
+
+<section id="limit">
+  <h2>একটি তারে সবচেয়ে বেশি কত</h2>
+  <p>ধাপ বাড়িয়ে যত খুশি bit ভরা যায় না। দুটি সূত্র সীমা বেঁধে দেয়। B হলো bandwidth, Hz-এ:</p>
+  <ul>
+    <li><strong>Nyquist</strong>, গোলমাল না থাকলে: 2B × log₂(ধাপের সংখ্যা)।</li>
+    <li><strong>Shannon</strong>, গোলমাল থাকলে: B × log₂(1 + S/N)। S/N মানে গোলমালের তুলনায় signal কত গুণ জোরালো।</li>
+  </ul>
+  <p>পুরোনো telephone লাইনে B = 3000 Hz, আর S/N = 3162। সীমা দাঁড়ায় প্রায় <strong>34,880 bps</strong>। এজন্যই পুরোনো dial-up modem ওই লাইনে 33.6 kbps-এর কাছাকাছি এসে আটকে গিয়েছিল।</p>
+  <p>Bandwidth টেনে দেখুন, সঙ্গে গোলমাল:</p>
+  <figure class="mem">
+    <div class="range"><label for="band">Bandwidth</label><input type="range" id="band" min="1" max="20" value="3"></div>
+    <div class="range"><label for="snr">S/N</label><input type="range" id="snr" min="0" max="12" value="12"></div>
+    <p class="verdict" id="limit-text" aria-live="polite"></p>
+  </figure>
+  <p>Bandwidth দ্বিগুণ করলে সীমাও দ্বিগুণ। কিন্তু signal দ্বিগুণ জোরালো করলে বাড়ে মোটে সেকেন্ডে প্রতি Hz-এ প্রায় ১ bit।</p>
+</section>
+
+<section id="share">
+  <h2>এক তারে অনেকে: multiplexing</h2>
+  <p>দূরের তার দামি। তাই এক তারে অনেকের কথা একসঙ্গে পাঠানো হয়। তিনজন পাঠাচ্ছে: A, B আর C। B মাঝে মাঝে চুপ থাকে:</p>
+  <div class="play">
+    <div class="tabs" id="shares" role="group" aria-label="কোন পদ্ধতি"></div>
+    <p class="head-line" id="axis"></p>
+    <div class="airtime" id="airtime"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ফাঁকা গেল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পদ্ধতি</th><th scope="col">কী ভাগ হয়</th><th scope="col">কোথায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>FDM</strong></th><td class="plain" data-in="কী ভাগ হয়:">Frequency। সবাই একসঙ্গে, আলাদা সুরে</td><td class="plain" data-in="কোথায়:">FM radio, পুরোনো cable TV</td></tr>
+      <tr><th scope="row"><strong>TDM</strong></th><td class="plain" data-in="কী ভাগ হয়:">সময়। একজন একজন করে, পালা করে</td><td class="plain" data-in="কোথায়:">পুরোনো digital telephone লাইন</td></tr>
+      <tr><th scope="row"><strong>WDM</strong></th><td class="plain" data-in="কী ভাগ হয়:">আলোর রঙ। FDM-ই, তবে fiber-এর আলোয়</td><td class="plain" data-in="কোথায়:">সমুদ্রের নিচের fiber</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Synchronous TDM</strong>-এ প্রত্যেকের slot আগে থেকে বাঁধা। কথা না থাকলেও slot ফাঁকা যায়, তবে কোন slot কার, আলাদা করে লিখতে হয় না। <strong>Statistical TDM</strong> ফাঁকা slot অন্যকে দেয়, বদলে প্রতিটি slot-এ মালিকের নাম লিখতে হয়।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ হিসাব</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>from math import log2
+
+def shannon(bandwidth, snr):
+    return bandwidth * log2(1 + snr)
+
+print("telephone line:", round(shannon(3000, 3162)), "bps")
+print("twice the bandwidth:", round(shannon(6000, 3162)), "bps")
+print("twice the signal:", round(shannon(3000, 6324)), "bps")
+
+bit_rate, baud = 8000, 1000
+bits = bit_rate // baud
+print("bits per signal:", bits, " levels needed:", 2 ** bits)
+
+start, data, parity, stop = 1, 8, 1, 2
+print("characters per second:", 9600 // (start + data + parity + stop))</code></pre><pre class="out" aria-label="Output">telephone line: 34881 bps
+twice the bandwidth: 69762 bps
+twice the signal: 37881 bps
+bits per signal: 8  levels needed: 256
+characters per second: 800</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>S/N কখনো আসে dB-তে</h3>
+  <p>“S/N 35 dB” দেখে সরাসরি সূত্রে 35 বসালে উত্তর ভুল। আগে গুণে ফেরাতে হয়:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from math import log2
+print(round(3000 * log2(1 + 35)), "bps")</code></pre><pre class="out" aria-label="Output">15510 bps</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from math import log2
+snr = 10 ** (35 / 10)                    # dB থেকে গুণে
+print(round(snr), "times;", round(3000 * log2(1 + snr)), "bps")</code></pre><pre class="out" aria-label="Output">3162 times; 34882 bps</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Baud আর bps এক</th><td class="plain" data-in="ঠিক:">এক হয় শুধু এক ঢেউয়ে এক bit হলে</td><td class="plain" data-in="কেন:">৪ ধাপের ঢেউয়ে bps দ্বিগুণ।</td></tr>
+      <tr><th scope="row">Bandwidth মানেই bps</th><td class="plain" data-in="ঠিক:">আসল অর্থ Hz</td><td class="plain" data-in="কেন:">লোকে দুটিতেই বলে, তবে সূত্রে বসে Hz।</td></tr>
+      <tr><th scope="row">Fiber-এ আলো বলে দেরি শূন্য</th><td class="plain" data-in="ঠিক:">কাচে আলো সেকেন্ডে প্রায় ২ লাখ কিলোমিটার</td><td class="plain" data-in="কেন:">ঢাকা থেকে New York যেতে-আসতে ১০০ ms-এর বেশি।</td></tr>
+      <tr><th scope="row">Mbps আর MB/s এক</th><td class="plain" data-in="ঠিক:">৮ গুণ তফাত</td><td class="plain" data-in="কেন:">100 Mbps লাইনে file নামে বড়জোর 12.5 MB/s-এ।</td></tr>
+      <tr><th scope="row">CAT6 বসালেই 10 Gbps</th><td class="plain" data-in="ঠিক:">দুই মাথার যন্ত্রও লাগবে, দূরত্বও কম</td><td class="plain" data-in="কেন:">সবচেয়ে ধীর অংশই গতি ঠিক করে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Simplex এক দিকে, half duplex পালা করে, full duplex একসঙ্গে।</li>
+    <li>Fiber সবচেয়ে দ্রুত আর দূরগামী, twisted pair সস্তা, radio-তে তার লাগে না।</li>
+    <li>Bit rate = baud rate × এক ঢেউয়ের bit।</li>
+    <li>Shannon: B × log₂(1 + S/N)। এর বেশি কোনো চালাকিতেই নয়।</li>
+    <li>FDM ভাগ করে frequency, TDM সময়, WDM আলোর রঙ।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি লাইনের bandwidth 4000 Hz, S/N = 255। সর্বোচ্চ গতি হাতে বের করুন (log₂ 256 মনে রাখলেই হবে)। সেই গতি পেতে গোলমালহীন লাইনে কয়টি ধাপ লাগত, Nyquist দিয়ে বের করুন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>ভুল ধরা ও আবার পাঠানো</strong>। তারে গোলমাল থাকবেই, আর গোলমালে 0 হয়ে যায় 1। প্রাপক বুঝবে কী করে যে যা পেল তা ঠিক?</p>
+    <a href="error-control.html">ভুল ধরা ও আবার পাঠানো পড়ুন</a>
+    <a class="also" href="topology.html">Network-এর ধরন ও Topology আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="transmission.js"></script>
+</body>
+</html>

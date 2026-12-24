@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Network-এর ধরন ও Topology · CSE ভিত্তি</title>
+<meta name="description" content="PAN, LAN, MAN ও WAN, bus, ring, star, tree ও mesh topology, IEEE 802, Internet Exchange, mobile network (LTE, GGSN) আর RFID। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Network-এর ধরন ও Topology</h1>
+    <p>একই পাঁচটি computer পাঁচভাবে জোড়া যায়। একটি তার ছিঁড়লেই বোঝা যায় তফাত কোথায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#size">কত বড়</a>
+  <a href="#shapes">পাঁচ নকশা</a>
+  <a href="#standard">IEEE 802</a>
+  <a href="#wide">দেশ থেকে পৃথিবী</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি পাড়ার পাঁচ বাড়িতে পানির লাইন যাবে। একটি <strong>লম্বা পাইপ</strong> থেকে সবাইকে শাখা দেওয়া যায়। বাড়ি থেকে বাড়ি <strong>গোল করে</strong> ঘোরানো যায়। আবার মাঝখানে একটি ট্যাংক বসিয়ে <strong>প্রত্যেকের জন্য আলাদা পাইপ</strong> টানা যায়। খরচ আলাদা, আর কোথাও পাইপ ফাটলে ভোগান্তিও আলাদা।</p>
+  <p><strong>Computer network</strong> মানে একাধিক যন্ত্র, যারা তথ্য আর জিনিস (printer, internet, file) ভাগ করার জন্য জোড়া। কোন নকশায় জোড়া, তার নাম <strong>topology</strong>।</p>
+</section>
+
+<section id="size">
+  <h2>কত দূর ছড়ানো</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কত দূর</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>PAN</strong> (Personal)</th><td class="plain" data-in="কত দূর:">হাতের কাছে, কয়েক মিটার</td><td class="plain" data-in="উদাহরণ:">Phone আর earphone-এর Bluetooth</td></tr>
+      <tr><th scope="row"><strong>LAN</strong> (Local)</th><td class="plain" data-in="কত দূর:">একটি ঘর, দালান বা campus</td><td class="plain" data-in="উদাহরণ:">অফিসের network, বাড়ির Wi-Fi</td></tr>
+      <tr><th scope="row"><strong>MAN</strong> (Metropolitan)</th><td class="plain" data-in="কত দূর:">একটি শহর</td><td class="plain" data-in="উদাহরণ:">একটি ব্যাংকের শহরজোড়া শাখাগুলোর লাইন</td></tr>
+      <tr><th scope="row"><strong>WAN</strong> (Wide)</th><td class="plain" data-in="কত দূর:">দেশ বা পৃথিবী</td><td class="plain" data-in="উদাহরণ:">সারা দেশের ATM network, আর সবচেয়ে বড়টি internet</td></tr>
+    </tbody>
+  </table>
+  <p>LAN সাধারণত নিজের, দ্রুত, আর ভুল কম হয়। WAN-এ লাইন ভাড়া নিতে হয় telecom কোম্পানির কাছে, দূরত্বের জন্য দেরিও বেশি।</p>
+  <p>আরেকভাবেও ভাগ করা যায়। <strong>Client-server</strong> network-এ সেবা দেয় নির্দিষ্ট server। <strong>Peer-to-peer</strong> network-এ সবাই সমান, যে নেয় সে-ই দেয়।</p>
+</section>
+
+<section id="shapes">
+  <h2>তার ছিঁড়লে কী হয়</h2>
+  <p>একটি নকশা বাছুন, তারপর একটি একটি করে তার ছিঁড়ে দেখুন। কাটা দাগের ঘরগুলো বিচ্ছিন্ন:</p>
+  <div class="play">
+    <div class="tabs" id="designs" role="group" aria-label="কোন topology"></div>
+    <svg class="sketch" id="design" viewBox="0 0 480 280" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">বিচ্ছিন্ন <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Topology</th><th scope="col">সুবিধা</th><th scope="col">অসুবিধা</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bus</th><td class="plain" data-in="সুবিধা:">তার সবচেয়ে কম, সস্তা</td><td class="plain" data-in="অসুবিধা:">মূল তার ছিঁড়লে সব বন্ধ, আর একসঙ্গে বললে collision</td></tr>
+      <tr><th scope="row">Ring</th><td class="plain" data-in="সুবিধা:">পালা করে বলে, তাই collision নেই</td><td class="plain" data-in="অসুবিধা:">একটি তার বা যন্ত্র গেলেই পুরো চক্র থামে</td></tr>
+      <tr><th scope="row">Star</th><td class="plain" data-in="সুবিধা:">একজনের সমস্যা একজনেরই, খুঁজে পাওয়া সহজ</td><td class="plain" data-in="অসুবিধা:">মাঝের switch গেলে সব শেষ</td></tr>
+      <tr><th scope="row">Tree</th><td class="plain" data-in="সুবিধা:">Star-এর ওপর star, সহজে বাড়ে</td><td class="plain" data-in="অসুবিধা:">ওপরের দিকের তার গেলে পুরো একটি ডাল বিচ্ছিন্ন</td></tr>
+      <tr><th scope="row">Mesh</th><td class="plain" data-in="সুবিধা:">একাধিক পথ, সবচেয়ে ভরসার</td><td class="plain" data-in="অসুবিধা:">তার সবচেয়ে বেশি, দামি</td></tr>
+    </tbody>
+  </table>
+  <p>এখনকার LAN প্রায় সবই <strong>star</strong>, আর বড় অফিসে <strong>tree</strong>। Internet-এর মেরুদণ্ড আংশিক <strong>mesh</strong>। একাধিক নকশা মেশালে নাম <strong>hybrid</strong>।</p>
+</section>
+
+<section id="standard">
+  <h2>সবাই এক নিয়মে: IEEE 802</h2>
+  <p>এক কোম্পানির card আরেক কোম্পানির switch-এ চলে কেন? কারণ LAN-এর নিয়ম লেখা আছে একটি পরিবারে, নাম <strong>IEEE 802</strong>। এরা কাজ করে <a href="network-model.html">OSI model</a>-এর নিচের দুই layer-এ, আর layer 2-কে দুভাগ করে:</p>
+  <ul>
+    <li><strong>LLC</strong> (Logical Link Control): ওপরের layer-এর সঙ্গে কথা বলে, সব LAN-এ একই।</li>
+    <li><strong>MAC</strong> (Media Access Control): তারে বা বাতাসে কে কখন বলবে ঠিক করে, একেক LAN-এ একেক রকম।</li>
+  </ul>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নম্বর</th><th scope="col">কিসের নিয়ম</th><th scope="col">কে কখন বলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">802.3</th><td class="plain" data-in="কিসের নিয়ম:">Ethernet, তারের LAN</td><td class="plain" data-in="কে কখন বলে:">শুনে, তারপর বলে। ধাক্কা লাগলে থেমে আবার (CSMA/CD)</td></tr>
+      <tr><th scope="row">802.11</th><td class="plain" data-in="কিসের নিয়ম:">Wi-Fi</td><td class="plain" data-in="কে কখন বলে:">বলার আগেই একটু অপেক্ষা করে ধাক্কা এড়ায় (CSMA/CA)</td></tr>
+      <tr><th scope="row">802.5</th><td class="plain" data-in="কিসের নিয়ম:">Token ring, এখন পুরোনো</td><td class="plain" data-in="কে কখন বলে:">হাতে token এলে তবেই বলা যায়</td></tr>
+      <tr><th scope="row">802.15.1</th><td class="plain" data-in="কিসের নিয়ম:">Bluetooth</td><td class="plain" data-in="কে কখন বলে:">একজন প্রধান পালা ঠিক করে দেয়</td></tr>
+      <tr><th scope="row">802.1Q</th><td class="plain" data-in="কিসের নিয়ম:">VLAN</td><td class="plain" data-in="কে কখন বলে:">–</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="wide">
+  <h2>দেশ থেকে পৃথিবী</h2>
+  <h3>Internet Exchange</h3>
+  <p>আপনার ISP একটি, বন্ধুর আরেকটি। দুজনই ঢাকায়। দুই ISP সরাসরি জোড়া না থাকলে আপনার বার্তা বিদেশ ঘুরে আসতে পারে। <strong>Internet Exchange (IX)</strong> হলো এমন একটি জায়গা, যেখানে অনেক ISP এসে নিজেদের network সরাসরি জোড়ে। তাতে দেশের ভেতরের কথা দেশেই থাকে: দ্রুত, আর দামি বিদেশি bandwidth বাঁচে। বাংলাদেশে এমন একটি BDIX।</p>
+  <h3>Mobile network</h3>
+  <p>Phone-এর data tower-এ পৌঁছেই internet-এ যায় না, মাঝে কয়েকটি ঘর পেরোয়। LTE, মানে 4G-র পথটি এমন:</p>
+  <figure class="mem">
+    <svg class="sketch" id="lte" viewBox="0 0 440 290" role="img" aria-label="Phone থেকে eNodeB, SGW, PGW হয়ে internet। পাশে MME আর HSS।"></svg>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অংশ</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">UE</th><td class="plain" data-in="কাজ:">আপনার phone</td></tr>
+      <tr><th scope="row">eNodeB</th><td class="plain" data-in="কাজ:">Tower। বাতাসের signal সামলায়</td></tr>
+      <tr><th scope="row">MME</th><td class="plain" data-in="কাজ:">কে ঢুকল, কোথায় আছে, তার হিসাব। Data এর ভেতর দিয়ে যায় না</td></tr>
+      <tr><th scope="row">HSS</th><td class="plain" data-in="কাজ:">গ্রাহকদের তথ্যভান্ডার</td></tr>
+      <tr><th scope="row">SGW</th><td class="plain" data-in="কাজ:">Phone এক tower থেকে আরেকটিতে গেলেও data-র পথ ধরে রাখে</td></tr>
+      <tr><th scope="row">PGW</th><td class="plain" data-in="কাজ:">Internet-এর দরজা। Phone-কে IP address-ও দেয় এখানে</td></tr>
+    </tbody>
+  </table>
+  <p>আগের যুগের GPRS আর 3G-তে এই দরজার নাম ছিল <strong>GGSN</strong> (Gateway GPRS Support Node)। কাজ একই: mobile network আর internet-এর মাঝে দাঁড়ানো, আর phone-কে IP address দেওয়া।</p>
+  <h3>RFID</h3>
+  <p>ছোট একটি <strong>tag</strong>, আর একটি <strong>reader</strong>। Reader radio তরঙ্গ ছাড়ে। Passive tag-এ battery নেই, সে ওই তরঙ্গ থেকেই শক্তি নিয়ে নিজের নম্বরটি ফেরত পাঠায়। Reader নম্বরটি computer-এ দেয়, আর database বলে সেটি কার। অফিসের card, metro-র টিকিট, দোকানের চুরি ঠেকানো tag এভাবেই চলে। NFC একই পরিবারের, কাজ করে কয়েক centimetre-এ।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ তার গোনা</h2>
+  <p>কোন নকশায় কতটি তার, আর একটি ছিঁড়লে কতজন বিচ্ছিন্ন হতে পারে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def reach(cables, start):
+    seen, todo = {start}, [start]
+    while todo:
+        here = todo.pop()
+        for a, b in cables:
+            for x, y in ((a, b), (b, a)):
+                if x == here and y not in seen:
+                    seen.add(y); todo.append(y)
+    return seen
+
+PCS = "ABCDE"
+star = [("S", p) for p in PCS]
+tree = [("S1", "S2"), ("S1", "S3"), ("S2", "A"), ("S2", "B"), ("S3", "C"), ("S3", "D"), ("S3", "E")]
+mesh = [(a, b) for a in PCS for b in PCS if a &lt; b]
+
+for name, cables in [("star", star), ("tree", tree), ("mesh", mesh)]:
+    worst = 0
+    for cut in cables:
+        left = [c for c in cables if c != cut]
+        group = len(reach(left, "A") &amp; set(PCS))
+        worst = max(worst, min(group, 5 - group))
+    print(f"{name}: {len(cables)} cables, one cut separates at most {worst}")
+
+print("mesh of 50 computers:", 50 * 49 // 2, "cables")</code></pre><pre class="out" aria-label="Output">star: 5 cables, one cut separates at most 1
+tree: 7 cables, one cut separates at most 2
+mesh: 10 cables, one cut separates at most 0
+mesh of 50 computers: 1225 cables</pre></div>
+  <p>Mesh-এ n টি computer হলে তার n(n−1)/2 টি। তাই সবাইকে সবার সঙ্গে জোড়া শুধু ছোট বা খুব জরুরি জায়গায় চলে।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">দেখতে star, মানে কাজেও star</th><td class="plain" data-in="ঠিক:"><a href="devices.html">Hub</a> হলে কাজে bus</td><td class="plain" data-in="কেন:">তার মাঝখানে গেলেও hub সবাইকে সব শোনায়। চোখে দেখা নকশা physical topology, data-র চলা logical topology।</td></tr>
+      <tr><th scope="row">LAN মানে তার</th><td class="plain" data-in="ঠিক:">Wi-Fi-ও LAN</td><td class="plain" data-in="কেন:">LAN বলে দূরত্বের কথা, তারের নয়।</td></tr>
+      <tr><th scope="row">Internet আর WWW এক</th><td class="plain" data-in="ঠিক:">Web চলে internet-এর ওপরে</td><td class="plain" data-in="কেন:">Internet রাস্তা, web সেই রাস্তার একটি গাড়ি। Email আরেকটি।</td></tr>
+      <tr><th scope="row">Mesh সব সময় সেরা</th><td class="plain" data-in="ঠিক:">দরকার বুঝে</td><td class="plain" data-in="কেন:">৫০টি computer-এ ১২২৫টি তার লাগত।</td></tr>
+      <tr><th scope="row">Tower-ই phone-কে internet দেয়</th><td class="plain" data-in="ঠিক:">দেয় core network</td><td class="plain" data-in="কেন:">Tower শুধু বাতাসের অংশটুকু, দরজা PGW।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>দূরত্ব ধরে PAN, LAN, MAN, WAN।</li>
+    <li>Bus আর ring-এ এক তারেই সব থামতে পারে, star-এ শুধু একজন, mesh-এ কেউ নয়।</li>
+    <li>এখনকার LAN star, বড় হলে tree।</li>
+    <li>IEEE 802 LAN-এর নিয়ম: 802.3 Ethernet, 802.11 Wi-Fi।</li>
+    <li>Internet Exchange-এ ISP-রা সরাসরি জোড়ে। Mobile network-এর দরজা PGW, আগে ছিল GGSN।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি ব্যাংকের তিন তলায় ৪০ জন করে বসেন। কোন topology নেবেন, কয়টি switch লাগবে, আর কোন একটি জিনিস নষ্ট হলে সবচেয়ে বেশি মানুষ ভুগবে? সেই জায়গাটি বাঁচাতে কী করবেন?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Data Transmission</strong>। নকশা হলো, তার টানা হলো। কিন্তু তারের ভেতর দিয়ে আসলে যায় কী, আর সেকেন্ডে কতটুকু?</p>
+    <a href="transmission.html">Data Transmission পড়ুন</a>
+    <a class="also" href="network-model.html">Network Model আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="topology.js"></script>
+</body>
+</html>

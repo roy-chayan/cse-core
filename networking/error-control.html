@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ভুল ধরা ও আবার পাঠানো · CSE ভিত্তি</title>
+<meta name="description" content="Parity, checksum ও CRC দিয়ে ভুল ধরা, stop-and-wait ARQ, sliding window, flow control ও congestion control-এর তফাত। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>ভুল ধরা ও আবার পাঠানো</h1>
+    <p>পথে bit উল্টে যায়, কখনো পুরো বার্তাই হারায়। প্রাপক কীভাবে টের পায়, আর তারপর কী হয়?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#detect">ভুল ধরা</a>
+  <a href="#arq">আবার পাঠানো</a>
+  <a href="#window">দাঁড়িয়ে না থাকা</a>
+  <a href="#control">দুই রকম লাগাম</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বাজারের ফর্দ ফোনে বলছেন: চাল ২, ডাল ১, ডিম ১২। শেষে বললেন, “মোট ১৫।” ওপাশের লোক যোগ করে পেল ১৬। কোনো একটি সংখ্যা ভুল শুনেছে। কোনটি, তা জানে না। তবে ভুল যে হয়েছে, <strong>নিশ্চিত</strong>। সে বলল, “আবার বলুন।”</p>
+  <p>Network-ও ঠিক এটাই করে। বার্তার সঙ্গে যায় ছোট একটি <strong>মিলিয়ে দেখার সংখ্যা</strong>। না মিললে ফেলে দেওয়া হয়, আর বার্তাটি <strong>আবার পাঠানো</strong> হয়।</p>
+</section>
+
+<section id="detect">
+  <h2>তিন রকম পাহারা</h2>
+  <p>আট bit-এর একটি বার্তা। যেকোনো bit-এ চাপ দিয়ে উল্টে দিন, যেন পথে নষ্ট হলো। তিন পাহারাদারের কে ধরতে পারল, দেখুন:</p>
+  <figure class="mem">
+    <div class="bitrow" id="bitrow" role="group" aria-label="চাপ দিলে bit উল্টে যায়"></div>
+    <div class="guards" id="guards"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পাহারা</th><th scope="col">কীভাবে</th><th scope="col">কোথায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Parity</strong></th><td class="plain" data-in="কীভাবে:">1-এর সংখ্যা যেন জোড় হয়, সে জন্য একটি বাড়তি bit</td><td class="plain" data-in="কোথায়:">Memory, পুরোনো serial লাইন</td></tr>
+      <tr><th scope="row"><strong>Checksum</strong></th><td class="plain" data-in="কীভাবে:">বার্তাকে টুকরো করে যোগ, যোগফলের উল্টোটা সঙ্গে যায়</td><td class="plain" data-in="কোথায়:">IP, TCP আর UDP</td></tr>
+      <tr><th scope="row"><strong>CRC</strong></th><td class="plain" data-in="কীভাবে:">বার্তাকে ঠিক করা একটি সংখ্যা দিয়ে ভাগ, ভাগশেষ সঙ্গে যায়</td><td class="plain" data-in="কোথায়:">Ethernet, Wi-Fi, hard disk</td></tr>
+    </tbody>
+  </table>
+  <p>Parity একটি bit উল্টালে ধরে, <strong>দুটি উল্টালে ধরে না</strong>, কারণ জোড় জোড়ই থাকে। Checksum আরও ভালো, তবে দুটি ভুল একে অন্যকে কেটে দিতে পারে। CRC সবচেয়ে শক্ত।</p>
+  <h3>CRC হাতে কলমে</h3>
+  <p>ভাগটি একটু অন্য রকম: বিয়োগের বদলে <strong>XOR</strong>, হাতে কিছু রাখা নেই। Generator-এর r+1 bit হলে বার্তার শেষে r টি 0 বসিয়ে ভাগ করুন। ভাগশেষটি ওই 0-গুলোর জায়গায় বসবে। প্রাপক পুরোটা ভাগ করলে ভাগশেষ 0 হওয়ার কথা।</p>
+  <p>পরপর নষ্ট হওয়া bit-কে বলে <strong>burst error</strong>। r-bit CRC (যার শেষ bit 1) <strong>r বা তার কম লম্বা সব burst নিশ্চিত ধরে</strong>। যেমন generator 11101010111-এ ১১টি bit, মানে r = 10। তাই ১০ bit লম্বা burst ধরার সম্ভাবনা ১০০%।</p>
+  <h3>ধরা, না সারানো</h3>
+  <p>এই তিনটি শুধু ভুল <strong>ধরে</strong>। বাড়তি আরও কিছু bit পাঠালে প্রাপক নিজেই ভুল <strong>সারাতে</strong> পারে, যেমন <strong>Hamming code</strong>। যেখানে আবার চাওয়া যায় না বা দেরি সয় না, যেমন মহাকাশের যান বা RAM, সেখানে সারানোই ভরসা।</p>
+</section>
+
+<section id="arq">
+  <h2>Stop-and-wait: এক পা এগিয়ে দাঁড়ানো</h2>
+  <p>ভুল ধরা পড়ল, এবার আবার পাঠাতে হবে। সবচেয়ে সোজা নিয়মটির নাম <strong>stop-and-wait ARQ</strong> (Automatic Repeat reQuest): একটি পাঠাও, “পেয়েছি” (<strong>ACK</strong>) না আসা পর্যন্ত দাঁড়াও। তিনটি অবস্থা দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="troubles" role="group" aria-label="কী ঘটল"></div>
+    <svg class="sketch" id="ladder" viewBox="0 0 440 380" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">পাঠানো হলো <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>তিনটি জিনিস মিলে এটিকে ভরসার করে:</p>
+  <ol>
+    <li><strong>ACK:</strong> প্রাপক জানায়, পেয়েছি।</li>
+    <li><strong>Timer:</strong> নির্দিষ্ট সময়ে ACK না এলে আবার পাঠাও। Data হারাল, না ACK, জানার দরকার নেই।</li>
+    <li><strong>ক্রমিক নম্বর:</strong> 0 আর 1 পালা করে। নইলে ACK হারালে প্রাপক একই জিনিস দুবার পেয়ে দুবার রাখত।</li>
+  </ol>
+</section>
+
+<section id="window">
+  <h2>দাঁড়িয়ে না থাকা: sliding window</h2>
+  <p>Stop-and-wait ধীর। ধরুন, একটি packet তারে তুলতে লাগে ১ ms, আর ACK ফিরতে ৯৯ ms। তাহলে ১০০ ms-এ কাজ হলো ১ ms-এর। তার ৯৯% সময় ফাঁকা।</p>
+  <p>সমাধান: ACK-এর অপেক্ষায় থেকেও <strong>কয়েকটি পরপর পাঠানো</strong>। কয়টি, তার নাম <strong>window</strong>। মাঝেরটি হারালে দুই নিয়ম:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Go-Back-N</th><th scope="col">Selective Repeat</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">৩ নম্বর হারালে</th><td class="plain" data-in="Go-Back-N:">৩ থেকে সব আবার</td><td class="plain" data-in="Selective Repeat:">শুধু ৩ আবার</td></tr>
+      <tr><th scope="row">প্রাপক</th><td class="plain" data-in="Go-Back-N:">ক্রম ভাঙলে ফেলে দেয়</td><td class="plain" data-in="Selective Repeat:">পরেরগুলো জমিয়ে রাখে</td></tr>
+      <tr><th scope="row">সুবিধা</th><td class="plain" data-in="Go-Back-N:">প্রাপক সরল</td><td class="plain" data-in="Selective Repeat:">লাইনের অপচয় কম</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="control">
+  <h2>Flow control আর congestion control</h2>
+  <p>দুটিই গতি কমায়, কিন্তু দুজন আলাদা মানুষকে বাঁচাতে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Flow control</th><th scope="col">Congestion control</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কাকে বাঁচায়</th><td class="plain" data-in="Flow control:"><strong>প্রাপককে</strong>, তার buffer যেন উপচে না যায়</td><td class="plain" data-in="Congestion control:">মাঝের <strong>network-কে</strong>, router যেন ডুবে না যায়</td></tr>
+      <tr><th scope="row">তুলনা</th><td class="plain" data-in="Flow control:">বালতি ভরে এলে কল কমানো</td><td class="plain" data-in="Congestion control:">রাস্তায় যানজট দেখে কম গাড়ি নামানো</td></tr>
+      <tr><th scope="row">কে জানায়</th><td class="plain" data-in="Flow control:">প্রাপক নিজে, “আর এতটুকু জায়গা আছে”</td><td class="plain" data-in="Congestion control:">কেউ বলে না, packet হারানো বা দেরি দেখে আন্দাজ</td></tr>
+      <tr><th scope="row">TCP-তে</th><td class="plain" data-in="Flow control:">Receive window</td><td class="plain" data-in="Congestion control:">Congestion window: slow start, তারপর ধীরে বাড়া</td></tr>
+    </tbody>
+  </table>
+  <p><a href="tcp-udp.html">TCP</a> দুটির মধ্যে যেটি <strong>ছোট</strong>, ততটুকুই পাঠায়।</p>
+  <p>OSI-র দুই layer-এ flow control আছে। <strong>Data link</strong> সামলায় পাশাপাশি দুই যন্ত্রের মাঝে, <strong>transport</strong> সামলায় এ মাথা থেকে ও মাথা। আর দেরি যদি স্থির থাকে, timer-এর সময় ঠিকঠাক বসানো যায়, হঠাৎ দেরি বাড়লেই বোঝা যায় ভিড় জমছে। দেরি ওঠানামা করলে অকারণে আবার পাঠানো হয়, আর ভিড় আরও বাড়ে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>CRC</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def remainder(bits, generator):
+    work = [int(b) for b in bits]
+    for i in range(len(work) - len(generator) + 1):
+        if work[i]:                                    # সামনে 1 থাকলেই XOR
+            for k, g in enumerate(generator):
+                work[i + k] ^= int(g)
+    return "".join(map(str, work[-(len(generator) - 1):]))
+
+message, generator = "11010110", "1011"
+crc = remainder(message + "000", generator)
+sent = message + crc
+print("sent:", sent, " check:", remainder(sent, generator))
+
+broken = sent[:3] + ("0" if sent[3] == "1" else "1") + sent[4:]
+print("broken:", broken, " check:", remainder(broken, generator))</code></pre><pre class="out" aria-label="Output">sent: 11010110111  check: 000
+broken: 11000110111  check: 001</pre></div>
+  <h3>Stop-and-wait কত ধীর</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def useful(send_ms, round_trip_ms, window=1):
+    return min(1, window * send_ms / (send_ms + round_trip_ms))
+
+for window in (1, 10, 100):
+    print(f"window {window:3}: {useful(1, 99, window):.0%} of the line used")</code></pre><pre class="out" aria-label="Output">window   1: 1% of the line used
+window  10: 10% of the line used
+window 100: 100% of the line used</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>ক্রমিক নম্বর ছাড়া আবার পাঠানো</h3>
+  <p>ACK হারিয়ে গেছে, তাই পাঠানেওয়ালা আবার পাঠাল। নম্বর না থাকলে প্রাপক ভাবে নতুন কথা:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>arrived = ["৫০০ টাকা জমা", "৫০০ টাকা জমা"]          # দ্বিতীয়টি আসলে একই বার্তা
+total = 0
+for message in arrived:
+    total += 500
+print("জমা", total)</code></pre><pre class="out" aria-label="Output">জমা 1000</pre></div><div class="code good"><pre class="py" tabindex="0"><code>arrived = [(0, "৫০০ টাকা জমা"), (0, "৫০০ টাকা জমা")]
+total, waiting_for = 0, 0
+for number, message in arrived:
+    if number == waiting_for:
+        total += 500
+        waiting_for = 1 - waiting_for                  # এবার চাই ১ নম্বর
+print("জমা", total)</code></pre><pre class="out" aria-label="Output">জমা 500</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Checksum মিললেই file আসল</th><td class="plain" data-in="ঠিক:">শুধু দুর্ঘটনার ভুল নেই</td><td class="plain" data-in="কেন:">কেউ ইচ্ছে করে বদলালে checksum-ও বদলে দেবে। তখন চাই <a href="../software-security/encryption.html">hash আর signature</a>।</td></tr>
+      <tr><th scope="row">CRC ভুল সারায়</th><td class="plain" data-in="ঠিক:">শুধু ধরে</td><td class="plain" data-in="কেন:">সারাতে হলে আবার চাইতে হয়, বা Hamming code।</td></tr>
+      <tr><th scope="row">ACK মানে program data পড়ে ফেলেছে</th><td class="plain" data-in="ঠিক:">ওপাশের যন্ত্রে পৌঁছেছে</td><td class="plain" data-in="কেন:">App পড়ার আগেই crash করতে পারে।</td></tr>
+      <tr><th scope="row">Flow আর congestion এক</th><td class="plain" data-in="ঠিক:">একটি প্রাপকের, একটি রাস্তার</td><td class="plain" data-in="কেন:">প্রাপক ফাঁকা থাকলেও রাস্তায় জট হতে পারে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Parity এক bit-এর ভুল ধরে, checksum আরও বেশি, CRC সবচেয়ে ভালো।</li>
+    <li>Stop-and-wait: একটি পাঠাও, ACK-এর জন্য দাঁড়াও, সময় পেরোলে আবার।</li>
+    <li>ক্রমিক নম্বর না থাকলে একই বার্তা দুবার গোনা হয়।</li>
+    <li>Window থাকলে ACK-এর অপেক্ষাতেও লাইন কাজে লাগে।</li>
+    <li>Flow control প্রাপককে বাঁচায়, congestion control network-কে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> বার্তা 1101, generator 1011। CRC হাতে বের করুন, তারপর <code>remainder("1101000", "1011")</code> দিয়ে মিলিয়ে নিন। এবার বার্তায় generator-টিই XOR করে দিন। CRC কি ভুলটি ধরল? কেন নয়?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>IP Address</strong>। 10.0.1.5 সংখ্যাগুলোর মানে কী, আর router কীভাবে বোঝে কোনটি তার নিজের network-এর?</p>
+    <a href="ip-address.html">IP Address পড়ুন</a>
+    <a class="also" href="transmission.html">Data Transmission আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="error-control.js"></script>
+</body>
+</html>

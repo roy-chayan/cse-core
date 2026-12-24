@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cookie ও Web Cache · CSE ভিত্তি</title>
+<meta name="description" content="HTTP কেন কাউকে মনে রাখে না, cookie ও session কীভাবে কাজ করে, web caching, Cache-Control, ETag ও 304, CDN। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Cookie ও Web Cache</h1>
+    <p>Server কাউকে মনে রাখে না, তাই হাতে একটি টোকেন দেয়। আর একই জিনিস বারবার না আনতে browser নিজের কাছে রেখে দেয়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#cookie">Cookie</a>
+  <a href="#cache">Web cache</a>
+  <a href="#all">সব রাখা যায়?</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>ব্যাংকের কাউন্টারে এমন একজন বসেন, যিনি <strong>কাউকে মনে রাখতে পারেন না</strong>। প্রথমবার পরিচয় দেখালেন, তিনি একটি <strong>টোকেন</strong> দিলেন: ৭১। পরেরবার শুধু টোকেন দেখালেই হলো। তিনি খাতায় ৭১ খুঁজে জেনে নেন আপনি কে।</p>
+  <p>টোকেনটি <strong>cookie</strong>, খাতার পাতাটি <strong>session</strong>। <a href="http.html">HTTP</a> ঠিক এই ভুলোমনা লোকটির মতো, প্রতিটি request তার কাছে নতুন।</p>
+  <p>আর ব্যাংকের ফর্ম? প্রতিবার গিয়ে আনার চেয়ে কয়েকটি <strong>ঘরে এনে রাখলেই</strong> চলে। এটি <strong>cache</strong>।</p>
+</section>
+
+<section id="cookie">
+  <h2>Login মনে থাকে কীভাবে</h2>
+  <div class="play">
+    <div class="tabs" id="stories" role="group" aria-label="Cookie আছে কি না"></div>
+    <div class="two-sides" id="sides"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Server চেনে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Server header-এ <code>Set-Cookie</code> পাঠায়, browser তা রেখে দেয়, আর <strong>সেই site-এর প্রতিটি request-এ নিজে থেকেই</strong> জুড়ে দেয়। আপনাকে কিছু করতে হয় না।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Login ধরে রাখা</th><td class="plain" data-in="উদাহরণ:">Session id</td></tr>
+      <tr><th scope="row">পছন্দ মনে রাখা</th><td class="plain" data-in="উদাহরণ:">ভাষা, dark mode</td></tr>
+      <tr><th scope="row">ঝুড়ি</th><td class="plain" data-in="উদাহরণ:">কেনার আগে রাখা জিনিস</td></tr>
+      <tr><th scope="row">পিছু নেওয়া</th><td class="plain" data-in="উদাহরণ:">বিজ্ঞাপন কোম্পানির third-party cookie</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Session cookie</strong> browser বন্ধ হলে যায়, <strong>persistent cookie</strong> নির্দিষ্ট তারিখ পর্যন্ত থাকে।</p>
+  <h3>Cookie চুরি হলে</h3>
+  <p>Session id যার হাতে, server তাকেই আপনি ভাবে। এর নাম <a href="../software-security/web-security.html">session hijacking</a>। তাই তিনটি তালা:</p>
+  <ul>
+    <li><code>HttpOnly</code>: JavaScript এটি পড়তে পারে না, তাই XSS-এ সহজে চুরি হয় না।</li>
+    <li><code>Secure</code>: শুধু <a href="https.html">HTTPS</a>-এ যায়।</li>
+    <li><code>SameSite</code>: অন্য site থেকে আসা request-এ যায় না।</li>
+  </ul>
+</section>
+
+<section id="cache">
+  <h2>একই ছবি দুবার আনা কেন</h2>
+  <p>একটি site-এর logo প্রতি page-এ লাগে। প্রতিবার আনলে সময় নষ্ট, data নষ্ট, server-এরও বাড়তি কাজ। <strong>Web caching</strong> মানে উত্তরের একটি কপি কাছে রেখে পরেরবার সেখান থেকেই দেওয়া। কপি থাকতে পারে কয়েক জায়গায়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কোথায়</th><th scope="col">কার জন্য</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Browser cache</th><td class="plain" data-in="কার জন্য:">শুধু আপনার</td></tr>
+      <tr><th scope="row"><a href="firewall-proxy.html">Proxy</a> cache</th><td class="plain" data-in="কার জন্য:">এক অফিসের সবার</td></tr>
+      <tr><th scope="row"><strong>CDN</strong></th><td class="plain" data-in="কার জন্য:">পৃথিবীজুড়ে, আপনার সবচেয়ে কাছের server থেকে</td></tr>
+      <tr><th scope="row">Server-এর cache</th><td class="plain" data-in="কার জন্য:">Database-কে বাঁচাতে, যেমন Redis</td></tr>
+    </tbody>
+  </table>
+  <h3>কতক্ষণ রাখা যাবে</h3>
+  <p>Server বলে দেয় <code>Cache-Control</code> header-এ। সময় পেরোলে browser কপি ফেলে দেয় না, আগে জিজ্ঞেস করে, “বদলেছে?” সময় টেনে দেখুন:</p>
+  <figure class="mem">
+    <div class="range"><label for="age">কত সেকেন্ড পরে</label><input type="range" id="age" min="0" max="200" step="10" value="0"></div>
+    <div class="picks words" id="changed" role="group" aria-label="File বদলেছে কি না"></div>
+    <div class="squares" id="trip"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p><strong>ETag</strong> হলো file-এর আঙুলের ছাপ। Browser সেটি দেখিয়ে জিজ্ঞেস করে, আর না বদলালে server শুধু বলে <strong>304 Not Modified</strong>, পুরো file আর পাঠায় না।</p>
+</section>
+
+<section id="all">
+  <h2>সব request কি cache হয়</h2>
+  <p>না। <code>GET</code>-এর উত্তর সাধারণত রাখা যায়, <code>POST</code>-এর নয়, কারণ POST কিছু ঘটায়। আর যা একেকজনের একেক রকম, তা সবার ভাগ করা cache-এ রাখলে একজনের পাতা আরেকজন দেখে ফেলবে। কোনটিতে কী লিখবেন, বাছুন:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks" id="kinds" role="group" aria-label="Cache-Control বেছে নিন"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>ভুলোমনা server, আর টোকেন</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import secrets
+
+sessions = {}                                            # server-এর খাতা
+
+def handle(path, cookie=None):
+    if path == "/login":
+        token = secrets.token_hex(16)                    # আন্দাজ করা অসম্ভব
+        sessions[token] = "Rima"
+        return "স্বাগতম", token
+    name = sessions.get(cookie)
+    return (f"{name}-এর হিসাব" if name else "আগে login করুন"), None
+
+print(handle("/account")[0])
+text, cookie = handle("/login")
+print(text)
+print(handle("/account", cookie)[0])
+print(handle("/account", "71")[0])                       # বানানো টোকেন</code></pre><pre class="out" aria-label="Output">আগে login করুন
+স্বাগতম
+Rima-এর হিসাব
+আগে login করুন</pre></div>
+  <h3>Cache, আর “বদলেছে?”</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+page = {"body": "logo v1"}
+def tag(): return hashlib.sha256(page["body"].encode()).hexdigest()[:8]
+
+def server(if_none_match=None):
+    if if_none_match == tag(): return 304, None, tag()
+    return 200, page["body"], tag()
+
+copy = {}
+def browser(now, max_age=60):
+    if copy and now - copy["at"] &lt; max_age: return "cache থেকে, request-ই যায়নি"
+    status, body, etag = server(copy.get("etag"))
+    copy.update(at=now, etag=etag, body=body or copy.get("body"))
+    return f"server বলল {status}, হাতে {copy['body']}"
+
+print(0, browser(0))
+print(30, browser(30))
+print(90, browser(90))
+page["body"] = "logo v2"
+print(120, browser(120))
+print(200, browser(200))</code></pre><pre class="out" aria-label="Output">0 server বলল 200, হাতে logo v1
+30 cache থেকে, request-ই যায়নি
+90 server বলল 304, হাতে logo v1
+120 cache থেকে, request-ই যায়নি
+200 server বলল 200, হাতে logo v2</pre></div>
+  <p>১২০ সেকেন্ডে server-এ নতুন logo এসেছে, তবু browser পুরোনোটিই দেখাচ্ছে। Cache-এর আসল মুশকিল এটাই: <strong>কখন ফেলতে হবে</strong>।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Cookie-তেই সব লিখে রাখা</h3>
+  <p>Cookie থাকে ব্যবহারকারীর হাতে, সে যা খুশি বদলাতে পারে:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def account(cookie):
+    return f"{cookie['user']}, balance দেখুন, admin: {cookie['admin']}"
+
+print(account({"user": "Rima", "admin": True}))          # নিজেই True লিখে দিয়েছে</code></pre><pre class="out" aria-label="Output">Rima, balance দেখুন, admin: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>sessions = {"8f2c": {"user": "Rima", "admin": False}}    # সত্যিটা server-এ
+
+def account(cookie):
+    who = sessions[cookie["id"]]
+    return f"{who['user']}, balance দেখুন, admin: {who['admin']}"
+
+print(account({"id": "8f2c", "admin": True}))</code></pre><pre class="out" aria-label="Output">Rima, balance দেখুন, admin: False</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Cookie একটি virus</th><td class="plain" data-in="ঠিক:">ছোট এক টুকরো text</td><td class="plain" data-in="কেন:">নিজে চলতে পারে না। তবে পিছু নেওয়ার কাজে লাগে।</td></tr>
+      <tr><th scope="row"><code>no-cache</code> মানে রাখবে না</th><td class="plain" data-in="ঠিক:">রাখবে, প্রতিবার জিজ্ঞেস করবে</td><td class="plain" data-in="কেন:">একদম না রাখতে <code>no-store</code>।</td></tr>
+      <tr><th scope="row">Cache শুধু গতির জন্য</th><td class="plain" data-in="ঠিক:">server আর লাইনও বাঁচে</td><td class="plain" data-in="কেন:">হাজার জনের একই ছবি একবারই তৈরি হয়।</td></tr>
+      <tr><th scope="row">নতুন CSS দিলেই সবাই পায়</th><td class="plain" data-in="ঠিক:">পুরোনো কপি চলতে থাকে</td><td class="plain" data-in="কেন:">নাম বদলান: <code>style.v2.css</code>। নতুন নাম মানে নতুন file।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>HTTP কাউকে মনে রাখে না। Cookie হলো টোকেন, session হলো server-এর খাতা।</li>
+    <li>Session cookie-তে <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> দিন।</li>
+    <li>Web cache কপি কাছে রাখে: browser, proxy, CDN।</li>
+    <li><code>max-age</code> যতক্ষণ, ততক্ষণ request-ই যায় না। তারপর ETag দেখিয়ে জিজ্ঞাসা, না বদলালে 304।</li>
+    <li><code>POST</code> আর ব্যক্তিগত পাতা ভাগ করা cache-এ রাখবেন না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> Browser-এ F12 চেপে Network খুলুন। একটি page দুবার load করুন। দ্বিতীয়বারে কোনগুলো “cache” থেকে এল, কোনগুলোয় 304? তাদের <code>Cache-Control</code> কী বলছে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>HTTPS</strong>। এতক্ষণ যা দেখলেন সব খোলা লেখা, পথের যে কেউ পড়তে পারে। Password তাহলে পাঠাই কীভাবে?</p>
+    <a href="https.html">HTTPS পড়ুন</a>
+    <a class="also" href="http.html">HTTP আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="cookie-cache.js"></script>
+</body>
+</html>

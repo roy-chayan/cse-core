@@ -3,7 +3,9 @@
 /* ---------- helpers for the visuals ---------- */
 window.Lesson = {
   calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
-  bn: function (n) { return n.toLocaleString("bn-BD"); },
+  english: document.documentElement.lang === "en",
+  // A number in the digits of the page's language.
+  bn: function (n) { return n.toLocaleString(Lesson.english ? "en-US" : "bn-BD"); },
   // A row of buttons in the element with this id. pick(i) runs on each choice, and once at the start. Gives back a function that chooses from outside.
   tabs: function (id, names, pick) {
     var box = document.getElementById(id);
@@ -74,7 +76,7 @@ window.Lesson = {
       draw(frames[at]);
       $("back").disabled = at === 0;
       $("next").disabled = last;
-      $("go").textContent = timer ? "থামান" : last ? "আবার" : "চালান";
+      $("go").textContent = (Lesson.english ? ["Pause", "Again", "Play"] : ["থামান", "আবার", "চালান"])[timer ? 0 : last ? 1 : 2];
     }
     function stop() { clearInterval(timer); timer = null; }
     function move(d) {

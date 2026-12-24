@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loop · CSE Foundations</title>
+<meta name="description" content="Python for loop, while loop, range, break, continue, enumerate, nested loops, list comprehension, infinite loops and off-by-one errors. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/loop.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Loop</h1>
+    <p>Written once, done a hundred thousand times. Where people get tired, the computer is only starting.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">Round by round</a>
+  <a href="#numbers">range, a row of numbers</a>
+  <a href="#python">Loops in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Ten plates need washing. Nobody says “wash the first plate, wash the second plate, wash the third plate...”. They say “wash every plate”. Said once, done ten times. With a thousand plates the sentence stays the same.</p>
+  <p>This way of doing the same work again and again is called a <strong>loop</strong>. Python has two kinds:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">for</th><th scope="col">while</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Meaning</th><td class="plain">for each of these</td><td>as long as the condition is true</td></tr>
+      <tr><th scope="row">When</th><td class="plain">You know in advance how many, or which ones</td><td>You do not know in advance when it will stop</td></tr>
+      <tr><th scope="row">With the plates</th><td class="plain">Wash every plate</td><td>Wash until the soap runs out</td></tr>
+    </tbody>
+  </table>
+  <p>One run through the body of a loop is called an <strong>iteration</strong>, or simply one round.</p>
+</section>
+
+<section id="steps">
+  <h2>Round by round</h2>
+  <p>The best way to read a loop is to pretend you are the computer, and to write down the variables after each line. That is what happens here:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which program"></div>
+    <div class="duo sides short">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Variable</h4><div class="regs two" id="vars"></div><h4 class="next">Output</h4><pre class="printed" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Rounds <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Look closely at the first one. For three items, the <code>for</code> line is visited four times. Only on the last visit does it learn that nothing is left.</p>
+  <p>When there is a loop inside a loop, the rounds multiply. If both turn 1,000 times, that is 1,000,000 rounds. <a href="../algorithms/big-o.html">Big-O</a> comes from this very calculation.</p>
+</section>
+
+<section id="numbers">
+  <h2>range, a row of numbers</h2>
+  <p>To turn a fixed number of times, use <code>range(start, stop, step)</code>. Begin at start, move by step, and stop <strong>before</strong> reaching stop:</p>
+  <figure class="mem">
+    <label class="range"><output id="fromout" for="from"></output><input type="range" id="from" min="0" max="10" value="2" aria-label="start"></label>
+    <label class="range"><output id="toout" for="to"></output><input type="range" id="to" min="0" max="10" value="8" aria-label="stop"></label>
+    <label class="range"><output id="stepout" for="step"></output><input type="range" id="step" min="-3" max="3" value="2" aria-label="step"></label>
+    <div class="walk" id="line" aria-hidden="true"></div>
+    <div class="answer" id="answer"><p><span>What you write</span><b id="asked"></b></p><p><span>What you get</span><b id="made"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>With only one number, that number is stop, and it starts from 0. So <code>range(5)</code> gives 0, 1, 2, 3, 4, exactly five of them. The <a href="../data-structures/array.html">index of a list</a> also starts from 0, so the two fit perfectly.</p>
+</section>
+
+<section id="python">
+  <h2>Loops in Python</h2>
+  <h3>The items themselves</h3>
+  <p>You do not need an index to go over a list. If you want the position too, use <code>enumerate</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>names = ["Rina", "Karim", "Mita"]
+for name in names:
+    print(name)
+for place, name in enumerate(names, start=1):
+    print(place, name)</code></pre><pre class="out" aria-label="Output">Rina
+Karim
+Mita
+1 Rina
+2 Karim
+3 Mita</pre></div>
+
+  <h3>while, when the number is unknown</h3>
+  <p>If 1,000 taka grows by 10% a year, how many years until it doubles? We do not know in advance, so while:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>money = 1000
+years = 0
+while money &lt; 2000:
+    money = money * 1.1
+    years = years + 1
+print(years, round(money))</code></pre><pre class="out" aria-label="Output">8 2144</pre></div>
+
+  <p>Something inside a while must one day make the condition false. Otherwise the program turns forever, called an <strong>infinite loop</strong>. If you are stuck, press <code>Ctrl + C</code> in the terminal.</p>
+  <h3>continue, skip this round</h3>
+  <p><code>break</code> stops the whole loop. <code>continue</code> drops only the rest of this round and moves on to the next:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>total = 0
+for mark in [70, None, 85]:                 # one was absent
+    if mark is None:
+        continue
+    total += mark                           # total = total + mark
+print(total)</code></pre><pre class="out" aria-label="Output">155</pre></div>
+
+  <h3>A new list in one line</h3>
+  <p>Making a new list from an old one is needed so often that it has its own short form, the <strong>list comprehension</strong>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>prices = [40, 120, 75, 200]
+print([p * 2 for p in prices])
+print([p for p in prices if p > 100])</code></pre><pre class="out" aria-label="Output">[80, 240, 150, 400]
+[120, 200]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Starting the total inside the loop</h3>
+  <p>It goes back to 0 every round, so only the last one is left. What happens once goes outside, what repeats goes inside.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>for n in [4, 7, 2]:
+    total = 0
+    total = total + n
+print(total)</code></pre><pre class="out" aria-label="Output">2</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>total = 0
+for n in [4, 7, 2]:
+    total = total + n
+print(total)</code></pre><pre class="out" aria-label="Output">13</pre></div>
+
+  <h3>One too few or one too many</h3>
+  <p>You want to add 1 to 5, but stop itself is never included. This mistake even has a name, the <strong>off-by-one error</strong>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(sum(range(1, 5)))</code></pre><pre class="out" aria-label="Output">10</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print(sum(range(1, 5 + 1)))</code></pre><pre class="out" aria-label="Output">15</pre></div>
+
+  <h3>Deleting from a list while going over it</h3>
+  <p>Delete one and the rest move one place to the left, while the loop moves one place to the right. The one in between is missed. Do not delete. Build a new list of what you want to keep.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>marks = [80, 20, 25, 90]
+for m in marks:
+    if m &lt; 40:
+        marks.remove(m)
+print(marks)</code></pre><pre class="out" aria-label="Output">[80, 25, 90]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>marks = [80, 20, 25, 90]
+marks = [m for m in marks if m >= 40]
+print(marks)</code></pre><pre class="out" aria-label="Output">[80, 90]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>for runs for each item, while runs as long as its condition is true.</li>
+    <li>In range, stop itself is not included.</li>
+    <li>break stops the whole loop, continue only this round.</li>
+    <li>Something inside a while must change the condition.</li>
+    <li>A loop inside a loop means the rounds multiply.</li>
+  </ul>
+  <p><strong>Practise:</strong> show 1 to 20, but say “Fizz” if it divides by 3, “Buzz” if by 5, and “FizzBuzz” if by both. Which condition must come first?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Flowchart and Pseudocode</strong>. When conditions meet loops, the path gets tangled. What if you draw the path once before writing the code?</p>
+    <a href="flowchart.html">Read Flowchart and Pseudocode</a>
+    <a class="also" href="condition.html">Read Condition again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="loop.js"></script>
+</body>
+</html>

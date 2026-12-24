@@ -134,4 +134,5 @@ footer{padding-top:32px;padding-bottom:40px;color:var(--ink-2);font-size:16px}
   .cost b{font-size:17px}
 }
 @media (max-width:420px){nav a[href="#lesson-h"]{display:none}}
+@media (max-width:480px){nav{gap:0}nav a,nav button{padding:8px 9px}:lang(en) nav a[href$="#subjects-h"]{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

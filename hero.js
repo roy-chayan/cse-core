@@ -3,6 +3,15 @@
    Tapping a number searches for it, one step at a time, the way that structure really would. */
 (function () {
   var VALUES = [42, 17, 68, 9, 25, 51, 80];   // in the order they were inserted
+  var WORDS = document.documentElement.lang === "en" ? {
+    balanced: "O(log n) when balanced", average: "O(1) on average", ask: "Press any number and see how many steps it takes to find it.",
+    find: function (v) { return "Find " + v; }, looking: function (v) { return "Looking for " + v + "…"; },
+    found: function (v, n) { return "Found " + v + " in " + n + (n === 1 ? " step: " : " steps: "); }
+  } : {
+    balanced: "balanced হলে O(log n)", average: "গড়ে O(1)", ask: "যেকোনো সংখ্যায় চাপুন, দেখুন খুঁজে পেতে কত ধাপ লাগে।",
+    find: function (v) { return v + " খুঁজুন"; }, looking: function (v) { return v + " খোঁজা হচ্ছে…"; },
+    found: function (v, n) { return v + " পাওয়া গেল " + n.toLocaleString("bn-BD") + " ধাপে: "; }
+  };
   var SIZE = 56, STEP_MS = 420;
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -34,7 +43,7 @@
       path: function (i) { return range(i, VALUES.length - 1).reverse(); }
     },
     tree: {
-      name: "Search Tree", cost: "balanced হলে O(log n)",
+      name: "Search Tree", cost: WORDS.balanced,
       pos: [[260, 75], [130, 210], [390, 210], [65, 345], [195, 345], [325, 345], [455, 345]],
       extra: line(260, 75, 130, 210) + line(260, 75, 390, 210) + line(130, 210, 65, 345) +
         line(130, 210, 195, 345) + line(390, 210, 325, 345) + line(390, 210, 455, 345),
@@ -65,7 +74,7 @@
       });
     });
     return {
-      name: "Hash Table", cost: "গড়ে O(1)", pos: pos, extra: extra,
+      name: "Hash Table", cost: WORDS.average, pos: pos, extra: extra,
       path: function (i) { var c = chains[VALUES[i] % buckets]; return c.slice(0, c.indexOf(i) + 1); }
     };
   }
@@ -77,7 +86,7 @@
   svg.innerHTML = '<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z"/></marker></defs>' +
     keys.map(function (k) { return '<g class="extra" data-shape="' + k + '" aria-hidden="true">' + SHAPES[k].extra + "</g>"; }).join("") +
     VALUES.map(function (v) {
-      return '<g class="node" role="button" tabindex="0" aria-label="' + v + ' খুঁজুন"><rect x="-28" y="-28" width="56" height="56"/><text y="8">' + v + "</text></g>";
+      return '<g class="node" role="button" tabindex="0" aria-label="' + WORDS.find(v) + '"><rect x="-28" y="-28" width="56" height="56"/><text y="8">' + v + "</text></g>";
     }).join("");
   tabs.innerHTML = keys.map(function (k) { return '<button type="button" data-shape="' + k + '">' + SHAPES[k].name + "</button>"; }).join("");
 
@@ -95,7 +104,7 @@
     svg.querySelectorAll(".extra").forEach(function (g) { g.classList.toggle("on", g.dataset.shape === key); });
     tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.shape === key); });
     cost.textContent = current.cost;
-    status.textContent = "যেকোনো সংখ্যায় চাপুন, দেখুন খুঁজে পেতে কত ধাপ লাগে।";
+    status.textContent = WORDS.ask;
   }
   function search(i) {
     clearTimeout(intro);
@@ -105,11 +114,11 @@
       timers.push(setTimeout(function () {
         var last = step === path.length - 1;
         nodes[at].classList.add(last ? "found" : "seen");
-        if (last) status.textContent = VALUES[i] + " পাওয়া গেল " + path.length.toLocaleString("bn-BD") + " ধাপে: " +
+        if (last) status.textContent = WORDS.found(VALUES[i], path.length) +
           path.map(function (p) { return VALUES[p]; }).join(" → ");
       }, calm ? 0 : step * STEP_MS));
     });
-    status.textContent = VALUES[i] + " খোঁজা হচ্ছে…";
+    status.textContent = WORDS.looking(VALUES[i]);
   }
 
   tabs.addEventListener("click", function (e) {

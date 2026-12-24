@@ -62,6 +62,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 | `database/index.html` | List of Database lessons |
 | `database/table-and-key.html`, `table-and-key.js` | The Table and Key lesson and its visuals |
 | `database/sql.html`, `sql.js` | The SQL lesson and its visuals |
+| `database/commands.html`, `commands.js` | The SQL Commands and Data Types lesson and its visuals |
 | `database/join.html`, `join.js` | The JOIN lesson and its visuals |
 | `database/er-diagram.html`, `er-diagram.js` | The ER Diagram lesson and its visuals |
 | `database/normalization.html`, `normalization.js` | The Normalization lesson and its visuals |

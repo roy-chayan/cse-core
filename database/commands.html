@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SQL Command ও Data Type · CSE ভিত্তি</title>
+<meta name="description" content="DDL, DML, DQL, DCL ও TCL-এর তফাত, DELETE, TRUNCATE ও DROP, কোন column-এ কোন data type, আর program থেকে database-এ যাওয়া (JDBC)। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>SQL Command ও Data Type</h1>
+    <p>কোনো command ঘর বানায়, কোনোটি ঘরে জিনিস রাখে, কোনোটি ঠিক করে চাবি কার কাছে থাকবে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">এক দোকানের দিন</a>
+  <a href="#remove">তিন রকম মোছা</a>
+  <a href="#types">কোন data type</a>
+  <a href="#connect">Program থেকে</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি নতুন দোকানের কথা ভাবুন। আগে মিস্ত্রি এসে <strong>তাক বানায়</strong>। তারপর কর্মচারী তাকে <strong>মাল তোলে, সরায়, বদলায়</strong>। মালিক ঠিক করেন <strong>কার হাতে চাবি</strong>। আর দিনশেষে খাতা মিলিয়ে হয় “<strong>ঠিক আছে, পাকা</strong>”, নয় “<strong>আজকের হিসাব বাতিল</strong>”।</p>
+  <p>SQL-এর command-গুলোও এভাবে দলে ভাগ করা। দল চেনার উপায় একটি প্রশ্ন: <strong>command-টি কিসে হাত দিচ্ছে?</strong> তাকে, মালে, চাবিতে, না খাতার শেষ সিদ্ধান্তে?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">দল</th><th scope="col">কিসে হাত দেয়</th><th scope="col">Command</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>DDL</strong> (Data Definition Language)</th><td class="plain" data-in="কিসে হাত দেয়:">Table-এর গঠন</td><td class="plain" data-in="Command:"><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code></td></tr>
+      <tr><th scope="row"><strong>DML</strong> (Data Manipulation Language)</th><td class="plain" data-in="কিসে হাত দেয়:">ভেতরের row</td><td class="plain" data-in="Command:"><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td></tr>
+      <tr><th scope="row"><strong>DQL</strong> (Data Query Language)</th><td class="plain" data-in="কিসে হাত দেয়:">কিছু বদলায় না, শুধু পড়ে</td><td class="plain" data-in="Command:"><code>SELECT</code></td></tr>
+      <tr><th scope="row"><strong>DCL</strong> (Data Control Language)</th><td class="plain" data-in="কিসে হাত দেয়:">কার কী অনুমতি</td><td class="plain" data-in="Command:"><code>GRANT</code>, <code>REVOKE</code></td></tr>
+      <tr><th scope="row"><strong>TCL</strong> (Transaction Control Language)</th><td class="plain" data-in="কিসে হাত দেয়:">বদল পাকা, না বাতিল</td><td class="plain" data-in="Command:"><code>COMMIT</code>, <code>ROLLBACK</code>, <code>SAVEPOINT</code></td></tr>
+    </tbody>
+  </table>
+  <p>অনেক বইয়ে <code>SELECT</code>-কেও DML-এ ধরা হয়, DQL আলাদা করা হয় না। দুটিই চলে।</p>
+</section>
+
+<section id="run">
+  <h2>এক দোকানের প্রথম দিন</h2>
+  <p>দশটি command একে একে চালান। কোন দলের command, আর table-এ তার ফল কী, মিলিয়ে দেখুন:</p>
+  <div class="play">
+    <div class="squares" id="groups"></div>
+    <div class="query"><p class="now" id="command"></p></div>
+    <div class="sheets" id="shop"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">পাকা row <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>দেখুন, <code>ROLLBACK</code> ফেরাল শুধু <strong>শেষ <code>COMMIT</code>-এর পরের</strong> বদলগুলো। এর আগেরগুলো পাকা হয়ে গেছে। এই ভাবনার পুরোটা আছে <a href="transaction.html">Transaction</a> lesson-এ।</p>
+</section>
+
+<section id="remove">
+  <h2>DELETE, TRUNCATE, DROP</h2>
+  <p>তিনটিই “মোছে”, তবে তিন রকম জিনিস:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">DELETE</th><th scope="col">TRUNCATE</th><th scope="col">DROP</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী যায়</th><td class="plain" data-in="DELETE:">বাছাই করা row</td><td class="plain" data-in="TRUNCATE:">সব row</td><td class="plain" data-in="DROP:">Row, গঠন, পুরো table</td></tr>
+      <tr><th scope="row">দল</th><td class="plain" data-in="DELETE:">DML</td><td class="plain" data-in="TRUNCATE:">DDL</td><td class="plain" data-in="DROP:">DDL</td></tr>
+      <tr><th scope="row"><code>WHERE</code></th><td class="plain" data-in="DELETE:">দেওয়া যায়</td><td class="plain" data-in="TRUNCATE:">যায় না</td><td class="plain" data-in="DROP:">যায় না</td></tr>
+      <tr><th scope="row">গতি</th><td class="plain" data-in="DELETE:">প্রতি row আলাদা করে মোছে, বড় table-এ ধীর</td><td class="plain" data-in="TRUNCATE:">একবারে খালি করে, দ্রুত</td><td class="plain" data-in="DROP:">দ্রুত</td></tr>
+      <tr><th scope="row">পরে table</th><td class="plain" data-in="DELETE:">থাকে</td><td class="plain" data-in="TRUNCATE:">থাকে, ফাঁকা</td><td class="plain" data-in="DROP:">থাকে না</td></tr>
+    </tbody>
+  </table>
+  <p>দোকানের ভাষায়: <code>DELETE</code> বাছাই করা মাল সরায়, <code>TRUNCATE</code> পুরো তাক খালি করে, <code>DROP</code> তাকটিই ভেঙে ফেলে।</p>
+  <h3>কোনটি ফেরানো যায়</h3>
+  <p><code>DELETE</code> transaction-এর ভেতরে থাকলে <code>ROLLBACK</code>-এ ফেরে, সব database-এই। DDL-এর বেলায় database ভেদে তফাত। MySQL আর Oracle-এ DDL চালালেই আপনাআপনি <code>COMMIT</code> হয়ে যায়, ফেরার পথ থাকে না। PostgreSQL আর SQL Server-এ transaction-এর ভেতরের <code>DROP</code>-ও ফেরানো যায়।</p>
+</section>
+
+<section id="types">
+  <h2>কোন column-এ কোন data type</h2>
+  <p>Table বানানোর সময় প্রতিটি column-এর <strong>data type</strong> বলে দিতে হয়। ছাত্রদের একটি table ধরি:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Column</th><th scope="col">Data type</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">roll</th><td class="plain" data-in="Data type:"><code>INT</code>, primary key</td><td class="plain" data-in="কেন:">পূর্ণ সংখ্যা, প্রত্যেকের আলাদা, কখনো ফাঁকা নয়</td></tr>
+      <tr><th scope="row">name</th><td class="plain" data-in="Data type:"><code>VARCHAR(100)</code></td><td class="plain" data-in="কেন:">নামের দৈর্ঘ্য একেকজনের একেক রকম</td></tr>
+      <tr><th scope="row">gender</th><td class="plain" data-in="Data type:"><code>CHAR(1)</code></td><td class="plain" data-in="কেন:">সব সময় ঠিক এক অক্ষর</td></tr>
+      <tr><th scope="row">phone</th><td class="plain" data-in="Data type:"><code>VARCHAR(15)</code></td><td class="plain" data-in="কেন:">যোগ-বিয়োগ হয় না, আর শুরুতে 0 বা + থাকে</td></tr>
+      <tr><th scope="row">fee</th><td class="plain" data-in="Data type:"><code>DECIMAL(10,2)</code></td><td class="plain" data-in="কেন:">টাকায় পয়সার হিসাব হুবহু চাই</td></tr>
+      <tr><th scope="row">admitted_on</th><td class="plain" data-in="Data type:"><code>DATE</code></td><td class="plain" data-in="কেন:">তারিখ হিসেবে তুলনা আর সাজানো যায়</td></tr>
+    </tbody>
+  </table>
+  <p>তিনটি প্রশ্নে প্রায় সব ঠিক হয়ে যায়:</p>
+  <ol>
+    <li><strong>এর যোগ-বিয়োগ করব?</strong> না করলে সংখ্যা দেখালেও সেটি text, যেমন phone নম্বর।</li>
+    <li><strong>দৈর্ঘ্য সব সময় সমান?</strong> হ্যাঁ হলে <code>CHAR</code>, না হলে <code>VARCHAR</code>।</li>
+    <li><strong>একদম হুবহু লাগবে?</strong> টাকা হলে <code>DECIMAL</code>। <code>FLOAT</code> <a href="../architecture/binary.html">ভগ্নাংশ একটু এদিক-ওদিক করে</a>।</li>
+  </ol>
+  <p>এবার আপনি বাছুন:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks" id="kinds" role="group" aria-label="Data type বেছে নিন"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+</section>
+
+<section id="connect">
+  <h2>Program কীভাবে database-এ যায়</h2>
+  <p>আপনার app আর database দুটি আলাদা program। মাঝে লাগে একজন দোভাষী, নাম <strong>driver</strong>। Java-র জগতে এই যোগাযোগের নিয়মের নাম <strong>JDBC</strong> (Java Database Connectivity)। ধাপ সব ভাষায় প্রায় এক:</p>
+  <ol>
+    <li><strong>Driver</strong> আনা। MySQL হলে MySQL-এর driver।</li>
+    <li><strong>Connection</strong> খোলা: ঠিকানা, user আর password দিয়ে।</li>
+    <li><strong>Statement</strong> বানানো, ফাঁকা জায়গায় <code>?</code> রেখে।</li>
+    <li><strong>চালানো।</strong> <code>SELECT</code> হলে <code>executeQuery()</code>, বদলালে <code>executeUpdate()</code>।</li>
+    <li><strong>ResultSet</strong> থেকে এক সারি এক সারি করে পড়া।</li>
+    <li>সব <strong>বন্ধ করা</strong>।</li>
+  </ol>
+  <div class="code cpp"><pre class="py" tabindex="0"><code>String url = "jdbc:mysql://localhost:3306/school";
+  <p>String sql = "SELECT name FROM student WHERE dept = ?";</p>
+  <p>try (Connection con = DriverManager.getConnection(url, user, password);</p>
+     PreparedStatement st = con.prepareStatement(sql)) {
+    st.setString(1, "CSE");
+    ResultSet rows = st.executeQuery();
+    while (rows.next()) {
+        System.out.println(rows.getString("name"));
+    }
+  <p>}   // try শেষ হলে connection নিজে থেকেই বন্ধ</code></pre></div></p>
+  <p><code>?</code>-এর জায়গায় মানটি আলাদা করে যায় বলে তা কখনো command হয়ে উঠতে পারে না। এভাবেই <a href="../software-security/web-security.html">SQL injection</a> আটকায়।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ একই ছয় ধাপ</h2>
+  <p>Python-এর সঙ্গেই আসে ছোট একটি database, SQLite। এখানে <code>?</code> আর <code>commit</code> ঠিক একইভাবে কাজ করে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+con = sqlite3.connect(":memory:")                                      # connection
+con.execute("CREATE TABLE student (roll INTEGER PRIMARY KEY, name TEXT NOT NULL, dept TEXT)")
+con.executemany("INSERT INTO student VALUES (?, ?, ?)",
+                [(1, "Rima", "CSE"), (2, "Karim", "EEE"), (3, "Tuli", "CSE")])
+con.commit()                                                           # পাকা
+
+con.execute("DELETE FROM student")                                     # WHERE ভুলে গেছি!
+print("মোছার পরে:", con.execute("SELECT COUNT(*) FROM student").fetchone()[0])
+con.rollback()                                                         # বাতিল
+print("ফেরানোর পরে:", con.execute("SELECT COUNT(*) FROM student").fetchone()[0])
+
+for (name,) in con.execute("SELECT name FROM student WHERE dept = ?", ("CSE",)):
+    print(name)
+con.close()</code></pre><pre class="out" aria-label="Output">মোছার পরে: 0
+ফেরানোর পরে: 3
+Rima
+Tuli</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Commit না করা</h3>
+  <p>Row ঢোকালেন, program চলল, কোনো error নেই। পরদিন দেখেন table ফাঁকা:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+path = os.path.join(tempfile.mkdtemp(), "shop.db")
+
+con = sqlite3.connect(path)
+con.execute("CREATE TABLE item (name TEXT)")
+con.execute("INSERT INTO item VALUES ('চাল')")
+con.close()                                          # commit করিনি
+
+print(sqlite3.connect(path).execute("SELECT * FROM item").fetchall())</code></pre><pre class="out" aria-label="Output">[]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+path = os.path.join(tempfile.mkdtemp(), "shop.db")
+
+con = sqlite3.connect(path)
+con.execute("CREATE TABLE item (name TEXT)")
+con.execute("INSERT INTO item VALUES ('চাল')")
+con.commit()
+con.close()
+
+print(sqlite3.connect(path).execute("SELECT * FROM item").fetchall())</code></pre><pre class="out" aria-label="Output">[('চাল',)]</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>DELETE</code> table-টিও মোছে</th><td class="plain" data-in="ঠিক:">শুধু row মোছে</td><td class="plain" data-in="কেন:">গঠন মোছে <code>DROP</code>।</td></tr>
+      <tr><th scope="row">Phone নম্বর <code>INT</code></th><td class="plain" data-in="ঠিক:"><code>VARCHAR</code></td><td class="plain" data-in="কেন:">সংখ্যা হলে শুরুর 0 হারিয়ে যায়।</td></tr>
+      <tr><th scope="row">টাকা <code>FLOAT</code></th><td class="plain" data-in="ঠিক:"><code>DECIMAL</code></td><td class="plain" data-in="কেন:">0.1 + 0.2 ঠিক 0.3 হয় না।</td></tr>
+      <tr><th scope="row"><code>UPDATE</code> বদলায় table-এর গঠন</th><td class="plain" data-in="ঠিক:">বদলায় row-এর মান</td><td class="plain" data-in="কেন:">গঠন বদলায় <code>ALTER</code>।</td></tr>
+      <tr><th scope="row">তারিখ <code>VARCHAR</code>-এ</th><td class="plain" data-in="ঠিক:"><code>DATE</code></td><td class="plain" data-in="কেন:">Text সাজে অক্ষর ধরে, তাই "10-1-2025" চলে আসে "9-1-2025"-এর আগে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>DDL গঠনে, DML row-তে, DCL অনুমতিতে, TCL শেষ সিদ্ধান্তে হাত দেয়। DQL শুধু পড়ে।</li>
+    <li><code>DELETE</code> বাছাই করা row, <code>TRUNCATE</code> সব row, <code>DROP</code> পুরো table।</li>
+    <li><code>COMMIT</code>-এর আগ পর্যন্ত row-এর বদল <code>ROLLBACK</code>-এ ফেরে।</li>
+    <li>যোগ-বিয়োগ না হলে text, দৈর্ঘ্য সমান হলে <code>CHAR</code>, টাকা হলে <code>DECIMAL</code>।</li>
+    <li>Program আর database-এর মাঝে থাকে driver। Java-য় নিয়মটির নাম JDBC।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি পাঠাগারের বইয়ের table বানান: নম্বর, নাম, দাম, কেনার তারিখ, ISBN। প্রতিটির data type আর কারণ লিখুন। তারপর তিনটি বই ঢুকিয়ে একটির দাম বদলান, আর <code>ROLLBACK</code> দিয়ে দেখুন কোনটি কোনটি ফিরল।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>JOIN</strong>। এতক্ষণ একটি table নিয়ে প্রশ্ন করলাম। নাম এক table-এ, order আরেকটিতে হলে?</p>
+    <a href="join.html">JOIN পড়ুন</a>
+    <a class="also" href="sql.html">SQL আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="commands.js"></script>
+</body>
+</html>

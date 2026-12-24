@@ -1500,3 +1500,64 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .areas .dev+text{fill:var(--page)}
 .areas .mid+text{fill:var(--amber-ink)}
 @media (max-width:640px){.lan text{font-size:22px}.lan .note{font-size:18px}.lan .port{font-size:18px}.macs{gap:4px}.macs b{font-size:15px}.play:has(.lan) #status{min-height:6.8em}.areas~#verdict{min-height:6.8em}}
+
+/* ---------- drawings and squares shared by many lessons ---------- */
+.sketch{display:block;width:100%;max-width:640px;margin:16px auto 14px}
+.mem .sketch{margin-left:0}
+.sketch .tie{fill:none;stroke:var(--draw);stroke-width:2.5}
+.sketch marker path{fill:var(--draw)}
+.sketch .tie.dim{opacity:.3}
+.sketch .tie.dash{stroke-dasharray:7 6}
+.sketch .tie.now{stroke:var(--ink);stroke-width:5}
+.sketch rect{fill:var(--page);stroke:var(--draw);stroke-width:2.5}
+.sketch text{font:600 18px var(--mono),var(--sans);text-anchor:middle;fill:var(--ink)}
+.sketch .note{font:500 15px var(--sans);fill:var(--ink-2)}
+.sketch .word{font:500 16px var(--sans);fill:var(--ink-2)}
+.sketch .word.lead{text-anchor:start}
+.sketch .word.big{font-weight:650;fill:var(--ink)}
+.sketch .seen rect{fill:color-mix(in srgb,var(--draw) 20%,var(--page))}
+.sketch .now rect{fill:var(--amber);stroke:var(--amber)}
+.sketch .now text{fill:var(--amber-ink)}
+.sketch .lost rect{stroke-dasharray:6 5;fill:none}
+.sketch .dim{opacity:.4}
+.sketch .bare rect{fill:none;stroke:none}
+.play .sketch .tie{stroke:var(--on-blue-2)}
+.play .sketch marker path{fill:var(--on-blue-2)}
+.play .sketch .tie.now{stroke:var(--amber)}
+.play .sketch rect{fill:var(--blue-deep);stroke:var(--blue-line)}
+.play .sketch text{fill:#fff}
+.play .sketch .note,.play .sketch .word{fill:var(--on-blue-2)}
+.play .sketch .word.big{fill:#fff}
+.play .sketch .seen rect{fill:#fff;stroke:#fff}
+.play .sketch .seen text{fill:#17309A}
+.play .sketch .now rect{fill:var(--amber);stroke:var(--amber)}
+.play .sketch .now text{fill:var(--amber-ink)}
+.play .sketch .lost rect{fill:none}
+.play .sketch .bare rect{fill:none;stroke:none}
+.squares{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.squares span{display:grid;justify-items:center}
+.squares small{color:var(--ink-2);font:500 14px/1.7 var(--mono),var(--sans)}
+.squares b{display:grid;place-items:center;min-width:44px;min-height:44px;padding:4px 9px;border:2px solid var(--draw);border-radius:6px;font:600 17px/1.4 var(--mono),var(--sans)}
+.squares.small b{min-width:32px;min-height:36px;padding:2px 5px}
+.squares .seen b{background:color-mix(in srgb,var(--draw) 20%,var(--page))}
+.squares .now b{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.squares .lost b{border-style:dashed;color:var(--ink-2)}
+.play .squares small{color:var(--on-blue-2)}
+.play .squares b{border-color:var(--blue-line);background:var(--blue-deep);color:#fff}
+.play .squares .seen b{border-color:#fff;background:#fff;color:#17309A}
+.play .squares .now b{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+.play .squares .lost b{background:none;color:var(--on-blue-2)}
+.head-line{margin:14px 0 0;font-weight:600}
+.play .head-line{color:var(--on-blue-2);font-weight:500}
+.play:is(:has(.sketch),:has(.squares)) #status{min-height:3.1em}
+@media (max-width:640px){
+  .sketch text{font-size:20px}
+  .sketch .note,.sketch .word{font-size:18px}
+  .squares b{min-width:38px;min-height:40px;padding:3px 7px;font-size:16px}
+  .play:is(:has(.sketch),:has(.squares)) #status{min-height:5.1em}
+  .case~#answer{min-height:6.8em}
+}
+
+/* ---------- sql commands and data types ---------- */
+#shop{min-height:178px}
+#shop p{align-self:center}

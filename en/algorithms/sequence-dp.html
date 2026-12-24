@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sequence DP · CSE Foundations</title>
+<meta name="description" content="Longest common subsequence and edit distance, finding how alike or different two texts are by filling a table, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/sequence-dp.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Sequence DP</h1>
+    <p>Type “manggo” and your phone knows you meant mango. How can we measure how close two words are?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Filling the table</a>
+  <a href="#rules">The two rules</a>
+  <a href="#spell">Catching a spelling</a>
+  <a href="#cost">What it costs</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>With two texts side by side you can ask two questions:</p>
+  <ul>
+    <li><strong>How much is the same?</strong> The longest row of letters that is in both, in the same order. There can be gaps between them. It is called the <strong>longest common subsequence</strong> or LCS.</li>
+    <li><strong>How much is different?</strong> The fewest changes that turn one into the other. Adding, deleting or replacing one letter is each one change. It is called the <strong>edit distance</strong>.</li>
+  </ul>
+  <p>Trying every possibility gives a huge number. But look at the <strong>last two letters</strong>. If they are the same, those two are settled, and the rest is a smaller problem. If they are different, drop one of them and look, and that is a smaller problem too. The same small problems keep coming back, so this is <a href="dynamic-programming.html">dynamic programming</a>.</p>
+  <p>Now we need boxes in two directions. The box in row i and column j holds <strong>the answer for the first i letters of the first word and the first j letters of the second</strong>.</p>
+</section>
+
+<section id="run">
+  <h2>Fill the table yourself</h2>
+  <p>Give two words, in English letters, up to seven each. The yellow box is being filled, and the marked boxes are where the answer comes from.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="What to find">
+      <button type="button" data-op="lcs">LCS</button>
+      <button type="button" data-op="edit">Edit distance</button>
+    </div>
+    <div class="typed pair">
+      <label>First word <input id="first" maxlength="7" value="kitten" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Second word <input id="second" maxlength="7" value="sitting" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+    <div class="board" id="board" aria-hidden="true"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Boxes filled <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Each box looks at only three boxes: above, left and diagonal. The final answer is at the very bottom right. <strong>Walk backwards</strong> from there and you learn how the answer came about. The yellow boxes of the last step show it: the matching letters in LCS, the whole path in edit distance.</p>
+</section>
+
+<section id="rules">
+  <h2>Two rules, one table</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">The two letters</th><th scope="col">LCS</th><th scope="col">Edit distance</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Same</th><td data-in="LCS">diagonal + 1</td><td data-in="Edit distance">diagonal, nothing is added</td></tr>
+      <tr><th scope="row">Different</th><td data-in="LCS">max(above, left)</td><td data-in="Edit distance">1 + min(above, left, diagonal)</td></tr>
+      <tr><th scope="row">One text is empty</th><td data-in="LCS">0</td><td data-in="Edit distance">length of the other one</td></tr>
+    </tbody>
+  </table>
+  <p>In edit distance the three boxes have three meanings. <strong>Above:</strong> delete the letter of the first word. <strong>Left:</strong> add the letter of the second word. <strong>Diagonal:</strong> replace one with the other.</p>
+</section>
+
+<section id="spell">
+  <h2>Catching a spelling</h2>
+  <p>This is the best known use of edit distance. Type a fruit with a wrong spelling. We measure the distance to every word in the dictionary and show the nearest ones first.</p>
+  <figure class="mem">
+    <div class="keyin"><label for="typo">Type</label> <input id="typo" maxlength="10" value="manggo" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="near" id="near"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>What it costs, where it is used</h2>
+  <p>n and m are the lengths of the two texts. There are n × m boxes with a little work in each.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">What you want</th><th scope="col">Time</th><th scope="col">Memory</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">The answer and the path</th><td data-in="Time">O(n × m)</td><td data-in="Memory">O(n × m)</td><td>Walking backwards needs the whole table.</td></tr>
+      <tr><th scope="row">Only the number</th><td data-in="Time">O(n × m)</td><td data-in="Memory">O(m)</td><td>Each row needs only the row before it.</td></tr>
+    </tbody>
+  </table>
+  <p>Two texts of ten thousand letters make one hundred million boxes. So long texts are compared by <strong>lines</strong>, not letters.</p>
+  <h3>Where it is used</h3>
+  <ul>
+    <li><strong><a href="../software-security/git.html">Git</a> diff:</strong> the lines that are in both are the LCS. The rest were added or deleted. Git uses a faster algorithm for the same question.</li>
+    <li><strong>DNA:</strong> how close the genes of two animals are is measured by rules like edit distance.</li>
+    <li><strong>Catching copying:</strong> how much two texts match in the same order.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>LCS</h3>
+  <p>First the table, then walk backwards from the last box and pick up the letters:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def lcs(a, b):
+    best = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            if a[i - 1] == b[j - 1]:
+                best[i][j] = best[i - 1][j - 1] + 1
+            else:
+                best[i][j] = max(best[i - 1][j], best[i][j - 1])
+
+    common, i, j = [], len(a), len(b)
+    while i > 0 and j > 0:
+        if a[i - 1] == b[j - 1]:
+            common.append(a[i - 1])
+            i, j = i - 1, j - 1
+        elif best[i - 1][j] >= best[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    return common[::-1]
+
+print(lcs("kitten", "sitting"))
+print(lcs(["rice", "lentils", "oil"], ["rice", "eggs", "oil"]))    # lists work too</code></pre><pre class="out" aria-label="Output">['i', 't', 't', 'n']
+['rice', 'oil']</pre></div>
+  <h3>Edit distance</h3>
+  <p>We want only the number, so two rows are enough:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def distance(a, b):
+    above = list(range(len(b) + 1))         # making b from an empty text
+    for i, x in enumerate(a, 1):
+        row = [i]                           # deleting the i letters of a until it is empty
+        for j, y in enumerate(b, 1):
+            if x == y:
+                row.append(above[j - 1])
+            else:
+                row.append(1 + min(above[j], row[j - 1], above[j - 1]))
+        above = row
+    return above[-1]
+
+print(distance("kitten", "sitting"))
+fruits = ["orange", "banana", "mango", "guava", "papaya"]
+print(min(fruits, key=lambda fruit: distance("manggo", fruit)))</code></pre><pre class="out" aria-label="Output">3
+mango</pre></div>
+  <h3>A small diff</h3>
+  <p>A line that is in the LCS stayed. If not, a line of the old text was deleted, or a line of the new one was added:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def diff(old, new):
+    n, m = len(old), len(new)
+    best = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):          # from the end, so that we can walk forward later
+        for j in range(m - 1, -1, -1):
+            if old[i] == new[j]:
+                best[i][j] = best[i + 1][j + 1] + 1
+            else:
+                best[i][j] = max(best[i + 1][j], best[i][j + 1])
+    i = j = 0
+    while i &lt; n or j &lt; m:
+        if i &lt; n and j &lt; m and old[i] == new[j]:
+            print("  " + old[i])
+            i, j = i + 1, j + 1
+        elif j == m or (i &lt; n and best[i + 1][j] >= best[i][j + 1]):
+            print("- " + old[i])
+            i += 1
+        else:
+            print("+ " + new[j])
+            j += 1
+
+diff(["x = 1", "y = 2", "print(x)"], ["x = 1", "y = 3", "print(x)", "print(y)"])</code></pre><pre class="out" aria-label="Output">  x = 1
+- y = 2
++ y = 3
+  print(x)
++ print(y)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Taking whatever matches first</h3>
+  <p>This is <a href="greedy.html">greedy</a>. To match the x at the start you must go to the end of the second text, and then abc is lost.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def common(a, b):
+    found, at = "", 0
+    for letter in a:
+        where = b.find(letter, at)
+        if where >= 0:
+            found += letter
+            at = where + 1
+    return found
+
+print(common("xabc", "abcx"))</code></pre><pre class="out" aria-label="Output">x</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from functools import cache
+
+@cache
+def common(a, b):
+    if not a or not b:
+        return ""
+    if a[0] == b[0]:
+        return a[0] + common(a[1:], b[1:])
+    return max(common(a[1:], b), common(a, b[1:]), key=len)
+
+print(common("xabc", "abcx"))</code></pre><pre class="out" aria-label="Output">abc</pre></div>
+  <h3>Using the same row again and again</h3>
+  <p><code>[[0] * 3] * 2</code> does not make two rows, it shows <strong>the same row</strong> twice. Write in one and it is written in both.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>table = [[0] * 3] * 2
+table[0][1] = 7
+print(table)</code></pre><pre class="out" aria-label="Output">[[0, 7, 0], [0, 7, 0]]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>table = [[0] * 3 for _ in range(2)]
+table[0][1] = 7
+print(table)</code></pre><pre class="out" aria-label="Output">[[0, 7, 0], [0, 0, 0]]</pre></div>
+  <h3>Leaving the first row of edit distance at zero</h3>
+  <p>To make “cat” from an empty text you must add three letters, not zero. The start of LCS does not work here.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def distance(a, b):
+    above = [0] * (len(b) + 1)
+    for i, x in enumerate(a, 1):
+        row = [0]
+        for j, y in enumerate(b, 1):
+            row.append(above[j - 1] if x == y else 1 + min(above[j], row[-1], above[j - 1]))
+        above = row
+    return above[-1]
+
+print(distance("", "cat"), distance("scat", "cat"))</code></pre><pre class="out" aria-label="Output">0 0</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def distance(a, b):
+    above = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        row = [i]
+        for j, y in enumerate(b, 1):
+            row.append(above[j - 1] if x == y else 1 + min(above[j], row[-1], above[j - 1]))
+        above = row
+    return above[-1]
+
+print(distance("", "cat"), distance("scat", "cat"))</code></pre><pre class="out" aria-label="Output">3 1</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>In a DP on two texts the boxes go in two directions: the first text one way, the second the other.</li>
+    <li>LCS measures what is the same, edit distance measures what is different.</li>
+    <li>Every box comes from the boxes above, left and diagonal.</li>
+    <li>It costs O(n × m). If you want only the number, the memory is O(m).</li>
+    <li>Walk backwards from the last box and you get the actual matches or changes.</li>
+  </ul>
+  <p><strong>Which one to use:</strong> LCS to know what is the same. Edit distance to know how close they are.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Shortest Path</strong>. Finding the path with the least distance on a map with Dijkstra.</p>
+    <a href="shortest-path.html">Read Shortest Path</a>
+    <a class="also" href="dynamic-programming.html">Read Dynamic Programming again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="sequence-dp.js"></script>
+</body>
+</html>

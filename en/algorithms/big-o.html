@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Big-O · CSE Foundations</title>
+<meta name="description" content="What Big-O is, why we count steps, how fast each algorithm grows, and how to find the Big-O by reading code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/big-o.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Big-O</h1>
+    <p>If the data doubles, how much does the work grow? Big-O answers just this one question. We will compare every later algorithm with this measure.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#grow">Who grows how fast</a>
+  <a href="#read">Big-O by reading code</a>
+  <a href="#rules">Rules for counting</a>
+  <a href="#cost">Well-known Big-Os</a>
+  <a href="#python">Counting in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>At a party everyone shakes hands with everyone once. With 5 people there are 10 handshakes. With 10 people there are not 20 but 45. With 100 people, 4,950! The people grow slowly, the work grows much faster.</p>
+  <p>Algorithms are like this too. With little data everything seems fast, and the real difference shows when the data grows. <strong>Big-O</strong> tells how fast the number of steps grows as the size of the data, <strong>n</strong>, grows.</p>
+
+  <h3>Why not measure in seconds?</h3>
+  <p>The same code takes one time on your laptop and another on a server. Change the language and the time changes too. But the rate at which the steps grow does not change. So we do not look at the clock, we count steps.</p>
+</section>
+
+<section id="grow">
+  <h2>Who grows how fast</h2>
+  <p>Change n and see how many steps each kind of algorithm takes. Choose one and its line lights up.</p>
+  <div class="play">
+    <svg class="chart" id="chart" viewBox="0 0 536 362" role="img" aria-label="A line chart of how the steps of six kinds of algorithms grow with n. The numbers are in the list below."></svg>
+    <label class="range"><output id="n" for="size"></output><input type="range" id="size" min="1" max="20" value="8" aria-label="Value of n"></label>
+    <div class="growth" id="growth" role="group" aria-label="Choose a Big-O"></div>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <p>While n is small, the lines are close together. A little later O(2ⁿ) and O(n²) go almost straight up, while O(log n) stays near the ground.</p>
+  <p><strong>log n</strong> here means: how many times you must halve n to reach 1. 8 → 4 → 2 → 1, so log 8 = 3. Even one million comes down to 1 after only about 20 halvings.</p>
+</section>
+
+<section id="read">
+  <h2>Big-O by reading code</h2>
+  <p>Choose a piece of code and a value of n. Each box is one step:</p>
+  <figure class="mem">
+    <div class="picks words" id="codes" role="group" aria-label="Choose the code"></div>
+    <div class="code live"><pre class="py live"><code id="snippet"></code></pre></div>
+    <div class="picks" id="sizes" role="group" aria-label="Choose n"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </figure>
+</section>
+
+<section id="rules">
+  <h2>Rules for counting</h2>
+  <ul>
+    <li><strong>Drop the constants.</strong> 2n or 100n, both are O(n). When n doubles, the work doubles in both.</li>
+    <li><strong>Keep only the largest part.</strong> n² + n is O(n²). With n = 1000, n² is one million and n is only one thousand. You hardly notice it.</li>
+    <li><strong>One after another, add.</strong> If one loop ends and another begins, it is O(n + n), that is, O(n).</li>
+    <li><strong>One inside another, multiply.</strong> A loop inside a loop is O(n × n), that is, O(n²).</li>
+    <li><strong>Different data, different names.</strong> If two lists have different sizes, it is O(n + m) or O(n × m). The O(V + E) of an earlier lesson was like that.</li>
+  </ul>
+
+  <h3>Best, average and worst case</h3>
+  <p>You are searching a list one by one. If the first one is right, that is 1 step, the <strong>best case</strong>. If it is at the very end or missing, that is n steps, the <strong>worst case</strong>. When nothing else is said, people usually mean the worst case, because then you know it cannot get any worse.</p>
+
+  <h3>Memory can be measured too</h3>
+  <p>In the same way, counting the extra memory is called <strong>space complexity</strong>. Copying n items takes O(n) memory, working with a few variables takes O(1). Often a little more memory saves a lot of time.</p>
+  <p>By the strict definition, Big-O is an upper limit: the work will not grow faster than this. In everyday talk we name the closest limit.</p>
+</section>
+
+<section id="cost">
+  <h2>Well-known Big-Os</h2>
+  <p>From top to bottom, from good to bad:</p>
+  <table>
+    <thead><tr><th scope="col">Big-O</th><th scope="col">Steps for n = 1000</th><th scope="col">Where you see it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="o">O(1)</span> constant</th><td>1</td><td>Reading an array by index, push on a stack, finding in a dict on average</td></tr>
+      <tr><th scope="row"><span class="o">O(log n)</span> logarithmic</th><td>About 10</td><td>Balanced BST, binary search</td></tr>
+      <tr><th scope="row"><span class="o">O(n)</span> linear</th><td>1,000</td><td>Searching a list one by one, adding everything up</td></tr>
+      <tr><th scope="row"><span class="o">O(n log n)</span> linearithmic</th><td>About 10,000</td><td>Good sorting, such as merge sort</td></tr>
+      <tr><th scope="row"><span class="o">O(n²)</span> quadratic</th><td>10,00,000</td><td>A loop inside a loop, bubble sort</td></tr>
+      <tr><th scope="row"><span class="o">O(2ⁿ)</span> exponential</th><td>A number of 302 digits</td><td>Trying every possible selection</td></tr>
+    </tbody>
+  </table>
+  <p>Say a computer does 100 million steps a second, and n = one million. Then O(n) takes one hundredth of a second, O(n log n) about 0.2 seconds, and O(n²) nearly 3 hours. For O(2ⁿ) you do not need a million. With n = 100 even the age of the universe is not enough.</p>
+</section>
+
+<section id="python">
+  <h2>Counting in Python</h2>
+  <p>If you do not believe the numbers, count them yourself. Each function only counts its steps and returns the count:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def one_loop(n):
+    steps = 0
+    for i in range(n):
+        steps += 1
+    return steps
+
+def nested(n):
+    steps = 0
+    for i in range(n):
+        for j in range(n):
+            steps += 1
+    return steps
+
+def halving(n):
+    steps = 0
+    while n > 1:
+        n = n // 2
+        steps += 1
+    return steps
+
+for n in [8, 16, 32]:
+    print(n, one_loop(n), nested(n), halving(n))</code></pre><pre class="out" aria-label="Output">8 8 64 3
+16 16 256 4
+32 32 1024 5</pre></div>
+  <p>When n doubles, <code>one_loop</code> doubles, <code>nested</code> becomes 4 times as much, and <code>halving</code> grows by only 1 step.</p>
+
+  <h3>Same job, two speeds</h3>
+  <p>We must see whether any number appears twice in a list. The first way compares every pair. The second remembers what it has seen in a <code>set</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def check_pairs(items):
+    steps = 0
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            steps += 1
+            if items[i] == items[j]:
+                return True, steps
+    return False, steps
+
+def check_set(items):
+    steps = 0
+    seen = set()
+    for item in items:
+        steps += 1
+        if item in seen:
+            return True, steps
+        seen.add(item)
+    return False, steps
+
+items = list(range(1000))      # no number appears twice
+print(check_pairs(items))
+print(check_set(items))</code></pre><pre class="out" aria-label="Output">(False, 499500)
+(False, 1000)</pre></div>
+  <p>The first is O(n²), the second O(n) on average. The second wins in exchange for O(n) extra memory.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Not seeing a hidden loop</h3>
+  <p><code>in</code> on a list is itself a loop. So the first code below looks like one loop, but is really O(n × m).</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>a = [42, 17, 68, 9]
+b = [9, 51, 42]
+print([x for x in a if x in b])       # b is a list, O(n × m)</code></pre><pre class="out" aria-label="Output">[42, 9]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>a = [42, 17, 68, 9]
+b = set([9, 51, 42])
+print([x for x in a if x in b])       # b is a set, O(n + m) on average</code></pre><pre class="out" aria-label="Output">[42, 9]</pre></div>
+  <h3>Thinking one line means one step</h3>
+  <p><code>insert(0, ...)</code> is one line, but it moves everybody each time, so it is O(n). Put it in a loop and the whole job becomes O(n²).</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>result = []
+for x in [1, 2, 3, 4]:
+    result.insert(0, x)      # O(n) each time
+print(result)</code></pre><pre class="out" aria-label="Output">[4, 3, 2, 1]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>result = []
+for x in [1, 2, 3, 4]:
+    result.append(x)         # O(1) each time on average
+result.reverse()             # O(n) once at the end
+print(result)</code></pre><pre class="out" aria-label="Output">[4, 3, 2, 1]</pre></div>
+  <h3>Saying O(n²) whenever you see two loops</h3>
+  <p>First see whether the two loops come one after the other or one inside the other. One after the other, you add, not multiply:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def two_loops(n):
+    steps = 0
+    for i in range(n):
+        steps += 1
+    for i in range(n):
+        steps += 1
+    return steps
+
+print(two_loops(1000))       # 2n, that is, O(n)</code></pre><pre class="out" aria-label="Output">2000</pre></div>
+  <h3>Thinking a smaller Big-O is always faster</h3>
+  <p>Big-O talks about a large n. When n is small, constants matter too. Say one algorithm takes 100n steps and another takes n²:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>for n in [10, 100, 1000]:
+    print(n, 100 * n, n * n)</code></pre><pre class="out" aria-label="Output">10 1000 100
+100 10000 10000
+1000 100000 1000000</pre></div>
+  <p>At n = 10 the O(n²) one is ahead, at 100 they are equal, and at 1000 O(n) is ten times better.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Big-O tells how fast the steps grow as n grows, not how many seconds it takes.</li>
+    <li>Drop constants and smaller parts, keep only the largest.</li>
+    <li>Add for work one after another, multiply for work inside work.</li>
+    <li>From good to bad: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ).</li>
+  </ul>
+  <p><strong>While writing code</strong>, ask yourself: if n becomes ten times larger, how many times longer will this take?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Searching</strong>. There you see the difference between O(n) and O(log n) side by side on one list.</p>
+    <a href="searching.html">Read Searching</a>
+    <a class="also" href="../data-structures/index.html">See Data Structures</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="big-o.js"></script>
+</body>
+</html>

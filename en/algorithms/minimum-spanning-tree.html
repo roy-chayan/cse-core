@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimum Spanning Tree · CSE Foundations</title>
+<meta name="description" content="What a minimum spanning tree is, Kruskal and Prim, catching cycles with Union-Find, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/minimum-spanning-tree.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Minimum Spanning Tree</h1>
+    <p>Seven villages need electricity, and the less wire the better. Which lines do you put up?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#union">Union-Find</a>
+  <a href="#why">Why it is never wrong</a>
+  <a href="#cost">Which one when</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Each village is a <a href="../data-structures/graph.html">node</a>, each possible line is an edge, and the cost of the line is its weight. There is one condition: everyone must be connected, directly or through another village.</p>
+  <p>If the lines go round and make a ring, that is, a <strong>cycle</strong>, you can drop any one line of it and everyone is still connected. So the best answer never has a cycle. Such a net, joining everyone without a cycle, is a <strong>spanning tree</strong>, and the cheapest one is the <strong>minimum spanning tree</strong> or MST.</p>
+  <p>With V nodes it has exactly <strong>V − 1</strong> lines. One fewer and someone is left out, one more and there is a cycle. There are two well-known ways to find it:</p>
+  <ul>
+    <li><strong>Kruskal:</strong> sort all the lines from cheap to expensive. Take them one by one, and skip one only if it makes a cycle.</li>
+    <li><strong>Prim:</strong> start from one village. Each time take the cheapest line going out from the connected area.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>Run both on the same map. The number on a line is its cost. Watch when each line is taken.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a method">
+      <button type="button" data-op="kruskal">Kruskal</button>
+      <button type="button" data-op="prim">Prim</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 0 536 300" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Lines / cost <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The thick lines are taken, the faded dashed ones are dropped. Kruskal’s pieces first grow in separate places and join later. Prim always has a single tree that only gets bigger. The order is different, but in the end both cost 25.</p>
+</section>
+
+<section id="union">
+  <h2>Union-Find catches the cycle</h2>
+  <p>How does Kruskal know whether a new line makes a cycle? The question is really simple: <strong>are the two ends already in one group?</strong> If so there is a path between them, and a new line only makes a ring.</p>
+  <p><strong>Union-Find</strong> keeps track of the groups. Each group has a leader. <code>find</code> tells who the leader is, and <code>union</code> brings two groups under one leader. Now choose the lines yourself:</p>
+  <figure class="mem">
+    <svg class="lite" id="hand" viewBox="0 0 536 300" aria-hidden="true"></svg>
+    <div class="picks" id="lines" role="group" aria-label="Choose a line"></div>
+    <div class="chiefs" id="chiefs" role="group" aria-label="Which village has which leader"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess"><button class="plain" type="button" id="clear">Start again</button></div>
+  </figure>
+  <p>The small letter on top is the village, the one in the box is its leader. At the start everyone is their own leader, at the end all have the same one. However you choose, you cannot join everyone for less than 25.</p>
+</section>
+
+<section id="why">
+  <h2>Why taking the cheap one is not a mistake</h2>
+  <p>Both are <a href="greedy.html">greedy</a>. In your mind split the villages into any two parts. At least one line must run between the two parts, or not everyone is connected. Taking the <strong>cheapest</strong> line there never does any harm.</p>
+  <p>Say someone made a best answer without that cheap line. Add it and there is a cycle, and that cycle crosses between the two parts by one more line. That line is not cheaper than the cheap one. So drop it, and everyone is still connected and the cost has not gone up. This argument is called the <strong>cut property</strong>.</p>
+  <h3>An MST is not the shortest path</h3>
+  <p>An MST makes <strong>the total cost of all lines</strong> small, not the distance between two places. On the map above A to C is directly 7. But the MST does not have that line, so you go through B, 5 + 6 = 11. To find a path, use <a href="shortest-path.html">Dijkstra</a>.</p>
+</section>
+
+<section id="cost">
+  <h2>Which one when</h2>
+  <p>V is the number of nodes, E is the number of edges.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Method</th><th scope="col">Cost</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Kruskal</th><td data-in="Cost">O(E log E)</td><td>Few edges, or the list of edges is already sorted. Almost all the cost is in sorting.</td></tr>
+      <tr><th scope="row">Prim, with a heap</th><td data-in="Cost">O(E log V)</td><td>When the graph is kept as a list of neighbours.</td></tr>
+      <tr><th scope="row">Prim, with an array</th><td data-in="Cost">O(V²)</td><td>When almost everyone has an edge to everyone. No heap needed.</td></tr>
+    </tbody>
+  </table>
+  <p>And Union-Find? With two small tricks each of its actions is about O(1) on average. <strong>Path compression:</strong> while looking for the leader, bring everyone on the way closer to the leader. <strong>Union by size:</strong> put the small group under the large one.</p>
+  <h3>Where it is used</h3>
+  <ul>
+    <li><strong>Wires and pipes:</strong> electricity, water or a network, connecting everyone at low cost.</li>
+    <li><strong>Clustering:</strong> stop Kruskal a little early and things that are close stay in separate groups.</li>
+    <li><strong>Union-Find alone:</strong> whether two computers are on the same network, or which pixels of a picture belong to the same patch.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Union-Find</h3>
+  <p><code>parent</code> holds who is under whom. Whoever is their own parent is a leader:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class UnionFind:
+    def __init__(self, items):
+        self.parent = {x: x for x in items}
+        self.size = {x: 1 for x in items}
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]    # lift it one step
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False                    # already in one group
+        if self.size[a] &lt; self.size[b]:
+            a, b = b, a
+        self.parent[b] = a                  # the small group under the large one
+        self.size[a] += self.size[b]
+        return True
+
+team = UnionFind("ABCD")
+print(team.union("A", "B"), team.union("C", "D"))
+print(team.find("A") == team.find("D"))
+print(team.union("B", "C"), team.union("A", "D"))</code></pre><pre class="out" aria-label="Output">True True
+False
+True False</pre></div>
+  <h3>Kruskal</h3>
+  <p>With Union-Find in hand the rest is a few lines. <code>union</code> itself says whether the line was useful:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def kruskal(nodes, lines):
+    parent = {n: n for n in nodes}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    kept = []
+    for cost, a, b in sorted(lines):        # cheap ones first
+        a_top, b_top = find(a), find(b)
+        if a_top != b_top:                  # different groups, no cycle
+            parent[a_top] = b_top
+            kept.append((a + b, cost))
+    return kept
+
+lines = [(5, "A", "B"), (7, "A", "C"), (6, "B", "C"), (9, "B", "D"), (11, "B", "E"), (2, "C", "D"),
+         (4, "C", "F"), (8, "D", "E"), (3, "D", "F"), (10, "E", "G"), (1, "F", "G")]
+tree = kruskal("ABCDEFG", lines)
+print(tree)
+print(sum(cost for _, cost in tree))</code></pre><pre class="out" aria-label="Output">[('FG', 1), ('CD', 2), ('DF', 3), ('AB', 5), ('BC', 6), ('DE', 8)]
+25</pre></div>
+  <h3>Prim</h3>
+  <p>Almost the same as Dijkstra. There is one difference: only <strong>the cost of this line</strong> goes into the heap, not the total distance from the start:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def prim(graph, start):
+    joined, total = set(), 0
+    heap = [(0, start)]
+    while heap:
+        cost, node = heapq.heappop(heap)
+        if node in joined:                  # already joined
+            continue
+        joined.add(node)
+        total += cost
+        for near, price in graph[node].items():
+            if near not in joined:
+                heapq.heappush(heap, (price, near))
+    return total, "".join(sorted(joined))
+
+graph = {
+    "A": {"B": 5, "C": 7},
+    "B": {"A": 5, "C": 6, "D": 9, "E": 11},
+    "C": {"A": 7, "B": 6, "D": 2, "F": 4},
+    "D": {"B": 9, "C": 2, "E": 8, "F": 3},
+    "E": {"B": 11, "D": 8, "G": 10},
+    "F": {"C": 4, "D": 3, "G": 1},
+    "G": {"E": 10, "F": 1},
+}
+print(prim(graph, "A"))
+print(prim(graph, "E"))                     # it can start anywhere</code></pre><pre class="out" aria-label="Output">(25, 'ABCDEFG')
+(25, 'ABCDEFG')</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Thinking “I have seen both” means a cycle</h3>
+  <p>After taking C–D and F–G, both D and F are known, but they are in different groups. If you drop the line here, the two groups never join.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>lines = [(1, "F", "G"), (2, "C", "D"), (3, "D", "F")]
+seen, kept = set(), []
+for cost, a, b in lines:
+    if a in seen and b in seen:             # the groups were not checked
+        continue
+    seen |= {a, b}
+    kept.append(a + b)
+print(kept)</code></pre><pre class="out" aria-label="Output">['FG', 'CD']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>lines = [(1, "F", "G"), (2, "C", "D"), (3, "D", "F")]
+team = {n: n for n in "CDFG"}
+kept = []
+for cost, a, b in lines:
+    if team[a] == team[b]:
+        continue
+    old, new = team[a], team[b]
+    team = {n: new if t == old else t for n, t in team.items()}
+    kept.append(a + b)
+print(kept)</code></pre><pre class="out" aria-label="Output">['FG', 'CD', 'DF']</pre></div>
+  <h3>Joining a member instead of the leader</h3>
+  <p>The group must change through its leader. If you move only B, then A from its old group is left behind.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>parent = {"A": "A", "B": "A", "C": "C"}     # A and B in one group
+
+def find(x):
+    return x if parent[x] == x else find(parent[x])
+
+parent["B"] = "C"                           # trying to join B–C
+print(find("A") == find("C"))</code></pre><pre class="out" aria-label="Output">False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>parent = {"A": "A", "B": "A", "C": "C"}
+
+def find(x):
+    return x if parent[x] == x else find(parent[x])
+
+parent[find("B")] = find("C")
+print(find("A") == find("C"))</code></pre><pre class="out" aria-label="Output">True</pre></div>
+  <h3>Not checking that everyone is connected</h3>
+  <p>If no line goes to some village, the code quietly gives an unfinished answer. At the end, count whether there are V − 1 lines.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nodes, kept = "ABCD", [("AB", 5), ("BC", 6)]    # no line goes to D
+print("total cost", sum(cost for _, cost in kept))</code></pre><pre class="out" aria-label="Output">total cost 11</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nodes, kept = "ABCD", [("AB", 5), ("BC", 6)]
+if len(kept) == len(nodes) - 1:
+    print("total cost", sum(cost for _, cost in kept))
+else:
+    print("not everyone can be connected")</code></pre><pre class="out" aria-label="Output">not everyone can be connected</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>An MST joins everyone at the lowest total cost, without a cycle. It needs V − 1 lines.</li>
+    <li>Kruskal takes the cheapest of all lines, and drops it if it makes a cycle.</li>
+    <li>Prim grows one tree with the cheapest line.</li>
+    <li>Union-Find tells almost at once whether two are in the same group.</li>
+    <li>An MST does not give the shortest path. Dijkstra does that.</li>
+  </ul>
+  <p><strong>Which one to use:</strong> Kruskal if you have a list of edges. Prim if you have lists of neighbours. Prim with an array if there are very many edges.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Topological Sort</strong>. Putting jobs in the right order when one is needed before another.</p>
+    <a href="topological-sort.html">Read Topological Sort</a>
+    <a class="also" href="shortest-path.html">Read Shortest Path again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="minimum-spanning-tree.js"></script>
+</body>
+</html>

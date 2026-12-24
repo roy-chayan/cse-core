@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dynamic Programming · CSE Foundations</title>
+<meta name="description" content="What dynamic programming is, memoization and tabulation, when you need it, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/dynamic-programming.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Dynamic Programming</h1>
+    <p>The name is heavy, the idea is not: write down what you have worked out once. When you need it again, just look it up.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">The same work again and again</a>
+  <a href="#table">Filling a table</a>
+  <a href="#steps">How to build one yourself</a>
+  <a href="#kadane">The best run in a row</a>
+  <a href="#cost">How much it saves</a>
+  <a href="#python">DP in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>On paper I write 1 + 1 + 1 + 1 + 1. The sum? 5. Now I add another + 1 on the right. What is it now? You said 6 at once. You did not count from the start, because you <strong>remembered</strong> the last answer.</p>
+  <p>That is all <strong>dynamic programming</strong> (DP) is. Break a big problem into small ones, and work out the answer to each small one only once and keep it. It helps under two conditions:</p>
+  <ul>
+    <li><strong>Overlapping subproblems:</strong> the same small problem keeps coming back. If it does not, remembering gains nothing.</li>
+    <li><strong>Optimal substructure:</strong> joining the best answers of the small ones gives the best answer of the big one.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>The same work again and again</h2>
+  <p>In Fibonacci each number is the sum of the two before: 0, 1, 1, 2, 3, 5. So to know <code>fib(5)</code> you need <code>fib(4)</code> and <code>fib(3)</code>. Each circle below is a function call, and the number inside is n. Run it both ways and count the calls.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a method">
+      <button type="button" data-op="plain">Plain recursion</button>
+      <button type="button" data-op="memo">Remembering</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 0 536 292" aria-hidden="true"></svg>
+    <p class="lane" id="lane"></p>
+    <div class="slots" id="slots"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Total calls <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>In plain recursion <code>fib(1)</code> alone is worked out 5 times. As n grows it gets terrible: <code>fib(30)</code> takes 2,692,537 calls. If you remember, only 59.</p>
+  <p>Going down from the top and remembering as needed is called <strong>memoization</strong>.</p>
+</section>
+
+<section id="table">
+  <h2>Filling a table</h2>
+  <p>You can also go the other way: start from the smallest problem and climb up one by one. This is called <strong>tabulation</strong>. Let us try it with the change problem where greedy lost. There are notes of 1, 3 and 4. In each box we write the fewest notes needed to pay that many taka:</p>
+  <figure class="mem">
+    <div class="cells thirteen" id="dp" role="group" aria-label="Amount in taka"></div>
+    <div class="guess after-cells">
+      <button class="step" type="button" id="fill">Next box</button>
+      <button class="plain" type="button" id="clear">Start again</button>
+    </div>
+    <div class="options" id="options"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>For each box there is only one question: <strong>which note was the last one?</strong> For 6 taka, if the last note is 3, then 3 taka remain, and that answer is already in the table. Look at all three possibilities and take the smallest. Greedy looks at one path, DP looks at all of them, but each only once.</p>
+</section>
+
+<section id="steps">
+  <h2>How to build one yourself</h2>
+  <p>To use DP on a new problem, answer four questions. After that the code almost writes itself.</p>
+  <ul>
+    <li><strong>What does the box mean?</strong> <code>best[a]</code> is the fewest notes needed to pay a taka. If you cannot say it in one sentence, do not go on.</li>
+    <li><strong>How does it come from smaller boxes?</strong> <code>best[a]</code> = 1 + the smallest of the <code>best[a - note]</code> values.</li>
+    <li><strong>Where does it start?</strong> <code>best[0] = 0</code>. Zero taka needs no notes.</li>
+    <li><strong>In what order do you fill it?</strong> Small to large, so that what you need is always ready.</li>
+  </ul>
+</section>
+
+<section id="kadane">
+  <h2>The best run in a row: Kadane</h2>
+  <p>You have the profit and loss of a shop for eight days. <strong>Which days in a row</strong> give the largest total? Trying every start with every end is O(n²). With DP one reading is enough.</p>
+  <p>The box means: the most you can have <strong>if the run ends exactly on this day</strong>. There are only two choices. Go on with the sum of the day before, or start fresh from today. If the earlier sum is negative, there is no point in dragging it along.</p>
+  <figure class="mem">
+    <div class="picks words" id="days-set" role="group" aria-label="Which shop">
+      <button type="button" data-v="0">Profit and loss mixed</button>
+      <button type="button" data-v="1">A loss every day</button>
+    </div>
+    <div class="cells days" id="days" role="group" aria-label="The profit of each day and the running sum"></div>
+    <div class="guess after-cells">
+      <button class="step" type="button" id="day-next">Next day</button>
+      <button class="plain" type="button" id="day-clear">Start again</button>
+    </div>
+    <p class="verdict" id="day-verdict" aria-live="polite"></p>
+  </figure>
+  <p>The number on top is the profit of that day, the one in the box is the running sum. The lightly coloured boxes are the current run. At the end, the yellow numbers on top are the best run. This method is called <strong>Kadane's algorithm</strong>. Each box needs only the box before it, so you do not have to keep the whole table, two numbers are enough:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def best_run(days):
+    here = best = days[0]
+    for profit in days[1:]:
+        here = max(profit, here + profit)   # start fresh, or go on
+        best = max(best, here)
+    return best
+
+print(best_run([3, -5, 4, -1, 2, 1, -8, 5]))
+print(best_run([-4, -2, -7, -1, -5, -3, -6, -9]))</code></pre><pre class="out" aria-label="Output">6
+-1</pre></div>
+  <p>A well-known mistake: starting with <code>best = 0</code>. If every day is a loss the answer is then 0, although no such day exists. Start with the first day.</p>
+</section>
+
+<section id="cost">
+  <h2>How much it saves</h2>
+  <p>The cost of DP is easy to find: <strong>how many boxes × how much work per box</strong>.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Problem</th><th scope="col">Trying everything</th><th scope="col">DP</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Fibonacci</th><td data-in="Trying everything">O(2ⁿ)</td><td data-in="DP">O(n)</td><td>n boxes, one addition in each.</td></tr>
+      <tr><th scope="row">Change</th><td data-in="Trying everything">O(kⁿ)</td><td data-in="DP">O(n × k)</td><td>n taka, k kinds of notes. k possibilities per box.</td></tr>
+      <tr><th scope="row">The best run in a row</th><td data-in="Trying everything">O(n²)</td><td data-in="DP">O(n)</td><td>n boxes, two choices in each.</td></tr>
+      <tr><th scope="row">0/1 knapsack</th><td data-in="Trying everything">O(2ⁿ)</td><td data-in="DP">O(n × W)</td><td>n things, the bag holds W kg.</td></tr>
+      <tr><th scope="row"><a href="sequence-dp.html">How alike two texts are</a></th><td data-in="Trying everything">O(2ⁿ)</td><td data-in="DP">O(n × m)</td><td>Longest common subsequence. Used to show the difference between two files.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Memoization or tabulation?</h3>
+  <ul>
+    <li><strong>Memoization:</strong> recursion with a little remembering, so it is easy to write. Only the boxes you need are worked out. But if n is very large it hits the recursion limit.</li>
+    <li><strong>Tabulation:</strong> only loops, so there is no such fear. Often you can keep just the last few boxes instead of the whole table.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>DP in Python</h2>
+  <h3>Without remembering, and with it</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>calls = 0
+
+def fib(n):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def fib_memo(n, memo):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    if n not in memo:                   # not worked out before
+        memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    return memo[n]
+
+print(fib(25), calls)
+calls = 0
+print(fib_memo(25, {}), calls)</code></pre><pre class="out" aria-label="Output">75025 242785
+75025 49</pre></div>
+  <h3>Memo in one line</h3>
+  <p>Python can do the remembering itself. Just put <code>@cache</code> above the function:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from functools import cache
+
+@cache
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(90))</code></pre><pre class="out" aria-label="Output">2880067194370816120</pre></div>
+  <h3>From the bottom up</h3>
+  <p>Fibonacci needs only the last two boxes, so you do not keep the whole table. Memory O(1):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print([fib(n) for n in range(10)])</code></pre><pre class="out" aria-label="Output">[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]</pre></div>
+  <h3>The fewest notes, and which ones</h3>
+  <p>If you also write down the last note in each box, you can walk backwards and get the full answer:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fewest_notes(amount, notes):
+    best = [0] + [float("inf")] * amount
+    last = [0] * (amount + 1)               # which note was the last
+    for a in range(1, amount + 1):
+        for note in notes:
+            if note &lt;= a and best[a - note] + 1 &lt; best[a]:
+                best[a] = best[a - note] + 1
+                last[a] = note
+    if best[amount] == float("inf"):
+        return None                         # cannot be paid with these notes
+    used = []
+    while amount > 0:
+        used.append(last[amount])
+        amount -= last[amount]
+    return used
+
+print(fewest_notes(6, [1, 3, 4]))
+print(fewest_notes(30, [1, 10, 25]))
+print(fewest_notes(7, [2, 4]))</code></pre><pre class="out" aria-label="Output">[3, 3]
+[10, 10, 10]
+None</pre></div>
+  <h3>Filling a bag with whole things</h3>
+  <p>In the last lesson greedy got 900. Now <code>best[room]</code> is the highest value of things that fit in room kilograms:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def best_bag(limit, goods):
+    best = [0] * (limit + 1)
+    for name, kg, value in goods:
+        for room in range(limit, kg - 1, -1):   # large to small
+            best[room] = max(best[room], best[room - kg] + value)
+    return best[limit]
+
+print(best_bag(10, [("laptop", 6, 900), ("books", 5, 600), ("camera", 5, 600)]))</code></pre><pre class="out" aria-label="Output">1200</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Working it out but not writing it down</h3>
+  <p>The memo is looked at, but nothing is ever put in it. The answer is still right, so you do not notice the mistake. The program just stays slow.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>calls = 0
+
+def fib(n, memo):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    if n in memo:
+        return memo[n]
+    return fib(n - 1, memo) + fib(n - 2, memo)
+
+print(fib(10, {}), calls)</code></pre><pre class="out" aria-label="Output">55 177</pre></div><div class="code good"><pre class="py" tabindex="0"><code>calls = 0
+
+def fib(n, memo):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    if n in memo:
+        return memo[n]
+    memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+    return memo[n]
+
+print(fib(10, {}), calls)</code></pre><pre class="out" aria-label="Output">55 19</pre></div>
+  <h3>Starting from zero when looking for the smallest</h3>
+  <p>If every box holds 0, <code>min()</code> always picks 0. To say “not known yet”, use infinity.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>best = [0] * 7
+for a in range(1, 7):
+    for note in [1, 3, 4]:
+        if note &lt;= a:
+            best[a] = min(best[a], best[a - note] + 1)
+print(best)</code></pre><pre class="out" aria-label="Output">[0, 0, 0, 0, 0, 0, 0]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>best = [0] + [float("inf")] * 6
+for a in range(1, 7):
+    for note in [1, 3, 4]:
+        if note &lt;= a:
+            best[a] = min(best[a], best[a - note] + 1)
+print(best)</code></pre><pre class="out" aria-label="Output">[0, 1, 2, 1, 1, 2, 2]</pre></div>
+  <h3>Taking the same thing twice in knapsack</h3>
+  <p>If you fill from small to large, this thing may already be inside <code>best[room - kg]</code>. So you must fill from large to small.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>kg, value = 5, 600                      # there is only one set of books
+best = [0] * 11
+for room in range(kg, 11):
+    best[room] = max(best[room], best[room - kg] + value)
+print(best[10])</code></pre><pre class="out" aria-label="Output">1200</pre></div><div class="code good"><pre class="py" tabindex="0"><code>kg, value = 5, 600
+best = [0] * 11
+for room in range(10, kg - 1, -1):
+    best[room] = max(best[room], best[room - kg] + value)
+print(best[10])</code></pre><pre class="out" aria-label="Output">600</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>DP means working out the answer to a small problem once and keeping it.</li>
+    <li>Memoization goes down from the top, tabulation climbs up from the bottom. The answer is the same.</li>
+    <li>First decide what the box means, then the relation, the start and the order.</li>
+    <li>Cost = how many boxes × how much work per box.</li>
+  </ul>
+  <p><strong>When to use it:</strong> when the same small problem keeps coming back and you are not sure greedy is right. If the small problems are all separate, as in merge sort, you do not need DP.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Sequence DP</strong>. Measuring how alike or different two texts are with a table in two directions.</p>
+    <a href="sequence-dp.html">Read Sequence DP</a>
+    <a class="also" href="greedy.html">Read Greedy again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="dynamic-programming.js"></script>
+</body>
+</html>

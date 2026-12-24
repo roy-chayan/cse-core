@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fast Sorting · CSE Foundations</title>
+<meta name="description" content="How merge sort and quick sort work, where O(n log n) comes from, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/fast-sorting.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Fast Sorting</h1>
+    <p>To sort one hundred thousand numbers, insertion sort needs a few billion comparisons. Merge sort needs less than 1.7 million. There is one secret: split the big job.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#why">Where n log n comes from</a>
+  <a href="#compare">How many comparisons each makes</a>
+  <a href="#cost">What each one costs</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Both methods break the problem into smaller parts and solve the small ones separately. This trick is called <strong>divide and conquer</strong>. The difference is when the real work is done.</p>
+  <ul>
+    <li><strong>Merge sort:</strong> split in the middle, sort both halves separately, then join them. Splitting is easy, the work is in joining.</li>
+    <li><strong>Quick sort:</strong> choose one number, called the <strong>pivot</strong>. Send the smaller ones to its left and the rest to its right. Now the pivot sits in its own place. Then sort both sides the same way. The work is in splitting, and there is nothing to join.</li>
+  </ul>
+  <p>Why is joining so easy? Both parts are sorted, so the smallest one is at the <strong>very front</strong> of one of them. You only compare the two front ones each time.</p>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>Yellow marks the ones being looked at, dark blue the sorted ones. The faded ones are outside the work of this moment. In quick sort the number with a yellow frame is the pivot.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a method">
+      <button type="button" data-op="merge">Merge</button>
+      <button type="button" data-op="quick">Quick</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 262" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Choose the data">
+      <button type="button" data-v="0">Mixed up</button>
+      <button type="button" data-v="1">Already sorted</button>
+      <button type="button" data-v="2">Fully reversed</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost"><span id="unit"></span> <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>In merge sort the lower shelf is the extra memory. Quick sort does not need it, it swaps inside the same list. Now run quick sort with “Already sorted”. You would expect fewer comparisons, but there are more!</p>
+</section>
+
+<section id="why">
+  <h2>Where n log n comes from</h2>
+  <p>Halve eight numbers again and again, and after three times each one is alone:</p>
+  <figure class="mem">
+  <div class="levels">
+    <div><span><b>42</b><b>17</b><b>68</b><b>9</b><b>51</b><b>25</b><b>80</b><b>38</b></span></div>
+    <div><span><b>42</b><b>17</b><b>68</b><b>9</b></span><span><b>51</b><b>25</b><b>80</b><b>38</b></span></div>
+    <div><span><b>42</b><b>17</b></span><span><b>68</b><b>9</b></span><span><b>51</b><b>25</b></span><span><b>80</b><b>38</b></span></div>
+    <div><span><b>42</b></span><span><b>17</b></span><span><b>68</b></span><span><b>9</b></span><span><b>51</b></span><span><b>25</b></span><span><b>80</b></span><span><b>38</b></span></div>
+  </div>
+  <figcaption>They are joined 3 times from bottom to top, 8 numbers in all each time.</figcaption>
+  </figure>
+  <p>You can halve <strong>log n</strong> times, just as in binary search. And joining each floor takes <strong>n</strong> work in all. So the total is O(n log n). For one million numbers there are only 20 floors.</p>
+  <p>In quick sort the count is the same if the pivot falls roughly in the middle. But if the pivot is always the largest or the smallest, nobody is on one side and almost everybody is on the other. Then there are n floors, and the cost is O(n²).</p>
+</section>
+
+<section id="compare">
+  <h2>How many comparisons each makes</h2>
+  <p>Choose how many numbers and how they were at the start. This page really sorts them and counts:</p>
+  <figure class="mem">
+    <div class="picks" id="sizes-n" role="group" aria-label="How many numbers">
+      <button type="button" data-v="100">100</button>
+      <button type="button" data-v="1000">1,000</button>
+      <button type="button" data-v="10000">10,000</button>
+    </div>
+    <div class="picks words" id="shapes" role="group" aria-label="What the data is like">
+      <button type="button" data-v="random">Mixed up</button>
+      <button type="button" data-v="sorted">Already sorted</button>
+    </div>
+    <div class="bars wide" id="bars"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>What each one costs</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">Average</th><th scope="col">Worst</th><th scope="col">Memory</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Merge</th><td data-in="Average">O(n log n)</td><td data-in="Worst">O(n log n)</td><td data-in="Memory">O(n)</td><td>It always splits exactly in the middle. Joining needs a separate list.</td></tr>
+      <tr><th scope="row">Quick</th><td data-in="Average">O(n log n)</td><td data-in="Worst">O(n²)</td><td data-in="Memory">O(log n)</td><td>With a bad pivot the parts are uneven. Memory is only for the recursion.</td></tr>
+      <tr><th scope="row">Insertion</th><td data-in="Average">O(n²)</td><td data-in="Worst">O(n²)</td><td data-in="Memory">O(1)</td><td>Here for comparison, yet good on little data.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Stable?</strong> Merge sort is stable, you only have to take the left one first when they are equal. Quick sort is usually not stable.</li>
+    <li><strong>On a linked list</strong> merge sort is good, because joining nodes needs no separate list.</li>
+    <li><strong>In practice</strong> quick sort is often faster, because it works on places next to each other and copies less. To avoid the worst case, the pivot is chosen at random.</li>
+  </ul>
+  <p>Python’s own sort mixes both ideas: insertion on small parts, then merging them. So it is stable, and O(n log n) even in the worst case.</p>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Joining first</h3>
+  <p>One sorted list from two sorted lists:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:         # the left one first if equal, so it is stable
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]    # whatever is left over
+
+print(merge([9, 42, 68], [17, 25]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 68]</pre></div>
+  <h3>Merge sort</h3>
+  <p>With <code>merge()</code> ready, the rest is a few lines:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+def merge_sort(items):
+    if len(items) &lt;= 1:                 # one number is always sorted
+        return items
+    mid = len(items) // 2
+    return merge(merge_sort(items[:mid]), merge_sort(items[mid:]))
+
+print(merge_sort([42, 17, 68, 9, 51, 25, 80, 38]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68, 80]</pre></div>
+  <h3>Quick sort, the simple form</h3>
+  <p>This is the clearest way to see the idea, though it makes new lists:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def quick_sort(items):
+    if len(items) &lt;= 1:
+        return items
+    pivot = random.choice(items)
+    smaller = [x for x in items if x &lt; pivot]
+    equal = [x for x in items if x == pivot]
+    bigger = [x for x in items if x > pivot]
+    return quick_sort(smaller) + equal + quick_sort(bigger)
+
+print(quick_sort([42, 17, 68, 9, 42, 25]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 42, 68]</pre></div>
+  <h3>Quick sort inside the same list</h3>
+  <p>What you saw in the visual above, only here the pivot is random:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def quick_sort(items, low, high):
+    if low >= high:
+        return
+    k = random.randint(low, high)
+    items[k], items[high] = items[high], items[k]   # put the pivot at the end
+    pivot = items[high]
+    edge = low                          # everything left of this is smaller than the pivot
+    for i in range(low, high):
+        if items[i] &lt; pivot:
+            items[i], items[edge] = items[edge], items[i]
+            edge += 1
+    items[edge], items[high] = items[high], items[edge]
+    quick_sort(items, low, edge - 1)
+    quick_sort(items, edge + 1, high)
+
+nums = [42, 17, 68, 9, 51, 25, 80, 38]
+quick_sort(nums, 0, len(nums) - 1)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68, 80]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Forgetting the leftovers in merge</h3>
+  <p>When one list runs out the loop stops, but the other still has numbers. If you do not add them, they are lost.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result
+
+print(merge([9, 42, 68], [17, 25]))     # 42 and 68 are missing</code></pre><pre class="out" aria-label="Output">[9, 17, 25]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]
+
+print(merge([9, 42, 68], [17, 25]))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 68]</pre></div>
+  <h3>Losing the ones equal to the pivot</h3>
+  <p>You split into smaller and larger, but the equal ones went nowhere.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def quick_sort(items):
+    if len(items) &lt;= 1:
+        return items
+    pivot = items[0]
+    smaller = [x for x in items if x &lt; pivot]
+    bigger = [x for x in items if x > pivot]
+    return quick_sort(smaller) + [pivot] + quick_sort(bigger)
+
+print(quick_sort([42, 17, 42, 9]))      # one 42 is gone</code></pre><pre class="out" aria-label="Output">[9, 17, 42]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def quick_sort(items):
+    if len(items) &lt;= 1:
+        return items
+    pivot = items[0]
+    smaller = [x for x in items if x &lt; pivot]
+    equal = [x for x in items if x == pivot]
+    bigger = [x for x in items if x > pivot]
+    return quick_sort(smaller) + equal + quick_sort(bigger)
+
+print(quick_sort([42, 17, 42, 9]))</code></pre><pre class="out" aria-label="Output">[9, 17, 42, 42]</pre></div>
+  <h3>Taking the first one as pivot on sorted data</h3>
+  <p>Only one number is dropped each time, so with 2,000 numbers the recursion goes about 2,000 steps deep. Python’s limit is usually 1,000. With a random pivot the depth stays within a few dozen.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def depth(items):
+    if len(items) &lt;= 1:
+        return 1
+    pivot = items[0]
+    smaller = [x for x in items if x &lt; pivot]
+    bigger = [x for x in items if x > pivot]
+    return 1 + max(depth(smaller), depth(bigger))
+
+print(depth(list(range(500))))</code></pre><pre class="out" aria-label="Output">500</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import random
+
+def depth(items):
+    if len(items) &lt;= 1:
+        return 1
+    pivot = random.choice(items)
+    smaller = [x for x in items if x &lt; pivot]
+    bigger = [x for x in items if x > pivot]
+    return 1 + max(depth(smaller), depth(bigger))
+
+print(depth(list(range(500))) &lt; 60)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Both are divide and conquer: split, then sort the small ones.</li>
+    <li>Merge sort is always O(n log n) and stable, but needs O(n) extra memory.</li>
+    <li>Quick sort is O(n log n) on average and O(n²) in the worst case. It needs no extra list.</li>
+    <li>Take a random pivot in quick sort, and sorted data is no problem either.</li>
+  </ul>
+  <p><strong>Which one to use:</strong> merge if you need it stable or need a sure time. Quick if you must save memory. In your own Python programs, <code>sorted()</code>.</p>
+  <div class="after">
+    <p>Next lesson: <strong>More Sorting</strong>. Sorting with a heap, and sorting without comparing anything.</p>
+    <a href="more-sorting.html">Read More Sorting</a>
+    <a class="also" href="simple-sorting.html">Read Simple Sorting again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="fast-sorting.js"></script>
+</body>
+</html>

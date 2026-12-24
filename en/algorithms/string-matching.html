@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>String Matching · CSE Foundations</title>
+<meta name="description" content="Finding a word inside a text, the plain way and KMP, the failure table, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/string-matching.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>String Matching</h1>
+    <p>You press Ctrl + F, type a word, and there it is at once. How can this be so fast inside a thousand pages?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#table">Failure table</a>
+  <a href="#cost">What it costs</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>What we search in is the <strong>text</strong>, what we search for is the <strong>pattern</strong>. The simple way: put the pattern at the start of the text and match the letters. If they do not match, move it one box to the right and match <strong>from the first letter again</strong>.</p>
+  <p>Something is wasted here. Say you look for <code>ababac</code>, five letters matched and the sixth failed. That means you <strong>know</strong> those five letters of the text: a b a b a. Why look again at what you know?</p>
+  <p><strong>KMP</strong>, named after Knuth, Morris and Pratt, uses just this knowledge. The last three letters of the matched <code>ababa</code> are <code>aba</code>, and the first three are <code>aba</code> too. So if the pattern moves two boxes, the first three <strong>already match</strong>. Matching goes on from the fourth letter.</p>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>The text is above, the pattern below. The two yellow ones are being matched, the dark blue ones have matched. Look at the number of comparisons of the two methods.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a method">
+      <button type="button" data-op="plain">Plain</button>
+      <button type="button" data-op="kmp">KMP</button>
+    </div>
+    <svg id="arr" class="letters" viewBox="0 0 536 120" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Choose a text">
+      <button type="button" data-v="0">Search ababac</button>
+      <button type="button" data-v="1">Search aaab</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Comparisons <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>In the plain way the yellow box keeps going <strong>back</strong>. In KMP the yellow box of the text never goes back, it stays or moves forward. So it also works on text that comes only once, such as data arriving over a network.</p>
+</section>
+
+<section id="table">
+  <h2>Failure table</h2>
+  <p>How far to move does not depend on the text, only on the pattern. So it can be worked out in advance. Under each letter there is a number: for the text up to here, <strong>the most letters for which the start and the end are the same</strong>. The whole text itself does not count.</p>
+  <figure class="mem">
+    <div class="keyin"><label for="pattern">Pattern</label> <input id="pattern" maxlength="10" value="ababac" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="cells table" id="cells" role="group" aria-label="Choose a letter"></div>
+    <div class="twice" id="twice" aria-hidden="true"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Press any box, and try a pattern of your own. <code>abcd</code> gives all 0, because nothing comes back. <code>aaaa</code> gives 0, 1, 2, 3.</p>
+  <p>How to use it: if it fails after j letters have matched, look at the number in the box before. That many letters already match, so go on from there. If the number is 0, start from the very beginning.</p>
+</section>
+
+<section id="cost">
+  <h2>What it costs</h2>
+  <p>n is the length of the text, m is the length of the pattern.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Method</th><th scope="col">Cost</th><th scope="col">What it is like</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Plain</th><td data-in="Cost">O(n × m)</td><td>Fine on ordinary text, because in most places it fails at the first letter. Slow when the same letters keep coming.</td></tr>
+      <tr><th scope="row">KMP</th><td data-in="Cost">O(n + m)</td><td>The same even on the worst data. O(m) memory for the table.</td></tr>
+      <tr><th scope="row">Boyer-Moore</th><td data-in="Cost">O(n × m)</td><td>It matches from the end of the pattern. On a mismatch it jumps many boxes at once, so in practice it is often the fastest.</td></tr>
+      <tr><th scope="row">Rabin-Karp</th><td data-in="Cost">O(n + m) on average</td><td>It compares <a href="../data-structures/hash-table.html">hashes</a> instead of letters. Good for finding many patterns of the same length together.</td></tr>
+    </tbody>
+  </table>
+  <p>KMP has a <code>while</code> inside, so why is it still O(n)? The number of matches j grows by at most one per letter. And it cannot fall more than it has grown. So the steps down are at most n in all too.</p>
+  <h3>Where it is used</h3>
+  <ul>
+    <li><strong>Editors and browsers:</strong> finding a word inside a text.</li>
+    <li><strong>DNA:</strong> only four letters, A, C, G, T, so the same parts come again and again. Hard data for the plain way.</li>
+    <li><strong>Security:</strong> looking for the signs of known viruses in network data or files.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>The plain way</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def find_plain(text, pattern):
+    for start in range(len(text) - len(pattern) + 1):
+        if text[start:start + len(pattern)] == pattern:
+            return start
+    return -1
+
+print(find_plain("abababaababababac", "ababac"))</code></pre><pre class="out" aria-label="Output">11</pre></div>
+  <h3>Failure table</h3>
+  <p>The funny thing is that building the table is like KMP too: the pattern is matched with itself.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def failure(pattern):
+    table = [0] * len(pattern)
+    j = 0                                   # how many letters from the start match
+    for i in range(1, len(pattern)):
+        while j > 0 and pattern[i] != pattern[j]:
+            j = table[j - 1]                # try with a smaller match
+        if pattern[i] == pattern[j]:
+            j += 1
+        table[i] = j
+    return table
+
+print(failure("ababac"))
+print(failure("aaaa"))
+print(failure("abcd"))</code></pre><pre class="out" aria-label="Output">[0, 0, 1, 2, 3, 0]
+[0, 1, 2, 3]
+[0, 0, 0, 0]</pre></div>
+  <h3>KMP, all the places</h3>
+  <p>The text is read only once, <code>i</code> never goes down. After one is found, the search goes on:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def failure(pattern):
+    table, j = [0] * len(pattern), 0
+    for i in range(1, len(pattern)):
+        while j > 0 and pattern[i] != pattern[j]:
+            j = table[j - 1]
+        if pattern[i] == pattern[j]:
+            j += 1
+        table[i] = j
+    return table
+
+def kmp(text, pattern):
+    table, found, j = failure(pattern), [], 0
+    for i, letter in enumerate(text):
+        while j > 0 and letter != pattern[j]:
+            j = table[j - 1]
+        if letter == pattern[j]:
+            j += 1
+        if j == len(pattern):               # all of it matched
+            found.append(i - j + 1)
+            j = table[j - 1]                # looking for the next one
+    return found
+
+print(kmp("abababaababababac", "ababac"))
+print(kmp("GATATATGCATATACTT", "ATAT"))</code></pre><pre class="out" aria-label="Output">[11]
+[1, 3, 9]</pre></div>
+  <h3>In practice</h3>
+  <p>For your own work use what Python has ready. It mixes several tricks inside, and being written in C it is much faster:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>text = "my golden Bengal"
+print("golden" in text)
+print(text.find("Bengal"), text.find("river"))
+print("GATATATG".count("ATAT"))             # does not count overlapping ones</code></pre><pre class="out" aria-label="Output">True
+10 -1
+1</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Starting from zero after finding one</h3>
+  <p>The end of one can be the start of another. If you set j to 0, that one is lost.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>text, pattern, table = "ATATAT", "ATAT", [0, 0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    while j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = 0
+print(found)</code></pre><pre class="out" aria-label="Output">[0]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>text, pattern, table = "ATATAT", "ATAT", [0, 0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    while j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = table[j - 1]
+print(found)</code></pre><pre class="out" aria-label="Output">[0, 2]</pre></div>
+  <h3><code>if</code> in place of <code>while</code></h3>
+  <p>If stepping back once does not match, you must step back again. <code>if</code> steps back only once, so here it “finds” <code>aaa</code> in a place where it is not.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>text, pattern, table = "aabaa", "aaa", [0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    if j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = table[j - 1]
+print(found)</code></pre><pre class="out" aria-label="Output">[2]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>text, pattern, table = "aabaa", "aaa", [0, 1, 2]
+j, found = 0, []
+for i, letter in enumerate(text):
+    while j > 0 and letter != pattern[j]:
+        j = table[j - 1]
+    j += letter == pattern[j]
+    if j == len(pattern):
+        found.append(i - j + 1)
+        j = table[j - 1]
+print(found)</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+  <h3>Treating the answer of <code>find</code> as yes or no</h3>
+  <p><code>find</code> gives the number of the place. If it is at the very start that is 0, and to <code>if</code>, 0 means “no”.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>name = "Rina Akter"
+if name.find("Rina"):
+    print("found")
+else:
+    print("No")</code></pre><pre class="out" aria-label="Output">No</pre></div><div class="code good"><pre class="py" tabindex="0"><code>name = "Rina Akter"
+if "Rina" in name:
+    print("found")
+else:
+    print("No")</code></pre><pre class="out" aria-label="Output">found</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>When the plain way fails, it forgets everything, moves one box and starts again.</li>
+    <li>KMP remembers how much had matched, so it never goes back in the text.</li>
+    <li>The failure table tells how many letters from the start still match after a failure.</li>
+    <li>It costs O(n + m), whatever the data is.</li>
+  </ul>
+  <p><strong>Which one to use:</strong> Python’s <code>in</code> and <code>find</code> for everyday work. KMP if the data comes only once, or the same parts keep coming.</p>
+  <div class="after">
+    <p>Algorithms is finished. You started with Big-O and came through sorting, dynamic programming and graphs. The next subject: <strong>Discrete Mathematics</strong>. Now comes the language for being sure that all these steps are right.</p>
+    <a href="../math/index.html">Start Discrete Mathematics</a>
+    <a class="also" href="topological-sort.html">Read Topological Sort again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="string-matching.js"></script>
+</body>
+</html>

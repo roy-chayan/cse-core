@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Topological Sort · CSE Foundations</title>
+<meta name="description" content="What topological sort is, finding the order with in-degree, catching cycles, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/topological-sort.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Topological Sort</h1>
+    <p>You cannot take Algorithms before Data Structures. With many conditions like this, what do you study after what?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#tea">Arrange it yourself</a>
+  <a href="#cost">What it costs</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>First socks, then shoes. First the foundation, then the walls. Many jobs have such a condition: <strong>that one cannot start until this one is done.</strong> Make each job a node and each condition an arrow, and you have a directed <a href="../data-structures/graph.html">graph</a>. Python → DS means Python first, DS later.</p>
+  <p>A <strong>topological sort</strong> puts all the jobs in one row so that every arrow points forward. Nobody comes before their conditions.</p>
+  <p>You use the method yourself: <strong>do first the one with no conditions left.</strong> When it is done others have fewer conditions, and someone new becomes ready. The number of arrows coming into a node is its <strong>in-degree</strong>. This method is called Kahn's algorithm:</p>
+  <ul>
+    <li>Count the in-degree of every node.</li>
+    <li>Put those with 0 into a <a href="../data-structures/queue.html">queue</a>.</li>
+    <li>Take one out, write it in the order, and rub out the arrows leaving it.</li>
+    <li>If someone’s in-degree becomes 0, they go into the queue too.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>Seven courses. The number on top tells how many conditions are left. The second map has just one extra arrow, from OS to Python. Run that one too.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which map">
+      <button type="button" data-op="fine">Correct map</button>
+      <button type="button" data-op="loop">Has a cycle</button>
+    </div>
+    <svg id="arr" class="courses" viewBox="0 0 536 276" aria-hidden="true"></svg>
+    <div class="lanes named" aria-hidden="true">
+      <div>Ready<p id="ready"></p></div>
+      <div>Order<p id="order"></p></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Arranged <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>With a cycle, everyone in the ring sits waiting for another, just like a <a href="../operating-system/deadlock.html">deadlock</a>. Those after the ring are stuck too. The queue is empty, yet work is left. So the same algorithm also gives <strong>a way to catch a cycle</strong>: if someone is left out at the end, there is a cycle. A directed graph with no cycle is called a <strong>DAG</strong> (directed acyclic graph). Topological sort works only on a DAG.</p>
+</section>
+
+<section id="tea">
+  <h2>There is more than one right order</h2>
+  <p>Let us make tea. Press what you want to do first. If a condition is not met, you will be told.</p>
+  <figure class="mem">
+    <div class="picks words" id="jobs" role="group" aria-label="Choose a task"></div>
+    <div class="jobs line" id="line" aria-label="Your order"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess"><button class="plain" type="button" id="clear">Start again</button></div>
+  </figure>
+  <p>It does not matter when you wash the cups, as long as it is before pouring. Where there is no condition between two jobs, their order is open. Such jobs can also be done <strong>at the same time</strong>: one person boils the water, another washes the cups.</p>
+</section>
+
+<section id="cost">
+  <h2>What it costs, where it is used</h2>
+  <p>V is the number of nodes, E is the number of arrows. Every node enters the queue once, every arrow is rubbed out once.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Method</th><th scope="col">Cost</th><th scope="col">Feature</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Kahn, with in-degree</th><td data-in="Cost">O(V + E)</td><td>A cycle is caught by itself. You also see which ones can be done together.</td></tr>
+      <tr><th scope="row">With DFS</th><td data-in="Cost">O(V + E)</td><td>Write down whoever is finished, and reverse the whole list at the end. Catching a cycle needs a separate mark.</td></tr>
+    </tbody>
+  </table>
+  <h3>Where it is used</h3>
+  <ul>
+    <li><strong>Installing packages:</strong> <code>pip</code> or <code>apt</code> first installs the ones others need.</li>
+    <li><strong>Build tools:</strong> which file is compiled first. <code>make</code> works this way.</li>
+    <li><strong>Spreadsheets:</strong> when one cell changes, which cells are worked out again and in what order. With a cycle it shows a circular reference.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Kahn's algorithm</h3>
+  <p>The map above. Beside each course is written what it opens the way for:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def topological_sort(graph):
+    need = {node: 0 for node in graph}      # how many conditions are left
+    for node in graph:
+        for later in graph[node]:
+            need[later] += 1
+
+    ready = deque(node for node in graph if need[node] == 0)
+    order = []
+    while ready:
+        node = ready.popleft()
+        order.append(node)
+        for later in graph[node]:
+            need[later] -= 1
+            if need[later] == 0:            # the last condition is met too
+                ready.append(later)
+    if len(order) &lt; len(graph):
+        return None                         # someone is stuck, a cycle
+    return order
+
+courses = {
+    "Python": ["DS"], "Math": ["Algo"], "DS": ["DB", "OS", "Algo"],
+    "DB": ["AI"], "OS": [], "Algo": ["AI"], "AI": [],
+}
+print(topological_sort(courses))
+
+courses["OS"] = ["Python"]                  # one extra condition by mistake
+print(topological_sort(courses))</code></pre><pre class="out" aria-label="Output">['Python', 'Math', 'DS', 'DB', 'OS', 'Algo', 'AI']
+None</pre></div>
+  <h3>Which one in which semester</h3>
+  <p>Take <strong>all the ready ones together</strong> instead of one by one, and you get stages. You also learn the fewest semesters needed:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def semesters(graph):
+    need = {node: 0 for node in graph}
+    for node in graph:
+        for later in graph[node]:
+            need[later] += 1
+    now = [node for node in graph if need[node] == 0]
+    while now:
+        yield now
+        after = []
+        for node in now:
+            for later in graph[node]:
+                need[later] -= 1
+                if need[later] == 0:
+                    after.append(later)
+        now = after
+
+courses = {
+    "Python": ["DS"], "Math": ["Algo"], "DS": ["DB", "OS", "Algo"],
+    "DB": ["AI"], "OS": [], "Algo": ["AI"], "AI": [],
+}
+for number, group in enumerate(semesters(courses), 1):
+    print(number, group)</code></pre><pre class="out" aria-label="Output">1 ['Python', 'Math']
+2 ['DS']
+3 ['DB', 'OS', 'Algo']
+4 ['AI']</pre></div>
+  <h3>With DFS</h3>
+  <p>Whoever has finished all the ways forward is written first. Reverse it, and they come after everyone:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def by_dfs(graph):
+    seen, finished = set(), []
+
+    def visit(node):
+        seen.add(node)
+        for later in graph[node]:
+            if later not in seen:
+                visit(later)
+        finished.append(node)               # nobody is left ahead
+
+    for node in graph:
+        if node not in seen:
+            visit(node)
+    return finished[::-1]
+
+print(by_dfs({"socks": ["shoes"], "trousers": ["shoes", "belt"], "shoes": [], "belt": []}))</code></pre><pre class="out" aria-label="Output">['trousers', 'belt', 'socks', 'shoes']</pre></div>
+  <h3>Python has it ready made</h3>
+  <p><code>graphlib</code> gives an error if it finds a cycle. Here you write it from the other side: what is needed <strong>before</strong> whom:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from graphlib import TopologicalSorter, CycleError
+
+print(list(TopologicalSorter({"DS": ["Python"], "Algo": ["DS", "Math"]}).static_order()))
+try:
+    list(TopologicalSorter({"DS": ["Algo"], "Algo": ["DS"]}).static_order())
+except CycleError as error:
+    print("cycle:", error.args[1])</code></pre><pre class="out" aria-label="Output">['Python', 'Math', 'DS', 'Algo']
+cycle: ['DS', 'Algo', 'DS']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Staying silent about a cycle</h3>
+  <p>B and C wait for each other. The code does stop, but with half an answer. Compare the counts at the end.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["C"], "C": ["B"]}
+need = {"A": 0, "B": 2, "C": 1}
+ready, order = ["A"], []
+while ready:
+    node = ready.pop()
+    order.append(node)
+    for later in graph[node]:
+        need[later] -= 1
+        if need[later] == 0:
+            ready.append(later)
+print(order)</code></pre><pre class="out" aria-label="Output">['A']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["C"], "C": ["B"]}
+need = {"A": 0, "B": 2, "C": 1}
+ready, order = ["A"], []
+while ready:
+    node = ready.pop()
+    order.append(node)
+    for later in graph[node]:
+        need[later] -= 1
+        if need[later] == 0:
+            ready.append(later)
+stuck = [node for node in graph if need[node] > 0]
+print("stuck:", stuck if stuck else "nobody")</code></pre><pre class="out" aria-label="Output">stuck: ['B', 'C']</pre></div>
+  <h3>Taking plain BFS order as correct</h3>
+  <p>BFS takes someone the first time it sees them, without checking that all conditions are met. Here AI has come before Algo.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"DS": ["AI", "Algo"], "Algo": ["AI"], "AI": []}
+order, queue = ["DS"], deque(["DS"])
+while queue:
+    for later in graph[queue.popleft()]:
+        if later not in order:
+            order.append(later)
+            queue.append(later)
+print(order)</code></pre><pre class="out" aria-label="Output">['DS', 'AI', 'Algo']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"DS": ["AI", "Algo"], "Algo": ["AI"], "AI": []}
+need = {"DS": 0, "Algo": 1, "AI": 2}
+order, queue = [], deque(["DS"])
+while queue:
+    node = queue.popleft()
+    order.append(node)
+    for later in graph[node]:
+        need[later] -= 1
+        if need[later] == 0:
+            queue.append(later)
+print(order)</code></pre><pre class="out" aria-label="Output">['DS', 'Algo', 'AI']</pre></div>
+  <h3>Turning the arrows the wrong way</h3>
+  <p><code>graphlib</code> wants “what is before whom”. If you give “what is after whom” there is no error, only the whole order is reversed.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from graphlib import TopologicalSorter
+
+after = {"socks": ["shoes"]}                  # shoes after socks
+print(list(TopologicalSorter(after).static_order()))</code></pre><pre class="out" aria-label="Output">['shoes', 'socks']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from graphlib import TopologicalSorter
+
+before = {"shoes": ["socks"]}                 # socks before shoes
+print(list(TopologicalSorter(before).static_order()))</code></pre><pre class="out" aria-label="Output">['socks', 'shoes']</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A topological sort arranges all the jobs so that the conditions always come first.</li>
+    <li>Take the one with in-degree 0, rub out its arrows, look again.</li>
+    <li>If someone is left out at the end, the graph has a cycle and no order is possible.</li>
+    <li>There can be more than one right order.</li>
+    <li>It costs O(V + E), the same as reading the graph once.</li>
+  </ul>
+  <p><strong>When to use it:</strong> whenever you hear “that is needed before this”. In your own project use <code>graphlib</code>, and to know what can run at the same time use Kahn stage by stage.</p>
+  <div class="after">
+    <p>Next lesson: <strong>String Matching</strong>. Finding a word inside a long text without going back even once.</p>
+    <a href="string-matching.html">Read String Matching</a>
+    <a class="also" href="minimum-spanning-tree.html">Read Minimum Spanning Tree again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="topological-sort.js"></script>
+</body>
+</html>

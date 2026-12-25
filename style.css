@@ -48,6 +48,11 @@ h1 span{display:block}
 .pitch p{margin-top:22px;max-width:36ch;color:var(--on-blue-2);font-size:20px}
 .cta{display:inline-block;margin-top:30px;padding:13px 24px;border-radius:10px;background:#fff;color:#17309A;font-weight:600;text-decoration:none;transition:background .15s}
 .cta:hover{background:var(--amber);color:var(--amber-ink)}
+.cta.second{margin-left:8px;border:1px solid var(--blue-line);background:none;color:#fff}
+.cta.second:hover{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
+.block .cta{background:var(--blue);color:#fff}
+.block .cta:hover{background:var(--amber);color:var(--amber-ink)}
+.block+.block{padding-top:0}
 
 /* ---------- the moving picture ---------- */
 .stage{min-width:0}
@@ -134,7 +139,7 @@ footer{padding-top:32px;padding-bottom:40px;color:var(--ink-2);font-size:16px}
   .cost b{font-size:17px}
 }
 @media (max-width:420px){nav a[href="#lesson-h"]{display:none}}
-@media (max-width:600px){.bar{flex-wrap:wrap}h1{overflow-wrap:anywhere}}
+@media (max-width:720px){nav a[href="questions/index.html"]{display:none}.cta.second{margin-left:0}.bar{flex-wrap:wrap}h1{overflow-wrap:anywhere}}
 @media (max-width:540px){nav{gap:0}nav a,nav button{padding:8px 9px}}
 @media (max-width:480px){:lang(en) nav a[href$="#subjects-h"]{display:none}}
 @media (max-width:350px){.bar{gap:4px}nav a,nav button{padding:8px 5px;font-size:15px}.brand{gap:5px;font-size:16px}}

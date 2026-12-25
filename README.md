@@ -1,7 +1,7 @@
 # CSE ভিত্তি (cse-core)
 
 The core concepts of Computer Science and Engineering, for CSE students.
-This is for understanding, not for any exam: no question bank, no marks.
+The lessons are for understanding, so they never mention exams. Past exam questions live apart, in `questions/`.
 
 - **Languages:** Bangla (with English technical terms), and the same site in simple English in `en/`
 - **Code examples:** Python
@@ -129,9 +129,16 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `ai/index.html` | List of Artificial Intelligence lessons |
 | `ai/machine-learning.html`, `machine-learning.js` | The Machine Learning lesson and its visuals |
 | `ai/deep-learning.html`, `deep-learning.js` | The Deep Learning and Generative AI lesson and its visuals |
+| `questions/index.html` | List of the previous-question pages, and which topics come up most |
+| `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
+| `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
+| `questions/assistant-programmer-written.html` | Assistant Programmer questions |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |
+
+The questions come from question-bank sites and are not official papers. There are no answers yet.
+The written ones are reworded, but the MCQs keep the wording of their source, so rewrite those before publishing the site.
 
 If this is published on the same GitHub Pages address as the other sites, they share
 browser storage, so start every localStorage and cache name with `csecore-`.

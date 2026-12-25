@@ -1,0 +1,71 @@
+/* MCQ pages, both languages: press an option to see if it is right and why, with a score for each exam,
+   or show every answer of the exam at once.
+   Each question is <li data-a="B">, or data-a="BCD" when several are right, or data-a="" when none is.
+   Questions without options keep their answer in <details>. */
+(function () {
+  var bn = document.documentElement.lang === "bn";
+  function num(n) { return bn ? String(n).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; }) : n; }
+  function all(node, what) { return [].slice.call(node.querySelectorAll(what)); }
+  var voice = document.createElement("p");
+  voice.className = "skip"; voice.setAttribute("aria-live", "polite");
+  document.body.appendChild(voice);
+
+  document.querySelectorAll(".prose section").forEach(function (exam) {
+    var bar = exam.querySelector(".score");
+    if (!bar) return;
+    var questions = all(exam, "li[data-a]"), folds = all(exam, "details"), shown = false;
+    var line = bar.querySelector("span"), restart = bar.querySelector(".restart"), show = bar.querySelector(".show");
+    var counted = questions.filter(function (q) { return q.dataset.a; });
+
+    /* Draw one question from its state: what was picked, and whether all the answers are showing. */
+    function draw(q) {
+      var pick = q.dataset.pick, key = q.dataset.a, open = !!pick || shown, list = key.split("").join(", "), why = q.querySelector(".why");
+      all(q, ".opts button").forEach(function (o, k) {
+        var letter = "ABCDE"[k];
+        o.className = !open ? "" : key.indexOf(letter) >= 0 ? "right" : letter === pick ? "wrong" : "";
+        if (open) o.setAttribute("aria-disabled", "true"); else o.removeAttribute("aria-disabled");
+      });
+      why.querySelector("strong").textContent = !key ? (bn ? "কোনো option ঠিক নয়।" : "No option is right.")
+        : !pick ? (bn ? "উত্তর " + list + "।" : "Answer: " + list + ".")
+        : key.indexOf(pick) >= 0 ? (bn ? "ঠিক।" : "Right.")
+        : (bn ? "ভুল। ঠিক উত্তর " + list + "।" : "Wrong. The right answer is " + list + ".");
+      why.hidden = !open;
+    }
+    function score() {
+      var done = counted.filter(function (q) { return q.dataset.pick; });
+      var right = done.filter(function (q) { return q.dataset.a.indexOf(q.dataset.pick) >= 0; }).length;
+      line.textContent = !counted.length ? (bn ? num(folds.length) + "টি প্রশ্ন" : folds.length + " questions")
+        : bn ? "উত্তর " + num(done.length) + "/" + num(counted.length) + ", ঠিক " + num(right)
+        : "Answered " + done.length + "/" + counted.length + ", right " + right;
+      restart.hidden = !exam.querySelector("[data-pick]");
+      show.textContent = shown ? (bn ? "উত্তর লুকান" : "Hide answers") : (bn ? "সব উত্তর দেখুন" : "Show all answers");
+    }
+    questions.forEach(function (q) {
+      all(q, ".opts button").forEach(function (b, i) {
+        b.addEventListener("click", function () {
+          if (q.dataset.pick || shown) return;
+          q.dataset.pick = "ABCDE"[i];
+          draw(q); score();
+          voice.textContent = q.querySelector(".why").textContent;
+        });
+      });
+    });
+    show.addEventListener("click", function () {
+      /* Keep the question being read in the same place while the answers open above it. */
+      var items = all(exam, ".qs > li"), edge = bar.getBoundingClientRect().bottom;
+      var here = items.filter(function (q) { return q.getBoundingClientRect().bottom > edge; })[0], before = here && here.getBoundingClientRect().top;
+      shown = !shown;
+      questions.forEach(draw);
+      folds.forEach(function (d) { d.open = shown; });
+      score();
+      if (here) window.scrollBy({ top: here.getBoundingClientRect().top - before, behavior: "instant" });
+    });
+    restart.addEventListener("click", function () {
+      shown = false;
+      questions.forEach(function (q) { delete q.dataset.pick; draw(q); });
+      score(); exam.scrollIntoView();
+    });
+    bar.hidden = false;
+    score();
+  });
+})();

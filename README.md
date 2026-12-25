@@ -12,7 +12,7 @@ A static site with no build step. Open `index.html` in a browser to see it.
 Every page has two versions: `networking/dns.html` is Bangla, `en/networking/dns.html` is English,
 and the button at the top goes from one to the other. When you change a lesson, change both.
 Links, numbers and code are the same in the two; only the words differ. `style.css`, `lesson.css`,
-`lesson.js`, `theme.js`, `app.js`, `hero.js`, `subjects.js` and `icon.svg` are shared, so change those once.
+`lesson.js`, `theme.js`, `app.js`, `hero.js`, `quiz.js`, `subjects.js` and `icon.svg` are shared, so change those once.
 
 | File | What it does |
 |---|---|
@@ -133,11 +133,12 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html` | Assistant Programmer questions |
+| `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |
 
-The questions come from question-bank sites and are not official papers. There are no answers yet.
+The questions come from question-bank sites and are not official papers. The MCQ answers and reasons are our own, not official. The written questions have no answers yet.
 The written ones are reworded, but the MCQs keep the wording of their source, so rewrite those before publishing the site.
 
 If this is published on the same GitHub Pages address as the other sites, they share

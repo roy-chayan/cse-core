@@ -1961,3 +1961,23 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .counts td:last-child{grid-column:auto}
   .counts thead th{font-size:15px;line-height:1.45}
 }
+
+/* MCQs you can answer */
+:root{--ok:#0B6B3A;--no:#A8261A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#7FDDAE;--no:#FF9C8C}}
+:root[data-theme="dark"]{--ok:#7FDDAE;--no:#FF9C8C}
+.opts button{display:block;width:100%;padding:3px 10px;border:1px solid transparent;border-radius:7px;color:inherit;line-height:1.6;text-align:left;overflow-wrap:anywhere}
+.opts button:not([aria-disabled]):hover{border-color:var(--draw);color:var(--ink)}
+.opts button[aria-disabled]{cursor:default}
+.opts .right,.opts .wrong{color:var(--ink);font-weight:600}
+.opts .right{border-color:var(--ok)}
+.opts .wrong{border-color:var(--no)}
+.opts .right::after{content:" ✓";color:var(--ok)}
+.opts .wrong::after{content:" ✗";color:var(--no)}
+.prose .why{margin-top:10px;max-width:66ch}
+.prose .score{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:50px;margin-top:16px;padding:8px 0;border-bottom:1px solid var(--line);background:var(--page);font-weight:600}
+.score b{display:flex;gap:8px}
+.score button{padding:3px 12px;border:1px solid var(--line);border-radius:7px;font-weight:500;white-space:nowrap}
+.score button:hover{border-color:var(--draw)}
+.qs summary{width:max-content;margin-top:6px;color:var(--draw);font-weight:600;cursor:pointer}
+.qs details p{margin-top:4px}

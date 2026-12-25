@@ -34,7 +34,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <div class="wrap title">
     <p class="crumb"><a href="index.html">Previous Questions</a></p>
     <h1>Senior Officer (IT): MCQ</h1>
-    <p>85 questions from 2 exams, newest first. The wording is the source’s. These are not official papers, so a date or a word may be wrong.</p>
+    <p>85 questions from 2 exams, newest first. The wording is the source’s. Press an option to test yourself, or press “Show all answers”. Neither the questions nor the answers are official.</p>
   </div>
 </div>
 
@@ -48,195 +48,197 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <section id="p-2025-10-17">
   <h2>17 October 2025</h2>
   <p class="paper"><strong>Senior Officer (IT)</strong> · All 25 technical questions. Source: <a href="https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/">jobqns</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
   <ol class="qs">
-    <li><p>When the hexadecimal value ABCD in a 32-bit register is logically shifted right by two bits, which of the following is the resulting value in hexadecimal?</p>
-      <ol class="opts"><li>2AF3</li><li>6AF3</li><li>AF34</li><li>EAF3</li></ol></li>
-    <li><p>Which of the following is a variable-length, letter-and-number error-detection scheme, where on the sender side, the data is appended with the remainder obtained by dividing the data bits by a predetermined polynomial, and on the receiver side, error detection is performed by checking whether the received sequence is divisible by the same polynomial?</p>
-      <ol class="opts"><li>CRC</li><li>Hamming code</li><li>Horizontal parity check</li><li>Vertical parity check</li></ol></li>
-    <li><p>Which of the following in the RAID configuration achieves the highest-speed disk access at the cost of reliability?</p>
-      <ol class="opts"><li>RAID 0</li><li>RAID 1</li><li>RAID 5</li><li>RAID 6</li></ol></li>
-    <li><p>In a CPU, which of the following is a special register that contains the address of the next instruction to be fetched?</p>
-      <ol class="opts"><li>Instruction Register</li><li>Program Counter</li><li>Index Register</li><li>General Purpose Register</li></ol></li>
-    <li><p>Which of the following is an appropriate CPU operation associated with cache memory?</p>
-      <ol class="opts"><li>When a cache hit occurs, the CPU fetches data from ROM.</li><li>When a cache hit occurs, the CPU fetches data from main memory.</li><li>When a cache miss occurs, the CPU fetches data from cache memory.</li><li>When a cache miss occurs, the CPU fetches data from main memory.</li></ol></li>
-    <li><p>For two 8-bit signed integers A and B in 2’s complement format, which of the following will cause an overflow when A and B are added?</p>
-      <ol class="opts"><li>01111111 and 11111110</li><li>01111111 and 01111110</li><li>10000000 and 01110000</li><li>11111111 and 11111111</li></ol></li>
-    <li><p>The following postfix expression is evaluated where A = 14, B = 3, C = 5, and D = 6. What is its result? Expression: A B C × + D B − C × −</p>
-      <ol class="opts"><li>-3</li><li>0</li><li>14</li><li>403</li></ol></li>
-    <li><p>Which of the following statements about SRAM and DRAM is correct?</p>
-      <ol class="opts"><li>DRAM requires more power than SRAM</li><li>SRAM requires fewer transistors per bit than DRAM</li><li>SRAM does not need refreshing while DRAM does</li><li>SRAM stores data in capacitors while DRAM uses flip-flops</li></ol></li>
-    <li><p>Which of the following RAID levels allows data recovery if one disk fails?</p>
-      <ol class="opts"><li>RAID 0</li><li>RAID 1</li><li>RAID 6</li><li>RAID 5</li></ol><p class="flag" lang="en">More than one option looks correct.</p></li>
-    <li><p>Which of the following is a computer architecture where multiple instructions execute in parallel by slightly offsetting the execution of different instructions?</p>
-      <ol class="opts"><li>RISC</li><li>Pipeline</li><li>VLIW</li><li>Von Neuman Architecture</li></ol></li>
-    <li><p>Which of the following statements about flash memory is correct?</p>
-      <ol class="opts"><li>Its content can be erased electrically in blocks</li><li>It requires periodic rewriting of data</li><li>It can be rewritten at high speed and used as CPU cache</li><li>Its entire content is erased by ultraviolet light</li></ol></li>
-    <li><p>Which of the following is the octal equivalent of the hexadecimal number 7B5?</p>
-      <ol class="opts"><li>735</li><li>7551</li><li>3665</li><li>7561</li></ol></li>
-    <li><p>For a non-negative integer X, which of the following operations gives the remainder after division of X by 8?</p>
-      <ol class="opts"><li>Bitwise AND with 7</li><li>Bitwise AND with 8</li><li>Bitwise OR with 8</li><li>Right shift X by 3 bits</li></ol></li>
-    <li><p>When sorting an array using randomized quicksort (pivot chosen randomly), what are the average-case and worst-case time complexities?</p>
-      <ol class="opts"><li>O(n log n), O(n)</li><li>O(n log n), O(n²)</li><li>O(n), O(n log n)</li><li>O(n²), O(n²)</li></ol></li>
-    <li><p>What is the primary function of a Repeater in a computer network?</p>
-      <ol class="opts"><li>To filter network traffic and manage bandwidth</li><li>To route data packets between different networks based on IP addresses</li><li>To regenerate and amplify signals to extend the physical length of the network</li><li>To connect networks with different architectures or protocols</li></ol></li>
-    <li><p>Which of the following correctly describes RAID 5?</p>
-      <ol class="opts"><li>Disk striping without parity</li><li>Block-level striping with a dedicated parity disk</li><li>Block-level striping with distributed parity disks</li><li>Mirroring without parity</li></ol></li>
-    <li><p>Which search algorithm expands nodes level by level before moving deeper?</p>
-      <ol class="opts"><li>DFS</li><li>BFS</li><li>Hill climbing</li><li>A*</li></ol></li>
-    <li><p>The main drawback of hill climbing is—</p>
-      <ol class="opts"><li>Expands all nodes</li><li>Requires heuristic functions</li><li>Can get stuck in local optima</li><li>Uses too much memory</li></ol></li>
-    <li><p>Which of the following is used to restrict access to certain details of an object in OOP?</p>
-      <ol class="opts"><li>Polymorphism</li><li>Inheritance</li><li>Abstraction</li><li>Encapsulation</li></ol></li>
-    <li><p>Which device operates at Layer 2 of OSI?</p>
-      <ol class="opts"><li>Switch</li><li>Hub</li><li>Router</li><li>Modem</li></ol></li>
-    <li><p>A transaction that leaves the database in an inconsistent state if partially executed violates—</p>
-      <ol class="opts"><li>Atomicity</li><li>Consistency</li><li>Isolation</li><li>Durability</li></ol></li>
-    <li><p>Which of the following is not a linear data structure?</p>
-      <ol class="opts"><li>Queue</li><li>Stack</li><li>Tree</li><li>Linked List</li></ol></li>
-    <li><p>Which OS concept allows multiple processes to run simultaneously?</p>
-      <ol class="opts"><li>Multithreading</li><li>Multiprocessing</li><li>Multilevel Queue</li><li>Time slicing</li></ol></li>
-    <li><p>(123.4)₁₀ = (?)₁₆</p>
-      <ol class="opts"><li>(7B.4)₁₆</li><li>(7B.6)₁₆</li><li>(7B.8)₁₆</li><li>(7C.6)₁₆</li></ol></li>
-    <li><p>If x = 2 and y = 3, what is the value of 2x² + 3y²?</p>
-      <ol class="opts"><li>25</li><li>30</li><li>35</li><li>40</li></ol></li>
+    <li data-a="A"><p>When the hexadecimal value ABCD in a 32-bit register is logically shifted right by two bits, which of the following is the resulting value in hexadecimal?</p>
+      <ol class="opts"><li><button type="button">2AF3</button></li><li><button type="button">6AF3</button></li><li><button type="button">AF34</button></li><li><button type="button">EAF3</button></li></ol><p class="why" lang="en" hidden><strong></strong> Shifting right by 2 bits divides by 4: ABCD = 43981, divided by 4 is 10995 = 2AF3.</p></li>
+    <li data-a="A"><p>Which of the following is a variable-length, letter-and-number error-detection scheme, where on the sender side, the data is appended with the remainder obtained by dividing the data bits by a predetermined polynomial, and on the receiver side, error detection is performed by checking whether the received sequence is divisible by the same polynomial?</p>
+      <ol class="opts"><li><button type="button">CRC</button></li><li><button type="button">Hamming code</button></li><li><button type="button">Horizontal parity check</button></li><li><button type="button">Vertical parity check</button></li></ol><p class="why" lang="en" hidden><strong></strong> Dividing by a polynomial and adding the remainder to the data is CRC.</p></li>
+    <li data-a="A"><p>Which of the following in the RAID configuration achieves the highest-speed disk access at the cost of reliability?</p>
+      <ol class="opts"><li><button type="button">RAID 0</button></li><li><button type="button">RAID 1</button></li><li><button type="button">RAID 5</button></li><li><button type="button">RAID 6</button></li></ol><p class="why" lang="en" hidden><strong></strong> RAID 0 splits the data over all disks at once, so it is fast. But lose one disk and everything is lost.</p></li>
+    <li data-a="B"><p>In a CPU, which of the following is a special register that contains the address of the next instruction to be fetched?</p>
+      <ol class="opts"><li><button type="button">Instruction Register</button></li><li><button type="button">Program Counter</button></li><li><button type="button">Index Register</button></li><li><button type="button">General Purpose Register</button></li></ol><p class="why" lang="en" hidden><strong></strong> The Program Counter holds the address of the next instruction. The Instruction Register holds the current one.</p></li>
+    <li data-a="D"><p>Which of the following is an appropriate CPU operation associated with cache memory?</p>
+      <ol class="opts"><li><button type="button">When a cache hit occurs, the CPU fetches data from ROM.</button></li><li><button type="button">When a cache hit occurs, the CPU fetches data from main memory.</button></li><li><button type="button">When a cache miss occurs, the CPU fetches data from cache memory.</button></li><li><button type="button">When a cache miss occurs, the CPU fetches data from main memory.</button></li></ol><p class="why" lang="en" hidden><strong></strong> On a miss the CPU goes to main memory. On a hit it reads from the cache.</p></li>
+    <li data-a="B"><p>For two 8-bit signed integers A and B in 2’s complement format, which of the following will cause an overflow when A and B are added?</p>
+      <ol class="opts"><li><button type="button">01111111 and 11111110</button></li><li><button type="button">01111111 and 01111110</button></li><li><button type="button">10000000 and 01110000</button></li><li><button type="button">11111111 and 11111111</button></li></ol><p class="why" lang="en" hidden><strong></strong> 127 + 126 = 253, but an 8-bit signed number can be at most 127.</p></li>
+    <li data-a="C"><p>The following postfix expression is evaluated where A = 14, B = 3, C = 5, and D = 6. What is its result? Expression: A B C × + D B − C × −</p>
+      <ol class="opts"><li><button type="button">-3</button></li><li><button type="button">0</button></li><li><button type="button">14</button></li><li><button type="button">403</button></li></ol><p class="why" lang="en" hidden><strong></strong> 14 + 3 × 5 = 29. (6 − 3) × 5 = 15. 29 − 15 = 14.</p></li>
+    <li data-a="C"><p>Which of the following statements about SRAM and DRAM is correct?</p>
+      <ol class="opts"><li><button type="button">DRAM requires more power than SRAM</button></li><li><button type="button">SRAM requires fewer transistors per bit than DRAM</button></li><li><button type="button">SRAM does not need refreshing while DRAM does</button></li><li><button type="button">SRAM stores data in capacitors while DRAM uses flip-flops</button></li></ol><p class="why" lang="en" hidden><strong></strong> Charge leaks from the capacitors of DRAM, so it must be refreshed. SRAM uses flip-flops and needs none.</p></li>
+    <li data-a="BCD"><p>Which of the following RAID levels allows data recovery if one disk fails?</p>
+      <ol class="opts"><li><button type="button">RAID 0</button></li><li><button type="button">RAID 1</button></li><li><button type="button">RAID 6</button></li><li><button type="button">RAID 5</button></li></ol><p class="flag" lang="en">More than one option looks correct.</p><p class="why" lang="en" hidden><strong></strong> RAID 1, RAID 5 and RAID 6 all save the data when one disk fails. Only RAID 0 cannot.</p></li>
+    <li data-a="B"><p>Which of the following is a computer architecture where multiple instructions execute in parallel by slightly offsetting the execution of different instructions?</p>
+      <ol class="opts"><li><button type="button">RISC</button></li><li><button type="button">Pipeline</button></li><li><button type="button">VLIW</button></li><li><button type="button">Von Neuman Architecture</button></li></ol><p class="why" lang="en" hidden><strong></strong> In a pipeline the next instruction starts, a little later, before the first one has finished.</p></li>
+    <li data-a="A"><p>Which of the following statements about flash memory is correct?</p>
+      <ol class="opts"><li><button type="button">Its content can be erased electrically in blocks</button></li><li><button type="button">It requires periodic rewriting of data</button></li><li><button type="button">It can be rewritten at high speed and used as CPU cache</button></li><li><button type="button">Its entire content is erased by ultraviolet light</button></li></ol><p class="why" lang="en" hidden><strong></strong> Flash is erased electrically, a block at a time. Ultraviolet light is for EPROM.</p></li>
+    <li data-a="C"><p>Which of the following is the octal equivalent of the hexadecimal number 7B5?</p>
+      <ol class="opts"><li><button type="button">735</button></li><li><button type="button">7551</button></li><li><button type="button">3665</button></li><li><button type="button">7561</button></li></ol><p class="why" lang="en" hidden><strong></strong> 7B5 = 0111 1011 0101. In groups of three bits: 011 110 110 101 = 3665.</p></li>
+    <li data-a="A"><p>For a non-negative integer X, which of the following operations gives the remainder after division of X by 8?</p>
+      <ol class="opts"><li><button type="button">Bitwise AND with 7</button></li><li><button type="button">Bitwise AND with 8</button></li><li><button type="button">Bitwise OR with 8</button></li><li><button type="button">Right shift X by 3 bits</button></li></ol><p class="why" lang="en" hidden><strong></strong> 8 is a power of 2, so the remainder is the last 3 bits, and 7 = 111 keeps exactly those.</p></li>
+    <li data-a="B"><p>When sorting an array using randomized quicksort (pivot chosen randomly), what are the average-case and worst-case time complexities?</p>
+      <ol class="opts"><li><button type="button">O(n log n), O(n)</button></li><li><button type="button">O(n log n), O(n²)</button></li><li><button type="button">O(n), O(n log n)</button></li><li><button type="button">O(n²), O(n²)</button></li></ol><p class="why" lang="en" hidden><strong></strong> O(n log n) on average. If every pivot is bad it is O(n²); random choice makes that rare, not impossible.</p></li>
+    <li data-a="C"><p>What is the primary function of a Repeater in a computer network?</p>
+      <ol class="opts"><li><button type="button">To filter network traffic and manage bandwidth</button></li><li><button type="button">To route data packets between different networks based on IP addresses</button></li><li><button type="button">To regenerate and amplify signals to extend the physical length of the network</button></li><li><button type="button">To connect networks with different architectures or protocols</button></li></ol><p class="why" lang="en" hidden><strong></strong> A repeater makes a weak signal fresh again, so the cable can be longer.</p></li>
+    <li data-a="C"><p>Which of the following correctly describes RAID 5?</p>
+      <ol class="opts"><li><button type="button">Disk striping without parity</button></li><li><button type="button">Block-level striping with a dedicated parity disk</button></li><li><button type="button">Block-level striping with distributed parity disks</button></li><li><button type="button">Mirroring without parity</button></li></ol><p class="why" lang="en" hidden><strong></strong> RAID 5 spreads the parity over all the disks. A single parity disk is RAID 4.</p></li>
+    <li data-a="B"><p>Which search algorithm expands nodes level by level before moving deeper?</p>
+      <ol class="opts"><li><button type="button">DFS</button></li><li><button type="button">BFS</button></li><li><button type="button">Hill climbing</button></li><li><button type="button">A*</button></li></ol><p class="why" lang="en" hidden><strong></strong> BFS uses a queue and finishes one level before the next.</p></li>
+    <li data-a="C"><p>The main drawback of hill climbing is—</p>
+      <ol class="opts"><li><button type="button">Expands all nodes</button></li><li><button type="button">Requires heuristic functions</button></li><li><button type="button">Can get stuck in local optima</button></li><li><button type="button">Uses too much memory</button></li></ol><p class="why" lang="en" hidden><strong></strong> It stops when nothing nearby is better, though a higher peak may exist further away.</p></li>
+    <li data-a="D"><p>Which of the following is used to restrict access to certain details of an object in OOP?</p>
+      <ol class="opts"><li><button type="button">Polymorphism</button></li><li><button type="button">Inheritance</button></li><li><button type="button">Abstraction</button></li><li><button type="button">Encapsulation</button></li></ol><p class="why" lang="en" hidden><strong></strong> Encapsulation uses private to stop direct access to the data inside. Abstraction hides complexity.</p></li>
+    <li data-a="A"><p>Which device operates at Layer 2 of OSI?</p>
+      <ol class="opts"><li><button type="button">Switch</button></li><li><button type="button">Hub</button></li><li><button type="button">Router</button></li><li><button type="button">Modem</button></li></ol><p class="why" lang="en" hidden><strong></strong> A switch works with MAC addresses, layer 2. A hub is layer 1 and a router layer 3.</p></li>
+    <li data-a="A"><p>A transaction that leaves the database in an inconsistent state if partially executed violates—</p>
+      <ol class="opts"><li><button type="button">Atomicity</button></li><li><button type="button">Consistency</button></li><li><button type="button">Isolation</button></li><li><button type="button">Durability</button></li></ol><p class="why" lang="en" hidden><strong></strong> Atomicity says all or nothing. Stopping halfway breaks exactly this.</p></li>
+    <li data-a="C"><p>Which of the following is not a linear data structure?</p>
+      <ol class="opts"><li><button type="button">Queue</button></li><li><button type="button">Stack</button></li><li><button type="button">Tree</button></li><li><button type="button">Linked List</button></li></ol><p class="why" lang="en" hidden><strong></strong> In a tree one node can have several branches below it, so it is not a straight line.</p></li>
+    <li data-a="B"><p>Which OS concept allows multiple processes to run simultaneously?</p>
+      <ol class="opts"><li><button type="button">Multithreading</button></li><li><button type="button">Multiprocessing</button></li><li><button type="button">Multilevel Queue</button></li><li><button type="button">Time slicing</button></li></ol><p class="why" lang="en" hidden><strong></strong> With several CPUs or cores, processes really run at the same time. Time slicing only makes it look so.</p></li>
+    <li data-a="B"><p>(123.4)₁₀ = (?)₁₆</p>
+      <ol class="opts"><li><button type="button">(7B.4)₁₆</button></li><li><button type="button">(7B.6)₁₆</button></li><li><button type="button">(7B.8)₁₆</button></li><li><button type="button">(7C.6)₁₆</button></li></ol><p class="why" lang="en" hidden><strong></strong> 123 = 7B. And 0.4 × 16 = 6.4, so the first digit after the point is 6.</p></li>
+    <li data-a="C"><p>If x = 2 and y = 3, what is the value of 2x² + 3y²?</p>
+      <ol class="opts"><li><button type="button">25</button></li><li><button type="button">30</button></li><li><button type="button">35</button></li><li><button type="button">40</button></li></ol><p class="why" lang="en" hidden><strong></strong> 2 × 4 + 3 × 9 = 8 + 27 = 35.</p></li>
   </ol>
 </section>
 
 <section id="p-2024-10-04">
   <h2>4 October 2024</h2>
   <p class="paper"><strong>Senior Officer (IT)</strong> · Technical questions 41 to 100. Source: <a href="https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/">jobqns</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
   <ol class="qs" start="41">
-    <li><p>Considering computer memory speed, which one is correct order from highest to lowest?</p>
-      <ol class="opts"><li>RAM &gt; Cache &gt; SSD &gt; HDD</li><li>Cache &gt; RAM &gt; SSD &gt; HDD</li><li>RAM &gt; SSD &gt; Cache &gt; HDD</li><li>Cache &gt; RAM &gt; HDD &gt; SSD</li></ol></li>
-    <li><p>In which flip-flop will be the next output?</p>
-      <ol class="opts"><li>S-R</li><li>J-K</li><li>D</li><li>T</li></ol><p class="flag" lang="en">The wording is garbled in the source.</p></li>
-    <li><p>Complement of a regular set is—</p>
-      <ol class="opts"><li>CFG</li><li>Regular</li><li>CSG</li><li>None of these</li></ol></li>
-    <li><p>Number of steps required to reach ‘aab’ from A → aA \| a \| b</p>
-      <ol class="opts"><li>4</li><li>3</li><li>2</li><li>1</li></ol></li>
-    <li><p>To keep track of how many frames have been allocated, how many are there, and how many are available, the operating system maintains a—</p>
-      <ol class="opts"><li>Memory table</li><li>Page table</li><li>Mapping table</li><li>Frame table</li></ol></li>
-    <li><p>A system has 6 identical resources and N processes competing for them. Each process can request at most 2 resources. Which one of the following values of N could lead to a deadlock?</p>
-      <ol class="opts"><li>1</li><li>2</li><li>3</li><li>4</li></ol><p class="flag" lang="en">No option looks correct.</p></li>
-    <li><p>A counting semaphore was initialized to 10. Then 6 wait operations and 4 signal operations were completed on the semaphore. The resulting value of the semaphore is—</p>
-      <ol class="opts"><li>0</li><li>10</li><li>8</li><li>12</li></ol></li>
-    <li><p>An increase in a computer’s RAM leads to a typical improvement in performance because—</p>
-      <ol class="opts"><li>Virtual memory increases</li><li>Fewer segmentation faults occur</li><li>A larger RAM is faster</li><li>Fewer page faults occur</li></ol></li>
-    <li><p>Out of all the following, which one isn’t a form of memory?</p>
-      <ol class="opts"><li>Translation lookaside buffer</li><li>instruction opcode</li><li>Instruction cache</li><li>Instruction Register</li></ol></li>
-    <li><p>A critical section is a program segment—</p>
-      <ol class="opts"><li>which should run in a certain specified amount of time</li><li>which avoids deadlocks</li><li>where shared resources are accessed</li><li>where semaphore (wait and signal) operations occur</li></ol></li>
-    <li><p>Which of the following describes investigating moral conduct concerning the digital space?</p>
-      <ol class="opts"><li>Cyber law</li><li>Cyber safety</li><li>Cyber ethics</li><li>Cyber security</li></ol></li>
-    <li><p>Which AI application involves teaching a computer to perform a task by example rather than through explicit programming?</p>
-      <ol class="opts"><li>Supervised learning</li><li>Reinforced learning</li><li>Unsupervised learning</li><li>Machine vision</li></ol></li>
-    <li><p>Which of the following statements best describes how the principle would be broken if a computer was no longer accessible?</p>
-      <ol class="opts"><li>Availability</li><li>Access control</li><li>Confidentiality</li><li>All of the above</li></ol></li>
-    <li><p>Which of these is the default port number when using HTTPS?</p>
-      <ol class="opts"><li>443</li><li>80</li><li>20</li><li>40</li></ol></li>
-    <li><p>In a network, the response and transit time is used to assess—</p>
-      <ol class="opts"><li>Reliability</li><li>Longevity</li><li>Performance</li><li>Security</li></ol></li>
-    <li><p>What is the main goal of reinforcement learning?</p>
-      <ol class="opts"><li>To classify data into categories</li><li>To optimize a system for maximum efficiency</li><li>To make prediction based on historical data</li><li>To learn optimal actions through trial and error</li></ol></li>
-    <li><p>What does Cross-validation mean in AI?</p>
-      <ol class="opts"><li>The process of training a model on a neural network</li><li>The process of training model on multiple datasets</li><li>The process of splitting data into training and testing sets</li><li>The technique for evaluating model performance using multiple subsets of data</li></ol></li>
-    <li><p>What is the process of reducing the dimensionality of data while maintaining its essential characteristics?</p>
-      <ol class="opts"><li>Gradient Boosting</li><li>K-means clustering</li><li>Principal Component Analysis</li><li>Regression</li></ol></li>
-    <li><p>What does the term ‘hyperparameter’ refer in AI?</p>
-      <ol class="opts"><li>Parameter learned by the model during training</li><li>Parameter that defines the structure of the model</li><li>Parameter related to the loss function</li><li>Parameter related to make prediction</li></ol></li>
-    <li><p>Which of the items listed below is the least strong security protocol?</p>
-      <ol class="opts"><li>SFTP</li><li>SMTP</li><li>SSL</li><li>HTTP</li></ol></li>
-    <li><p>If every requirement can be checked by a cost-effective process, then software requirement specification (SRS) is called—</p>
-      <ol class="opts"><li>Complete</li><li>Traceable</li><li>Verifiable</li><li>Modifiable</li></ol></li>
-    <li><p>In a class definition with 10 methods, to make the class maximally cohesive number of connections required among the methods are—</p>
-      <ol class="opts"><li>90</li><li>100</li><li>10</li><li>45</li></ol></li>
-    <li><p>What type of variable should be used to store data that is important throughout an object’s life span?</p>
-      <ol class="opts"><li>A reference variable</li><li>A method variable</li><li>An instance variable</li><li>A parameter variable</li></ol></li>
-    <li><p>Which of the following testing strategy is related to the boundary value analysis?</p>
-      <ol class="opts"><li>White-box testing</li><li>Black box testing</li><li>Unit testing</li><li>None of these</li></ol></li>
-    <li><p>Objective of integration testing is to find—</p>
-      <ol class="opts"><li>design error</li><li>functional error</li><li>interface error</li><li>coding error</li></ol></li>
-    <li><p>Cyclomatic complexity is a software metric used in—</p>
-      <ol class="opts"><li>White box testing</li><li>Black box testing</li><li>Grey box testing</li><li>None of these</li></ol></li>
-    <li><p>How many select line would be there if the inputs of a MUX are 8?</p>
-      <ol class="opts"><li>2</li><li>3</li><li>4</li><li>5</li></ol></li>
-    <li><p>A decoder has four input lines. How many output lines will be there?</p>
-      <ol class="opts"><li>4</li><li>8</li><li>16</li><li>32</li></ol></li>
-    <li><p>What is the lowest number of NAND gates required to make an inverter?</p>
-      <ol class="opts"><li>1</li><li>2</li><li>3</li><li>4</li></ol></li>
-    <li><p>What is the result of the binary sum? 10101 +1011</p>
-      <ol class="opts"><li>10000</li><li>101010</li><li>100000</li><li>111100</li></ol></li>
-    <li><p>In the worst case, the number of comparisons needed to search a singly linked list of length n for a given element is—</p>
-      <ol class="opts"><li>log₂n</li><li>n/2</li><li>n</li><li>log(2ⁿ) − 1</li></ol></li>
-    <li><p>The minimum number of stacks needed to implement a queue is—</p>
-      <ol class="opts"><li>1</li><li>2</li><li>3</li><li>4</li></ol></li>
-    <li><p>Suppose the numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 are inserted in that order into an initially empty binary search tree. The binary search tree uses the usual ordering on natural numbers. What is the in-order traversal sequence of the resultant tree?</p>
-      <ol class="opts"><li>9864230157</li><li>0243165987</li><li>7510324689</li><li>0123456789</li></ol></li>
-    <li><p>Given a hash table with 25 slots that stores 2000 elements, the load factor for the hash table is—</p>
-      <ol class="opts"><li>0.012506</li><li>1.25</li><li>80</li><li>8000</li></ol></li>
-    <li><p>Which of the following sorting algorithms can be used to sort a random linked list with minimum time complexity?</p>
-      <ol class="opts"><li>Insertion sort</li><li>Quick sort</li><li>Heap sort</li><li>Merge sort</li></ol></li>
-    <li><p>Which of the following symbol table implementation is best suited if access time is to be minimum?</p>
-      <ol class="opts"><li>Linear list</li><li>Linked list</li><li>Hash table</li><li>Self-organizing list</li></ol></li>
-    <li><p>A binary search tree is constructed by inserting the numbers: 60, 25, 72, 15, 30, 68, 13, 18 in order. The number of nodes in the left sub tree is—</p>
-      <ol class="opts"><li>4</li><li>5</li><li>6</li><li>8</li></ol></li>
-    <li><p>Suppose you are given a binary tree with 11 nodes, such that each node has exactly either zero or two children. The maximum height of the tree will be—</p>
-      <ol class="opts"><li>2</li><li>3</li><li>4</li><li>5</li></ol></li>
-    <li><p>Level order traversal of a rooted tree can be done by starting from root and performing—</p>
-      <ol class="opts"><li>Deep search</li><li>Root search</li><li>Depth first search</li><li>Breadth first search</li></ol></li>
-    <li><p>Which one is in case of normalization—</p>
-      <ol class="opts"><li>Normalization maximizes duplicates</li><li>Normalization reduces duplicates</li><li>Normalization eliminates duplicates</li><li>Normalization increases duplicates</li></ol></li>
-    <li><p>If attribute A determines both attributes B and C then, it is also true that—</p>
-      <ol class="opts"><li>A → B</li><li>B → A</li><li>C → A</li><li>(BC) → A</li></ol></li>
-    <li><p>If a table is normalized so that all its determinants are candidate keys then, the table is in—</p>
-      <ol class="opts"><li>1NF</li><li>2NF</li><li>3NF</li><li>BCNF</li></ol></li>
-    <li><p>Which statements are used to create the database structure?</p>
-      <ol class="opts"><li>DML</li><li>DDL</li><li>BNF</li><li>None of these</li></ol></li>
-    <li><p>Which of the following is not a DDL statement?</p>
-      <ol class="opts"><li>Create</li><li>Alter</li><li>Drop</li><li>Select</li></ol></li>
-    <li><p>Which for loop has range of similar indexes of 'i' used in for(i=0; i&lt;n; i++)? (The end of the loop was lost in the source and is a guess.)</p>
-      <ol class="opts"><li>for(i=n; i&gt;0; i--)</li><li>for(i=n−1; i&gt;0; i--)</li><li>for(i=0; i=0; i--)</li><li>for(i=n−1; i&gt;=0; i--)</li></ol></li>
-    <li><p>Data about data is also called—</p>
-      <ol class="opts"><li>Data store</li><li>Data bank</li><li>Meta Data</li><li>Warehouse</li></ol></li>
-    <li><p>A collection of objects that use common structure and a common behavior is known as—</p>
-      <ol class="opts"><li>Object</li><li>Entity</li><li>Instance</li><li>Class</li></ol></li>
-    <li><p>Which one of these is not included in ACID property of database?</p>
-      <ol class="opts"><li>Atomicity</li><li>Consistency</li><li>Display</li><li>Durability</li></ol></li>
-    <li><p>Which clause is required in an SQL query for getting information from a database?</p>
-      <ol class="opts"><li>Update</li><li>Select</li><li>Create</li><li>Isolation</li></ol></li>
-    <li><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int x = 20, y = 10, z = 5;
+    <li data-a="B"><p>Considering computer memory speed, which one is correct order from highest to lowest?</p>
+      <ol class="opts"><li><button type="button">RAM &gt; Cache &gt; SSD &gt; HDD</button></li><li><button type="button">Cache &gt; RAM &gt; SSD &gt; HDD</button></li><li><button type="button">RAM &gt; SSD &gt; Cache &gt; HDD</button></li><li><button type="button">Cache &gt; RAM &gt; HDD &gt; SSD</button></li></ol><p class="why" lang="en" hidden><strong></strong> The closer to the CPU, the faster: cache, then RAM, SSD and last HDD.</p></li>
+    <li data-a="C"><p>In which flip-flop will be the next output?</p>
+      <ol class="opts"><li><button type="button">S-R</button></li><li><button type="button">J-K</button></li><li><button type="button">D</button></li><li><button type="button">T</button></li></ol><p class="flag" lang="en">The wording is garbled in the source.</p><p class="why" lang="en" hidden><strong></strong> Probably the D flip-flop, because its next output is simply its input. The question is garbled in the source.</p></li>
+    <li data-a="B"><p>Complement of a regular set is—</p>
+      <ol class="opts"><li><button type="button">CFG</button></li><li><button type="button">Regular</button></li><li><button type="button">CSG</button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> Swap the accepting and other states of the DFA and you have the complement, so it is regular too.</p></li>
+    <li data-a="B"><p>Number of steps required to reach ‘aab’ from A → aA \| a \| b</p>
+      <ol class="opts"><li><button type="button">4</button></li><li><button type="button">3</button></li><li><button type="button">2</button></li><li><button type="button">1</button></li></ol><p class="why" lang="en" hidden><strong></strong> A → aA → aaA → aab, which is 3 steps.</p></li>
+    <li data-a="D"><p>To keep track of how many frames have been allocated, how many are there, and how many are available, the operating system maintains a—</p>
+      <ol class="opts"><li><button type="button">Memory table</button></li><li><button type="button">Page table</button></li><li><button type="button">Mapping table</button></li><li><button type="button">Frame table</button></li></ol><p class="why" lang="en" hidden><strong></strong> The frame table records who has each frame and which are free. Each process has its own page table.</p></li>
+    <li data-a=""><p>A system has 6 identical resources and N processes competing for them. Each process can request at most 2 resources. Which one of the following values of N could lead to a deadlock?</p>
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li></ol><p class="flag" lang="en">No option looks correct.</p><p class="why" lang="en" hidden><strong></strong> For a deadlock everyone must hold one and wait for another, so N must be at least 6. With 4 processes, 2 resources are still free.</p></li>
+    <li data-a="C"><p>A counting semaphore was initialized to 10. Then 6 wait operations and 4 signal operations were completed on the semaphore. The resulting value of the semaphore is—</p>
+      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">10</button></li><li><button type="button">8</button></li><li><button type="button">12</button></li></ol><p class="why" lang="en" hidden><strong></strong> wait takes away 1 and signal adds 1: 10 − 6 + 4 = 8.</p></li>
+    <li data-a="D"><p>An increase in a computer’s RAM leads to a typical improvement in performance because—</p>
+      <ol class="opts"><li><button type="button">Virtual memory increases</button></li><li><button type="button">Fewer segmentation faults occur</button></li><li><button type="button">A larger RAM is faster</button></li><li><button type="button">Fewer page faults occur</button></li></ol><p class="why" lang="en" hidden><strong></strong> More pages fit in RAM, so fewer have to be brought from disk.</p></li>
+    <li data-a="B"><p>Out of all the following, which one isn’t a form of memory?</p>
+      <ol class="opts"><li><button type="button">Translation lookaside buffer</button></li><li><button type="button">instruction opcode</button></li><li><button type="button">Instruction cache</button></li><li><button type="button">Instruction Register</button></li></ol><p class="why" lang="en" hidden><strong></strong> An opcode is the part of an instruction that says what to do. The other three store something.</p></li>
+    <li data-a="C"><p>A critical section is a program segment—</p>
+      <ol class="opts"><li><button type="button">which should run in a certain specified amount of time</button></li><li><button type="button">which avoids deadlocks</button></li><li><button type="button">where shared resources are accessed</button></li><li><button type="button">where semaphore (wait and signal) operations occur</button></li></ol><p class="why" lang="en" hidden><strong></strong> The part of the code that touches shared data is the critical section.</p></li>
+    <li data-a="C"><p>Which of the following describes investigating moral conduct concerning the digital space?</p>
+      <ol class="opts"><li><button type="button">Cyber law</button></li><li><button type="button">Cyber safety</button></li><li><button type="button">Cyber ethics</button></li><li><button type="button">Cyber security</button></li></ol><p class="why" lang="en" hidden><strong></strong> Ethics is about right and wrong. The legal side is cyber law.</p></li>
+    <li data-a="A"><p>Which AI application involves teaching a computer to perform a task by example rather than through explicit programming?</p>
+      <ol class="opts"><li><button type="button">Supervised learning</button></li><li><button type="button">Reinforced learning</button></li><li><button type="button">Unsupervised learning</button></li><li><button type="button">Machine vision</button></li></ol><p class="why" lang="en" hidden><strong></strong> Teaching with examples that carry their answers is supervised learning.</p></li>
+    <li data-a="A"><p>Which of the following statements best describes how the principle would be broken if a computer was no longer accessible?</p>
+      <ol class="opts"><li><button type="button">Availability</button></li><li><button type="button">Access control</button></li><li><button type="button">Confidentiality</button></li><li><button type="button">All of the above</button></li></ol><p class="why" lang="en" hidden><strong></strong> If it cannot be used when needed, availability is broken.</p></li>
+    <li data-a="A"><p>Which of these is the default port number when using HTTPS?</p>
+      <ol class="opts"><li><button type="button">443</button></li><li><button type="button">80</button></li><li><button type="button">20</button></li><li><button type="button">40</button></li></ol><p class="why" lang="en" hidden><strong></strong> HTTPS uses port 443 and HTTP uses 80.</p></li>
+    <li data-a="C"><p>In a network, the response and transit time is used to assess—</p>
+      <ol class="opts"><li><button type="button">Reliability</button></li><li><button type="button">Longevity</button></li><li><button type="button">Performance</button></li><li><button type="button">Security</button></li></ol><p class="why" lang="en" hidden><strong></strong> How long an answer takes is a measure of performance.</p></li>
+    <li data-a="D"><p>What is the main goal of reinforcement learning?</p>
+      <ol class="opts"><li><button type="button">To classify data into categories</button></li><li><button type="button">To optimize a system for maximum efficiency</button></li><li><button type="button">To make prediction based on historical data</button></li><li><button type="button">To learn optimal actions through trial and error</button></li></ol><p class="why" lang="en" hidden><strong></strong> The agent tries actions, gets rewards or penalties, and slowly learns the best ones.</p></li>
+    <li data-a="D"><p>What does Cross-validation mean in AI?</p>
+      <ol class="opts"><li><button type="button">The process of training a model on a neural network</button></li><li><button type="button">The process of training model on multiple datasets</button></li><li><button type="button">The process of splitting data into training and testing sets</button></li><li><button type="button">The technique for evaluating model performance using multiple subsets of data</button></li></ol><p class="why" lang="en" hidden><strong></strong> The data is cut into parts, each part takes a turn as the test, and the results are averaged.</p></li>
+    <li data-a="C"><p>What is the process of reducing the dimensionality of data while maintaining its essential characteristics?</p>
+      <ol class="opts"><li><button type="button">Gradient Boosting</button></li><li><button type="button">K-means clustering</button></li><li><button type="button">Principal Component Analysis</button></li><li><button type="button">Regression</button></li></ol><p class="why" lang="en" hidden><strong></strong> PCA turns many columns into a few new ones that keep most of the information.</p></li>
+    <li data-a="B"><p>What does the term ‘hyperparameter’ refer in AI?</p>
+      <ol class="opts"><li><button type="button">Parameter learned by the model during training</button></li><li><button type="button">Parameter that defines the structure of the model</button></li><li><button type="button">Parameter related to the loss function</button></li><li><button type="button">Parameter related to make prediction</button></li></ol><p class="why" lang="en" hidden><strong></strong> People set a hyperparameter before training, such as the number of layers. The model learns the weights itself.</p></li>
+    <li data-a="D"><p>Which of the items listed below is the least strong security protocol?</p>
+      <ol class="opts"><li><button type="button">SFTP</button></li><li><button type="button">SMTP</button></li><li><button type="button">SSL</button></li><li><button type="button">HTTP</button></li></ol><p class="why" lang="en" hidden><strong></strong> HTTP has no encryption. Plain SMTP has none either, but HTTP is the better fit.</p></li>
+    <li data-a="C"><p>If every requirement can be checked by a cost-effective process, then software requirement specification (SRS) is called—</p>
+      <ol class="opts"><li><button type="button">Complete</button></li><li><button type="button">Traceable</button></li><li><button type="button">Verifiable</button></li><li><button type="button">Modifiable</button></li></ol><p class="why" lang="en" hidden><strong></strong> Verifiable means each requirement can be checked at a reasonable cost.</p></li>
+    <li data-a="D"><p>In a class definition with 10 methods, to make the class maximally cohesive number of connections required among the methods are—</p>
+      <ol class="opts"><li><button type="button">90</button></li><li><button type="button">100</button></li><li><button type="button">10</button></li><li><button type="button">45</button></li></ol><p class="why" lang="en" hidden><strong></strong> One connection for each pair of methods: 10 × 9 ÷ 2 = 45.</p></li>
+    <li data-a="C"><p>What type of variable should be used to store data that is important throughout an object’s life span?</p>
+      <ol class="opts"><li><button type="button">A reference variable</button></li><li><button type="button">A method variable</button></li><li><button type="button">An instance variable</button></li><li><button type="button">A parameter variable</button></li></ol><p class="why" lang="en" hidden><strong></strong> An instance variable lives as long as its object. A method's variable lives only while the method runs.</p></li>
+    <li data-a="B"><p>Which of the following testing strategy is related to the boundary value analysis?</p>
+      <ol class="opts"><li><button type="button">White-box testing</button></li><li><button type="button">Black box testing</button></li><li><button type="button">Unit testing</button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> Choosing boundary values needs only the rules, not the code, so it is black box.</p></li>
+    <li data-a="C"><p>Objective of integration testing is to find—</p>
+      <ol class="opts"><li><button type="button">design error</button></li><li><button type="button">functional error</button></li><li><button type="button">interface error</button></li><li><button type="button">coding error</button></li></ol><p class="why" lang="en" hidden><strong></strong> Integration testing looks for faults where the modules join.</p></li>
+    <li data-a="A"><p>Cyclomatic complexity is a software metric used in—</p>
+      <ol class="opts"><li><button type="button">White box testing</button></li><li><button type="button">Black box testing</button></li><li><button type="button">Grey box testing</button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> It counts the separate paths in the code, so you must see the code: white box.</p></li>
+    <li data-a="B"><p>How many select line would be there if the inputs of a MUX are 8?</p>
+      <ol class="opts"><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li><li><button type="button">5</button></li></ol><p class="why" lang="en" hidden><strong></strong> 8 = 2³, so 3 select lines.</p></li>
+    <li data-a="C"><p>A decoder has four input lines. How many output lines will be there?</p>
+      <ol class="opts"><li><button type="button">4</button></li><li><button type="button">8</button></li><li><button type="button">16</button></li><li><button type="button">32</button></li></ol><p class="why" lang="en" hidden><strong></strong> n inputs give 2ⁿ outputs: 2⁴ = 16.</p></li>
+    <li data-a="A"><p>What is the lowest number of NAND gates required to make an inverter?</p>
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li></ol><p class="why" lang="en" hidden><strong></strong> Join the two inputs of one NAND and you have NOT.</p></li>
+    <li data-a="C"><p>What is the result of the binary sum? 10101 +1011</p>
+      <ol class="opts"><li><button type="button">10000</button></li><li><button type="button">101010</button></li><li><button type="button">100000</button></li><li><button type="button">111100</button></li></ol><p class="why" lang="en" hidden><strong></strong> 21 + 11 = 32 = 100000.</p></li>
+    <li data-a="C"><p>In the worst case, the number of comparisons needed to search a singly linked list of length n for a given element is—</p>
+      <ol class="opts"><li><button type="button">log₂n</button></li><li><button type="button">n/2</button></li><li><button type="button">n</button></li><li><button type="button">log(2ⁿ) − 1</button></li></ol><p class="why" lang="en" hidden><strong></strong> If the number is at the very end or missing, all n nodes must be checked.</p></li>
+    <li data-a="B"><p>The minimum number of stacks needed to implement a queue is—</p>
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li></ol><p class="why" lang="en" hidden><strong></strong> Items go into one stack; tipping them into the other brings the first one out first.</p></li>
+    <li data-a="D"><p>Suppose the numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 are inserted in that order into an initially empty binary search tree. The binary search tree uses the usual ordering on natural numbers. What is the in-order traversal sequence of the resultant tree?</p>
+      <ol class="opts"><li><button type="button">9864230157</button></li><li><button type="button">0243165987</button></li><li><button type="button">7510324689</button></li><li><button type="button">0123456789</button></li></ol><p class="why" lang="en" hidden><strong></strong> In-order traversal of a BST always gives the numbers in rising order.</p></li>
+    <li data-a="C"><p>Given a hash table with 25 slots that stores 2000 elements, the load factor for the hash table is—</p>
+      <ol class="opts"><li><button type="button">0.012506</button></li><li><button type="button">1.25</button></li><li><button type="button">80</button></li><li><button type="button">8000</button></li></ol><p class="why" lang="en" hidden><strong></strong> Load factor = elements ÷ slots = 2000 ÷ 25 = 80.</p></li>
+    <li data-a="D"><p>Which of the following sorting algorithms can be used to sort a random linked list with minimum time complexity?</p>
+      <ol class="opts"><li><button type="button">Insertion sort</button></li><li><button type="button">Quick sort</button></li><li><button type="button">Heap sort</button></li><li><button type="button">Merge sort</button></li></ol><p class="why" lang="en" hidden><strong></strong> Merge sort never needs to jump to a middle element, so on a linked list it is always O(n log n).</p></li>
+    <li data-a="C"><p>Which of the following symbol table implementation is best suited if access time is to be minimum?</p>
+      <ol class="opts"><li><button type="button">Linear list</button></li><li><button type="button">Linked list</button></li><li><button type="button">Hash table</button></li><li><button type="button">Self-organizing list</button></li></ol><p class="why" lang="en" hidden><strong></strong> A hash table finds an item in O(1) on average. The others must be searched one by one.</p></li>
+    <li data-a="B"><p>A binary search tree is constructed by inserting the numbers: 60, 25, 72, 15, 30, 68, 13, 18 in order. The number of nodes in the left sub tree is—</p>
+      <ol class="opts"><li><button type="button">4</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li><li><button type="button">8</button></li></ol><p class="why" lang="en" hidden><strong></strong> Numbers smaller than 60 go left: 25, 15, 30, 13 and 18, which is 5.</p></li>
+    <li data-a="D"><p>Suppose you are given a binary tree with 11 nodes, such that each node has exactly either zero or two children. The maximum height of the tree will be—</p>
+      <ol class="opts"><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li><li><button type="button">5</button></li></ol><p class="why" lang="en" hidden><strong></strong> Each level adds 2 nodes: 1 root, and the other 10 make 5 levels. Height 5, counting edges.</p></li>
+    <li data-a="D"><p>Level order traversal of a rooted tree can be done by starting from root and performing—</p>
+      <ol class="opts"><li><button type="button">Deep search</button></li><li><button type="button">Root search</button></li><li><button type="button">Depth first search</button></li><li><button type="button">Breadth first search</button></li></ol><p class="why" lang="en" hidden><strong></strong> BFS finishes one level before the next, which is exactly level order.</p></li>
+    <li data-a="B"><p>Which one is in case of normalization—</p>
+      <ol class="opts"><li><button type="button">Normalization maximizes duplicates</button></li><li><button type="button">Normalization reduces duplicates</button></li><li><button type="button">Normalization eliminates duplicates</button></li><li><button type="button">Normalization increases duplicates</button></li></ol><p class="why" lang="en" hidden><strong></strong> Normalization reduces repeated data. It does not remove all of it, since foreign keys still repeat values.</p></li>
+    <li data-a="A"><p>If attribute A determines both attributes B and C then, it is also true that—</p>
+      <ol class="opts"><li><button type="button">A → B</button></li><li><button type="button">B → A</button></li><li><button type="button">C → A</button></li><li><button type="button">(BC) → A</button></li></ol><p class="why" lang="en" hidden><strong></strong> If A → BC then A → B and A → C are both true. The reverse need not be.</p></li>
+    <li data-a="D"><p>If a table is normalized so that all its determinants are candidate keys then, the table is in—</p>
+      <ol class="opts"><li><button type="button">1NF</button></li><li><button type="button">2NF</button></li><li><button type="button">3NF</button></li><li><button type="button">BCNF</button></li></ol><p class="why" lang="en" hidden><strong></strong> This is the rule of BCNF: every determinant is a candidate key.</p></li>
+    <li data-a="B"><p>Which statements are used to create the database structure?</p>
+      <ol class="opts"><li><button type="button">DML</button></li><li><button type="button">DDL</button></li><li><button type="button">BNF</button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> DDL (CREATE, ALTER, DROP) builds the structure. DML works on the data inside.</p></li>
+    <li data-a="D"><p>Which of the following is not a DDL statement?</p>
+      <ol class="opts"><li><button type="button">Create</button></li><li><button type="button">Alter</button></li><li><button type="button">Drop</button></li><li><button type="button">Select</button></li></ol><p class="why" lang="en" hidden><strong></strong> SELECT reads data and does not change the structure.</p></li>
+    <li data-a="D"><p>Which for loop has range of similar indexes of 'i' used in for(i=0; i&lt;n; i++)? (The end of the loop was lost in the source and is a guess.)</p>
+      <ol class="opts"><li><button type="button">for(i=n; i&gt;0; i--)</button></li><li><button type="button">for(i=n−1; i&gt;0; i--)</button></li><li><button type="button">for(i=0; i=0; i--)</button></li><li><button type="button">for(i=n−1; i&gt;=0; i--)</button></li></ol><p class="why" lang="en" hidden><strong></strong> i takes 0 to n−1. Backwards, the same values run from n−1 down to 0. This takes the lost part of the source to be i&lt;n.</p></li>
+    <li data-a="C"><p>Data about data is also called—</p>
+      <ol class="opts"><li><button type="button">Data store</button></li><li><button type="button">Data bank</button></li><li><button type="button">Meta Data</button></li><li><button type="button">Warehouse</button></li></ol><p class="why" lang="en" hidden><strong></strong> A description of data is metadata, such as the date a photo was taken or the type of a column.</p></li>
+    <li data-a="D"><p>A collection of objects that use common structure and a common behavior is known as—</p>
+      <ol class="opts"><li><button type="button">Object</button></li><li><button type="button">Entity</button></li><li><button type="button">Instance</button></li><li><button type="button">Class</button></li></ol><p class="why" lang="en" hidden><strong></strong> A class is the plan shared by objects with the same structure and behaviour.</p></li>
+    <li data-a="C"><p>Which one of these is not included in ACID property of database?</p>
+      <ol class="opts"><li><button type="button">Atomicity</button></li><li><button type="button">Consistency</button></li><li><button type="button">Display</button></li><li><button type="button">Durability</button></li></ol><p class="why" lang="en" hidden><strong></strong> ACID = Atomicity, Consistency, Isolation, Durability. There is no Display.</p></li>
+    <li data-a="B"><p>Which clause is required in an SQL query for getting information from a database?</p>
+      <ol class="opts"><li><button type="button">Update</button></li><li><button type="button">Select</button></li><li><button type="button">Create</button></li><li><button type="button">Isolation</button></li></ol><p class="why" lang="en" hidden><strong></strong> To get information you must use SELECT.</p></li>
+    <li data-a="B"><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int x = 20, y = 10, z = 5;
 printf("%d", x&gt;y&gt;z);
 return 0;</code></pre>
-      <ol class="opts"><li>1</li><li>0</li><li>10</li><li>20</li></ol></li>
-    <li><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int main() {
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">0</button></li><li><button type="button">10</button></li><li><button type="button">20</button></li></ol><p class="why" lang="en" hidden><strong></strong> First x&gt;y gives 1. Then 1&gt;5 is false, so 0.</p></li>
+    <li data-a="D"><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int main() {
 int k = 0;
 for(k = 0.0; k &lt; 3.0; k++)
 printf("multi");
 return 0;
 }</code></pre>
-      <ol class="opts"><li>run time error</li><li>multi is printed infinitely</li><li>multi is printed twice</li><li>multi is printed thrice</li></ol></li>
-    <li><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int i, j, count;
+      <ol class="opts"><li><button type="button">run time error</button></li><li><button type="button">multi is printed infinitely</button></li><li><button type="button">multi is printed twice</button></li><li><button type="button">multi is printed thrice</button></li></ol><p class="why" lang="en" hidden><strong></strong> k is 0, 1 and 2, so it prints three times. Comparing an int with 3.0 is allowed.</p></li>
+    <li data-a="D"><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int i, j, count;
 count = 0;
 for(i=0; i&lt;5; i++) {
     for(j=0; /* limit lost in the source */; j++)
         count++;
 }
 printf("%d", count);</code></pre>
-      <ol class="opts"><li>1</li><li>5</li><li>10</li><li>25</li></ol></li>
-    <li><p>Which of the operation is illegible in Push Down Automata?</p>
-      <ol class="opts"><li>Delete</li><li>Push</li><li>Insert</li><li>None of these</li></ol><p class="flag" lang="en">The wording is unclear in the source.</p></li>
-    <li><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int main() {
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">5</button></li><li><button type="button">10</button></li><li><button type="button">25</button></li></ol><p class="why" lang="en" hidden><strong></strong> If the lost limit is j&lt;5, then 5 × 5 = 25. The source does not say, so this is a guess.</p></li>
+    <li data-a="B"><p>Which of the operation is illegible in Push Down Automata?</p>
+      <ol class="opts"><li><button type="button">Delete</button></li><li><button type="button">Push</button></li><li><button type="button">Insert</button></li><li><button type="button">None of these</button></li></ol><p class="flag" lang="en">The wording is unclear in the source.</p><p class="why" lang="en" hidden><strong></strong> "Illegible" is probably a misspelling of "eligible". A PDA works on its stack with push and pop, so Push.</p></li>
+    <li data-a=""><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int main() {
 int x = 107;
 char y = 'Q';
 printf("%d %d", x, y);
 return 0;</code></pre>
-      <ol class="opts"><li>107, Q</li><li>k, 81</li><li>k, 0</li><li>Q, k</li></ol><p class="flag" lang="en">No option looks correct.</p></li>
-    <li><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int data[2][3][2]={0,1,2,3,4,5,6,7,8,9,10,11};
+      <ol class="opts"><li><button type="button">107, Q</button></li><li><button type="button">k, 81</button></li><li><button type="button">k, 0</button></li><li><button type="button">Q, k</button></li></ol><p class="flag" lang="en">No option looks correct.</p><p class="why" lang="en" hidden><strong></strong> Printing 'Q' with %d gives its ASCII value, 81. So it prints 107 81, which is not among the options.</p></li>
+    <li data-a="B"><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int data[2][3][2]={0,1,2,3,4,5,6,7,8,9,10,11};
 int i=0, j=2, k=1;
 printf("%d\n", data[i][j][k]);
 return 0;</code></pre>
-      <ol class="opts"><li>0</li><li>5</li><li>6</li><li>11</li></ol></li>
-    <li><p>The following method, which is intended to find the maximum element of the integer array, is incorrect.</p><pre tabindex="0"><code>public int max(int[] a) {
+      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li><li><button type="button">11</button></li></ol><p class="why" lang="en" hidden><strong></strong> The place of data[0][2][1] is 0 × 6 + 2 × 2 + 1 = 5, and 5 is stored there.</p></li>
+    <li data-a="C"><p>The following method, which is intended to find the maximum element of the integer array, is incorrect.</p><pre tabindex="0"><code>public int max(int[] a) {
     int max = 0;
     for(int i = 0; i &lt; a.length; i++) {
         if(a[i] &gt; max)
@@ -244,19 +246,19 @@ return 0;</code></pre>
     }
     return max;
 }</code></pre>
-      <ol class="opts"><li>It fails whenever the array contains a 0</li><li>It fails whenever the array contains a negative number</li><li>It fails whenever the array contains only negative numbers</li><li>It fails whenever the first element of the array is the largest</li></ol></li>
-    <li><p>Bluetooth is a type of radio wave information transmission system that is good for about—</p>
-      <ol class="opts"><li>30 feet</li><li>30 yards</li><li>30 miles</li><li>300 miles</li></ol></li>
-    <li><p>An unsolicited e-mail message sent to many recipients at once is a—</p>
-      <ol class="opts"><li>worm</li><li>virus</li><li>spam</li><li>dump</li></ol></li>
-    <li><p>Read the following statement in a Java program that compiles and executes: submarine.dive(depth); What can you say for sure?</p>
-      <ol class="opts"><li>depth must be an int</li><li>dive must be the name of an instance field</li><li>dive must be a method</li><li>submarine must be the name of a class</li></ol></li>
-    <li><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int main() {
+      <ol class="opts"><li><button type="button">It fails whenever the array contains a 0</button></li><li><button type="button">It fails whenever the array contains a negative number</button></li><li><button type="button">It fails whenever the array contains only negative numbers</button></li><li><button type="button">It fails whenever the first element of the array is the largest</button></li></ol><p class="why" lang="en" hidden><strong></strong> max starts at 0. If every number is negative, none can beat 0, so it wrongly returns 0.</p></li>
+    <li data-a="A"><p>Bluetooth is a type of radio wave information transmission system that is good for about—</p>
+      <ol class="opts"><li><button type="button">30 feet</button></li><li><button type="button">30 yards</button></li><li><button type="button">30 miles</button></li><li><button type="button">300 miles</button></li></ol><p class="why" lang="en" hidden><strong></strong> Ordinary Bluetooth reaches about 10 metres, which is about 30 feet.</p></li>
+    <li data-a="C"><p>An unsolicited e-mail message sent to many recipients at once is a—</p>
+      <ol class="opts"><li><button type="button">worm</button></li><li><button type="button">virus</button></li><li><button type="button">spam</button></li><li><button type="button">dump</button></li></ol><p class="why" lang="en" hidden><strong></strong> Email that nobody asked for, sent to many people at once, is spam.</p></li>
+    <li data-a="C"><p>Read the following statement in a Java program that compiles and executes: submarine.dive(depth); What can you say for sure?</p>
+      <ol class="opts"><li><button type="button">depth must be an int</button></li><li><button type="button">dive must be the name of an instance field</button></li><li><button type="button">dive must be a method</button></li><li><button type="button">submarine must be the name of a class</button></li></ol><p class="why" lang="en" hidden><strong></strong> There are brackets after the name, so dive is a method. submarine could be an object or a class.</p></li>
+    <li data-a="D"><p>What will be the output of the following C code?</p><pre tabindex="0"><code>int main() {
     int i = 11, j = 3;
     printf("%d\n", i |j);
     return 0;
 }</code></pre>
-      <ol class="opts"><li>0</li><li>5</li><li>6</li><li>11</li></ol></li>
+      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li><li><button type="button">11</button></li></ol><p class="why" lang="en" hidden><strong></strong> 1011 OR 0011 = 1011 = 11.</p></li>
   </ol>
 </section>
 
@@ -265,5 +267,6 @@ return 0;</code></pre>
 
 <footer class="wrap">CSE Foundations · Learn by understanding</footer>
 <script src="../../theme.js"></script>
+<script src="../../quiz.js"></script>
 </body>
 </html>

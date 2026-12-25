@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IP Address · CSE ভিত্তি</title>
-<meta name="description" content="IP address কী, network আর host অংশ, subnet mask, CIDR, private address, NAT, IPv6, আর Python code। Interactive visual-সহ।">
+<meta name="description" content="IP address কী, network আর host অংশ, subnet mask, CIDR, VLSM, private address, NAT, IPv6, আর Python code। Interactive visual-সহ।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#run">32টি bit</a>
   <a href="#same">একই network, নাকি আলাদা</a>
   <a href="#split">Network ভাগ করা</a>
+  <a href="#sizes">যার যতটুকু লাগে</a>
   <a href="#private">বাড়ির ঠিকানা আর NAT</a>
   <a href="#v6">IPv6</a>
   <a href="#python">Python-এ IP address</a>
@@ -97,6 +98,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <section id="split">
   <h2>Network ভাগ করা</h2>
   <p>একটি অফিসের আছে 192.168.1.0/24। হিসাব, বিক্রি, অতিথি, আর server আলাদা রাখতে চায়। Host অংশ থেকে 2টি bit ধার নিলে চারটি ছোট network হয়, প্রতিটি /26। এর নাম <strong>subnetting</strong>।</p>
+  <p>লাভ কী? এক দলের broadcast আর অন্যদের কাছে যায় না। মাঝখানে <a href="firewall-proxy.html">firewall</a> বসানো যায়, তাই অতিথি server পর্যন্ত পৌঁছাতে পারে না। আর কিছু নষ্ট হলে address দেখেই বোঝা যায় সমস্যা কাদের দিকে।</p>
   <table>
     <thead><tr><th scope="col">Prefix</th><th scope="col">Host</th><th scope="col">Subnet mask</th></tr></thead>
     <tbody>
@@ -109,6 +111,33 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </table>
   <p>Prefix 1 বাড়লে network অর্ধেক হয়। বড় prefix মানে ছোট network, শুরুতে এটি উল্টো মনে হতে পারে।</p>
   <p>পুরোনো বইয়ে class A, B, C পাবেন, যেখানে ভাগ হতো শুধু /8, /16 আর /24-এ। তাতে অনেক address নষ্ট হতো। 1993 থেকে ভাগ যেকোনো জায়গায় করা যায়, নাম <strong>CIDR</strong>।</p>
+  <h3>এই address কোন network-এর?</h3>
+  <p>ভাগটি যখন ঠিক dot-এর জায়গায় পড়ে না, তখন network এক নজরে বোঝা যায় না। ধরুন <code>172.16.16.137/22</code>:</p>
+  <ol>
+    <li>Mask-এ সেই সংখ্যাটি খুঁজুন, যা 255-ও নয়, 0-ও নয়। /22 মানে 255.255.<strong>252</strong>.0, তাই সেটি তৃতীয় সংখ্যা।</li>
+    <li>256 থেকে সেটি বাদ দিন: 256 − 252 = <strong>4</strong>। এর নাম <strong>block size</strong>। ওই জায়গায় network শুরু হয় 0, 4, 8, 12, 16, 20, এভাবে।</li>
+    <li>Address-এ ওখানে আছে 16, তাই network হলো 172.16.16.0। পরের network শুরু 172.16.20.0 থেকে, তাই broadcast তার ঠিক আগেরটি, 172.16.19.255।</li>
+  </ol>
+  <p>Host-এর জন্য বাকি 10 bit, তাই device বসবে 2<sup>10</sup> − 2 = 1,022টি।</p>
+</section>
+
+<section id="sizes">
+  <h2>যার যতটুকু লাগে</h2>
+  <p>চারটি সমান ভাগ সবার জন্য ঠিক হয় না। ধরুন বিক্রি বিভাগে 100টি device, অতিথিদের 60টি, হিসাবে 25টি, আর server 10টি। একটি /26-এ বসে 62টি। বিক্রির জন্য সেটি কম, server-এর জন্য অনেক বেশি। তাই প্রত্যেককে আলাদা prefix দেওয়া হয়। এর নাম <strong>VLSM</strong> (variable length subnet mask)।</p>
+  <p>নিয়ম দুটি:</p>
+  <ul>
+    <li><strong>মাপ:</strong> 2-এর সবচেয়ে ছোট power, যাতে সব device আর কাউকে না দেওয়া দুটি address ধরে। 100টি device-এর লাগে 102টি address, তাই 128, মানে /25।</li>
+    <li><strong>জায়গা:</strong> একটি block শুরু হতে পারে শুধু নিজের মাপের গুণিতকে। 128-এর block শুরু হয় 0 বা 128 থেকে, 64 থেকে কখনো নয়।</li>
+  </ul>
+  <p>এবার 192.168.1.0/24-এ একটির পর একটি বসান, আর দেখুন ক্রম বদলালে কী হয়:</p>
+  <figure class="mem">
+    <div class="picks words" id="orders" role="group" aria-label="ক্রম"></div>
+    <div class="street" id="street" aria-hidden="true"></div>
+    <div class="ends" aria-hidden="true"><span>.0</span><span>.128</span><span>.255</span></div>
+    <div class="plots" id="plots"></div>
+    <p class="verdict" id="fit" aria-live="polite"></p>
+  </figure>
+  <p>তাই <strong>সবচেয়ে বড়টি আগে</strong>। 2-এর ছোট power দিয়ে বড়গুলো সমানে ভাগ যায়, তাই আগের block যেখানে শেষ, পরেরটি ঠিক সেখান থেকেই শুরু হতে পারে। মাঝে ফাঁকা থাকে না।</p>
 </section>
 
 <section id="private">
@@ -182,6 +211,28 @@ False
 192.168.1.192/26
 True False
 2001:db8::1</pre></div>
+  <h3>যার যতটুকু লাগে, code-এ</h3>
+  <p>একই দুটি নিয়ম, এবার code-এ। সবচেয়ে বড়টি আগে বসে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_network
+
+def prefix_for(devices):
+    host_bits = 2
+    while 2 ** host_bits - 2 &lt; devices:
+        host_bits += 1
+    return 32 - host_bits
+
+def divide(office, needs):
+    start = office.network_address
+    for name, devices in sorted(needs.items(), key=lambda n: -n[1]):
+        part = ip_network(f"{start}/{prefix_for(devices)}")
+        print(part, part.broadcast_address, name)
+        start = part.broadcast_address + 1      # পরেরটি ঠিক এর পর থেকে
+
+divide(ip_network("192.168.1.0/24"),
+       {"অতিথি": 60, "server": 10, "বিক্রি": 100, "হিসাব": 25})</code></pre><pre class="out" aria-label="Output">192.168.1.0/25 192.168.1.127 বিক্রি
+192.168.1.128/26 192.168.1.191 অতিথি
+192.168.1.192/27 192.168.1.223 হিসাব
+192.168.1.224/28 192.168.1.239 server</pre></div>
   <h3>ছোট একটি NAT</h3>
   <p>দুই device একই port থেকে পাঠাচ্ছে। Router বাইরে আলাদা port দেয়, তাই উত্তর গুলিয়ে যায় না:</p>
   <div class="code "><pre class="py" tabindex="0"><code>PUBLIC = "203.0.113.7"
@@ -217,6 +268,13 @@ print(sorted(["10.0.0.9", "10.0.0.10", "10.0.0.2"], key=ip_address))</code></pre
   <div class="code bad"><pre class="py" tabindex="0"><code>print("192.168.10.7".startswith("192.168.1"))</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
 
 print(ip_address("192.168.10.7") in ip_network("192.168.1.0/24"))</code></pre><pre class="out" aria-label="Output">False</pre></div>
+  <h3>Block যেকোনো জায়গা থেকে শুরু করা</h3>
+  <p>0 থেকে 63 নেওয়া হয়ে গেলে মনে হয় /25-টি 64 থেকে বসাই। কিন্তু /25 মানে 128-এর block, শুরু হতে পারে শুধু 0 বা 128 থেকে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from ipaddress import ip_network
+
+print(ip_network("192.168.1.64/25"))</code></pre><pre class="out" aria-label="Output">ValueError: 192.168.1.64/25 has host bits set</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_network
+
+print(ip_network("192.168.1.128/25"))</code></pre><pre class="out" aria-label="Output">192.168.1.128/25</pre></div>
   <h3>দুটি address বাদ দিতে ভোলা</h3>
   <p>64টি device-এর জন্য /26 নিলে দুটি জায়গা কম পড়বে।</p>
   <div class="code bad"><pre class="py" tabindex="0"><code>prefix = 26
@@ -231,6 +289,7 @@ print("device বসবে", 2 ** (32 - prefix) - 2)</code></pre><pre class="out
     <li>IPv4 address মানে 32 bit: প্রথম অংশ network, বাকিটা host। Prefix বলে কোথায় ভাগ।</li>
     <li>Mask-এর সঙ্গে AND করলে network পাওয়া যায়। দুজনের network এক হলে সরাসরি, না হলে router।</li>
     <li>Host অংশে h bit থাকলে device বসে 2<sup>h</sup> − 2টি।</li>
+    <li>Block size = 256 − mask-এর সংখ্যাটি। ভিন্ন মাপে ভাগ করলে সবচেয়ে বড়টি আগে বসান।</li>
     <li>Private address শুধু ভেতরে চলে, বাইরে যেতে NAT লাগে।</li>
     <li>IPv6-এ 128 bit, তাই address ফুরানোর ভয় নেই।</li>
   </ul>

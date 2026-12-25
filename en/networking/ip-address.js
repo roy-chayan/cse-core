@@ -1,4 +1,4 @@
-/* The two visuals of the IP Address lesson: the 32 bits, and whether two addresses share a network. */
+/* The three visuals of the IP Address lesson: the 32 bits, whether two addresses share a network, and blocks of different sizes. */
 (function () {
   function $(id) { return document.getElementById(id); }
   function toNumber(ip) { return ip.split(".").reduce(function (n, part) { return n * 256 + Number(part); }, 0); }
@@ -85,4 +85,35 @@
     if (b) { cut = Number(b.dataset.v); compare(); }
   });
   compare();
+
+  /* ---------- a size for each ---------- */
+  var GROUPS = [["Guests", 60], ["Servers", 10], ["Sales", 100], ["Accounts", 25]], ORDERS = ["In the order they asked", "Largest first"], order = 0;
+  $("orders").innerHTML = ORDERS.map(function (o, i) { return '<button type="button" data-v="' + i + '">' + o + "</button>"; }).join("");
+  function sizeFor(devices) { var s = 4; while (s - 2 < devices) s *= 2; return s; }
+  function place() {
+    var queue = GROUPS.slice(), end = 0, bar = "", rows = "";
+    if (order) queue.sort(function (a, b) { return b[1] - a[1]; });
+    function box(name, from, size, kind) { return '<span class="' + kind + '" style="left:' + from / 2.56 + "%;width:" + size / 2.56 + '%">' + name + "</span>"; }
+    queue.forEach(function (g, i) {
+      var size = sizeFor(g[1]), from = Math.ceil(end / size) * size, fits = from + size <= 256;
+      if (fits) {
+        if (from > end) bar += box("", end, from - end, "hole");
+        bar += box(i + 1, from, size, "");
+        end = from + size;
+      }
+      rows += '<p class="' + (fits ? "" : "no") + '"><b>' + (i + 1) + "</b><span>" + g[0] + ", " + g[1] + " devices → " + size + "</span><i>" +
+        (fits ? "192.168.1." + from + "/" + (32 - Math.log2(size)) + "</i><i>to ." + (from + size - 1) : "no room</i><i>") + "</i></p>";
+    });
+    if (end < 256) bar += box("", end, 256 - end, "hole");
+    $("street").innerHTML = bar; $("plots").innerHTML = rows;
+    press("orders", order);
+    $("fit").textContent = order
+      ? "Everyone fits. There are no holes, and the last 16 addresses are still free."
+      : "Sales needs 128 and can begin only at 128, so the 48 addresses from 80 to 127 are left as a hole. After Sales there is no room for Accounts.";
+  }
+  $("orders").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) { order = Number(b.dataset.v); place(); }
+  });
+  place();
 })();

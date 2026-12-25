@@ -612,6 +612,17 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .same span{font-family:var(--sans)}
 .same b{color:var(--draw);font-weight:600}
 .same .no{border-style:dashed}
+.street{position:relative;max-width:680px;height:62px;margin-top:18px;border:2px solid var(--draw);border-radius:8px;overflow:hidden}
+.street span{position:absolute;top:0;bottom:0;display:grid;place-items:center;border-right:2px solid var(--page);background:var(--draw);color:var(--page);font:600 18px var(--mono)}
+.street .hole{background:repeating-linear-gradient(45deg,var(--band) 0 6px,var(--line) 6px 8px)}
+.ends{display:flex;justify-content:space-between;max-width:680px;margin-top:4px;color:var(--ink-2);font:15px var(--mono)}
+.plots{max-width:680px;margin-top:14px}
+.plots p{display:grid;grid-template-columns:20px 1.3fr 1.1fr 92px;gap:12px;max-width:none;padding:7px 0;border-bottom:1px solid var(--line)}
+.plots b{color:var(--draw);font-family:var(--mono)}
+.plots i{white-space:nowrap;font:500 16.5px/1.75 var(--mono),var(--sans)}
+.plots .no{color:var(--no)}
+.plots .no b{color:inherit}
+@media (max-width:640px){.plots p{grid-template-columns:18px 1fr 92px;gap:0 8px}.plots span{grid-column:2/-1}.plots i:first-of-type{grid-column:2}}
 @media (max-width:640px){
   .octets{grid-template-columns:1fr;gap:8px}
   .octets div{grid-template-columns:46px repeat(8,1fr)}

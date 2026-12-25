@@ -117,6 +117,7 @@ h1 span{display:block}
 /* ---------- subjects ---------- */
 .block{padding-top:88px;padding-bottom:96px}
 .head p{margin-top:12px;max-width:56ch;color:var(--ink-2)}
+.head p a{color:var(--draw);text-underline-offset:4px}
 .wall{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .wall li{display:flex;align-items:center;gap:22px;padding:22px 20px;background:var(--page)}
 .wall svg{flex:none;width:84px;fill:none;stroke:var(--draw);stroke-width:2;stroke-linejoin:round}

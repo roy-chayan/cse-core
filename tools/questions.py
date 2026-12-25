@@ -32,7 +32,7 @@ for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-o
         n,key,b,e=l.rstrip("\n").split("|"); ANS[k+(int(n),)]=(key,b,e)
 missing=[]
 used=set()
-sys.dont_write_bytecode=True; import written
+sys.dont_write_bytecode=True; import written,exam
 WR=written.load(); wused=set()
 data=[];tot=Counter();top=defaultdict(lambda:[0,0,0])
 for slug,head,post,kind,notes in P:
@@ -182,6 +182,11 @@ for L in("bn","en"):
     main='<main id="main" class="wrap prose">\n'+f'<noscript><p class="paper">{"এই পাতার জন্য JavaScript চালু থাকতে হবে।" if bn else "This page needs JavaScript."} <a href="topics.html">{tname}</a></p></noscript>\n'+form+f'<div class="outcome" tabindex="-1" hidden>\n  <h2></h2>\n  <p></p>\n  <p class="revise"></p>\n  <div><button type="button" class="again-new">{"নতুন practice" if bn else "New practice"}</button><button type="button" class="only-wrong" aria-pressed="false">{"শুধু যেগুলো ঠিক হয়নি" if bn else "Only the ones I missed"}</button></div>\n</div>\n<div class="test-paper" tabindex="-1" hidden>\n<p class="score"><span class="tally"></span><b><span class="time-left" role="timer"></span><button type="button" class="finish">{"শেষ করুন" if bn else "Finish"}</button></b></p>\n<ol class="qs"{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(x for _,x in drill)+"\n</ol>\n</div>\n</main>\n"
     open(out+"practice.html","w").write(page(L,"practice",pname,sub3,pname,sub3,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["practice"]))
     lis.insert(1,f'    <li class="ready"><h2><a href="practice.html">{pname}</a></h2><p>{"এলোমেলো প্রশ্ন, ঘড়ি ধরে, শেষে ফল" if bn else "Random questions, a timer, and your result at the end"}</p><span>{w["look"]}</span></li>')
+    # exam.html: how the exam works and what to read first; its words are in exam.py
+    ename,edesc,etoc,emain=exam.text(L,num,data,WR,[r[0] for r in rows],tid,written.title)
+    main=f'\n<div class="wrap page">\n<nav class="toc" aria-label="{w["here"]}">\n{etoc}\n</nav>\n<main id="main" class="prose">\n\n{emain}\n</main>\n</div>\n'
+    open(out+"exam.html","w").write(page(L,"exam",ename,edesc,ename,edesc,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main))
+    lis.insert(0,f'    <li class="ready"><h2><a href="exam.html">{ename}</a></h2><p>{"নম্বর ভাগ, সময়, আর আগে কী পড়বেন" if bn else "Marks, time, and what to read first"}</p><span>{w["look"]}</span></li>')
     tr="".join(f'\n      <tr><th scope="row"><a href="topics.html#{tid(t)}">{t}</a></th><td>{num(a)}</td><td>{num(b)}</td></tr>' for t,a,b,c in rows)
     if bn: tb=("কোন বিষয় বেশি আসে","লিখিত পরীক্ষার কয়টিতে বিষয়টি এসেছে। হাতে ভাগ করা, তাই মোটামুটি ধারণা হিসেবে নিন। নামে চাপ দিলে ওই বিষয়ের সব প্রশ্ন দেখা যাবে।","বিষয়",f"Officer (IT), {num(PO)}টিতে",f"সব মিলিয়ে, {num(PA)}টিতে"); sub="Bank-এর IT পদের পরীক্ষায় ২০১৯ থেকে ২০২৬ পর্যন্ত যা এসেছে। সব প্রশ্নের উত্তর আছে; লিখিত প্রশ্নের উত্তরগুলো English-এ।"; pr="প্রশ্নগুলো বিভিন্ন question bank-এর website থেকে নেওয়া, অনেক সময় পরীক্ষার পরে মনে করে লেখা। তাই তারিখ বা শব্দে ভুল থাকতে পারে। অঙ্ক, বাংলা, অনুবাদ আর সাধারণ জ্ঞান বাদ দেওয়া হয়েছে।"
     else: tb=("What comes up most","How many of the written papers asked about each topic. Sorted by hand, so take it as a rough guide. Press a name to see all its questions.","Topic",f"Officer (IT), out of {PO}",f"All, out of {PA}"); sub="What the exams for bank IT posts asked, from 2019 to 2026. Every question has an answer."; pr="The questions come from question-bank websites, often written down from memory after the exam, so a date or a word may be wrong. Maths, Bangla, translation and general knowledge are left out."

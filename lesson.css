@@ -2027,6 +2027,19 @@ main.wrap.prose{padding-bottom:56px}
 .time-left{align-self:center;font-variant-numeric:tabular-nums}
 .time-left.hurry{color:var(--no)}
 
+/* written practice */
+.sift [type=submit]:disabled{opacity:.5;cursor:default}
+.sift [role=status]+p{max-width:66ch}
+.prose .write-note{margin-top:18px;color:var(--ink-2)}
+.check{max-width:66ch;margin-top:28px}
+.check fieldset{margin:0;padding:0;border:0}
+.check legend{margin-bottom:6px;padding:0;font-weight:600}
+.check label{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:7px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin:5px 0 0;accent-color:var(--draw)}
+.check .took{margin:10px 0 18px;color:var(--ink-2)}
+.check .next{padding:9px 22px;border-radius:8px;background:var(--blue);color:var(--on-blue);font-weight:600}
+.check .next:hover{background:var(--blue-deep)}
+
 /* written answers */
 .qs details>*{max-width:66ch}
 .qs details>pre{max-width:none}

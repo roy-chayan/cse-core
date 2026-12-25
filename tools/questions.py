@@ -22,6 +22,11 @@ FLAG={("senior-officer-mcq",0,9):("একাধিক option ঠিক মনে
 ("senior-officer-mcq",1,92):("উৎসে ভেতরের loop-এর সীমা হারিয়ে গেছে; ৫ আমাদের অনুমান।","The limit of the inner loop was lost in the source; 5 is our guess."),
 ("officer-mcq",0,39):("উৎসে তিনটি option হারিয়ে গেছে; A, C আর D আমাদের লেখা।","Three options were lost in the source; A, C and D are ours."),
 ("senior-officer-mcq",1,94):("কোনো option-ই ঠিক মনে হয় না।","No option looks correct.")}
+# written questions that need a table, code or picture the source did not have: nobody can answer them on paper, so writing.html leaves them out
+NEEDS={("officer-written","p-2024-10-04"):[15],("officer-written","p-2023-10-14"):[1,6],("officer-written","p-2021-12-11"):[7,11,13,14],
+("senior-officer-written","p-2025-10-17"):[1],("senior-officer-written","p-2024-05-17"):[11],("senior-officer-written","p-2022-01-31"):[1,5,7,9,12],("senior-officer-written","p-2020-11-16"):[1,4,5],
+("assistant-programmer-written","p-2026-06-27"):[2],("assistant-programmer-written","p-2024-02-09"):[4,5],("assistant-programmer-written","p-2023-02-03"):[1,4,6],("assistant-programmer-written","p-2023-02-03-2"):[1,2]}
+left=set()
 def inl(s):
     s=html.escape(s,quote=False); s=re.sub(r"`([^`]+)`",r"<code>\1</code>",s)
     return re.sub(r"\*\*([^*]+)\*\*",r"<strong>\1</strong>",s)
@@ -125,7 +130,7 @@ TN=[r[0] for r in rows]+["Computer basics and other"]; tgroup=lambda t:TN[-1] if
 assert {tgroup(i[1]) for d in data for p in d[3] for i in p["items"]}==set(TN)==set(LK)
 SC=lambda bn:f'<p class="score" hidden><span></span><b><button type="button" class="restart">{"শুরু থেকে" if bn else "Restart"}</button><button type="button" class="show"></button></b></p>\n'
 for L in("bn","en"):
-    w=W[L]; bn=L=="bn"; out=R+("" if bn else "en/")+"questions/"; os.makedirs(out,exist_ok=True); num=bnd if bn else str; lis=[]; by=defaultdict(lambda:dict(w=[],m=[])); drill=[] # topic -> its questions; MCQs for practice.html
+    w=W[L]; bn=L=="bn"; out=R+("" if bn else "en/")+"questions/"; os.makedirs(out,exist_ok=True); num=bnd if bn else str; lis=[]; by=defaultdict(lambda:dict(w=[],m=[])); drill=[]; pen=[] # topic -> its questions; MCQs for practice.html; written questions for writing.html
     for slug,post,kind,papers in data:
         kindname=w["w"] if kind=="w" else w["m"]; name=f"{post}: {kindname}"; n=sum(len(p["items"]) for p in papers); seen=Counter(); toc=[];secs=[]
         for k,p in enumerate(papers):
@@ -143,12 +148,14 @@ for L in("bn","en"):
                     why=html.escape(A[1 if bn else 2],quote=False)
                     if opts: h+=f'<p class="why" lang="{L}" hidden><strong></strong> {why}</p>'
                     else: h+=f'<details lang="{L}"><summary>{"উত্তর দেখুন" if bn else "Show the answer"}</summary><p>{why}</p></details>'
-                wk=(slug,k,no)
+                wk=(slug,k,no); where=f'<small lang="{L}"><a href="{slug}.html#{i}">{post}, {d}</a>, {"প্রশ্ন "+num(no) if bn else f"question {no}"}</small>'
+                if wk in WR and no in NEEDS.get((slug,i),()): left.add((slug,i,no))
+                elif wk in WR: pen.append((tgroup(topic),f'    <li data-q="{slug[0]}{i[1:]}-{no}" data-topic="{tid(tgroup(topic))}" data-post="{slug.rsplit("-",1)[0]}">{where}{h}\n      <details lang="en" hidden><summary lang="{L}">{"উত্তর" if bn else "Answer"}</summary>{written.render(WR[wk],L)}</details></li>'))
                 if wk in WR:
                     wused.add(wk); h+=f'\n      <details lang="en"><summary lang="{L}">{"উত্তর দেখুন" if bn else "Show the answer"}</summary>{written.render(WR[wk],L)}</details>'
                 elif kind=="w" and L=="en": missing.append(wk)
                 q.append(f"    <li{at}>"+(f"<small>{topic}</small>" if kind=="w" else "")+h+"</li>")
-                rest=f'<small lang="{L}"><a href="{slug}.html#{i}">{post}, {d}</a>, {"প্রশ্ন "+num(no) if bn else f"question {no}"}</small>{h}</li>'
+                rest=f'{where}{h}</li>'
                 by[tgroup(topic)][kind].append((p["when"],f'    <li{at} data-post="{slug.rsplit("-",1)[0]}">{rest}'))
                 if opts and len(A[0])==1: drill.append((tgroup(topic),f'    <li{at} data-q="{slug[0]}{i[1:]}-{no}" data-topic="{tid(tgroup(topic))}">{rest}'))
             st=p["items"][0][0]; sc="  "+SC(bn) if kind=="m" or any((slug,k,i[0]) in WR for i in p["items"]) else ""
@@ -182,6 +189,15 @@ for L in("bn","en"):
     main='<main id="main" class="wrap prose">\n'+f'<noscript><p class="paper">{"এই পাতার জন্য JavaScript চালু থাকতে হবে।" if bn else "This page needs JavaScript."} <a href="topics.html">{tname}</a></p></noscript>\n'+form+f'<div class="outcome" tabindex="-1" hidden>\n  <h2></h2>\n  <p></p>\n  <p class="revise"></p>\n  <div><button type="button" class="again-new">{"নতুন practice" if bn else "New practice"}</button><button type="button" class="only-wrong" aria-pressed="false">{"শুধু যেগুলো ঠিক হয়নি" if bn else "Only the ones I missed"}</button></div>\n</div>\n<div class="test-paper" tabindex="-1" hidden>\n<p class="score"><span class="tally"></span><b><span class="time-left" role="timer"></span><button type="button" class="finish">{"শেষ করুন" if bn else "Finish"}</button></b></p>\n<ol class="qs"{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(x for _,x in drill)+"\n</ol>\n</div>\n</main>\n"
     open(out+"practice.html","w").write(page(L,"practice",pname,sub3,pname,sub3,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["practice"]))
     lis.insert(1,f'    <li class="ready"><h2><a href="practice.html">{pname}</a></h2><p>{"এলোমেলো প্রশ্ন, ঘড়ি ধরে, শেষে ফল" if bn else "Random questions, a timer, and your result at the end"}</p><span>{w["look"]}</span></li>')
+    # writing.html: written questions one at a time, by writing.js
+    D=Counter(t for t,_ in pen); M=len(pen); wname="লিখিত practice" if bn else "Written practice"; ask=lambda b,e:b if bn else e
+    form='<form class="sift" autocomplete="off" hidden>\n'+pick("topic",ask("বিষয়","Topic"),[("",ask(f"সব বিষয় ({num(M)})",f"All topics ({M})"))]+[(tid(t),f"{t} ({num(D[t])})") for t in TN if D[t]])+pick("post",ask("পদ","Post"),[("",ask("সব পদ","All posts"))]+[(d[0].rsplit("-",1)[0],d[1]) for d in data if d[2]=="w"])+pick("which",ask("কোনগুলো","Which ones"),[("",ask("যেকোনো","Any")),("new",ask("আগে করিনি","Not done yet")),("again",ask("আবার করার","Ones to do again"))])+pick("many",ask("প্রশ্ন","Questions"),[(str(x),ask(f"{num(x)}টি",str(x))+(ask(" (পুরো IT অংশ)"," (a whole IT part)") if x==15 else "")) for x in(1,3,5,15)],"3")+pick("pace",ask("সময়","Time"),[("360",ask("প্রশ্নপ্রতি ৬ মিনিট","6 minutes each")),("600",ask("প্রশ্নপ্রতি ১০ মিনিট","10 minutes each")),("0",ask("সময় বাঁধা নেই","No time limit"))])
+    form+=f'  <p role="status"></p>\n  <p>{ask("পরীক্ষায় ১০ নম্বরের একটি প্রশ্নে গড়ে ৬ মিনিট পাবেন। শুরুতে ১০ মিনিট নিয়ে পরে কমাতে পারেন। অনেক প্রশ্নে এই ছক কাজে দেয়: সংজ্ঞা, ছোট ব্যাখ্যা, একটি ছবি বা টেবিল, আর একটি উদাহরণ।","In the exam you have about 6 minutes for a 10-mark question. You can begin with 10 minutes and cut it later. For many questions this order works well: a definition, a short explanation, a drawing or table, and an example.")}</p>\n  <button type="submit">{ask("শুরু করুন","Start")}</button>\n</form>\n'
+    sub4=ask(f"আগের পরীক্ষার {num(M)}টি লিখিত প্রশ্ন, একবারে একটি, ঘড়ি ধরে। কাগজে লিখুন, তারপর উত্তর মিলিয়ে নিজেই যাচাই করুন। প্রশ্ন বা উত্তর কোনোটিই official নয়।",f"{M} written questions from past exams, one at a time, against the clock. Write on paper, then compare with the answer and check your own work. Neither the questions nor the answers are official.")
+    ticks="".join(f'\n    <label><input type="checkbox"> {x}</label>' for x in(("প্রশ্নের সব অংশের উত্তর দিয়েছি","মূল কথাগুলো মিলেছে","যেখানে দরকার, ছবি, টেবিল, code বা হিসাব দিয়েছি (দরকার না হলেও টিক দিন)") if bn else ("I answered every part of the question","My main points match the answer","I gave the drawing, table, code or working it needs (tick this if it needs none)")))
+    main='<main id="main" class="wrap prose">\n'+f'<noscript><p class="paper">{ask("এই পাতার জন্য JavaScript চালু থাকতে হবে।","This page needs JavaScript.")} <a href="topics.html">{tname}</a></p></noscript>\n'+form+f'<div class="outcome" tabindex="-1" hidden>\n  <h2></h2>\n  <p></p>\n  <p class="revise"></p>\n  <div><button type="button" class="again-new">{ask("নতুন practice","New practice")}</button><button type="button" class="only-wrong" aria-pressed="false">{ask("শুধু যেগুলো আবার করার","Only the ones to do again")}</button></div>\n</div>\n<div class="test-paper" tabindex="-1" hidden>\n<p class="score"><span class="tally"></span><b><span class="time-left" role="timer"></span><button type="button" class="show">{ask("উত্তর দেখুন","Show the answer")}</button><button type="button" class="finish">{ask("শেষ করুন","Finish")}</button></b></p>\n<ol class="qs"{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(x for _,x in pen)+f'\n</ol>\n<p class="write-note">{ask("কাগজে লিখুন, পরীক্ষার মতো করে। লেখা শেষ হলে “উত্তর দেখুন” চাপুন।","Write on paper, as in the exam. When you have finished, press “Show the answer”.")}</p>\n<div class="check" hidden>\n  <fieldset>\n    <legend>{ask("নিজের লেখার সঙ্গে মেলান","Compare it with what you wrote")}</legend>{ticks}\n  </fieldset>\n  <p class="took"></p>\n  <button type="button" class="next"></button>\n</div>\n</div>\n</main>\n'
+    open(out+"writing.html","w").write(page(L,"writing",wname,sub4,wname,sub4,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["writing"]))
+    lis.insert(2,f'    <li class="ready"><h2><a href="writing.html">{wname}</a></h2><p>{ask("একবারে একটি প্রশ্ন, ৬ মিনিটের ঘড়ি, নিজেই যাচাই","One question at a time, a 6-minute clock, and you check your own answer")}</p><span>{w["look"]}</span></li>')
     # exam.html: how the exam works and what to read first; its words are in exam.py
     ename,edesc,etoc,emain=exam.text(L,num,data,WR,[r[0] for r in rows],tid,written.title)
     main=f'\n<div class="wrap page">\n<nav class="toc" aria-label="{w["here"]}">\n{etoc}\n</nav>\n<main id="main" class="prose">\n\n{emain}\n</main>\n</div>\n'
@@ -194,5 +210,6 @@ for L in("bn","en"):
     open(out+"index.html","w").write(page(L,"index",w["h"],sub,w["h"],sub,"",main))
 
 assert used==set(ANS),set(ANS)-used
+assert left=={(*k,n) for k,v in NEEDS.items() for n in v}
 assert wused==set(WR),set(WR)-wused
 print('written answers',len(wused),'missing',len(missing),missing[:3])

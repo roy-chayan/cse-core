@@ -54,11 +54,11 @@ def text(L,num,data,answers,topics,tid,title):
     ("plan",say("এর মানে কী","What this means for you"),
       "  <ul>\n"+"\n".join(f"    <li>{x}</li>" for x in(
        [f"<strong>লিখিত অংশে বেশি সময় দিন।</strong> চূড়ান্ত তালিকা হয় লিখিত আর viva-র নম্বর দিয়ে, MCQ-র নম্বর সেখানে যোগ হয় না (notice {note('304/2026')})।",
-        "<strong>লিখে অভ্যাস করুন।</strong> ২ ঘণ্টায় ২০০ নম্বর, তাই ১০ নম্বরের একটি প্রশ্নে গড়ে ৬ মিনিট।",
+        "<strong>লিখে অভ্যাস করুন।</strong> ২ ঘণ্টায় ২০০ নম্বর, তাই ১০ নম্বরের একটি প্রশ্নে গড়ে ৬ মিনিট। <a href=\"writing.html\">লিখিত practice</a>-এ ঘড়ি ধরে লিখুন।",
         "<strong>MCQ-তে দ্রুত হোন।</strong> ৬০ মিনিটে ১০০টি প্রশ্ন, মানে প্রতিটিতে ৩৬ সেকেন্ড। <a href=\"practice.html\">MCQ practice</a>-এ ঘড়ি ধরে চেষ্টা করুন।",
         "<strong>হাতে হিসাব করুন।</strong> Calculator নেওয়া নিষেধ। Subnet, binary আর scheduling-এর অঙ্ক কাগজে করে অভ্যাস করুন।"] if bn else
        [f"<strong>Give the written part more time.</strong> The final list is made from the written and viva marks. The MCQ marks are not added to it (notice {note('304/2026')}).",
-        "<strong>Practise by writing.</strong> 200 marks in 2 hours is about 6 minutes for a 10-mark question.",
+        "<strong>Practise by writing.</strong> 200 marks in 2 hours is about 6 minutes for a 10-mark question. Try it in <a href=\"writing.html\">Written practice</a>.",
         "<strong>Get quick at MCQs.</strong> 100 questions in 60 minutes is 36 seconds each. Try it against the clock in <a href=\"practice.html\">MCQ practice</a>.",
         "<strong>Work numbers out by hand.</strong> Calculators are not allowed. Practise subnets, binary and scheduling on paper."]))+"\n  </ul>\n"),
     ("first",say("আগে কী পড়বেন","What to read first"),

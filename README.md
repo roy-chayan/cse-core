@@ -133,6 +133,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/exam.html` | How the exam works: marks, time, what is not known, and what to read first |
 | `questions/topics.html` | All the questions sorted by topic, with a choice of topic, post and type |
 | `questions/practice.html` | A timed test with MCQs picked at random |
+| `questions/writing.html` | Written questions one at a time against the clock; the reader writes on paper and checks it |
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html` | Assistant Programmer questions |
@@ -141,6 +142,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |
 | `topics.js` | Shows one topic at a time on the questions-by-topic page |
 | `practice.js` | Picks the questions, runs the clock and shows the result on the practice page |
+| `writing.js` | Shows the questions, the clock, the checklist and the result on the written practice page |
 | `tools/questions.py`, `written.py`, `exam.py` | Build the pages in `questions/` and `en/questions/` |
 | `tools/search.py` | Makes the word lists of the search box from the lessons |
 | `tools/questions.md`, `answers/` | The questions and answers those pages are built from |
@@ -152,13 +154,14 @@ The questions come from question-bank sites, are written here in our own words, 
 
 After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words.
 
-Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 18 pages again. It needs only Python.
+Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 20 pages again. It needs only Python.
 
 - `tools/exam.py` has the words, marks and official notices of `exam.html`. Its reading order is counted from the questions. When a new notice comes out, check the marks and change the date in `CHECKED`.
 - `tools/questions.md` has the questions. Each one starts with its topic, like `**Networking:**`, and the topic decides where it goes on `topics.html`.
+- If a written question needs a table, code or picture that the source did not have, add it to `NEEDS` in `tools/questions.py`, so that `writing.html` leaves it out.
 - `tools/answers/*-mcq-*.txt` has one line for each question: number, right letters, reason in Bangla, reason in English, with `|` between them.
 - `tools/answers/*-written-*.txt` has the written answers. `=== 5 networking/http` starts question 5 and names its lesson (or several, with spaces between), `%e` starts text and `%c` starts code. `=== 3 = officer-written:1:1` uses the answer of another question: page, paper (counted from 0), question.
 
 If this is published on the same GitHub Pages address as the other sites, they share
 browser storage, so start every localStorage and cache name with `csecore-`.
-Reading marks, MCQ picks and the last practice are kept only in the reader's own browser.
+Reading marks, MCQ picks, the last practices and which written questions went well are kept only in the reader's own browser.

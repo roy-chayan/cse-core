@@ -1,0 +1,72 @@
+=== 1 software-security/oop
+%e
+**OOP** means writing a program with data and the work done on it arranged into objects. Objects are made from a plan called a class.
+
+**The four main principles:**
+
+- **Encapsulation:** data and methods in one class, data hidden from outside.
+- **Abstraction:** showing only what is needed and hiding the complexity inside.
+- **Inheritance:** one class gets the features of another.
+- **Polymorphism:** one name, different work in different objects.
+
+| | Overloading | Overriding |
+| Where | Usually in the same class | In parent and child |
+| Parameters | Must differ | The same |
+| Settled at | Compile time | Run time |
+| Purpose | The same job for different inputs | Changing what the parent does |
+| Example | add(int, int), add(double, double) | Savings has its own interest() |
+=== 2 software-security/sdlc
+%e
+**SDLC (Software Development Life Cycle)** is the set of phases from the first idea of a software to its use and care.
+
+1. **Planning:** what to build, the cost and time, and whether it is possible at all. Result: a project plan.
+2. **Requirement analysis:** what users really want. Result: the SRS.
+3. **Design:** structure, database, how the screens look. Result: a design document.
+4. **Implementation:** writing the code. Result: a working program.
+5. **Testing:** finding mistakes and checking the requirements. Result: a test report.
+6. **Deployment:** putting it into use and training people.
+7. **Maintenance:** fixing mistakes and adding new needs. The longest and most costly phase.
+
+Waterfall goes through the phases once; Agile repeats them in small cycles.
+=== 3 = officer-written:1:1
+=== 4 networking/topology
+%e
+A **computer network** is two or more computers joined by wire or wireless to share data, printers or the internet.
+
+| Type | Reach | Example |
+| PAN | A few metres | A phone and Bluetooth earphones |
+| LAN | A room or a building | An office network |
+| CAN | Several buildings of a campus | A university |
+| MAN | A city | A city cable network |
+| WAN | A country or the world | The internet, a bank's network of branches |
+
+A LAN is fast, cheap and your own. A WAN is slower and costs more, and its lines usually belong to a telecom company.
+
+**By who serves whom:** client-server (one server serves all) and peer-to-peer (all are equal).
+=== 5 programming/flowchart
+%c
+              ( Start )
+                  |
+             fails = 0
+                  |
+   +----> / Enter ID, password /
+   |              |
+   |     Look up in database
+   |              |
+   |        < Correct? >--- Yes ---> Open the account
+   |              |                         |
+   |              No                        |
+   |              |                         |
+   |       fails = fails + 1                |
+   |              |                         |
+   +--- No --< fails = 3? >                 |
+                  |                         |
+                 Yes                        |
+                  |                         |
+          Block the account                 |
+                  |                         |
+              ( End ) <---------------------+
+%e
+**Shapes:** start and end are rounded, input and output are parallelograms, work is a rectangle, a decision is a diamond.
+
+In real life the number of fails must be kept in the database, or reopening the page would start the count again. After a correct login it goes back to 0. The password is compared by its hash.

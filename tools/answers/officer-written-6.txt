@@ -1,0 +1,236 @@
+=== 1 software-security/testing
+%e
+In the implementation (coding) stage testing goes from small to large, in this order:
+
+| Test | What it checks | Who does it |
+| Unit | One function or class | Developer |
+| Integration | Whether the modules work when joined | Developer or tester |
+| System | Whether the whole system meets the requirements | Tester |
+| Acceptance | Whether the customer got what they asked for | Customer (alpha, beta) |
+
+Along with these, **regression tests** run after each change, so that old features do not break.
+
+- **White box:** testing with the code in view, such as running every branch. Mostly in unit tests.
+- **Black box:** only inputs and outputs, without seeing the code. Mostly in system tests.
+=== 2 software-security/oop
+%c
+Single        Multilevel     Hierarchical     Multiple
+  A               A               A            A   B
+  |               |             / | \           \ /
+  B               B            B  C  D           C
+                  |
+                  C
+%e
+- **Single:** one child, one parent. Savings ← Account.
+- **Multilevel:** the child also has a child. Account → Savings → StudentSavings.
+- **Hierarchical:** one parent with many children. Account → Savings, Current, Loan.
+- **Multiple:** one child with more than one parent. C++ and Python allow it; Java allows it only with interfaces, not classes.
+- **Hybrid:** a mix of these.
+
+In multiple inheritance, if both parents have a method with the same name, which one runs? This puzzle is the **diamond problem**.
+=== 3 data-structures/queue
+%e
+Enqueue means putting a new item at the back (rear) of the queue.
+
+1. Check whether the queue is full. If it is, report "overflow" and stop.
+2. If not, move rear one place forward.
+3. Put the new item at rear.
+4. If the queue was empty, set front there too.
+%c
+def enqueue(item):
+    global rear, front
+    if (rear + 1) % SIZE == front:
+        print("Overflow")
+        return
+    if front == -1:
+        front = 0
+    rear = (rear + 1) % SIZE
+    queue[rear] = item
+%e
+`% SIZE` goes back to the start after the last place (a circular queue), so empty places at the front are not wasted. Time O(1).
+=== 4 algorithms/big-o
+%e
+**The two main measures:**
+
+- **Time:** how many more steps are needed as the input grows.
+- **Space:** how much memory is needed: a fixed part (code, constants) and a variable part (arrays that depend on the input, the recursion stack).
+
+**What decides them:**
+
+- The size of the input (n).
+- How the input is arranged: best, average and worst case.
+- The shape of the algorithm: loops inside loops, recursion.
+- The data structure: searching an array is O(n), a hash table O(1) on average.
+
+**What Big-O leaves out,** though it changes the real time: the speed of the processor, the language, the compiler, and what else is running.
+
+To judge an algorithm we also look at whether it is correct and simple.
+=== 5 database/transaction
+%e
+| Statement | What it does |
+| COMMIT | Makes all changes permanent and ends the transaction. No going back |
+| ROLLBACK | Cancels all changes, returns to the start, and ends the transaction |
+
+**SAVEPOINT** does not end a transaction. It puts a mark in the middle, so that `ROLLBACK TO` can go back only that far.
+%c
+START TRANSACTION;
+UPDATE account SET balance = balance - 500 WHERE id = 1;
+UPDATE account SET balance = balance + 500 WHERE id = 2;
+COMMIT;        -- or ROLLBACK; if something went wrong
+%e
+It also ends in two other ways: running DDL such as CREATE or DROP makes many databases (Oracle, MySQL) commit by themselves, and a broken connection causes a rollback.
+=== 6 programming/variable
+%c
+wage     = float(input("Hourly wage: "))
+regular  = float(input("Regular hours: "))
+overtime = float(input("Overtime hours: "))
+
+pay = wage * regular + overtime * wage * 1.5
+print("Weekly pay:", pay)
+
+# wage 200, regular 40, overtime 5
+# 200 x 40 + 5 x 200 x 1.5 = 8000 + 1500 = 9500
+%e
+Each overtime hour is worth one and a half times as much, so `wage * 1.5`.
+=== 7 programming/recursion
+%c
+FACTORIAL(n)
+    if n <= 1
+        return 1                      <- base case
+    return n x FACTORIAL(n - 1)       <- smaller problem
+
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+factorial(4) = 4 x factorial(3)
+             = 4 x 3 x factorial(2)
+             = 4 x 3 x 2 x factorial(1)
+             = 4 x 3 x 2 x 1 = 24
+%e
+Without the **base case** the calls would never stop and the stack would overflow. Time is O(n) and memory is O(n) too, because n calls wait on the stack.
+=== 8 operating-system/cpu-scheduling
+%e
+**Three types by where they work:**
+
+- **Long-term (job scheduler):** which program comes from disk into memory. It decides how many processes run.
+- **Medium-term (swapper):** when memory is short, which process goes to disk for a while and when it returns.
+- **Short-term (CPU scheduler):** which ready process gets the CPU now. It runs most often, every few milliseconds.
+
+There is also **I/O scheduling:** which request waiting for the disk goes first.
+
+**By the CPU's rule:** FCFS (first come, first served), SJF (shortest first), Priority (urgent first), Round Robin (everyone takes short turns).
+
+**Preemptive** means a running process can be stopped; **non-preemptive** means only it can give up the CPU.
+=== 9 software-security/blockchain
+%e
+**Core banking software used in Bangladesh:**
+
+- Foreign: Temenos T24, Oracle FLEXCUBE, Infosys Finacle, Intellect.
+- Local: Bank Ultimus (LeadSoft), Flora Bank (Flora Systems), Ababil (Millennium, for Islamic banking), Stelar (ERA Infotech).
+
+Which bank uses which can change, so check before your exam.
+
+**What good banking software and apps need:**
+
+- **Security:** encryption, MFA, separate rights for each role.
+- **Correct accounts:** ACID transactions, not one taka out of place.
+- **Always on:** backups and a DR site.
+- **Fast, even as customers grow.**
+- **Audit trail:** who did what and when.
+- **Following the rules:** Bangladesh Bank's instructions, KYC, AML.
+- **Connects to others:** BACH, BEFTN, RTGS, NPSB, ATMs, mobile apps.
+- **Easy to use, and in Bangla.**
+=== 10 networking/transmission
+%e
+**RFID (Radio Frequency Identification)** identifies things by radio waves without touching them.
+
+**Parts:** a tag (chip and antenna), a reader (with an antenna), and a computer with a database behind it.
+%c
+Reader ---- radio waves (power + question) ----> Tag
+Reader <--- reply with its ID ------------------ Tag
+Reader ---- ID ----> Computer ----> Database
+%e
+1. The reader sends out radio waves.
+2. When a tag comes near, its antenna takes power from the waves (a passive tag needs no battery).
+3. The chip wakes up and sends back its ID.
+4. The reader passes the ID to the computer, and the database says what it is.
+
+**Kinds:** passive (no battery, cheap, short range) and active (has a battery, long range).
+
+**Uses:** toll payment without stopping the car, warehouse stock, office cards. Unlike a barcode it need not be in sight, and many can be read at once.
+=== 11 networking/transmission
+%c
+Phone (UE) --- eNodeB ---+--- S-GW --- P-GW --- Internet
+                         |     |        |
+                         +--- MME      PCRF
+                               |
+                              HSS
+
+|<--- E-UTRAN --->|<------------ EPC ------------>|
+%e
+| Element | What it does |
+| UE | The user's phone or modem |
+| eNodeB | The 4G tower; gives the radio link |
+| MME | Control: recognises the phone and tracks where it is |
+| S-GW | Carries the user's data, even when moving between towers |
+| P-GW | The door to the internet; gives the IP address |
+| HSS | Database of subscribers |
+| PCRF | Rules on who gets what speed and charge |
+
+The eNodeB and the phones make the radio part (E-UTRAN); the rest is the core network (EPC).
+=== 12 database/commands
+%e
+| Group | About | Commands |
+| DDL (Data Definition) | Structure | CREATE, ALTER, DROP, TRUNCATE |
+| DML (Data Manipulation) | The data inside | INSERT, UPDATE, DELETE, SELECT |
+| DCL (Data Control) | Permission | GRANT, REVOKE |
+
+Many put SELECT in a separate group, DQL. COMMIT and ROLLBACK belong to TCL.
+%c
+CREATE TABLE account (id INT PRIMARY KEY, balance INT);     -- DDL
+INSERT INTO account VALUES (1, 5000);                       -- DML
+GRANT SELECT ON account TO teller;                          -- DCL
+=== 13 architecture/binary
+%c
+(i)  (10010.101)2
+     = 1x16 + 0x8 + 0x4 + 1x2 + 0x1 + 1x0.5 + 0x0.25 + 1x0.125
+     = 18.625
+
+(ii) (543)10
+     543 / 16 = 33  remainder 15 = F
+      33 / 16 =  2  remainder  1
+       2 / 16 =  0  remainder  2
+     read upwards: (21F)16
+%e
+**Answers: 18.625 and 21F.** Check: 2 × 256 + 1 × 16 + 15 = 543.
+=== 14 algorithms/simple-sorting
+%c
+def insertion_sort(a):
+    for i in range(1, len(a)):
+        key = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]       # move the larger one right
+            j -= 1
+        a[j + 1] = key
+    return a
+
+print(insertion_sort([5, 2, 9, 1]))
+
+5 2 9 1  ->  2 5 9 1  ->  2 5 9 1  ->  1 2 5 9
+%e
+It is like sorting cards in your hand: the left side is always sorted and the new one goes into its place. O(n²) on average and at worst, O(n) if already sorted. Good for short or nearly sorted lists.
+=== 15 networking/tcp-udp
+%e
+The IP packets below may be lost, arrive out of order or arrive twice. TCP deals with this:
+
+- **Three-way handshake:** checks that both sides are ready before sending.
+- **Sequence numbers:** every byte has a number, so data can be put in order and a second copy thrown away.
+- **Acknowledgements:** the receiver says what has arrived.
+- **Timers and retransmission:** if no ACK comes in time, it sends again.
+- **Checksum:** shows whether data was damaged on the way.
+- **Flow control:** sends only as much as the receiver can take (the window).
+- **Congestion control:** slows down when the network is crowded.
+- **A proper end:** FIN closes each direction separately, so the last part is not lost.

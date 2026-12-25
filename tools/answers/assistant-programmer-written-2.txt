@@ -1,0 +1,189 @@
+=== 1 programming/number-programs
+%c
+#include <stdio.h>
+
+int main() {
+    int n;
+    printf("n: ");
+    scanf("%d", &n);
+
+    for (int i = 2; i <= n; i++) {
+        int prime = 1;
+        for (int j = 2; j * j <= i; j++) {
+            if (i % j == 0) {
+                prime = 0;
+                break;
+            }
+        }
+        if (prime)
+            printf("%d ", i);
+    }
+    return 0;
+}
+
+n = 30 : 2 3 5 7 11 13 17 19 23 29
+%e
+1 is not prime, so it starts from 2. Checking up to √i is enough, because a larger divisor would have a smaller partner that is found first. For a very large n the Sieve of Eratosthenes is faster.
+=== 2 programming/loop
+%e
+The differences are 1, 2, 3, 4 and so on, so adding i to a term gives the next.
+%c
+#include <stdio.h>
+
+int main() {
+    int n;
+    long long term = 1, sum = 0;
+    scanf("%d", &n);
+
+    for (int i = 1; i <= n; i++) {
+        sum += term;
+        term += i;
+    }
+    printf("Sum = %lld\n", sum);
+    return 0;
+}
+
+n = 5 : 1 + 2 + 4 + 7 + 11 = 25
+
+Formula: term k = 1 + k(k-1)/2
+         sum    = n + (n-1) n (n+1) / 6  = 5 + 4x5x6/6 = 25
+%e
+The loop is O(n); the formula is O(1).
+=== 3 programming/loop
+%c
+#include <stdio.h>
+
+int main() {
+    int n;
+    scanf("%d", &n);
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= i; j++)
+            printf("%d", (i + j) % 2 == 0 ? 1 : 0);
+        printf("\n");
+    }
+    return 0;
+}
+
+n = 5
+1
+01
+101
+0101
+10101
+%e
+**The key:** if (row + column) is even print 1, otherwise 0. So the last digit of each row is always 1. The usual Floyd's triangle has the numbers 1, 2, 3 and so on; this is its 0-1 form.
+=== 4 programming/recursion
+%c
+void fun(int i) {
+    if (i <= 0) return;
+    printf("%d, ", i--);     // print, then i goes down by 1
+    fun(--i);                // i goes down by 1 again, then call
+    printf("%d, ", i);
+}
+
+fun(5): prints 5, i = 3
+  fun(3): prints 3, i = 1
+    fun(1): prints 1, i = -1
+      fun(-1): returns
+    fun(1) prints -1
+  fun(3) prints 1
+fun(5) prints 3
+
+Output: 5, 3, 1, -1, 1, 3,
+%e
+- `i--` uses the value and then lowers it; `--i` lowers it and then uses it. So i drops by 2 in each call.
+- Each call has its own i, so on the way back it prints −1, 1, 3.
+=== 5 database/join
+%c
+-- Department(DeptCode, DeptName, Location)
+-- Employee(EmpCode, EmpFname, Salary, Commission, DeptCode)
+
+-- a) total salary = salary + commission
+SELECT EmpFname, Salary + COALESCE(Commission, 0) AS total_salary
+FROM Employee;
+
+-- b) above the average salary, with location
+SELECT e.EmpFname, d.Location
+FROM Employee e
+JOIN Department d ON d.DeptCode = e.DeptCode
+WHERE e.Salary > (SELECT AVG(Salary) FROM Employee)
+ORDER BY e.EmpFname;
+
+-- c) number of employees for each name, smallest first
+SELECT EmpFname, COUNT(*) AS employees
+FROM Employee
+GROUP BY EmpFname
+ORDER BY employees ASC;
+%e
+- `COALESCE` is needed because if the commission is NULL the sum becomes NULL too.
+- `WHERE Salary > AVG(Salary)` cannot be written directly, so a subquery.
+- Part (c) is unclear; the literal meaning was used. To count by department, GROUP BY `DeptName`.
+- Notice the mistake: DeptCode is varchar in Employee but int in Department. For a foreign key both must be the same type.
+=== 6 data-structures/stack
+%e
+| | Stack | Queue |
+| Rule | LIFO: last in, first out | FIFO: first in, first out |
+| Goes in | On top (push) | At the back (enqueue) |
+| Comes out | From the top too (pop) | From the front (dequeue) |
+| Pointers | One: top | Two: front, rear |
+| Like | A pile of plates | A line at a bank |
+| Time | Push and pop O(1) | Enqueue and dequeue O(1) |
+
+**Uses of a stack:** function calls and recursion; undo; working out expressions.
+
+**Uses of a queue:** CPU scheduling; the printer's waiting line; BFS.
+=== 7 software-security/oop
+%e
+**Polymorphism** means one name with many forms: the same method name does different work depending on the case.
+
+1. **Compile-time (static):** **method overloading**. The same name with different parameters. The compiler decides. C++ also has operator overloading.
+2. **Runtime (dynamic):** **method overriding**. A subclass writes the parent's method in its own way. Which one runs is decided while running, by the real object.
+%c
+class Account {
+    double interest() { return 0; }
+    void deposit(int taka) { }               // overloading:
+    void deposit(int taka, String note) { }  // same name, other parameters
+}
+class Savings extends Account {
+    @Override
+    double interest() { return 0.06; }       // overriding
+}
+
+Account a = new Savings();
+a.interest();     // 0.06: the object is Savings
+%e
+| | Overloading | Overriding |
+| Where | Usually the same class | Parent and child class |
+| Parameters | Must differ | The same |
+| Decided | When compiling | While running |
+
+**The gain:** a new kind of account can be added without changing the old code.
+=== 8 database/er-diagram
+%e
+| Kind | Meaning | Example | In tables |
+| One-to-one (1:1) | One goes with only one | Person and passport | A foreign key on either side, with UNIQUE |
+| One-to-many (1:N) | One goes with many | Department and employees | A foreign key on the "many" side |
+| Many-to-many (M:N) | Many go with many | Students and courses | A separate table in between |
+
+Many-to-one is just 1:N seen from the other side.
+%c
+Enrollment(student_id FK, course_id FK, grade)
+PRIMARY KEY (student_id, course_id)
+%e
+**Two more words:** a **recursive** relationship is a table with itself (an employee and their manager). And **participation**: total means it must exist (every loan needs a customer), partial means it may not.
+=== 9 software-security/sdlc
+%e
+Write this answer about your own project; if it is true, the viva is easy too. Below is the shape and a **sample**, which you should not learn by heart.
+
+**The shape:** what we built and for whom → my part → 2 or 3 problems with their solutions → the result → what I learned.
+
+**Sample: a website for booking a clinic's serials.** A team of three; I wrote the backend and database.
+
+| Problem | Solution |
+| The needs kept changing | Two-week sprints, with a demo and feedback at the end |
+| Two people got the same time | A UNIQUE rule on (doctor, date, slot) and a transaction |
+| A report took 8 seconds | Looked at `EXPLAIN` and added an index |
+| One person's code broke another's | Git branches, code review, automatic tests |
+
+**Result and lesson:** two people no longer get the same slot. I learned to measure before changing, and to show the users from the start.

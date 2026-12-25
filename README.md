@@ -7,7 +7,7 @@ The lessons are for understanding, so they never mention exams. Past exam questi
 - **Code examples:** Python
 - **Subjects (10, 97 lessons):** Programming Basics (10), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (2)
 
-A static site with no build step. Open `index.html` in a browser to see it.
+A static site: nothing to build before opening it. Open `index.html` in a browser to see it.
 
 Every page has two versions: `networking/dns.html` is Bangla, `en/networking/dns.html` is English,
 and the button at the top goes from one to the other. When you change a lesson, change both.
@@ -134,12 +134,19 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html` | Assistant Programmer questions |
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages |
+| `tools/questions.py`, `written.py` | Build the pages in `questions/` and `en/questions/` |
+| `tools/questions.md`, `answers/` | The questions and answers those pages are built from |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |
 
-The questions come from question-bank sites and are not official papers. The answers and reasons are our own, not official. The written answers are in English on both versions of the site; the Bangla pages translate the MCQ reasons only.
-The written ones are reworded, but the MCQs keep the wording of their source, so rewrite those before publishing the site.
+The questions come from question-bank sites, are written here in our own words, and are not official papers. The answers and reasons are our own, not official. The written answers are in English on both versions of the site; the Bangla pages translate the MCQ reasons only.
+
+Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 12 pages again. It needs only Python.
+
+- `tools/questions.md` has the questions.
+- `tools/answers/*-mcq-*.txt` has one line for each question: number, right letters, reason in Bangla, reason in English, with `|` between them.
+- `tools/answers/*-written-*.txt` has the written answers. `=== 5 networking/http` starts question 5 and names its lesson, `%e` starts text and `%c` starts code. `=== 3 = officer-written:1:1` uses the answer of another question: page, paper (counted from 0), question.
 
 If this is published on the same GitHub Pages address as the other sites, they share
 browser storage, so start every localStorage and cache name with `csecore-`.

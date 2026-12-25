@@ -1,0 +1,39 @@
+1||Join, union, set difference বা Cartesian product। এগুলোতে দুটি table লাগে। Select, project আর rename unary: একটি table-ই যথেষ্ট।|Join, union, set difference or Cartesian product. They need two tables. Select, project and rename are unary: one table is enough.
+2||যার সম্পর্কে তথ্য রাখি, যেমন Student বা Account। নাম, বয়স বা balance হলো attribute।|A thing we keep information about, such as Student or Account. Name, age and balance are attributes.
+3||সম্ভবত prediction। শেখার সময় লাগে training data, feature আর algorithm; prediction আসে শেখা শেষে। Option ছাড়া নিশ্চিত বলা যায় না।|Probably prediction. Learning uses training data, features and an algorithm; prediction comes after learning. Without the options this is not certain.
+4||Data mining। কোন জিনিস একসঙ্গে কেনা হয়, তা খোঁজে (association rule)।|Data mining. It finds which things are bought together (association rules).
+5||Kaby Lake। Model নম্বর ৭ দিয়ে শুরু, যেমন Core i7-7700।|Kaby Lake. The model number starts with 7, as in Core i7-7700.
+6||সম্ভবত হিসাবধারীর নাম। MICR লাইনে থাকে cheque নম্বর, bank ও branch-এর code, account নম্বর আর transaction code।|Probably the account holder's name. The MICR line has the cheque number, the bank and branch code, the account number and a transaction code.
+7||RFID radio তরঙ্গে কাজ করে, তাই barcode-এর মতো সামনে ধরতে হয় না। Passive tag-এর battery-ও লাগে না।|RFID works by radio waves, so unlike a barcode it need not be in sight. A passive tag needs no battery either.
+8||যেটি গতির সঙ্গে জড়িত নয়, যেমন monitor-এর মাপ। গতি ঠিক করে clock speed, core, cache, RAM আর bus-এর চওড়া।|Anything unrelated to speed, such as the size of the monitor. Clock speed, cores, cache, RAM and bus width decide the speed.
+9||Code-এর এমন দুর্বলতা যা attacker কাজে লাগাতে পারে, যেমন buffer overflow, SQL injection বা patch না করা bug।|A weakness in the code that an attacker can use, such as a buffer overflow, SQL injection or an unpatched bug.
+10||Machine language। CPU সরাসরি ০ আর ১ বোঝে।|Machine language. The CPU understands its 0s and 1s directly.
+11||Machine code, যা JIT compiler চলার সময় বানায়। উৎসে প্রশ্নটি পরিষ্কার ছিল না; code নয়, ভুল বোঝালে উত্তর runtime error।|Machine code, made by a JIT compiler. The question was unclear in the source; if it meant an error and not code, the answer is a runtime error.
+12||১২৮ bit। IPv4 হলো ৩২ bit।|128 bits. IPv4 has 32 bits.
+13||২৪ bit। বাকি ৮ bit host-এর জন্য, তাই এক network-এ ২৫৪টি host।|24 bits. The other 8 are for hosts, so one network holds 254 hosts.
+14||Ctrl, Alt আর Shift। একা চাপলে কিছু হয় না, অন্য key-র কাজ বদলায়।|Ctrl, Alt and Shift. Alone they do nothing; they change what another key does.
+15||ROM-এ। এখনকার computer-এ তা flash chip, যেখানে BIOS বা UEFI থাকে।|In ROM. In today's computers it is a flash chip holding the BIOS or UEFI.
+16||Help খোলে।|It opens Help.
+17||FORTRAN, ১৯৫৭ সালে IBM বের করে।|FORTRAN, released by IBM in 1957.
+18||Archie, ১৯৯০ সালে। এটি FTP server-এর file-এর নাম খুঁজত।|Archie, in 1990. It searched the names of files on FTP servers.
+19||Python। Option-এ না থাকলে LISP বা Prolog, আগে AI-তে এগুলোই চলত।|Python. If it is not in the options, LISP or Prolog, which AI used earlier.
+20||অনুমতি ছাড়া ঢোকা আটকাতে। নিয়ম মেনে traffic ছাড়ে বা আটকায়।|To stop unauthorised access. It passes or blocks traffic by rules.
+21||৭টি।|7.
+22||সাধারণত বলা হয় Cray-র UNICOS, ১৯৮৫। Windows-এর মধ্যে প্রথম Windows XP 64-Bit Edition, ২০০১। Option না দেখে নিশ্চিত বলা যায় না।|Usually said to be UNICOS by Cray, 1985. The first Windows was Windows XP 64-Bit Edition, 2001. Not certain without the options.
+23||কাজের software সেজে থাকা malware। চালালে ভেতরে ভেতরে ক্ষতি করে, তবে virus-এর মতো নিজে ছড়ায় না।|Malware dressed up as useful software. Once run it does harm in secret, but it does not spread itself as a virus does.
+24||POP3 বা IMAP। SMTP email পাঠায়।|POP3 or IMAP. SMTP sends email.
+25||CON। PRN, AUX, NUL, COM1 আর LPT1-ও চলে না, Windows এগুলো যন্ত্রের নাম হিসেবে রেখে দিয়েছে।|CON. PRN, AUX, NUL, COM1 and LPT1 are refused too, because Windows keeps them as names of devices.
+26||HTML5। এখন আলাদা নম্বর দেওয়া হয় না, একে HTML Living Standard বলে।|HTML5. New numbers are no longer given; it is now called the HTML Living Standard.
+27||Design ধাপে। Code লেখার আগে flowchart বা pseudocode দিয়ে logic আঁকা হয়।|The design stage. Before coding, the logic is sketched with a flowchart or pseudocode.
+28||Compiler। পুরো source code একবারে machine language-এ বদলায়।|A compiler. It turns the whole source code into machine language at once.
+29||Stealth virus।|Stealth viruses.
+30||Syntax, অর্থাৎ লেখার নিয়ম।|Syntax, the rules for writing it.
+31||Porting।|Porting.
+32||OCR software (Optical Character Recognition)।|OCR software (Optical Character Recognition).
+33||আলো। কালো দাগ আলো শুষে নেয়, সাদা জায়গা ফেরত পাঠায়, তা থেকেই code পড়া হয়।|Light. The black bars absorb it and the white gaps reflect it, and the code is read from that.
+34||Electrode।|Electrodes.
+35||Machine language।|Machine language.
+36||Pseudocode।|Pseudocode.
+37||Registry।|The Registry.
+38||একটি table-এ ধরে এমন সহজ তালিকা, যেমন ঠিকানার তালিকা।|Simple lists that fit in one table, such as an address list.
+39||Label, অর্থাৎ row আর column-এর নাম।|Labels, the names given to rows and columns.

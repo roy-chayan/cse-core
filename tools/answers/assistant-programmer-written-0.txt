@@ -1,0 +1,129 @@
+=== 1 software-security/encryption
+%c
+def shift(text):
+    result = ""
+    for ch in text:
+        if ch == 'z':
+            result += 'a'
+        elif ch == 'Z':
+            result += 'A'
+        elif ch.isascii() and ch.isalpha():
+            result += chr(ord(ch) + 1)
+        else:
+            result += ch            # digits and spaces stay
+    return result
+
+print(shift("Bank xyz 7"))     # Cbol yza 7
+%e
+Look at each letter in turn: z and Z go back to the start, the others grow by 1 in ASCII code. Time O(n). This is really a **Caesar cipher** with a shift of 1.
+=== 2 database/join
+%c
+-- Student(sid, name, dept)   Course(sid, cid, cname, marks)
+
+-- a) marks above 80
+SELECT s.name, s.dept, c.cname, c.marks
+FROM Student s
+JOIN Course c ON c.sid = s.sid
+WHERE c.marks > 80;
+
+-- b) marks not less than 30, by department and subject
+SELECT s.dept, c.cname, s.name, c.marks
+FROM Student s
+JOIN Course c ON c.sid = s.sid
+WHERE c.marks >= 30
+ORDER BY s.dept, c.cname, s.name;
+
+-- b) if only the number of students is wanted
+SELECT s.dept, c.cname, COUNT(*) AS passed
+FROM Student s
+JOIN Course c ON c.sid = s.sid
+WHERE c.marks >= 30
+GROUP BY s.dept, c.cname;
+%e
+"Not less than 30" means >= 30, not just > 30. For names, sort with ORDER BY; for numbers, use GROUP BY.
+=== 3 operating-system/virtualization
+%e
+**Proposal: a private cloud in our own data centre, built so that we can move to a hybrid cloud later.** The data stays in the country and in our hands, and there is no large cost all at once.
+
+**What to do:**
+
+1. **Measure first:** use load tests and monitoring to see where it gets stuck. Do not buy servers without measuring.
+2. **Lighten the database:** indexes, fixing slow queries, a connection pool, read replicas. This usually gives the most for the least money.
+3. **Cache:** keep data that is asked for often in Redis.
+4. **Load balancer and horizontal scaling:** make the app stateless and run it on several servers.
+5. **Virtualization and containers:** use the present servers well and start new copies when the load grows.
+6. **Buy in steps:** 10 thousand → 30 thousand → 80 thousand, with a test at each step.
+
+**Why management can agree:**
+
+- Data sovereignty: secret data does not leave.
+- Cost: the old machines are used and the cost is spread out.
+- Future: if the rules change, the parts that are not secret (pictures, public pages) can go to a public cloud.
+=== 4 networking/ip-address
+%e
+A /22 has 1024 addresses. 192.198.10.0 is really inside **192.198.8.0/22** (the step in the third octet is 4), so the whole range is 192.198.8.0 to 192.198.11.255. With VLSM, the largest goes first:
+
+| Department | Needs | Network | Mask | Usable hosts |
+| Finance | 250 | 192.198.8.0/24 | 255.255.255.0 | 192.198.8.1 – 8.254 |
+| Loan | 250 | 192.198.9.0/24 | 255.255.255.0 | 192.198.9.1 – 9.254 |
+| Admin | 125 | 192.198.10.0/25 | 255.255.255.128 | 192.198.10.1 – 10.126 |
+| IT | 120 | 192.198.10.128/25 | 255.255.255.128 | 192.198.10.129 – 10.254 |
+| HR | 60 | 192.198.11.0/26 | 255.255.255.192 | 192.198.11.1 – 11.62 |
+
+**Where the sizes come from:** 2ʰ − 2 ≥ hosts. For 250, h = 8; for 125 and 120, h = 7 (126 hosts); for 60, h = 6 (62 hosts). 192.198.11.64 to 11.255 is left for the future.
+=== 5 math/logic-set
+%c
+P Q | P->Q | P'->Q' | (P->Q) -> (P'->Q')
+T T |  T   |   T    |   T
+T F |  F   |   T    |   T
+F T |  T   |   F    |   F
+F F |  T   |   T    |   T
+%e
+A **contingency**, because it is sometimes true and sometimes false. It is false only when P = F and Q = T.
+
+The reason: P′ → Q′ is the inverse, which is not equal to the original. "If it rains, the ground gets wet" does not prove "if it does not rain, the ground is not wet". What is equal is the contrapositive, Q′ → P′; with that it would be a tautology.
+=== 6 architecture/storage
+%e
+The CPU and RAM are idle, yet it is slow. So the CPU is waiting **for I/O**, most often a slow disk.
+
+**The storage needs upgrading:**
+
+- **NVMe SSDs** instead of HDDs: hundreds to thousands of times faster for random access.
+- **RAID 10** to spread the data; a better storage network under heavy load.
+
+**Make sure first:** are `%util` and `await` high in `iostat -x`, and `wa` in `top`? If the disk is fine, look at the network, locks in the database, or waiting for an outside API.
+
+**On the software side:** the right indexes, a cache and async I/O mean fewer trips to the disk. If RAM is free, use it as a cache; that costs nothing.
+=== 7 software-security/security-basics
+%e
+A **zero-day** is an attack on a weakness that has no patch yet. If it comes during a rushed patch, there are two dangers at once: the team is busy and the system is half open.
+
+**What may happen:**
+
+- **Stolen money:** transactions without permission, changed balances.
+- **Leaked data:** accounts, cards and national IDs.
+- **Services down:** ransomware, or the rushed patch itself breaks the system.
+- **A hidden door:** the attacker leaves a backdoor and gets in even after the patch.
+- **Law and reputation:** fines, and customers lose trust.
+
+**What should be done:**
+
+1. Isolate the affected part, and pause large transactions if needed.
+2. Put a temporary rule in the WAF or IPS (a virtual patch).
+3. Test the patch on a test server first, then roll it out in steps with a way back.
+4. Keep the logs, investigate, and reconcile the transactions.
+5. Tell Bangladesh Bank and BGD e-GOV CIRT.
+=== 8 math/probability
+%c
+P(X) = 0.60    P(late | X) = 0.02
+P(Y) = 0.40    P(late | Y) = 0.04
+
+Total probability:
+P(late) = 0.60 x 0.02 + 0.40 x 0.04
+        = 0.012 + 0.016
+        = 0.028                          -> 2.8%
+
+Bayes:
+P(X | late) = 0.012 / 0.028 = 3/7 = 0.4286   -> about 42.9%
+%e
+**An easy way to see it:** of 1000 requests, X gets 600 and 12 are late; Y gets 400 and 16 are late. 28 are late in all, 12 of them from X. So although X takes more requests, most late ones come from Y (16/28).

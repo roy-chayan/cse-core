@@ -1,0 +1,200 @@
+=== 1 data-structures/heap
+%e
+**Insert:** put it in the last place and swap upwards while it is larger than its parent. **Extract:** take the root, move the last one to the root, and swap downwards with the larger child.
+%c
+Step              Heap as an array      Returned
+a) Insert 5       [5]
+b) Insert 6       [6, 5]
+c) Insert 8       [8, 5, 6]
+d) Extract root   [6, 5]                8
+e) Insert 4       [6, 5, 4]
+f) Insert 11      [11, 6, 4, 5]
+g) Extract root   [6, 5, 4]             11
+h) Insert 7       [7, 6, 4, 5]
+i) Extract root   [6, 5, 4]             7
+j) Extract root   [5, 4]                6
+
+Step f as a tree:
+      6              6              11
+     / \            / \            /  \
+    5   4   ->    11   4    ->    6    4
+   /              /              /
+  11             5              5
+%e
+The values returned are **8, 11, 7, 6**. Each step takes O(log n). In the array, the children of index i are at 2i + 1 and 2i + 2.
+=== 2 database/join
+%e
+R joins S with T, and Q joins T with U. The bridge is **tid**, so joining R and Q is enough.
+%c
+SELECT R.sid, Q.uid
+FROM R
+JOIN Q ON Q.tid = R.tid;
+%e
+S, T and U are not needed, because their keys are already in R and Q as foreign keys. With all five tables the result is the same:
+%c
+SELECT S.sid, U.uid
+FROM S
+JOIN R ON R.sid = S.sid
+JOIN T ON T.tid = R.tid
+JOIN Q ON Q.tid = T.tid
+JOIN U ON U.uid = Q.uid;
+%e
+If one sid and uid are linked through two different tids, the pair appears **twice**. That is what `SELECT` without `DISTINCT` gives, and it is what the question asks for.
+=== 3 software-security/class-diagram
+%c
++--------------------+
+|        Book        |
++--------------------+
+| - publisher        |
+| - publicationDate  |
+| - ISBN             |
++--------------------+
+         <#>  1
+          |
+          |   1..*
++--------------------+
+|        Part        |
++--------------------+
+| - title            |
+| - number           |
++--------------------+
+         <#>  1
+          |
+          |   1..*
++--------------------+
+|      Chapter       |
++--------------------+
+| - title            |
+| - number           |
+| - abstract         |
++--------------------+
+         <#>  1
+          |
+          |   1..*
++--------------------+
+|      Section       |
++--------------------+
+| - title            |
+| - number           |
++--------------------+
+
+<#> = filled diamond (composition)
+%e
+- **Composition**, because the parts do not live without the whole: if the book goes, its parts, chapters and sections go too.
+- "Several" is written as `1..*`; `2..*` is also accepted.
+- Part, Chapter and Section all have a title and a number, so these could go in a parent class `BookElement`.
+=== 4 software-security/quality
+%c
+Adjusted FP = unadjusted FP x value adjustment factor
+            = 180 x 0.87
+            = 156.6 FP
+
+Effort = adjusted FP / performance factor
+       = 156.6 / 4
+       = 39.15 person-days   (about 40)
+%e
+Here the performance factor is taken as **productivity: 4 function points in one person-day**. The paper does not say this clearly, so write the assumption. If it meant 4 person-days for each function point, the answer would be 156.6 × 4 = 626.4 person-days.
+
+With 5 people, 39.15 person-days is about 8 working days. The value factor 0.87 = 0.65 + 0.01 × 22, where 22 is the total score of the 14 general questions.
+=== 5 data-structures/array
+%c
+#include <stdio.h>
+
+int smallest(const int a[], int n) {
+    int min = a[0];
+    for (int i = 1; i < n; i++) {
+        if (a[i] < min)
+            min = a[i];
+    }
+    return min;
+}
+
+int main() {
+    int a[] = {42, 17, 68, 9, 23};
+    int n = sizeof(a) / sizeof(a[0]);
+    printf("Smallest = %d\n", smallest(a, n));   // Smallest = 9
+    return 0;
+}
+%e
+- Start `min` with a[0], not 0; otherwise the answer is wrong when all numbers are positive.
+- In C an array does not carry its size into a function, so n is sent too. n must be at least 1.
+- Time O(n), extra space O(1).
+=== 6 networking/https
+%e
+**What the attacker can do:**
+
+- **Pretend to be the website.** With the stolen key and the public certificate, a false server looks real, with a lock and no warning.
+- **Man in the middle.** If the attacker can also turn traffic their way (DNS spoofing, ARP spoofing, false Wi-Fi), they can read and change everything: passwords, cards, transfers.
+- **Read old recorded traffic**, but only if the key exchange was **RSA**. Then the session keys can be opened with the private key.
+
+**What the attacker cannot do:**
+
+- With **ECDHE** (always used in TLS 1.3) old traffic stays safe. Each session has its own temporary key, and the private key only signs. This is **forward secrecy**.
+- Just listening to new ECDHE traffic is not enough either; they must stand in the middle.
+- The key does not open the server or its database by itself.
+
+**When it is found out:** revoke the certificate, make a new key pair and certificate, find how it was stolen, end all sessions and ask users to change passwords. Keep keys in an HSM and use certificates with a short life.
+=== 7 networking/error-control
+%e
+**The probability is 1 (100%).**
+%c
+Generator 11101010111  -> 11 bits -> degree r = 10
+G(x) = x^10 + x^9 + x^8 + x^6 + x^4 + x^2 + x + 1
+
+Burst length 10 <= r = 10  -> always detected
+%e
+**Why?** A burst of length 10 is E(x) = xⁱ · B(x), where B(x) has degree at most 9. The error is missed only if G(x) divides E(x). G(x) ends in 1, so it shares no factor with xⁱ; and it cannot divide B(x), whose degree is smaller. So the remainder is never 0.
+
+| Burst length | Chance of detection |
+| Up to 10 | 1 |
+| Exactly 11 | 1 − (1/2)⁹ = 0.998 |
+| More than 11 | 1 − (1/2)¹⁰ = 0.999 |
+=== 8 data-structures/graph
+%e
+**Better with an adjacency list: visiting the whole graph (BFS or DFS).** For each vertex we need all its neighbours. The list gives just those, so it is O(V + E). The matrix must read a whole row of V cells for each vertex, so it is O(V²).
+
+**Better with an adjacency matrix: is there an edge from u to v?** The matrix looks in one cell, `M[u][v]`, in O(1). The list must walk through the neighbours of u, O(degree of u), which is O(V) at worst.
+%c
+1000 vertices, 5000 edges, directed
+
+BFS       list 6,000 steps      matrix 1,000,000 steps
+u -> v ?  list up to 999 steps  matrix 1 step
+Memory    list about 6,000      matrix 1,000,000 cells
+%e
+So a list for **sparse** graphs (few edges, such as roads or friends) and a matrix for **dense** graphs, or when edges are checked very often.
+=== 9 software-security/web-security
+%e
+**Because A gets no new power from it.** B is drawn inside A's area, so A already controls every pixel there. A could:
+
+- remove frame B and put another in its place,
+- draw its own content on top of B,
+- make a new frame showing any page it likes.
+
+So letting A send B to another address does nothing that A could not do already. Refusing it would add no safety and would break ordinary pages.
+
+**What A still cannot do:** read B's content, cookies or DOM, or run code in B. The **same-origin policy** stops that. Navigating replaces the page; it does not show its data to A.
+
+**Why "contains" matters:** if A could navigate a frame that is **not** inside it, it could change a login box in another site's page to a false one, and the user would trust the address bar of that site. That is **frame hijacking**, and this is why browsers use the **descendant policy**: a frame may navigate only the frames inside it.
+
+The other way round, a site that does not want to be framed says so with `Content-Security-Policy: frame-ancestors` or `X-Frame-Options`. This stops clickjacking.
+=== 10 operating-system/paging
+%e
+**LRU** removes the page that was not used for the longest time.
+%c
+Page  | Frames (oldest use -> newest) | Result
+1     | 1                             | fault 1
+2     | 1 2                           | fault 2
+3     | 1 2 3                         | fault 3
+4     | 2 3 4                         | fault 4  (1 out)
+2     | 3 4 2                         | hit
+3     | 4 2 3                         | hit
+4     | 2 3 4                         | hit
+1     | 3 4 1                         | fault 5  (2 out)
+2     | 4 1 2                         | fault 6  (3 out)
+1     | 4 2 1                         | hit
+1     | 4 2 1                         | hit
+3     | 2 1 3                         | fault 7  (4 out)
+1     | 2 3 1                         | hit
+4     | 3 1 4                         | fault 8  (2 out)
+%e
+**8 page faults and 6 hits** in 14 references. Fault rate = 8/14 = 57.1%.

@@ -1,0 +1,109 @@
+=== 1 database/sql
+%c
+SELECT d.department_name, AVG(e.salary) AS average_salary
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id
+WHERE e.salary > (SELECT AVG(salary) FROM employees)
+GROUP BY d.department_name
+HAVING COUNT(*) > 2
+ORDER BY average_salary DESC;
+%e
+The order in which it runs:
+
+1. The inner query finds the average salary of everyone.
+2. JOIN adds the department's name to each employee.
+3. WHERE keeps only those paid more than that average.
+4. GROUP BY splits them by department.
+5. HAVING keeps departments with **more than 2** such people, so at least 3.
+6. SELECT works out the average for each department.
+7. ORDER BY sorts from high to low.
+
+**In one line:** for departments with at least 3 people paid above the overall average, the average salary of those people, highest first. Note that it is not the average of the whole department, only of those who passed WHERE.
+=== 2 programming/recursion
+%c
+int F(int n) {
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return F(n - 2) + F(n - 1);
+}
+
+F(2) = F(0) + F(1) = 0 + 1 = 1
+F(3) = F(1) + F(2) = 1 + 1 = 2
+F(4) = F(2) + F(3) = 1 + 2 = 3
+F(5) = F(3) + F(4) = 2 + 3 = 5
+%e
+**Output: 5** (if main prints the result).
+
+**Time: O(2ⁿ).** Each call makes two more, and the same values are worked out again and again; F(5) makes 15 calls in all. More exactly it is about O(1.618ⁿ).
+
+**Memory: O(n)**, because the stack is at most n deep. If earlier results are remembered (memoization), the time falls to O(n).
+=== 3 programming/loop
+%c
+n = 100
+for i in range(1, n + 1):        # which number
+    for j in range(i):           # print it i times
+        print(i, end=" ")
+
+# n = 4  ->  1 2 2 3 3 3 4 4 4 4
+%e
+The number i is printed i times. In all, 1 + 2 + ... + n = n(n+1)/2 prints; for n = 100 that is **5050**.
+
+**Time O(n²)**, extra memory O(1).
+=== 4 software-security/sdlc
+%e
+**It depends on the job**, but for most software I would choose **Agile**.
+
+- Users cannot tell you everything at the start; in Agile it can change later.
+- Working software arrives every 2 to 4 weeks.
+- Testing is done in every sprint, so mistakes are caught while small.
+
+**Example: a mobile banking app.** The first sprint gives login and balance. Customers try it and say the text is small. The next sprint fixes that and adds sending money. With Waterfall we would hear this a year later.
+
+**When to use Waterfall:** the requirements are fixed, the rules are strict and documents are needed. For example, a system that makes a monthly report in a form set by law.
+=== 5 networking/tcp-udp
+%e
+| | TCP | UDP |
+| Connection | Needed | Not needed |
+| Guarantee | Lost data is sent again, order is kept | None |
+| Speed, header | Slower, from 20 bytes | Fast, 8 bytes |
+| Used for | Web, email | DNS, video calls |
+
+| | CAT5 | CAT6 |
+| Bandwidth | 100 MHz | 250 MHz |
+| Speed | 100 Mbps (1 Gbps for CAT5e) | 1 Gbps, and 10 Gbps up to about 55 m |
+| Crosstalk | More | Less; tighter twists and often a divider inside |
+| Price | Lower | A little higher |
+
+| | FAT32 | NTFS |
+| Largest file | 4 GB (less one byte) | Practically no limit, over 16 TB |
+| Permissions and encryption | No | Yes |
+| Journaling | No | Yes, recovers after a power cut |
+| Works on | Almost every device | Mainly Windows |
+| Used for | Pen drives, memory cards | Windows disks |
+=== 6 software-security/recovery
+%e
+The source does not have the actual scenario. For any server problem, write your answer in this order:
+
+1. **Notice:** an alert from monitoring or a user's complaint. Write down what is down and how many are stuck.
+2. **Tell people:** inform the manager and users, and say how long it may take.
+3. **Service first:** start the standby server or send traffic to another one.
+4. **Find the cause:** go from bottom to top: power, cable, network (`ping`), is the disk full, CPU and RAM, is the service running, what do the last log lines say.
+5. **Fix it:** take a backup first, then change one thing at a time. If a new update caused it, go back to the old version.
+6. **Test:** check with a user, then close the case.
+7. **Write it down:** the root cause, and how to stop it happening again.
+
+**Example:** the CBS is very slow in the morning. The disk is 99% full because log files have grown. Moving the old logs brings the service back. The lasting fix: log rotation and an alert at 80%.
+=== 7 software-security/security-basics
+%e
+1. **Phishing:** getting passwords with fake emails or pages.
+2. **Malware:** harmful software such as viruses, worms and Trojans.
+3. **Ransomware:** encrypting files and asking for money.
+4. **DoS and DDoS:** sending so many requests that the service stops.
+5. **Man-in-the-middle:** sitting between two people, reading or changing what they send.
+6. **SQL injection:** putting SQL into an input to reach the database.
+7. **XSS:** putting a script into a web page so that it runs in other users' browsers.
+8. **Password attacks:** brute force, dictionary, or trying leaked passwords.
+9. **Zero-day:** using a weakness that has no patch yet.
+10. **Social engineering:** fooling people by phone or face to face to get information.
+
+**General protection:** MFA, regular patches, backups, a firewall, parameterized queries and staff training.

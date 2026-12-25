@@ -1,0 +1,1502 @@
+# Previous questions
+
+The questions on the `questions/` pages, in our own words. `questions.py` turns this file and `answers/` into the pages.
+
+## What comes up most
+
+| Topic | Officer (IT), 7 papers | All 19 papers | Questions in all |
+|---|---|---|---|
+| SQL and database | 7 | 18 | 28 |
+| Networking | 7 | 15 | 23 |
+| Programming | 6 | 16 | 21 |
+| Software engineering | 6 | 13 | 19 |
+| Security | 5 | 13 | 21 |
+| Data structures and algorithms | 5 | 11 | 23 |
+| Operating system | 5 | 7 | 10 |
+| Architecture | 4 | 11 | 14 |
+| OOP | 4 | 9 | 10 |
+| Web | 3 | 6 | 7 |
+| Data communication | 2 | 7 | 9 |
+| Digital logic | 2 | 6 | 8 |
+| Cloud and virtualization | 2 | 4 | 5 |
+| Discrete maths | 2 | 4 | 6 |
+| Electronics | 2 | 3 | 4 |
+| Subnetting | 1 | 4 | 4 |
+| AI | 1 | 3 | 5 |
+| Banking IT | 1 | 2 | 3 |
+| System administration | 1 | 2 | 3 |
+| Theory of computation | 0 | 1 | 1 |
+
+## Officer (IT): written
+
+### 31 July 2026, Combined Bank, Job ID 25105
+
+Complete. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank-officer-it-qns/).
+
+1. **Electronics:** Fuse vs Miniature Circuit Breaker (MCB). Which suits a modern office, and why?
+2. **Electronics:** Working principle of a PN junction diode. Draw its symbol; forward bias vs reverse bias.
+3. **OOP:** Explain inheritance and polymorphism in Java. Write a Java program showing method overriding.
+4. **Web:** Two key differences between HTTP GET and POST.
+5. **Cloud and virtualization:** A server has 32 CPU cores, 96 GB RAM and 4 TB storage. Each VM needs 4 cores, 16 GB RAM and 500 GB storage. What is the maximum number of VMs without overcommitting, and which resource is the limit?
+6. **SQL and database:** For a STUDENT table (roll number, name, department, email, admission date), choose a data type for each column and the primary key, with reasons.
+7. **Subnetting:** Divide 192.168.1.0/24 into four equal subnets. Give network addresses and the mask (CIDR and dotted decimal).
+8. **Security:** Computer virus vs worm: how each spreads and replicates.
+9. **Security:** Describe SQL injection and XSS, with prevention for each.
+10. **Digital logic:** Draw XOR using only NAND gates.
+11. **Digital logic:** Multiplexer vs demultiplexer, with one practical use of each.
+12. **SQL and database:** What is JDBC? Steps to connect a Java application to MySQL.
+13. **Networking:** Functions of a switch and a router, and two key differences.
+14. **Operating system:** Three processes (P1: arrival 0, burst 5; P2: 1, 3; P3: 2, 2). Work out the schedule using FCFS.
+15. **Software engineering:** A university library system must be delivered in phases with user feedback after each release. Which SDLC model fits? Give two advantages.
+
+### 3 January 2026, Sonali and Janata Bank
+
+14 distinct questions; the source prints two of them twice. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Networking:** Layers of the OSI model and the function of each.
+2. **Networking:** Compare TCP and UDP with examples.
+3. **Programming:** Compiler vs interpreter.
+4. **Cloud and virtualization:** What is cloud computing? Its service models.
+5. **Software engineering:** Functional vs non-functional requirements. What is requirement validation?
+6. **Security:** Authentication and authorization. What is the CIA triad?
+7. **Security:** What is social engineering? What is hashing, and how does it differ from encryption? What is vulnerability assessment?
+8. **Software engineering:** Limitations of the Waterfall model, and how Agile addresses them.
+9. **Cloud and virtualization:** Define virtualization. Role of the hypervisor; virtual machine vs container.
+10. **Security:** A new employee joins the bank. Describe creating their user account, with security best practice (for example password policy).
+11. **Digital logic:** Truth table for an alarm that sounds if (motion is detected AND it is night) OR the panic button is pressed.
+12. **Operating system:** User X is in Groups A and B. Folder 1 gives Read to Group A, an explicit Deny Write to Group B, and Write to User X. Can X write? Explain explicit deny vs explicit allow.
+13. **Architecture:** Four 2 TB drives. Usable storage in RAID 0, RAID 5 and RAID 10.
+14. **Operating system:** Put the boot steps in order: OS kernel load, BIOS/UEFI POST, MBR/GPT lookup, user login, driver initialization.
+15. **SQL and database:** EMPLOYEES(ID, Name, DeptID) and DEPARTMENTS(DeptID, DeptName): list the names of employees who work in "IT".
+
+### 17 October 2025, Combined Bank
+
+Post: Officer (IT) or Senior Officer (IT). Complete; the sources disagree on the post. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+
+1. **Discrete maths:** Are the two given pairs of graphs isomorphic? Justify in one sentence.
+2. **Data structures and algorithms:** Explain quick sort with an example. When does its worst case happen, and why?
+3. **Operating system:** Logical address space of 512 pages of 2 KB, mapped to 128 frames. Bits in the logical address? In the physical address?
+4. **Networking:** Why does DNS mainly use UDP? Describe the steps when a user enters www.companybd.com.
+5. **Operating system:** Explain thrashing under demand paging and its effect on CPU utilization.
+6. **Programming:** Read n and print the sum of the even numbers from 1 to n (C or Python).
+7. **OOP:** Write a BankAccount class with deposit, withdraw (checking the balance) and display, using private data members.
+8. **Architecture:** Direct, immediate and register addressing modes of the 8086.
+9. **SQL and database:** Sales(sales_id, salesman, region, sale_amount, sale_date): for each region show average sale and number of sales, where the average is over BDT 50,000 and there are at least 5 sales.
+10. **SQL and database:** Explain the ACID properties and how each keeps the database reliable.
+11. **Web:** What are SOAP and RESTful APIs? One main difference in how they exchange data.
+12. **AI:** Reinforcement learning, deep learning and federated learning: how they learn, data use, applications.
+13. **AI:** A government chatbot uses generative AI. How would it work, and how does explainable AI keep it accountable?
+14. **Security:** How do confidentiality, integrity and availability work together? Give one real breach.
+15. **Software engineering:** How would you test a 4-digit PIN field? Give test cases and say why they matter.
+
+### 4 October 2024, Sonali and Janata Bank, Job ID 10184
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A7%A8-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A7%8B%E0%A6%A8%E0%A6%BE%E0%A6%B2%E0%A7%80-%E0%A6%93-%E0%A6%9C%E0%A6%A8%E0%A6%A4%E0%A6%BE-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-04-10-2024/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/written-questions).
+
+1. **Electronics:** A DAC turns a digital number into 0 to 3.3 V. What is the output resolution? (One source says 12 bits, the other 32.)
+2. **Discrete maths:** Find X and Y if X ∪ Y = {1,2,3,5,6,8,9,10}, X ∩ Y = {1,5} and Y − X = {2,6,9,10}.
+3. **Data structures and algorithms:** Convert P = 12/(7-3)+2 to postfix and evaluate it.
+4. **OOP:** How are encapsulation and inheritance advantageous?
+5. **Discrete maths:** Two dice are thrown. What is the probability that the sum is 7?
+6. **Architecture:** Total bits needed for a direct-mapped cache with 16 KB of data and 4-word blocks, with a 32-bit address.
+7. **Operating system:** Necessary conditions for deadlock. Can deadlock involve only one process?
+8. **Software engineering:** Draw a use-case diagram for an online purchase (browse, checkout, shipping and card details, authorization, confirmation email).
+9. **OOP:** Design a circle class that can be moved and can give its perimeter and area. Identify data and methods, and show the data flow of the move.
+10. **Networking:** Flow control vs congestion control. Discuss the effect of a stable end-to-end latency.
+11. **Data structures and algorithms:** Singly vs doubly linked list.
+12. **Data structures and algorithms:** Describe inserting into a binary max-heap, and its cost.
+13. **Data structures and algorithms:** Worst-case time and space of quick sort. How does the worst case happen?
+14. **Programming:** Write a function that prints the numbers in an array divisible by 3.
+15. **SQL and database:** Animals, Adopter and Adoption tables: total adoptions on 30 June 2024 for each animal type.
+
+### 14 October 2023, Combined Bank, Job ID 10152
+
+7 questions recovered. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **SQL and database:** Explain a given query: average salary by department for employees paid above the overall average, HAVING COUNT(*) > 2, sorted.
+2. **Data structures and algorithms:** Complexity and output of a recursive Fibonacci function called with 5.
+3. **Programming:** Program for the series 1, 2, 2, 3, 3, 3 and so on up to 100, with its complexity.
+4. **Software engineering:** Agile or Waterfall: which do you prefer? Explain with an example.
+5. **Networking:** Differences: TCP and UDP; CAT5 and CAT6; FAT32 and NTFS.
+6. **System administration:** A scenario on server problems: how would you handle them?
+7. **Security:** Write down 10 common cyber attacks.
+
+### 11 December 2021, Sonali Bank
+
+14 of 15 usable. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Web:** What is web caching, and why use it?
+2. **Networking:** What is a VPN? Some advantages.
+3. **Networking:** Distance vector vs link state algorithm.
+4. **Security:** Role of a firewall, and role of browser cookies.
+5. **Programming:** Add the digits of a number until one digit is left.
+6. **SQL and database:** Compare SQL and NoSQL databases.
+7. **Programming:** Find the output of a program (code not in the source).
+8. **Data communication:** A signal has a bit rate of 8000 bps and a baud rate of 1000. How many data elements does each signal element carry, and how many signal elements are needed?
+9. **Networking:** Explain the TCP three-way handshake.
+10. **SQL and database:** ER diagram for a railway reservation system (passenger, terminal, train, seat).
+11. **Data structures and algorithms:** Minimum spanning tree of a given graph using Kruskal's algorithm.
+12. **Security:** Explain DDoS and SQL injection.
+13. **SQL and database:** Find publishers in Dhaka whose books were published after 1980.
+14. **SQL and database:** Change the type of the book 'Science' to 'Computer Science' for the Dhaka branch.
+
+### 2020, Sonali and Janata Bank
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Software engineering:** Tests carried out in the implementation stage.
+2. **OOP:** Explain the types of inheritance.
+3. **Data structures and algorithms:** Steps of the enqueue operation.
+4. **Data structures and algorithms:** Factors that affect the complexity of an algorithm.
+5. **SQL and database:** SQL statements that end a transaction, and what each does.
+6. **Programming:** Weekly pay from hourly wage, regular hours and overtime at 1.5 times.
+7. **Programming:** Recursive algorithm for factorial.
+8. **Operating system:** Major types of OS scheduling.
+9. **Banking IT:** Banking software used in Bangladesh, and features of good banking software.
+10. **Data communication:** Basic working principle of RFID.
+11. **Data communication:** LTE network elements.
+12. **SQL and database:** Examples of DDL, DML and DCL commands.
+13. **Architecture:** Convert (10010.101) from binary to decimal, and (543) from decimal to hexadecimal.
+14. **Data structures and algorithms:** Program for insertion sort.
+15. **Networking:** What does TCP do to make a network reliable?
+
+## Officer (IT): MCQ
+
+### 3 January 2026, Sonali and Janata Bank
+
+Technical questions 1 to 60 of 99. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank-officer-it-qns/).
+
+**1.** What is the full form of OOP?
+
+- A. Object Oriented Programming
+- B. Open Office Protocol
+- C. Object Operating Program
+- D. Output Oriented Process
+
+**2.** An attacker sends so much traffic that a server can no longer answer anyone. What is this attack called?
+
+- A. Phishing
+- B. DoS
+- C. Spoofing
+- D. Sniffing
+
+**3.** What does HTTPS have that HTTP does not, making it safer?
+
+- A. IP
+- B. Encryption
+- C. Cookies
+- D. Proxy
+
+**4.** What is the job of a firewall?
+
+- A. Keeping data
+- B. Watching and controlling network traffic
+- C. Compiling programs
+- D. Making backups
+
+**5.** Which software process model goes through its phases one after another in a straight line?
+
+- A. Agile
+- B. Spiral
+- C. Waterfall
+- D. V-Model
+
+**6.** What does a cloud provider give its customers?
+
+- A. Only hardware
+- B. Only software
+- C. Resources whenever they are needed
+- D. Services that work without a network
+
+**7.** Which protocol was made for moving files between computers?
+
+- A. SMTP
+- B. FTP
+- C. SNMP
+- D. TELNET
+
+**8.** How long is an IPv4 address?
+
+- A. 16 bits
+- B. 32 bits
+- C. 64 bits
+- D. 128 bits
+
+**9.** In the OSI model, which layer finds the route for a packet?
+
+- A. Network
+- B. Transport
+- C. Data Link
+- D. Session
+
+**10.** Which of these keeps the history of changes to source code?
+
+- A. Git
+- B. Jenkins
+- C. Docker
+- D. Maven
+
+**11.** Which of these can be read the fastest?
+
+- A. HDD
+- B. SSD
+- C. DVD
+- D. Cache
+
+**12.** Which part of a computer is called its "brain"?
+
+- A. The hard drive
+- B. The CPU
+- C. The RAM
+- D. The power supply
+
+**13.** What is the full form of GUI?
+
+- A. Global User Interface
+- B. Graphical User Interface
+- C. General User Interaction
+- D. Graphical Unit Integration
+
+**14.** Which protocol lets a browser open web pages safely?
+
+- A. HTTP
+- B. FTP
+- C. HTTPS
+- D. SMTP
+
+**15.** A computer can ping 8.8.8.8, but the browser cannot open www.google.com. What is probably wrong?
+
+- A. The ISP's gateway has stopped
+- B. The DNS server cannot be reached or is set up wrongly
+- C. The network cable has come out
+- D. The DHCP server has no addresses left
+
+**16.** What does it mean to keep files in cloud storage?
+
+- A. They are on your own hard disk
+- B. They are on a provider's servers, reached over the internet
+- C. They are on a CD
+- D. They are printed on paper
+
+**17.** Which security property stops a sender from saying later, "I never sent that message"?
+
+- A. Confidentiality
+- B. Integrity
+- C. Non-repudiation
+- D. Availability
+
+**18.** You want to see the IP settings of a Windows computer. Which command do you type?
+
+- A. ipconfig
+- B. route print
+- C. netstat
+- D. tracert
+
+**19.** Which of these is phishing?
+
+- A. Checking a computer's ports to see which services are open
+- B. Sending fake emails so that people give away their passwords
+- C. Sending a server more traffic than it can handle
+- D. Catching Wi-Fi signals from outside a building
+
+**20.** Work out (1 AND 0) OR (1 AND 1).
+
+- A. 0
+- B. 1
+- C. Null
+- D. -1
+
+**21.** Which idea belongs to Agile?
+
+- A. Complete documents matter more than software that works
+- B. Keeping to the plan matters more than accepting change
+- C. Building in short rounds, together with the customer
+- D. Settling the contract is the main aim
+
+**22.** What protects an organisation best from social engineering?
+
+- A. A more powerful firewall
+- B. Teaching employees about security regularly
+- C. More complex database passwords
+- D. More RAM in the server
+
+**23.** How is the IP address 192.168.1.1 written in binary?
+
+- A. 11000000.10101000.00000001.00000001
+- B. 10100000.10101000.00000001.00000001
+- C. 11000000.10001000.00000001.00000001
+- D. 11000000.10101000.00000011.00000001
+
+**24.** In networking, what is throughput?
+
+- A. The highest speed the cable could reach in theory
+- B. How much data really gets through in a given time
+- C. How long one packet takes to arrive
+- D. How many errors happen on the line
+
+**25.** Which gate gives 1 only when its two inputs are not the same?
+
+- A. AND
+- B. OR
+- C. XOR
+- D. NAND
+
+**26.** Security controls can be administrative, technical or physical. Which of these is administrative?
+
+- A. Guards at the door
+- B. A training programme for users
+- C. Smart cards
+- D. Encryption
+
+**27.** A mail program must send email to its server. Which port has to be open?
+
+- A. 25 or 587
+- B. 110
+- C. 143
+- D. 443
+
+**28.** What is the safest way to manage a Linux server from far away?
+
+- A. Telnet, as the root user
+- B. SSH with a password
+- C. SSH with a key pair
+- D. VNC with no encryption
+
+**29.** What happens in a dictionary attack?
+
+- A. Words from a ready-made list are tried as the password, one by one
+- B. Every possible mix of characters is tried (brute force)
+- C. The notebook with the passwords is stolen
+- D. The user is simply asked for the password
+
+**30.** Why does a network have a DMZ (demilitarized zone)?
+
+- A. To keep the main database in it
+- B. To keep servers used by the public, such as web and email, away from the internal LAN
+- C. To connect the manager's computer to the internet
+- D. To try out viruses without danger
+
+**31.** You must check that every bracket in an expression is closed in the right order. Which data structure do you need?
+
+- A. Stack
+- B. Queue
+- C. Tree
+- D. Array
+
+**32.** Which data structure uses extra memory on purpose so that searching becomes faster?
+
+- A. Arrays
+- B. Hash tables
+- C. Stacks
+- D. Queues
+
+**33.** In dynamic programming, which approach solves the smallest subproblems first and builds up from there?
+
+- A. Greedy
+- B. Recursive
+- C. Top-down
+- D. Bottom-up
+
+**34.** Which of these normally runs over TCP?
+
+- A. DHCP
+- B. SMTP
+- C. CSMA
+- D. DNS
+
+**35.** On which TCP port does an SSH server normally listen?
+
+- A. 21
+- B. 22
+- C. 23
+- D. 24
+
+**36.** When a program creates an object, where is its memory taken from?
+
+- A. Cache
+- B. HDD
+- C. ROM
+- D. RAM
+
+**37.** What do the letters ACID mean for a database transaction?
+
+- A. All Columns In Database
+- B. Atomicity, Consistency, Isolation, Durability
+- C. Access, Commit, Index, Delete
+- D. Accurate Columns In Data
+
+**38.** What does a computer use to keep track of recursive calls?
+
+- A. Stack
+- B. Queue
+- C. List
+- D. Array
+
+**39.** Which HTML tag puts a picture on a page?
+
+- A. `<image>`
+- B. `<img>`
+- C. `<photo>`
+- D. `<src>`
+
+**40.** What is the full form of CSS?
+
+- A. Computer Style Sheets
+- B. Creative Style Sheets
+- C. Cascading Style Sheets
+- D. Colorful Style Sheets
+
+**41.** Which memory still has its contents after the power goes off?
+
+- A. RAM
+- B. ROM
+- C. Cache
+- D. Register
+
+**42.** In SQL, which clause filters groups after they are made, and so may use functions like SUM and COUNT?
+
+- A. HAVING
+- B. WHERE
+- C. WITH
+- D. SELECT
+
+**43.** An administrator wants to see every router that packets pass on the way from a workstation to a server. Which command is best?
+
+- A. traceroute
+- B. dig
+- C. ping
+- D. route
+
+**44.** What do we call putting data and the functions that work on it together in one unit?
+
+- A. Abstraction
+- B. Encapsulation
+- C. Polymorphism
+- D. Modularity
+
+**45.** In an MVC web application, which part receives GET and POST requests?
+
+- A. Model
+- B. View
+- C. Controller
+- D. Model and View together
+
+**46.** Moving code into another language and splitting a program into modules are steps of what?
+
+- A. Reverse engineering
+- B. Forward engineering
+- C. Reengineering
+- D. Testing
+
+**47.** Threads of one process share most things. Which of these does each thread have for itself?
+
+- A. Address space
+- B. Stack
+- C. Message queue
+- D. File descriptor table
+
+**48.** Which of these is true of a public IP address?
+
+- A. It works only inside a local network
+- B. It cannot be reached over the internet
+- C. Only local routers can give it out
+- D. It is unique, and the whole internet can reach it
+
+**49.** Which port does HTTP use by default?
+
+- A. 21
+- B. 25
+- C. 80
+- D. 443
+
+**50.** Which of these languages is made for working with databases?
+
+- A. HTML
+- B. SQL
+- C. XML
+- D. Java
+
+**51.** Which SQL command deletes a whole table, structure included?
+
+- A. DELETE
+- B. DROP
+- C. REMOVE
+- D. TRUNCATE
+
+**52.** Which of these is not a programming language?
+
+- A. Python
+- B. Java
+- C. HTML
+- D. C++
+
+**53.** Which command lists a computer's open connections and the ports it is listening on?
+
+- A. netstat
+- B. ping
+- C. nslookup
+- D. ipconfig
+
+**54.** Convert binary 111 to decimal.
+
+- A. 3
+- B. 5
+- C. 7
+- D. 9
+
+**55.** In Linux, which command changes who may read, write or run a file?
+
+- A. chown
+- B. chmod
+- C. chgrp
+- D. umask
+
+**56.** When a process crashes, where does the operating system usually write down the error?
+
+- A. A new file
+- B. Another running process
+- C. A log file
+- D. A database
+
+**57.** While one process is in its critical section, all others must stay out of theirs. What is this rule called?
+
+- A. Mutual exclusion
+- B. Race condition
+- C. Critical condition
+- D. Synchronous condition
+
+**58.** If every job's burst time is known, which scheduling method makes the average wait shortest?
+
+- A. FCFS
+- B. Round Robin
+- C. SJF
+- D. Priority
+
+**59.** Which part of the computer goes through a context switch?
+
+- A. Compiler
+- B. Memory
+- C. CPU
+- D. An I/O device
+
+**60.** Most large language models today are built on which neural network design?
+
+- A. Bayesian network
+- B. Convolutional neural network (CNN)
+- C. Transformer
+- D. Autoencoder
+
+
+### 2 October 2020, Officer (IT)
+
+39 of the 40 technical questions. The source gives no options, so use these for recall practice. Source: [Jobs Test BD](https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/).
+
+1. Relational algebra has unary and binary operations. Name one that is not unary.
+2. In a database, what counts as an entity?
+3. Machine learning has a learning phase. Which step does not belong to it?
+4. To which field does market basket analysis belong?
+5. Name an Intel processor family of the 7th generation.
+6. A cheque has a MICR line. What is not written in it?
+7. What is special about RFID?
+8. What has no effect on how fast a computer works?
+9. What is a vulnerability in software? Give an example.
+10. Which language can a computer run without any translation?
+11. What kind of code is made while a program is running?
+12. How long is an IPv6 address, in bits?
+13. In a Class C address, how many bits show the network?
+14. Name the modifier keys on a keyboard.
+15. Where does a computer keep its bootstrap program?
+16. What does the F1 key do in most programs?
+17. Name the first high-level programming language.
+18. Name the first search engine on the internet.
+19. Which language do people use most for AI?
+20. Why do we use a firewall?
+21. The OSI model is made of how many layers?
+22. Which operating system was the first to be 64-bit?
+23. What does a Trojan horse do?
+24. Which protocol brings email from the server to you?
+25. Windows does not allow some folder names. Give one.
+26. Which version of HTML is the latest?
+27. In which stage of the SDLC is the logic of a program first sketched?
+28. Which program turns source code into machine language?
+29. Some viruses hide in memory so that they are hard to find. What are they called?
+30. Every programming language has rules for how it must be written. What are these rules called?
+31. A program made for one system is changed so that it runs on another. What is this work called?
+32. Which software turns a picture of text, made of dots, into real text?
+33. What does a barcode reader send out to read the code?
+34. A plasma display has a grid that puts electricity through a gas. What is the grid made of?
+35. In which language is object code written?
+36. What do we call program steps written in plain language that looks like code?
+37. Where does Windows keep its settings?
+38. For what kind of data is a flat-file database good enough?
+39. In a spreadsheet, what tells the reader the meaning of the numbers?
+
+## Senior Officer (IT): written
+
+### 22 May 2026, Combined Banks
+
+Only 5 computer questions are public. Source: [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF/all/written-questions).
+
+1. **OOP:** What is OOP? Its main principles. Overloading vs overriding.
+2. **Software engineering:** Phases of the SDLC.
+3. **Networking:** What is the OSI model? Function of each layer, with examples.
+4. **Networking:** Define computer network. Types of computer network.
+5. **Software engineering:** Flowchart for a login: check the database, count failed attempts, block the account after 3.
+
+### 17 May 2024, Combined 3 Bank, Job ID 10185
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Architecture:** Microcontroller vs microprocessor; RISC vs CISC (the source prints "RISC and RISC").
+2. **System administration:** What is Active Directory? Does an office with three departments and shared computers need it?
+3. **Subnetting:** What is a subnet? What would the office gain from subnets?
+4. **Networking:** Describe repeater, hub, bridge, switch and router.
+5. **Data communication:** Types of transmission media, with advantages and disadvantages.
+6. **Cloud and virtualization:** SaaS and multi-tenant architecture. One shared database or one per vendor?
+7. **Software engineering:** Software quality assurance: what would you check when buying a system?
+8. **Programming:** Sum of rows and columns of an m × n matrix, or primes from 1 to n.
+9. **Security:** You host a microfinance application. Which threats, and what steps against them?
+10. **System administration:** IT disaster recovery plan and business continuity for a data center.
+11. **SQL and database:** Inner, left, right and full join on given Customers and Orders tables.
+12. **SQL and database:** Primary key, foreign key and index. Does an index always make things faster?
+13. **Networking:** Data transfer modes. TCP vs UDP.
+14. **Software engineering:** Waterfall or incremental, when the software must be deployed fast?
+15. **AI:** What is machine learning? Supervised vs unsupervised vs reinforcement.
+
+### 13 October 2023, Combined 4 Bank, Job ID 10149
+
+11 clear questions; 4 more are only named as topics. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Architecture:** 32-bit vs 64-bit; core i3, i5, i7; why SSD is better than HDD. What is platform-independent software?
+2. **Data communication:** TDM, FDM and WDM. How does synchronous TDM work?
+3. **Banking IT:** What is blockchain? How it works, benefits and uses.
+4. **Networking:** Bus, ring, tree and star topology. How does IEEE 802 work?
+5. **Architecture:** CPU register, cache, main and secondary memory. What does 2.4 GHz mean?
+6. **Networking:** OSI vs TCP/IP. Packet, frame, bit and segment, with protocols.
+7. **SQL and database:** Database, data warehouse and data mining.
+8. **Security:** 10 most common cyber attacks.
+9. **Security:** What is cryptography? Symmetric vs asymmetric encryption, with a diagram.
+10. **Banking IT:** Digital banking vs traditional banking.
+11. **Programming:** Multiply matrices A and B, then find the average and the maximum of the result.
+
+### 31 January 2022, Sonali Bank and BDBL
+
+The two sources print quite different questions, so this list has both versions. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+
+1. **SQL and database:** Worker, Assignment and Building tables (version 1): skill types in building B02, workers in warehouses, buildings with more than 5 workers, a 5% rise for hospital workers.
+2. **Programming:** Recursive function that checks for a palindrome.
+3. **Security:** Session hijacking and SQL injection: problems and solutions.
+4. **Architecture:** Disk capacity. Version 1: 16 surfaces, 128 tracks, 256 sectors, 512 bytes, then with 32-byte and 64-byte format overhead. Version 2: 512-byte sectors, 2000 tracks per surface, 50 sectors per track, five double-sided platters.
+5. **Web:** How does HTTP work? How many requests does a given page need?
+6. **Web:** What is web caching? Is it available for every request?
+7. **Data structures and algorithms:** Time complexity of a nested loop.
+8. **Subnetting:** Version 1: split 15.13.0.0/8 into 32 subnets and give the first and last address of the last one. Version 2: mask, block size and network of 172.16.16.137/22.
+9. **SQL and database:** ER diagram from given information.
+10. **Data structures and algorithms:** Build a tree from preorder {1,2,4,5,3,6,8,9,7} and postorder {4,5,2,8,9,6,7,3,1}.
+11. **Data communication:** Characters per second on a 9600 baud asynchronous link (1 start, 8 data, 2 stop, 1 parity bit).
+12. **Digital logic:** Minimize a function with a K-map.
+13. **Networking:** How does stop-and-wait ARQ give reliable transfer?
+14. **Theory of computation:** DFA. Version 1: strings with at least two b's. Version 2: every a is followed by at least two b's.
+15. **Data communication:** Channel capacity of a 3000 Hz telephone line with a signal-to-noise ratio of 3162.
+
+### 16 November 2020, Combined 3 Bank
+
+7 questions. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Web:** True or false: four statements about HTTP requests, persistent connections and message bodies.
+2. **Programming:** Add the digits of a number until one digit is left (12345 gives 6).
+3. **Architecture:** Build a 16×8 RAM from 16×4 RAM.
+4. **Electronics:** Find the output voltage of an op-amp circuit.
+5. **SQL and database:** Employees, Works, Company and Manages: four queries, including a 10% raise and companies with payroll under 100,000.
+6. **Digital logic:** Output equation of an 8-to-1 multiplexer.
+7. **Digital logic:** Expression for one segment of a 7-segment display, simplified with a K-map.
+
+### 3 November 2020, Sonali Bank and BDBL
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **SQL and database:** When does deadlock happen in a database, and how is it prevented?
+2. **Security:** Packet sniffing vs packet spoofing.
+3. **SQL and database:** Classify database failures.
+4. **Software engineering:** Approaches to debugging.
+5. **Architecture:** Why are heterogeneous multicore processors popular?
+6. **Data structures and algorithms:** Factors that affect the complexity of an algorithm.
+7. **Data structures and algorithms:** Operations of a binary search tree.
+8. **Architecture:** Block and page in an SSD, with a diagram.
+9. **Networking:** Functions of ARP.
+10. **Data communication:** What is GGSN? Its main function.
+11. **Networking:** Internet Exchange (IX): national and international.
+12. **Architecture:** Parameters used to judge memory performance.
+13. **Programming:** Check whether a number is an Armstrong number.
+14. **Other:** Ergonomics: how do you judge a good chair?
+15. **Data structures and algorithms:** Program for linear search.
+16. **Digital logic:** Full adder from two half adders.
+
+## Senior Officer (IT): MCQ
+
+### 17 October 2025
+
+All 25 technical questions. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+
+**1.** A 32-bit register holds the hexadecimal value ABCD. It is shifted right logically by two bits. What does it hold now, in hexadecimal?
+
+- A. 2AF3
+- B. 6AF3
+- C. AF34
+- D. EAF3
+
+**2.** The sender divides the data by an agreed polynomial and adds the remainder to it. The receiver divides again by the same polynomial to see if anything went wrong. What is this method called?
+
+- A. CRC
+- B. Hamming code
+- C. Horizontal parity check
+- D. Vertical parity check
+
+**3.** Which RAID level gives the fastest disk access but no protection if a disk fails?
+
+- A. RAID 0
+- B. RAID 1
+- C. RAID 5
+- D. RAID 6
+
+**4.** Which CPU register keeps the address of the instruction that will be fetched next?
+
+- A. Instruction register
+- B. Program counter
+- C. Index register
+- D. General-purpose register
+
+**5.** Which statement about the CPU and its cache is right?
+
+- A. On a cache hit, the CPU takes the data from ROM.
+- B. On a cache hit, the CPU takes the data from main memory.
+- C. On a cache miss, the CPU takes the data from the cache.
+- D. On a cache miss, the CPU takes the data from main memory.
+
+**6.** Two signed 8-bit numbers in 2's complement are added. Which pair overflows?
+
+- A. 01111111 and 11111110
+- B. 01111111 and 01111110
+- C. 10000000 and 01110000
+- D. 11111111 and 11111111
+
+**7.** Let A = 14, B = 3, C = 5 and D = 6. Find the value of the postfix expression A B C × + D B − C × −
+
+- A. -3
+- B. 0
+- C. 14
+- D. 403
+
+**8.** What is true about SRAM and DRAM?
+
+- A. DRAM uses more power than SRAM
+- B. SRAM has fewer transistors for each bit than DRAM
+- C. DRAM must be refreshed again and again, SRAM need not be
+- D. SRAM keeps data in capacitors, DRAM in flip-flops
+
+**9.** One disk breaks. With which RAID level can the data still be recovered?
+
+- A. RAID 0
+- B. RAID 1
+- C. RAID 6
+- D. RAID 5
+
+**10.** Which design starts a new instruction a little after the previous one, so that several are being worked on together?
+
+- A. RISC
+- B. Pipeline
+- C. VLIW
+- D. Von Neumann architecture
+
+**11.** What is true about flash memory?
+
+- A. It can be erased with electricity, one block at a time
+- B. Its data must be written again at regular intervals
+- C. It is fast enough to write that CPUs use it as cache
+- D. Ultraviolet light erases all of it
+
+**12.** Convert the hexadecimal number 7B5 to octal.
+
+- A. 735
+- B. 7551
+- C. 3665
+- D. 7561
+
+**13.** X is a whole number, zero or more. Which operation gives X mod 8?
+
+- A. X AND 7, bit by bit
+- B. X AND 8, bit by bit
+- C. X OR 8, bit by bit
+- D. Shifting X right by 3 bits
+
+**14.** Quicksort picks its pivot at random. What are its time complexities on average and in the worst case?
+
+- A. O(n log n) and O(n)
+- B. O(n log n) and O(n²)
+- C. O(n) and O(n log n)
+- D. O(n²) and O(n²)
+
+**15.** Why is a repeater used in a network?
+
+- A. To filter traffic and control bandwidth
+- B. To send packets from one network to another by IP address
+- C. To make a weak signal strong again so that it can go further
+- D. To join networks that use different protocols
+
+**16.** How does RAID 5 store data?
+
+- A. In stripes, with no parity
+- B. In block stripes, with all parity on one disk
+- C. In block stripes, with the parity spread over all disks
+- D. As a mirror copy, with no parity
+
+**17.** Which search visits every node of one level before it goes down to the next?
+
+- A. DFS
+- B. BFS
+- C. Hill climbing
+- D. A*
+
+**18.** What is the biggest weakness of hill climbing?
+
+- A. It opens every node
+- B. It needs a heuristic function
+- C. It may stop at a local optimum
+- D. It needs too much memory
+
+**19.** In OOP, what is used to stop outside code from reaching some parts of an object?
+
+- A. Polymorphism
+- B. Inheritance
+- C. Abstraction
+- D. Encapsulation
+
+**20.** Which of these is a Layer 2 device in the OSI model?
+
+- A. Switch
+- B. Hub
+- C. Router
+- D. Modem
+
+**21.** A transaction stops halfway and leaves the database in a wrong state. Which ACID property was broken?
+
+- A. Atomicity
+- B. Consistency
+- C. Isolation
+- D. Durability
+
+**22.** Which of these data structures is not linear?
+
+- A. Queue
+- B. Stack
+- C. Tree
+- D. Linked list
+
+**23.** How can an operating system run several processes truly at the same moment?
+
+- A. Multithreading
+- B. Multiprocessing
+- C. Multilevel queue
+- D. Time slicing
+
+**24.** Convert (123.4)₁₀ to hexadecimal.
+
+- A. (7B.4)₁₆
+- B. (7B.6)₁₆
+- C. (7B.8)₁₆
+- D. (7C.6)₁₆
+
+**25.** Find 2x² + 3y² when x = 2 and y = 3.
+
+- A. 25
+- B. 30
+- C. 35
+- D. 40
+
+
+### 4 October 2024
+
+Technical questions 41 to 100. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+
+**41.** Which list goes from the fastest memory to the slowest?
+
+- A. RAM > Cache > SSD > HDD
+- B. Cache > RAM > SSD > HDD
+- C. RAM > SSD > Cache > HDD
+- D. Cache > RAM > HDD > SSD
+
+**42.** In which flip-flop is the next output simply the same as the input?
+
+- A. S-R
+- B. J-K
+- C. D
+- D. T
+
+**43.** What kind of set do you get when you take the complement of a regular set?
+
+- A. CFG
+- B. A regular set
+- C. CSG
+- D. None of these
+
+**44.** The grammar is A → aA | a | b. How many steps does it take to derive "aab" from A?
+
+- A. 4
+- B. 3
+- C. 2
+- D. 1
+
+**45.** The operating system must know how many frames there are, which are free and which are in use. Where does it write this down?
+
+- A. Memory table
+- B. Page table
+- C. Mapping table
+- D. Frame table
+
+**46.** N processes share 6 resources of the same kind, and each may ask for up to 2. For which N can a deadlock happen?
+
+- A. 1
+- B. 2
+- C. 3
+- D. 4
+
+**47.** A counting semaphore starts at 10. After 6 wait and 4 signal operations, what is its value?
+
+- A. 0
+- B. 10
+- C. 8
+- D. 12
+
+**48.** Why does a computer usually get faster when RAM is added?
+
+- A. Virtual memory grows
+- B. There are fewer segmentation faults
+- C. Bigger RAM works at a higher speed
+- D. There are fewer page faults
+
+**49.** Which of these does not store anything?
+
+- A. Translation lookaside buffer (TLB)
+- B. Opcode of an instruction
+- C. Instruction cache
+- D. Instruction register
+
+**50.** Which part of a program is called its critical section?
+
+- A. The part that must finish within a fixed time
+- B. The part that prevents deadlock
+- C. The part that uses shared resources
+- D. The part with the wait and signal operations
+
+**51.** Which subject studies right and wrong behaviour in the digital world?
+
+- A. Cyber law
+- B. Cyber safety
+- C. Cyber ethics
+- D. Cyber security
+
+**52.** A computer learns a task from examples with answers, without being told the rules. Which kind of AI is this?
+
+- A. Supervised learning
+- B. Reinforcement learning
+- C. Unsupervised learning
+- D. Machine vision
+
+**53.** A computer can no longer be used when it is needed. Which security principle is broken?
+
+- A. Availability
+- B. Access control
+- C. Confidentiality
+- D. All of these
+
+**54.** Which port does HTTPS use by default?
+
+- A. 443
+- B. 80
+- C. 20
+- D. 40
+
+**55.** Response time and transit time tell us about which quality of a network?
+
+- A. Reliability
+- B. Longevity
+- C. Performance
+- D. Security
+
+**56.** What does reinforcement learning try to do?
+
+- A. Put data into classes
+- B. Make a system as efficient as possible
+- C. Predict from old data
+- D. Find the best actions by trying and making mistakes
+
+**57.** In AI, what is cross-validation?
+
+- A. Training a model on a neural network
+- B. Training a model on several datasets
+- C. Dividing the data once into a training part and a test part
+- D. Testing a model several times, each time on a different part of the data
+
+**58.** Which method cuts down the number of features but keeps most of the information?
+
+- A. Gradient boosting
+- B. K-means clustering
+- C. Principal component analysis (PCA)
+- D. Regression
+
+**59.** In AI, what is a hyperparameter?
+
+- A. A value the model learns while training
+- B. A setting that decides how the model is built
+- C. A value that belongs to the loss function
+- D. A value used when making predictions
+
+**60.** Which of these protocols protects data the least?
+
+- A. SFTP
+- B. SMTP
+- C. SSL
+- D. HTTP
+
+**61.** Each requirement in an SRS can be checked without spending too much. Which quality does this SRS have?
+
+- A. Complete
+- B. Traceable
+- C. Verifiable
+- D. Modifiable
+
+**62.** A class has 10 methods. For the highest cohesion, every method must be connected with every other. How many connections is that?
+
+- A. 90
+- B. 100
+- C. 10
+- D. 45
+
+**63.** A value must be kept for as long as the object lives. In what kind of variable do you store it?
+
+- A. A reference variable
+- B. A local variable of a method
+- C. An instance variable
+- D. A parameter
+
+**64.** To which kind of testing does boundary value analysis belong?
+
+- A. White-box testing
+- B. Black-box testing
+- C. Unit testing
+- D. None of these
+
+**65.** What kind of error does integration testing look for?
+
+- A. Errors in the design
+- B. Errors in a function
+- C. Errors where modules meet
+- D. Errors in the coding
+
+**66.** In which kind of testing is cyclomatic complexity used?
+
+- A. White-box testing
+- B. Black-box testing
+- C. Grey-box testing
+- D. None of these
+
+**67.** A multiplexer has 8 inputs. How many select lines does it need?
+
+- A. 2
+- B. 3
+- C. 4
+- D. 5
+
+**68.** How many outputs does a decoder with 4 inputs have?
+
+- A. 4
+- B. 8
+- C. 16
+- D. 32
+
+**69.** At least how many NAND gates do you need to build a NOT gate?
+
+- A. 1
+- B. 2
+- C. 3
+- D. 4
+
+**70.** Add the binary numbers 10101 and 1011.
+
+- A. 10000
+- B. 101010
+- C. 100000
+- D. 111100
+
+**71.** You search for a value in a singly linked list of n nodes. How many comparisons may be needed at worst?
+
+- A. log₂n
+- B. n/2
+- C. n
+- D. log(2ⁿ) − 1
+
+**72.** At least how many stacks do you need to build a queue?
+
+- A. 1
+- B. 2
+- C. 3
+- D. 4
+
+**73.** The numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 go one by one into an empty binary search tree. What does an in-order traversal print?
+
+- A. 9864230157
+- B. 0243165987
+- C. 7510324689
+- D. 0123456789
+
+**74.** A hash table has 25 slots and holds 2000 elements. What is its load factor?
+
+- A. 0.012506
+- B. 1.25
+- C. 80
+- D. 8000
+
+**75.** Which algorithm sorts a linked list in random order with the lowest time complexity?
+
+- A. Insertion sort
+- B. Quick sort
+- C. Heap sort
+- D. Merge sort
+
+**76.** Which kind of symbol table finds a name fastest?
+
+- A. Linear list
+- B. Linked list
+- C. Hash table
+- D. Self-organizing list
+
+**77.** 60, 25, 72, 15, 30, 68, 13 and 18 go into a binary search tree in this order. How many nodes are to the left of the root?
+
+- A. 4
+- B. 5
+- C. 6
+- D. 8
+
+**78.** In a binary tree with 11 nodes, every node has either no child or two children. What is the greatest possible height?
+
+- A. 2
+- B. 3
+- C. 4
+- D. 5
+
+**79.** Which search gives the level order of a tree when it starts from the root?
+
+- A. Deep search
+- B. Root search
+- C. Depth-first search
+- D. Breadth-first search
+
+**80.** What does normalization do to repeated data?
+
+- A. Makes it as much as possible
+- B. Makes it less
+- C. Removes all of it
+- D. Makes it more
+
+**81.** Attribute A determines both B and C. What else must be true?
+
+- A. A → B
+- B. B → A
+- C. C → A
+- D. (BC) → A
+
+**82.** In a table, every determinant is a candidate key. Which normal form is this?
+
+- A. 1NF
+- B. 2NF
+- C. 3NF
+- D. BCNF
+
+**83.** Which statements build the structure of a database?
+
+- A. DML
+- B. DDL
+- C. BNF
+- D. None of these
+
+**84.** Which of these does not belong to DDL?
+
+- A. CREATE
+- B. ALTER
+- C. DROP
+- D. SELECT
+
+**85.** Which loop gives `i` the same set of values as `for (i = 0; i < n; i++)`?
+
+- A. `for (i = n; i > 0; i--)`
+- B. `for (i = n - 1; i > 0; i--)`
+- C. `for (i = 0; i = 0; i--)`
+- D. `for (i = n - 1; i >= 0; i--)`
+
+**86.** What is the name for data that describes other data?
+
+- A. Data store
+- B. Data bank
+- C. Metadata
+- D. Data warehouse
+
+**87.** Which word means a group of objects that have the same structure and behave the same way?
+
+- A. Object
+- B. Entity
+- C. Instance
+- D. Class
+
+**88.** Which of these is not one of the four ACID properties?
+
+- A. Atomicity
+- B. Consistency
+- C. Display
+- D. Durability
+
+**89.** Which SQL keyword do you need to read information from a database?
+
+- A. UPDATE
+- B. SELECT
+- C. CREATE
+- D. ISOLATION
+
+**90.** What does this C program print?
+
+```c
+#include <stdio.h>
+int main() {
+    int x = 20, y = 10, z = 5;
+    printf("%d", x > y > z);
+    return 0;
+}
+```
+
+- A. 1
+- B. 0
+- C. 10
+- D. 20
+
+**91.** What happens when this C program runs?
+
+```c
+#include <stdio.h>
+int main() {
+    int k;
+    for (k = 0.0; k < 3.0; k++)
+        printf("hello ");
+    return 0;
+}
+```
+
+- A. It stops with an error
+- B. It prints hello without end
+- C. It prints hello twice
+- D. It prints hello three times
+
+**92.** What does this C program print?
+
+```c
+#include <stdio.h>
+int main() {
+    int count = 0;
+    for (int i = 0; i < 5; i++)
+        for (int j = 0; j < 5; j++)
+            count++;
+    printf("%d", count);
+    return 0;
+}
+```
+
+- A. 1
+- B. 5
+- C. 10
+- D. 25
+
+**93.** Which of these is an operation of a pushdown automaton?
+
+- A. Delete
+- B. Push
+- C. Insert
+- D. None of these
+
+**94.** What does this C program print?
+
+```c
+#include <stdio.h>
+int main() {
+    int number = 107;
+    char letter = 'Q';
+    printf("%d %d", number, letter);
+    return 0;
+}
+```
+
+- A. 107, Q
+- B. k, 81
+- C. k, 0
+- D. Q, k
+
+**95.** What does this C program print?
+
+```c
+#include <stdio.h>
+int main() {
+    int data[2][3][2] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+    int i = 0, j = 2, k = 1;
+    printf("%d", data[i][j][k]);
+    return 0;
+}
+```
+
+- A. 0
+- B. 5
+- C. 6
+- D. 11
+
+**96.** This Java method should return the largest number in an array, but it has a bug. When does it give a wrong answer?
+
+```c
+public int largest(int[] numbers) {
+    int max = 0;
+    for (int n : numbers) {
+        if (n > max)
+            max = n;
+    }
+    return max;
+}
+```
+
+- A. Whenever there is a 0 in the array
+- B. Whenever there is a negative number in the array
+- C. Whenever all the numbers are negative
+- D. Whenever the first number is the largest
+
+**97.** About how far does ordinary Bluetooth reach?
+
+- A. 30 feet
+- B. 30 yards
+- C. 30 miles
+- D. 300 miles
+
+**98.** What do we call unwanted email that is sent to a great many people together?
+
+- A. A worm
+- B. A virus
+- C. Spam
+- D. A dump
+
+**99.** The line `robot.move(steps);` is in a Java program that compiles and runs. What must be true?
+
+- A. steps is an int
+- B. move is a field of an object
+- C. move is a method
+- D. robot is the name of a class
+
+**100.** What does this C program print?
+
+```c
+#include <stdio.h>
+int main() {
+    int a = 11, b = 3;
+    printf("%d", a | b);
+    return 0;
+}
+```
+
+- A. 0
+- B. 5
+- C. 6
+- D. 11
+
+## Assistant Programmer: written
+
+### 27 June 2026, ICB
+
+Complete. Source: [jobqns](https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/).
+
+1. **Programming:** Move each letter of a string forward by one (a to b, z to a).
+2. **SQL and database:** Student and Course tables: marks above 80, and passed students by department and subject.
+3. **Cloud and virtualization:** A system must grow from 10,000 to 80,000 users; engineers want the cloud, management objects on cost and data sovereignty. What do you propose?
+4. **Subnetting:** Split 192.198.10.0/22 for departments of 250, 125, 120, 250 and 60 hosts.
+5. **Discrete maths:** Is (P → Q) → (P' → Q') a tautology, contradiction or contingency?
+6. **Architecture:** CPU and memory use are low but latency is high. What needs upgrading?
+7. **Security:** A rushed patch and a zero-day attack on a financial system: what may happen?
+8. **Discrete maths:** Server X takes 60% of requests, Y 40%, with high latency 2% and 4%. Total probability, and the chance a delayed request was handled by X.
+
+### 17 January 2026, Combined Bank
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **OOP:** Explain inheritance and three common types.
+2. **Software engineering:** SDLC and its phases.
+3. **Networking:** How are packets delivered using IP addressing and OSPF?
+4. **Digital logic:** What is a universal gate? Prove NAND is one.
+5. **Operating system:** Process vs thread, and two advantages of threads.
+6. **Software engineering:** What is version control? Commit vs push.
+7. **Data structures and algorithms:** Binary search step by step. Why does it fail on an unsorted array?
+8. **Data structures and algorithms:** Build a queue from two stacks.
+9. **Data structures and algorithms:** Bubble sort logic. Why is it slow compared with merge sort?
+10. **Software engineering:** Flowchart for the largest of three numbers.
+11. **Operating system:** The producer-consumer problem.
+12. **SQL and database:** Book and Borrower tables: 1-to-1, 1-to-many or many-to-many?
+13. **AI:** Why can heuristic search (A*) be faster than blind search (BFS)?
+14. **Networking:** What is a checksum, and how does it check a file transfer?
+15. **AI:** Supervised, unsupervised and reinforcement learning.
+
+### 9 February 2024, Combined 5 Bank, Job ID 10198
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Programming:** Print the primes from 1 to n.
+2. **Programming:** Sum of the series 1 + 2 + 4 + 7 + 11 and so on.
+3. **Programming:** Print Floyd's triangle of 0s and 1s.
+4. **Programming:** Output of a recursive function with i-- and --i.
+5. **SQL and database:** Department and Employee tables: total salary, employees above the average, counts.
+6. **Data structures and algorithms:** Stack vs queue, with two uses.
+7. **OOP:** What is polymorphism? Its types.
+8. **SQL and database:** Types of relationship in a DBMS.
+9. **Software engineering:** A real project you built: problems and how you solved them.
+
+### 3 February 2023, Bangladesh Bank
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/).
+
+1. **Data structures and algorithms:** Hash table of size 13 with linear probing, h(k) = k mod 13.
+2. **Data structures and algorithms:** Adjacency list and matrix of a 7-vertex complete binary tree.
+3. **Programming:** LCM of two integers.
+4. **SQL and database:** Count the romantic comedies from Movies, Genres and HasGenre.
+5. **Software engineering:** Class diagram of a token-ring LAN.
+6. **OOP:** Which methods overload, override or hide those of the superclass?
+7. **Security:** How confidentiality, integrity and availability relate to falsification, interception, masquerade and denial of service.
+8. **Networking:** Which OSI layer suits adding end-to-end encryption, and why?
+9. **Security:** A man-in-the-middle attack on Diffie-Hellman.
+
+### 3 February 2023, Combined 5 Bank
+
+Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Data structures and algorithms:** Show a max-heap after each insert and extract.
+2. **SQL and database:** Join S, R, T, Q and U to list related sid and uid.
+3. **Software engineering:** Class diagram of a book made of parts, chapters and sections.
+4. **Software engineering:** Effort from 180 function points, value factor 0.87 and performance factor 4.
+5. **Programming:** Function for the smallest value in an array.
+6. **Security:** What can an attacker do with a website's stolen TLS private key?
+7. **Data communication:** Chance that CRC with generator 11101010111 detects a burst error of length 10.
+8. **Data structures and algorithms:** One problem better solved with an adjacency list, one with a matrix.
+9. **Security:** When may one browser frame navigate another from a different origin?
+10. **Operating system:** Page faults for 12342341211314 with LRU and three frames.
+
+### 25 October 2019, Bangladesh Bank
+
+Written part. Source: [SlideShare](https://www.slideshare.net/slideshow/assistant-programmer-bangladesh-bank/255546901).
+
+1. **Programming:** C program for the highest price among 20 items.
+2. **Discrete maths:** A random 10-bit number: probability that at least one bit is zero.
+3. **Security:** How do you protect your computer from malware?
+4. **SQL and database:** Duties of the key person for a DBMS.
+5. **Architecture:** Convert 12345 from decimal to octal.
+6. **Networking:** Which two OSI layers handle flow control? Explain.
+7. **Security:** What is a firewall? Draw a LAN showing where it sits.
+8. **Web:** What is SOAP?
+9. **OOP:** An overdraft account class in Java that is safe with many threads.

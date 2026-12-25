@@ -1,72 +1,247 @@
-=== 1 software-security/oop
+=== 1 architecture/pipeline
 %e
-**OOP** means writing a program with data and the work done on it arranged into objects. Objects are made from a plan called a class.
+In a **single-cycle** design one instruction does all its work in one long clock tick. The tick must be long enough for the slowest instruction (a load), so the fast ones wait too.
 
-**The four main principles:**
-
-- **Encapsulation:** data and methods in one class, data hidden from outside.
-- **Abstraction:** showing only what is needed and hiding the complexity inside.
-- **Inheritance:** one class gets the features of another.
-- **Polymorphism:** one name, different work in different objects.
-
-| | Overloading | Overriding |
-| Where | Usually in the same class | In parent and child |
-| Parameters | Must differ | The same |
-| Settled at | Compile time | Run time |
-| Purpose | The same job for different inputs | Changing what the parent does |
-| Example | add(int, int), add(double, double) | Savings has its own interest() |
-=== 2 software-security/sdlc
-%e
-**SDLC (Software Development Life Cycle)** is the set of phases from the first idea of a software to its use and care.
-
-1. **Planning:** what to build, the cost and time, and whether it is possible at all. Result: a project plan.
-2. **Requirement analysis:** what users really want. Result: the SRS.
-3. **Design:** structure, database, how the screens look. Result: a design document.
-4. **Implementation:** writing the code. Result: a working program.
-5. **Testing:** finding mistakes and checking the requirements. Result: a test report.
-6. **Deployment:** putting it into use and training people.
-7. **Maintenance:** fixing mistakes and adding new needs. The longest and most costly phase.
-
-Waterfall goes through the phases once; Agile repeats them in small cycles.
-=== 3 = officer-written:1:1
-=== 4 networking/topology
-%e
-A **computer network** is two or more computers joined by wire or wireless to share data, printers or the internet.
-
-| Type | Reach | Example |
-| PAN | A few metres | A phone and Bluetooth earphones |
-| LAN | A room or a building | An office network |
-| CAN | Several buildings of a campus | A university |
-| MAN | A city | A city cable network |
-| WAN | A country or the world | The internet, a bank's network of branches |
-
-A LAN is fast, cheap and your own. A WAN is slower and costs more, and its lines usually belong to a telecom company.
-
-**By who serves whom:** client-server (one server serves all) and peer-to-peer (all are equal).
-=== 5 programming/flowchart
+A **pipeline** cuts the work into stages (fetch, decode, execute, memory, write back). The tick need only fit the slowest **stage**, and several instructions are inside at once, one in each stage.
 %c
-              ( Start )
-                  |
-             fails = 0
-                  |
-   +----> / Enter ID, password /
-   |              |
-   |     Look up in database
-   |              |
-   |        < Correct? >--- Yes ---> Open the account
-   |              |                         |
-   |              No                        |
-   |              |                         |
-   |       fails = fails + 1                |
-   |              |                         |
-   +--- No --< fails = 3? >                 |
-                  |                         |
-                 Yes                        |
-                  |                         |
-          Block the account                 |
-                  |                         |
-              ( End ) <---------------------+
-%e
-**Shapes:** start and end are rounded, input and output are parallelograms, work is a rectangle, a decision is a diamond.
+Stage times: 200, 100, 200, 200, 100 ps
 
-In real life the number of fails must be kept in the database, or reopening the page would start the count again. After a correct login it goes back to 0. The password is compared by its hash.
+Single cycle : tick = 200+100+200+200+100 = 800 ps
+Pipeline     : tick = slowest stage       = 200 ps
+
+1000 instructions
+Single cycle : 1000 x 800          = 800,000 ps
+Pipeline     : (5 + 999) x 200     = 200,800 ps
+
+800,000 / 200,800 = about 4 times faster
+%e
+- **More work per second:** when the pipeline is full, one instruction finishes every tick.
+- **Higher clock speed:** short stages allow a short tick.
+- **Better use of the hardware:** the ALU works while the next instruction is being fetched.
+
+One instruction alone is not faster; here it takes 5 × 200 = 1000 ps. **The price** is hazards: an instruction may need a result that is not ready, or a branch may go the other way. Forwarding, stalls and branch prediction deal with these.
+=== 2 software-security/password software-security/encryption
+%e
+| | Hashing | Encryption |
+| Direction | One way; you cannot go back | Two ways; the key opens it |
+| Key | None | One key (symmetric) or a pair (asymmetric) |
+| Size of the result | Always the same, such as 256 bits | Grows with the data |
+| Purpose | Checking that something is the same or unchanged | Keeping something secret to read later |
+| Used for | Passwords, checking files, digital signatures | HTTPS, disks, messages |
+| Examples | SHA-256, bcrypt, Argon2 | AES, RSA |
+%c
+hash("bank123")          -> 0595...
+                            at login, hash again and compare
+encrypt("bank123", key)  -> 7Qx1...
+decrypt("7Qx1...", key)  -> bank123
+%e
+A password should be hashed, with a salt, and not encrypted: if the key were stolen, every password could be opened. A card number that must be read again has to be encrypted.
+=== 3 architecture/cache
+%e
+A **miss** means the data is not in the cache and must be brought from RAM.
+
+| | Compulsory (cold) miss | Capacity miss |
+| Why | The block is asked for the **first time**, so it was never in the cache | The program uses more data than the cache can hold, so a block was thrown out and is needed again |
+| When | At the start of a program, or with new data | In the middle, when going round a large amount of data |
+| With an endless cache | Would still happen | Would not happen |
+| How to reduce it | Larger blocks, prefetching | A larger cache, or working on the data in small parts |
+%c
+Cache holds 4 blocks. The program reads blocks 1 2 3 4 5, then 1 again.
+
+1 2 3 4 5  -> 5 compulsory misses (each is new)
+1          -> capacity miss: 1 was thrown out to make room for 5
+%e
+The third kind is the **conflict miss**: the cache has room, but two blocks want the same place. Together they are called the three Cs.
+=== 4 database/sql
+%c
+SELECT Department,
+       COUNT(*)    AS TotalEmployees,
+       AVG(Salary) AS AverageSalary
+FROM Employee
+GROUP BY Department;
+%e
+`GROUP BY` puts the rows of one department together, and `COUNT` and `AVG` work on each group, so every department gives one row.
+
+| Department | TotalEmployees | AverageSalary |
+| IT | 3 | 60000 |
+| HR | 2 | 45000 |
+
+Every column in `SELECT` that is not inside a function like `COUNT` must be in `GROUP BY`. `AVG` leaves out rows where Salary is NULL, but `COUNT(*)` counts them.
+=== 5 software-security/testing
+%e
+| | Unit testing | Integration testing |
+| What it tests | One small part alone, such as one function | Several parts joined together |
+| Question | Is this part right? | Do the parts work with each other? |
+| Other parts | Replaced by a stand-in (mock or stub) | The real ones, or most of them |
+| When | First, while writing the code | After unit testing |
+| Speed | Very fast | Slower |
+| Finds | Wrong logic, edge cases | Wrong data between parts, wrong calls, database problems |
+| Finding the fault | Easy, the part is small | Harder, it may be in any part |
+
+**Example, sending money:** a unit test checks that `fee(1000)` gives the right fee. An integration test sends the money through the real service and database, and checks that one balance goes down and the other goes up.
+
+Both are needed. Two parts can each pass their own tests and still fail together, for example when one sends taka and the other expects paisa.
+=== 6 data-structures/queue
+%e
+In a **linear queue** in an array, the front moves right with each dequeue and the empty boxes behind it are never used again. The queue says "full" when boxes are free. In a **circular queue** the rear goes back to index 0 after the last box: `rear = (rear + 1) % size`.
+%c
+Size 4. Enqueue A B C D, then dequeue twice.
+
+index      0   1   2   3
+         [ -   -   C   D ]    front = 2, rear = 3
+
+Enqueue E
+Linear   : rear is at the end -> "full", though 2 boxes are free
+Circular : rear = (3 + 1) % 4 = 0
+         [ E   -   C   D ]
+%e
+**Why operating systems like it:**
+
+- **No wasted space:** a small fixed memory is used again and again.
+- **Nothing is moved:** enqueue and dequeue are both O(1).
+- **It fits work that goes round:** buffers and turns never end.
+
+**Example:** the keyboard buffer. The keyboard puts each key at the rear and the program takes keys from the front. The same few bytes serve for the whole day. The ready queue in round robin scheduling works in the same way.
+=== 7 networking/http
+%e
+| Code | Standard phrase | Meaning |
+| (a) 200 | **OK** | The request worked, and the answer is in the body |
+| (b) 403 | **Forbidden** | The server understood, but you are not allowed to have it |
+| (c) 503 | **Service Unavailable** | The server cannot answer now, because it is overloaded or under repair; try later |
+
+The first digit tells the family: 2xx worked, 3xx go somewhere else, 4xx a mistake on the client's side, 5xx a fault on the server's side.
+
+Do not mix up 401 and 403. **401 Unauthorized** means "log in first"; **403 Forbidden** means "I may know who you are, but you still cannot".
+=== 8 architecture/k-map
+%c
+            CD
+          00   01   11   10
+AB   00 |  1    0    1    0 |
+     01 |  0    1    1    0 |
+     11 |  1    1    1    1 |
+     10 |  1    0    1    1 |
+
+Loop 1 : 3, 7, 11, 15     the whole column 11             -> CD
+Loop 2 : 5, 7, 13, 15     middle square                   -> BD
+Loop 3 : 8, 10, 12, 14    left and right edge, rows 11,10 -> AD'
+Loop 4 : 0, 8             top and bottom of column 00     -> B'C'D'
+%e
+**F = CD + BD + AD′ + B′C′D′**
+
+Every loop is needed: 3 is only in loop 1, 5 only in loop 2, and 0 only in loop 4. Then 10, 12 and 14 are left, and loop 3 takes all of them at once.
+
+AB (12 to 15) and AC (10, 11, 14, 15) are also loops of four, but every box in them is already covered, so writing them would only make the answer longer. Remember that the edges of the map touch each other.
+=== 9 networking/transmission
+%e
+In FDM each channel gets its own frequencies, with an empty **guard band** between neighbours so that they do not mix. Five channels have **four** gaps between them.
+%c
+| ch1 |g| ch2 |g| ch3 |g| ch4 |g| ch5 |
+  100  10  100 10  100 10  100 10  100
+
+Channels    : 5 x 100 = 500 kHz
+Guard bands : 4 x 10  =  40 kHz
+Total                 = 540 kHz
+%e
+**At least 540 kHz.** The common mistake is to count five guard bands. For n channels there are n − 1.
+=== 10 networking/ip-address
+%e
+Take the largest first. Each subnet needs the smallest power of 2 that is big enough.
+%c
+A: 120 addresses -> 128 = 2^7 -> /25
+B:  60 addresses ->  64 = 2^6 -> /26
+
+Subnet   Network address     Broadcast address
+A        14.24.74.0/25       14.24.74.127
+B        14.24.74.128/26     14.24.74.191
+%e
+B begins right after A ends. 14.24.74.192/26, with 64 addresses, stays free for later.
+
+If the question had meant 120 and 60 **hosts**, the answer would be the same, because a /25 has 126 host addresses and a /26 has 62. Giving each subnet its own size like this is called **VLSM**.
+=== 11 operating-system/virtualization
+%e
+**PaaS (Platform as a Service).** The provider looks after the hardware, the OS and the runtime. The startup brings only its code and data.
+
+| | IaaS | PaaS | SaaS |
+| You look after | OS, runtime, code, data | Code and data | Only your data and settings |
+| You get | A virtual machine | A place to run your code | A finished app |
+| Here | Too much work: the OS and runtime are yours | **Fits** | You cannot run your own app |
+
+**Examples:** Google App Engine and Heroku. Azure App Service and AWS Elastic Beanstalk are others.
+
+It also grows with the number of users, and you pay for what you use. The drawback is that moving to another provider later may need changes in the code.
+=== 12 data-structures/tree
+%c
+            A            level 0
+          /   \
+         B     C         level 1
+        / \     \
+       D   E     F       level 2
+%e
+1. **Tree:** nodes joined by edges with one root and no cycle, so there is exactly one path from the root to any node. With n nodes there are n − 1 edges. Example: the picture, with 6 nodes and 5 edges; or the folders on a disk.
+2. **Leaf node:** a node with no children. Example: D, E and F.
+3. **Internal node:** a node with at least one child. Example: A, B and C. The root is one too, if it has a child.
+4. **Height of a tree:** the number of edges on the longest path from the root down to a leaf. Example: A → B → D has 2 edges, so the height is **2**.
+
+Some books count nodes instead of edges and would say 3. Write which one you use.
+=== 13 programming/recursion
+%e
+**It prints 19.** `x` is `static`, so there is only one `x` and every call shares it. In `fun(n - 1) + x`, Java works out the left side first. So `x` is read only after the inner call has come back, and by then it is already 9.
+%c
+fun(3) : x = 5 + 2 = 7, calls fun(2)
+  fun(2) : x = 7 + 2 = 9, calls fun(1)
+    fun(1) : returns 1
+  fun(2) returns 1 + x = 1 + 9   = 10
+fun(3) returns 10 + x  = 10 + 9  = 19
+%e
+The common mistake is **17**, from adding 7 in the outer call. That would be right if each call had kept its own copy of `x`.
+=== 14 algorithms/searching
+%e
+**Binary search,** because the array is already sorted. Look at the middle; if it is not the one, half of the numbers can be thrown away. Then do the same with the other half.
+
+| | Linear search | Binary search |
+| Time | O(n) | O(log n) |
+| Most steps for 1,000,000 | 1,000,000 | 20, since 2²⁰ = 1,048,576 |
+| Needs sorted data | No | Yes, and here it is |
+| Extra memory | O(1) | O(1) |
+%c
+def binary_search(a, target):
+    low, high = 0, len(a) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if a[mid] == target:
+            return mid
+        if a[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+%e
+An array also lets us jump straight to the middle, which a linked list does not. If the numbers were spread evenly, interpolation search could be even faster, but its worst case is O(n), so binary search is the safe choice.
+=== 15 programming/compiler
+%e
+A grammar is **ambiguous** if one string has two different parse trees (or two different leftmost derivations). For `id + id * id` there are two:
+%c
+Derivation 1                     Derivation 2
+E => E + E                       E => E * E
+  => id + E                        => E + E * E
+  => id + E * E                    => id + E * E
+  => id + id * E                   => id + id * E
+  => id + id * id                  => id + id * id
+
+Tree 1: id + (id * id)           Tree 2: (id + id) * id
+
+      E                                E
+    / | \                            / | \
+   E  +  E                          E  *  E
+   |   / | \                      / | \   |
+  id  E  *  E                    E  +  E  id
+      |     |                    |     |
+     id    id                   id    id
+%e
+Both are leftmost derivations of the same string, but the trees differ, **so the grammar is ambiguous**. It matters: with 2 + 3 * 4, tree 1 gives 14 and tree 2 gives 20.
+
+**To remove it,** give each operator its own level, so that `*` binds tighter than `+`:
+%c
+E -> E + T | T
+T -> T * F | F
+F -> id

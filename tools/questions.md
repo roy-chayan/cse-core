@@ -4,28 +4,28 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 ## What comes up most
 
-| Topic | Officer (IT), 6 papers | All 19 papers | Questions in all |
+| Topic | Officer (IT), 6 papers | All 20 papers | Questions in all |
 |---|---|---|---|
-| SQL and database | 6 | 18 | 28 |
+| SQL and database | 6 | 19 | 29 |
 | Networking | 6 | 15 | 23 |
-| Programming | 5 | 16 | 21 |
-| Software engineering | 5 | 13 | 19 |
-| Security | 4 | 13 | 21 |
-| Data structures and algorithms | 4 | 11 | 23 |
+| Programming | 5 | 17 | 22 |
+| Software engineering | 5 | 14 | 20 |
+| Security | 4 | 14 | 22 |
+| Data structures and algorithms | 4 | 12 | 26 |
 | Operating system | 4 | 7 | 10 |
-| Architecture | 3 | 11 | 14 |
+| Architecture | 3 | 12 | 16 |
 | OOP | 3 | 9 | 10 |
-| Data communication | 2 | 7 | 9 |
-| Web | 2 | 6 | 7 |
-| Digital logic | 2 | 6 | 8 |
-| Cloud and virtualization | 2 | 4 | 5 |
+| Data communication | 2 | 8 | 10 |
+| Web | 2 | 7 | 8 |
+| Digital logic | 2 | 7 | 9 |
+| Cloud and virtualization | 2 | 5 | 6 |
 | Electronics | 2 | 3 | 4 |
+| Subnetting | 1 | 5 | 5 |
 | Discrete maths | 1 | 4 | 6 |
-| Subnetting | 1 | 4 | 4 |
 | Banking IT | 1 | 2 | 3 |
 | System administration | 1 | 2 | 3 |
 | AI | 0 | 3 | 5 |
-| Theory of computation | 0 | 1 | 1 |
+| Theory of computation | 0 | 2 | 2 |
 
 ## Officer (IT): written
 
@@ -612,6 +612,26 @@ Technical questions 1 to 60 of 99. Source: [jobqns](https://it.jobqns.com/previo
 39. **Computer basics:** In a spreadsheet, what tells the reader the meaning of the numbers?
 
 ## Senior Officer (IT): written
+
+### 25 July 2026, Combined 4 Bank, Job ID 25104
+
+The whole IT part. Questions 1 to 10 were checked against a photo of the paper; 11 to 15 are from a typed copy. Source: [Satt Academy](https://sattacademy.com/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/written-questions), [photos](https://sattacademy.com/pdf-questions/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF-%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA-%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%8B%E0%A6%97-%E0%A6%AA%E0%A6%B0%E0%A7%80%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE%E0%A6%B0-%E0%A6%AE%E0%A7%82%E0%A6%B2-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A7%8D%E0%A6%A8-%E0%A6%93-%E0%A6%B8%E0%A6%AE).
+
+1. **Architecture:** Why do modern processors use a pipeline with several stages and not a single-cycle design?
+2. **Security:** Hashing vs encryption: how does each work?
+3. **Architecture:** Compulsory (cold) miss vs capacity miss in a cache.
+4. **SQL and database:** Employee(EmpID, Name, Department, Salary): for each department show the number of employees and the average salary, one row for each.
+5. **Software engineering:** Unit testing vs integration testing.
+6. **Data structures and algorithms:** Why do many operating systems prefer a circular queue to a linear queue? Give one example.
+7. **Web:** Write the exact standard phrase for the HTTP status codes 200, 403 and 503.
+8. **Digital logic:** Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map. Draw the map, show the groups and give the SOP expression.
+9. **Data communication:** Five channels of 100 kHz each are multiplexed, with a guard band of 10 kHz between channels. What is the minimum bandwidth of the link?
+10. **Subnetting:** Divide 14.24.74.0/24 into subnet A (120 addresses) and subnet B (60 addresses), the largest first. Give the network address with its mask and the broadcast address of each.
+11. **Cloud and virtualization:** A startup wants to write and deploy only its code, without managing hardware, OS or runtime. IaaS, PaaS or SaaS? Give two real examples.
+12. **Data structures and algorithms:** Define tree, leaf node, internal node and height of a tree, with an example of each.
+13. **Programming:** In Java, `static int x = 5`. `fun(n)` returns 1 if n is 1 or less; otherwise it does `x = x + 2` and then returns `fun(n - 1) + x`. What does `main` print for `fun(3)`?
+14. **Data structures and algorithms:** An array holds one million sorted integers. Which search algorithm would you choose, and why?
+15. **Theory of computation:** Show that the grammar E → E + E | E * E | id is ambiguous, using the string id + id * id.
 
 ### 22 May 2026, Combined Banks
 

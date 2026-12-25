@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Questions by topic · CSE Foundations</title>
-<meta name="description" content="All 409 questions, sorted by topic, newest first. We sorted them by hand. Neither the questions nor the answers are official, so there may be mistakes.">
+<meta name="description" content="All 424 questions, sorted by topic, newest first. We sorted them by hand. Neither the questions nor the answers are official, so there may be mistakes.">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,13 +34,13 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <div class="wrap title">
     <p class="crumb"><a href="index.html">Previous Questions</a></p>
     <h1>Questions by topic</h1>
-    <p>All 409 questions, sorted by topic, newest first. We sorted them by hand. Neither the questions nor the answers are official, so there may be mistakes.</p>
+    <p>All 424 questions, sorted by topic, newest first. We sorted them by hand. Neither the questions nor the answers are official, so there may be mistakes.</p>
   </div>
 </div>
 <main id="main" class="wrap prose">
 <form class="sift" autocomplete="off" hidden>
   <label>Topic
-    <select name="topic"><option value="sql">SQL and database</option><option value="networking">Networking</option><option value="programming">Programming</option><option value="software-engineering">Software engineering</option><option value="security">Security</option><option value="dsa">Data structures and algorithms</option><option value="operating-system">Operating system</option><option value="architecture">Architecture</option><option value="oop">OOP</option><option value="data-communication">Data communication</option><option value="web">Web</option><option value="digital-logic">Digital logic</option><option value="cloud">Cloud and virtualization</option><option value="electronics">Electronics</option><option value="discrete-maths">Discrete maths</option><option value="subnetting">Subnetting</option><option value="banking-it">Banking IT</option><option value="system-administration">System administration</option><option value="ai">AI</option><option value="theory-of-computation">Theory of computation</option><option value="other">Computer basics and other</option></select>
+    <select name="topic"><option value="sql">SQL and database</option><option value="networking">Networking</option><option value="programming">Programming</option><option value="software-engineering">Software engineering</option><option value="security">Security</option><option value="dsa">Data structures and algorithms</option><option value="operating-system">Operating system</option><option value="architecture">Architecture</option><option value="oop">OOP</option><option value="data-communication">Data communication</option><option value="web">Web</option><option value="digital-logic">Digital logic</option><option value="cloud">Cloud and virtualization</option><option value="electronics">Electronics</option><option value="subnetting">Subnetting</option><option value="discrete-maths">Discrete maths</option><option value="banking-it">Banking IT</option><option value="system-administration">System administration</option><option value="ai">AI</option><option value="theory-of-computation">Theory of computation</option><option value="other">Computer basics and other</option></select>
   </label>
   <label>Post
     <select name="post"><option value="">All posts</option><option value="officer">Officer (IT)</option><option value="senior-officer">Senior Officer (IT)</option><option value="assistant-programmer">Assistant Programmer</option></select>
@@ -82,6 +82,12 @@ public class Demo {
         }
     }
 }</code></pre><p class="more">Lesson: <a href="../database/commands.html" lang="en">SQL Commands and Data Types</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 4</small><p>Employee(EmpID, Name, Department, Salary): for each department show the number of employees and the average salary, one row for each.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><pre tabindex="0" lang="en"><code>SELECT Department,
+       COUNT(*)    AS TotalEmployees,
+       AVG(Salary) AS AverageSalary
+FROM Employee
+GROUP BY Department;</code></pre><p><code>GROUP BY</code> puts the rows of one department together, and <code>COUNT</code> and <code>AVG</code> work on each group, so every department gives one row.</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Department</th><th scope="col">TotalEmployees</th><th scope="col">AverageSalary</th></tr></thead><tbody><tr><th scope="row">IT</th><td>3</td><td>60000</td></tr><tr><th scope="row">HR</th><td>2</td><td>45000</td></tr></tbody></table></div><p>Every column in <code>SELECT</code> that is not inside a function like <code>COUNT</code> must be in <code>GROUP BY</code>. <code>AVG</code> leaves out rows where Salary is NULL, but <code>COUNT(*)</code> counts them.</p><p class="more">Lesson: <a href="../database/sql.html" lang="en">SQL</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-06-27">Assistant Programmer, 27 June 2026</a>, question 2</small><p>Student and Course tables: marks above 80, and passed students by department and subject.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><pre tabindex="0" lang="en"><code>-- Student(sid, name, dept)   Course(sid, cid, cname, marks)
 
@@ -508,6 +514,12 @@ Receiver: window = 2000        -&gt; sender starts again</code></pre><p>Do not m
   <h3>Written questions</h3>
   <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
   <ol class="qs">
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 13</small><p>In Java, <code>static int x = 5</code>. <code>fun(n)</code> returns 1 if n is 1 or less; otherwise it does <code>x = x + 2</code> and then returns <code>fun(n - 1) + x</code>. What does <code>main</code> print for <code>fun(3)</code>?</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p><strong>It prints 19.</strong> <code>x</code> is <code>static</code>, so there is only one <code>x</code> and every call shares it. In <code>fun(n - 1) + x</code>, Java works out the left side first. So <code>x</code> is read only after the inner call has come back, and by then it is already 9.</p><pre tabindex="0" lang="en"><code>fun(3) : x = 5 + 2 = 7, calls fun(2)
+  fun(2) : x = 7 + 2 = 9, calls fun(1)
+    fun(1) : returns 1
+  fun(2) returns 1 + x = 1 + 9   = 10
+fun(3) returns 10 + x  = 10 + 9  = 19</code></pre><p>The common mistake is <strong>17</strong>, from adding 7 in the outer call. That would be right if each call had kept its own copy of <code>x</code>.</p><p class="more">Lesson: <a href="../programming/recursion.html" lang="en">Recursion</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-06-27">Assistant Programmer, 27 June 2026</a>, question 1</small><p>Move each letter of a string forward by one (a to b, z to a).</p>
       <details lang="en"><summary lang="en">Show the answer</summary><pre tabindex="0" lang="en"><code>def shift(text):
     result = ""
@@ -904,6 +916,8 @@ int main() {
   <ol class="qs">
     <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-07-31">Officer (IT), 31 July 2026</a>, question 15</small><p>A university library system must be delivered in phases with user feedback after each release. Which SDLC model fits? Give two advantages.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p><strong>The incremental model</strong> (Agile also fits, since it too delivers in small rounds and asks for feedback). First searching and lending books, then fines in the next phase, then online reservations, and so on.</p><ul><li><strong>Useful early:</strong> the library can use the first part before the whole system is ready.</li><li><strong>Feedback is used:</strong> what is learned from each release goes into the next, so changes cost less.</li><li>Mistakes are found while the part is still small.</li></ul><p>Waterfall does not fit, because users see everything only at the very end.</p><p class="more">Lesson: <a href="../software-security/sdlc.html" lang="en">SDLC</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 5</small><p>Unit testing vs integration testing.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Unit testing</th><th scope="col">Integration testing</th></tr></thead><tbody><tr><th scope="row">What it tests</th><td>One small part alone, such as one function</td><td>Several parts joined together</td></tr><tr><th scope="row">Question</th><td>Is this part right?</td><td>Do the parts work with each other?</td></tr><tr><th scope="row">Other parts</th><td>Replaced by a stand-in (mock or stub)</td><td>The real ones, or most of them</td></tr><tr><th scope="row">When</th><td>First, while writing the code</td><td>After unit testing</td></tr><tr><th scope="row">Speed</th><td>Very fast</td><td>Slower</td></tr><tr><th scope="row">Finds</th><td>Wrong logic, edge cases</td><td>Wrong data between parts, wrong calls, database problems</td></tr><tr><th scope="row">Finding the fault</th><td>Easy, the part is small</td><td>Harder, it may be in any part</td></tr></tbody></table></div><p><strong>Example, sending money:</strong> a unit test checks that <code>fee(1000)</code> gives the right fee. An integration test sends the money through the real service and database, and checks that one balance goes down and the other goes up.</p><p>Both are needed. Two parts can each pass their own tests and still fail together, for example when one sends taka and the other expects paisa.</p><p class="more">Lesson: <a href="../software-security/testing.html" lang="en">Testing</a></p></details></li>
     <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-05-22">Senior Officer (IT), 22 May 2026</a>, question 2</small><p>Phases of the SDLC.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p><strong>SDLC (Software Development Life Cycle)</strong> is the set of phases from the first idea of a software to its use and care.</p><ol><li><strong>Planning:</strong> what to build, the cost and time, and whether it is possible at all. Result: a project plan.</li><li><strong>Requirement analysis:</strong> what users really want. Result: the SRS.</li><li><strong>Design:</strong> structure, database, how the screens look. Result: a design document.</li><li><strong>Implementation:</strong> writing the code. Result: a working program.</li><li><strong>Testing:</strong> finding mistakes and checking the requirements. Result: a test report.</li><li><strong>Deployment:</strong> putting it into use and training people.</li><li><strong>Maintenance:</strong> fixing mistakes and adding new needs. The longest and most costly phase.</li></ol><p>Waterfall goes through the phases once; Agile repeats them in small cycles.</p><p class="more">Lesson: <a href="../software-security/sdlc.html" lang="en">SDLC</a></p></details></li>
     <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-05-22">Senior Officer (IT), 22 May 2026</a>, question 5</small><p>Flowchart for a login: check the database, count failed attempts, block the account after 3.</p>
@@ -1093,6 +1107,11 @@ Effort = adjusted FP / performance factor
 query : SELECT * FROM users WHERE name = '' OR '1'='1'
 
 safe  : cursor.execute("SELECT * FROM users WHERE name = ?", (name,))</code></pre><p><strong>Prevention:</strong> parameterized queries (the most important), checking the input, and giving the database user few rights.</p><p><strong>XSS (Cross-Site Scripting):</strong> the attacker leaves a <code>&lt;script&gt;</code> in, say, a comment. When others open the page, the script runs in their browsers and may steal their cookies.</p><p><strong>Prevention:</strong> escape text before showing it (<code>&lt;</code> becomes <code>&amp;lt;</code>), a Content-Security-Policy, and HttpOnly cookies.</p><p>The difference: SQL injection attacks the database, XSS attacks the browsers of other users.</p><p class="more">Lesson: <a href="../software-security/web-security.html" lang="en">Web Security</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 2</small><p>Hashing vs encryption: how does each work?</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Hashing</th><th scope="col">Encryption</th></tr></thead><tbody><tr><th scope="row">Direction</th><td>One way; you cannot go back</td><td>Two ways; the key opens it</td></tr><tr><th scope="row">Key</th><td>None</td><td>One key (symmetric) or a pair (asymmetric)</td></tr><tr><th scope="row">Size of the result</th><td>Always the same, such as 256 bits</td><td>Grows with the data</td></tr><tr><th scope="row">Purpose</th><td>Checking that something is the same or unchanged</td><td>Keeping something secret to read later</td></tr><tr><th scope="row">Used for</th><td>Passwords, checking files, digital signatures</td><td>HTTPS, disks, messages</td></tr><tr><th scope="row">Examples</th><td>SHA-256, bcrypt, Argon2</td><td>AES, RSA</td></tr></tbody></table></div><pre tabindex="0" lang="en"><code>hash("bank123")          -&gt; 0595...
+                            at login, hash again and compare
+encrypt("bank123", key)  -&gt; 7Qx1...
+decrypt("7Qx1...", key)  -&gt; bank123</code></pre><p>A password should be hashed, with a salt, and not encrypted: if the key were stolen, every password could be opened. A card number that must be read again has to be encrypted.</p><p class="more">Lessons: <a href="../software-security/password.html" lang="en">Passwords and Hashing</a>, <a href="../software-security/encryption.html" lang="en">Encryption</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-06-27">Assistant Programmer, 27 June 2026</a>, question 7</small><p>A rushed patch and a zero-day attack on a financial system: what may happen?</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p>A <strong>zero-day</strong> is an attack on a weakness that has no patch yet. If it comes during a rushed patch, there are two dangers at once: the team is busy and the system is half open.</p><p><strong>What may happen:</strong></p><ul><li><strong>Stolen money:</strong> transactions without permission, changed balances.</li><li><strong>Leaked data:</strong> accounts, cards and national IDs.</li><li><strong>Services down:</strong> ransomware, or the rushed patch itself breaks the system.</li><li><strong>A hidden door:</strong> the attacker leaves a backdoor and gets in even after the patch.</li><li><strong>Law and reputation:</strong> fines, and customers lose trust.</li></ul><p><strong>What should be done:</strong></p><ol><li>Isolate the affected part, and pause large transactions if needed.</li><li>Put a temporary rule in the WAF or IPS (a virtual patch).</li><li>Test the patch on a test server first, then roll it out in steps with a way back.</li><li>Keep the logs, investigate, and reconcile the transactions.</li><li>Tell Bangladesh Bank and BGD e-GOV CIRT.</li></ol><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="en">Security Basics</a></p></details></li>
     <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-01-03">Officer (IT), 3 January 2026</a>, question 6</small><p>Authentication and authorization. What is the CIA triad?</p>
@@ -1214,6 +1233,34 @@ SELECT * FROM users WHERE name='admin' AND pass='' OR '1'='1'</code></pre><ul><l
   <h3>Written questions</h3>
   <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
   <ol class="qs">
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 6</small><p>Why do many operating systems prefer a circular queue to a linear queue? Give one example.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>In a <strong>linear queue</strong> in an array, the front moves right with each dequeue and the empty boxes behind it are never used again. The queue says "full" when boxes are free. In a <strong>circular queue</strong> the rear goes back to index 0 after the last box: <code>rear = (rear + 1) % size</code>.</p><pre tabindex="0" lang="en"><code>Size 4. Enqueue A B C D, then dequeue twice.
+
+index      0   1   2   3
+         [ -   -   C   D ]    front = 2, rear = 3
+
+Enqueue E
+Linear   : rear is at the end -&gt; "full", though 2 boxes are free
+Circular : rear = (3 + 1) % 4 = 0
+         [ E   -   C   D ]</code></pre><p><strong>Why operating systems like it:</strong></p><ul><li><strong>No wasted space:</strong> a small fixed memory is used again and again.</li><li><strong>Nothing is moved:</strong> enqueue and dequeue are both O(1).</li><li><strong>It fits work that goes round:</strong> buffers and turns never end.</li></ul><p><strong>Example:</strong> the keyboard buffer. The keyboard puts each key at the rear and the program takes keys from the front. The same few bytes serve for the whole day. The ready queue in round robin scheduling works in the same way.</p><p class="more">Lesson: <a href="../data-structures/queue.html" lang="en">Queue</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 12</small><p>Define tree, leaf node, internal node and height of a tree, with an example of each.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><pre tabindex="0" lang="en"><code>            A            level 0
+          /   \
+         B     C         level 1
+        / \     \
+       D   E     F       level 2</code></pre><ol><li><strong>Tree:</strong> nodes joined by edges with one root and no cycle, so there is exactly one path from the root to any node. With n nodes there are n − 1 edges. Example: the picture, with 6 nodes and 5 edges; or the folders on a disk.</li><li><strong>Leaf node:</strong> a node with no children. Example: D, E and F.</li><li><strong>Internal node:</strong> a node with at least one child. Example: A, B and C. The root is one too, if it has a child.</li><li><strong>Height of a tree:</strong> the number of edges on the longest path from the root down to a leaf. Example: A → B → D has 2 edges, so the height is <strong>2</strong>.</li></ol><p>Some books count nodes instead of edges and would say 3. Write which one you use.</p><p class="more">Lesson: <a href="../data-structures/tree.html" lang="en">Tree</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 14</small><p>An array holds one million sorted integers. Which search algorithm would you choose, and why?</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p><strong>Binary search,</strong> because the array is already sorted. Look at the middle; if it is not the one, half of the numbers can be thrown away. Then do the same with the other half.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Linear search</th><th scope="col">Binary search</th></tr></thead><tbody><tr><th scope="row">Time</th><td>O(n)</td><td>O(log n)</td></tr><tr><th scope="row">Most steps for 1,000,000</th><td>1,000,000</td><td>20, since 2²⁰ = 1,048,576</td></tr><tr><th scope="row">Needs sorted data</th><td>No</td><td>Yes, and here it is</td></tr><tr><th scope="row">Extra memory</th><td>O(1)</td><td>O(1)</td></tr></tbody></table></div><pre tabindex="0" lang="en"><code>def binary_search(a, target):
+    low, high = 0, len(a) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if a[mid] == target:
+            return mid
+        if a[mid] &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1</code></pre><p>An array also lets us jump straight to the middle, which a linked list does not. If the numbers were spread evenly, interpolation search could be even faster, but its worst case is O(n), so binary search is the safe choice.</p><p class="more">Lesson: <a href="../algorithms/searching.html" lang="en">Searching</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-01-17">Assistant Programmer, 17 January 2026</a>, question 7</small><p>Binary search step by step. Why does it fail on an unsorted array?</p>
       <details lang="en"><summary lang="en">Show the answer</summary><ol><li>low = first index, high = last index.</li><li>mid = (low + high) / 2.</li><li>If a[mid] matches, stop.</li><li>If the target is larger, low = mid + 1; if smaller, high = mid − 1.</li><li>If low &gt; high it is not there; otherwise go back to step 2.</li></ol><pre tabindex="0" lang="en"><code>Find 23 in  [4, 9, 15, 23, 42, 57, 68]     index 0..6
 
@@ -1593,6 +1640,22 @@ Physical address = 7 + 11 = 18 bits   (256 KB)</code></pre><p><strong>(a) 20 bit
   <h3>Written questions</h3>
   <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
   <ol class="qs">
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 1</small><p>Why do modern processors use a pipeline with several stages and not a single-cycle design?</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>In a <strong>single-cycle</strong> design one instruction does all its work in one long clock tick. The tick must be long enough for the slowest instruction (a load), so the fast ones wait too.</p><p>A <strong>pipeline</strong> cuts the work into stages (fetch, decode, execute, memory, write back). The tick need only fit the slowest <strong>stage</strong>, and several instructions are inside at once, one in each stage.</p><pre tabindex="0" lang="en"><code>Stage times: 200, 100, 200, 200, 100 ps
+
+Single cycle : tick = 200+100+200+200+100 = 800 ps
+Pipeline     : tick = slowest stage       = 200 ps
+
+1000 instructions
+Single cycle : 1000 x 800          = 800,000 ps
+Pipeline     : (5 + 999) x 200     = 200,800 ps
+
+800,000 / 200,800 = about 4 times faster</code></pre><ul><li><strong>More work per second:</strong> when the pipeline is full, one instruction finishes every tick.</li><li><strong>Higher clock speed:</strong> short stages allow a short tick.</li><li><strong>Better use of the hardware:</strong> the ALU works while the next instruction is being fetched.</li></ul><p>One instruction alone is not faster; here it takes 5 × 200 = 1000 ps. <strong>The price</strong> is hazards: an instruction may need a result that is not ready, or a branch may go the other way. Forwarding, stalls and branch prediction deal with these.</p><p class="more">Lesson: <a href="../architecture/pipeline.html" lang="en">Pipeline</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 3</small><p>Compulsory (cold) miss vs capacity miss in a cache.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>A <strong>miss</strong> means the data is not in the cache and must be brought from RAM.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Compulsory (cold) miss</th><th scope="col">Capacity miss</th></tr></thead><tbody><tr><th scope="row">Why</th><td>The block is asked for the <strong>first time</strong>, so it was never in the cache</td><td>The program uses more data than the cache can hold, so a block was thrown out and is needed again</td></tr><tr><th scope="row">When</th><td>At the start of a program, or with new data</td><td>In the middle, when going round a large amount of data</td></tr><tr><th scope="row">With an endless cache</th><td>Would still happen</td><td>Would not happen</td></tr><tr><th scope="row">How to reduce it</th><td>Larger blocks, prefetching</td><td>A larger cache, or working on the data in small parts</td></tr></tbody></table></div><pre tabindex="0" lang="en"><code>Cache holds 4 blocks. The program reads blocks 1 2 3 4 5, then 1 again.
+
+1 2 3 4 5  -&gt; 5 compulsory misses (each is new)
+1          -&gt; capacity miss: 1 was thrown out to make room for 5</code></pre><p>The third kind is the <strong>conflict miss</strong>: the cache has room, but two blocks want the same place. Together they are called the three Cs.</p><p class="more">Lesson: <a href="../architecture/cache.html" lang="en">Cache</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-06-27">Assistant Programmer, 27 June 2026</a>, question 6</small><p>CPU and memory use are low but latency is high. What needs upgrading?</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p>The CPU and RAM are idle, yet it is slow. So the CPU is waiting <strong>for I/O</strong>, most often a slow disk.</p><p><strong>The storage needs upgrading:</strong></p><ul><li><strong>NVMe SSDs</strong> instead of HDDs: hundreds to thousands of times faster for random access.</li><li><strong>RAID 10</strong> to spread the data; a better storage network under heavy load.</li></ul><p><strong>Make sure first:</strong> are <code>%util</code> and <code>await</code> high in <code>iostat -x</code>, and <code>wa</code> in <code>top</code>? If the disk is fine, look at the network, locks in the database, or waiting for an outside API.</p><p><strong>On the software side:</strong> the right indexes, a cache and async I/O mean fewer trips to the disk. If RAM is free, use it as a cache; that costs nothing.</p><p class="more">Lesson: <a href="../architecture/storage.html" lang="en">RAM, Disk and SSD</a></p></details></li>
     <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-01-03">Officer (IT), 3 January 2026</a>, question 13</small><p>Four 2 TB drives. Usable storage in RAID 0, RAID 5 and RAID 10.</p>
@@ -1926,6 +1989,13 @@ withdraw(400)  -&gt; false   (-600 is below -500)</code></pre><p><strong>What go
   <h3>Written questions</h3>
   <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
   <ol class="qs">
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 9</small><p>Five channels of 100 kHz each are multiplexed, with a guard band of 10 kHz between channels. What is the minimum bandwidth of the link?</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>In FDM each channel gets its own frequencies, with an empty <strong>guard band</strong> between neighbours so that they do not mix. Five channels have <strong>four</strong> gaps between them.</p><pre tabindex="0" lang="en"><code>| ch1 |g| ch2 |g| ch3 |g| ch4 |g| ch5 |
+  100  10  100 10  100 10  100 10  100
+
+Channels    : 5 x 100 = 500 kHz
+Guard bands : 4 x 10  =  40 kHz
+Total                 = 540 kHz</code></pre><p><strong>At least 540 kHz.</strong> The common mistake is to count five guard bands. For n channels there are n − 1.</p><p class="more">Lesson: <a href="../networking/transmission.html" lang="en">Data Transmission</a></p></details></li>
     <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), 17 May 2024</a>, question 5</small><p>Types of transmission media, with advantages and disadvantages.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p><strong>Guided (by wire):</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Medium</th><th scope="col">Advantages</th><th scope="col">Disadvantages</th></tr></thead><tbody><tr><th scope="row">Twisted pair</th><td>Cheap, easy to install</td><td>Up to 100 m, picks up noise</td></tr><tr><th scope="row">Coaxial</th><td>Less noise, more bandwidth</td><td>Thick, costs more</td></tr><tr><th scope="row">Fiber optic</th><td>Fastest, very long distance, no electrical noise, hard to tap</td><td>Costly, hard to join</td></tr></tbody></table></div><p><strong>Unguided (wireless):</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Medium</th><th scope="col">Advantages</th><th scope="col">Disadvantages</th></tr></thead><tbody><tr><th scope="row">Radio (Wi-Fi)</th><td>Passes through walls, works on the move</td><td>Easy to listen to, interference</td></tr><tr><th scope="row">Microwave</th><td>Long distance without wires</td><td>Needs a clear line of sight, trouble in rain</td></tr><tr><th scope="row">Infrared</th><td>Safe, stays in the room</td><td>Very short range, cannot pass walls</td></tr><tr><th scope="row">Satellite</th><td>Reaches everywhere</td><td>Long delay, costly</td></tr></tbody></table></div><p class="more">Lesson: <a href="../networking/transmission.html" lang="en">Data Transmission</a></p></details></li>
     <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2023-10-13">Senior Officer (IT), 13 October 2023</a>, question 2</small><p>TDM, FDM and WDM. How does synchronous TDM work?</p>
@@ -1992,6 +2062,8 @@ Reader ---- ID ----&gt; Computer ----&gt; Database</code></pre><ol><li>The reade
   <ol class="qs">
     <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-07-31">Officer (IT), 31 July 2026</a>, question 4</small><p>Two key differences between HTTP GET and POST.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">GET</th><th scope="col">POST</th></tr></thead><tbody><tr><th scope="row">Data goes in</th><td>The URL, <code>?id=5</code></td><td>The body of the request</td></tr><tr><th scope="row">Used for</th><td>Fetching; nothing changes on the server</td><td>Sending; the server may change something</td></tr><tr><th scope="row">Cache, bookmark</th><td>Yes</td><td>Usually not</td></tr><tr><th scope="row">Sending it again</th><td>No harm</td><td>The work may be done twice, such as paying twice</td></tr></tbody></table></div><p>Never send a password by GET, because URLs stay in the history and in logs. But POST does not encrypt anything either; that is the job of HTTPS.</p><p class="more">Lesson: <a href="../networking/http.html" lang="en">HTTP</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 7</small><p>Write the exact standard phrase for the HTTP status codes 200, 403 and 503.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Code</th><th scope="col">Standard phrase</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row">(a) 200</th><td><strong>OK</strong></td><td>The request worked, and the answer is in the body</td></tr><tr><th scope="row">(b) 403</th><td><strong>Forbidden</strong></td><td>The server understood, but you are not allowed to have it</td></tr><tr><th scope="row">(c) 503</th><td><strong>Service Unavailable</strong></td><td>The server cannot answer now, because it is overloaded or under repair; try later</td></tr></tbody></table></div><p>The first digit tells the family: 2xx worked, 3xx go somewhere else, 4xx a mistake on the client's side, 5xx a fault on the server's side.</p><p>Do not mix up 401 and 403. <strong>401 Unauthorized</strong> means "log in first"; <strong>403 Forbidden</strong> means "I may know who you are, but you still cannot".</p><p class="more">Lesson: <a href="../networking/http.html" lang="en">HTTP</a></p></details></li>
     <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2025-10-17">Senior Officer (IT), 17 October 2025</a>, question 11</small><p>What are SOAP and RESTful APIs? One main difference in how they exchange data.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p>Both let one program talk to another over the web.</p><ul><li><strong>SOAP</strong> is a protocol. The message is always XML in a fixed envelope (Envelope, Header, Body). Its rules are written in a WSDL file.</li><li><strong>REST</strong> is a style of design. Everything has a URL, and we use HTTP's GET, POST, PUT and DELETE.</li></ul><pre tabindex="0" lang="en"><code>REST:  GET /accounts/5        -&gt;  {"id": 5, "balance": 1200}
 
@@ -2059,6 +2131,18 @@ A B | N1 N2 N3 | Y
 1 1 |  0  1  1 | 0</code></pre><p>The two inputs of NAND 1 are A and B. Y is 1 only when A and B differ.</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="en">Logic Gate</a></p></details></li>
     <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-07-31">Officer (IT), 31 July 2026</a>, question 11</small><p>Multiplexer vs demultiplexer, with one practical use of each.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Multiplexer (MUX)</th><th scope="col">Demultiplexer (DEMUX)</th></tr></thead><tbody><tr><th scope="row">Job</th><td>Picks one of many inputs for the output</td><td>Sends one input to one of many outputs</td></tr><tr><th scope="row">Inputs and outputs</th><td>2ⁿ inputs, 1 output</td><td>1 input, 2ⁿ outputs</td></tr><tr><th scope="row">Select lines</th><td>n</td><td>n</td></tr><tr><th scope="row">In short</th><td>Data selector</td><td>Data distributor</td></tr><tr><th scope="row">Use</th><td>Sending many phone calls over one wire</td><td>Separating them again at the other end</td></tr></tbody></table></div><p>A 4-to-1 MUX: Y = S1′S0′D0 + S1′S0D1 + S1S0′D2 + S1S0D3.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="en">K-map and Multiplexer</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 8</small><p>Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map. Draw the map, show the groups and give the SOP expression.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><pre tabindex="0" lang="en"><code>            CD
+          00   01   11   10
+AB   00 |  1    0    1    0 |
+     01 |  0    1    1    0 |
+     11 |  1    1    1    1 |
+     10 |  1    0    1    1 |
+
+Loop 1 : 3, 7, 11, 15     the whole column 11             -&gt; CD
+Loop 2 : 5, 7, 13, 15     middle square                   -&gt; BD
+Loop 3 : 8, 10, 12, 14    left and right edge, rows 11,10 -&gt; AD'
+Loop 4 : 0, 8             top and bottom of column 00     -&gt; B'C'D'</code></pre><p><strong>F = CD + BD + AD′ + B′C′D′</strong></p><p>Every loop is needed: 3 is only in loop 1, 5 only in loop 2, and 0 only in loop 4. Then 10, 12 and 14 are left, and loop 3 takes all of them at once.</p><p>AB (12 to 15) and AC (10, 11, 14, 15) are also loops of four, but every box in them is already covered, so writing them would only make the answer longer. Remember that the edges of the map touch each other.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="en">K-map and Multiplexer</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-01-17">Assistant Programmer, 17 January 2026</a>, question 4</small><p>What is a universal gate? Prove NAND is one.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p>A <strong>universal gate</strong> is one that can build any circuit by itself. There are two: <strong>NAND and NOR</strong>.</p><p><strong>Proof:</strong> every circuit can be made from AND, OR and NOT. So it is enough to make these three from NAND.</p><pre tabindex="0" lang="en"><code>NOT :  A --+--[NAND]-- (A.A)'  = A'
            +--
@@ -2181,6 +2265,8 @@ A B Cin | Sum Cout
       <details lang="en"><summary lang="en">Show the answer</summary><pre tabindex="0" lang="en"><code>CPU     : 32 / 4          = 8 VMs
 RAM     : 96 / 16         = 6 VMs   &lt;- smallest
 Storage : 4000 / 500      = 8 VMs</code></pre><p><strong>At most 6 VMs</strong>, because all three needs must be met and RAM runs out first. So <strong>RAM is the limit</strong>.</p><p>With 6 VMs running, 8 cores and 1 TB of storage stay unused. For more VMs, add RAM: with 128 GB, 8 would fit.</p><p class="more">Lesson: <a href="../operating-system/virtualization.html" lang="en">Virtualization and Cloud</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 11</small><p>A startup wants to write and deploy only its code, without managing hardware, OS or runtime. IaaS, PaaS or SaaS? Give two real examples.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p><strong>PaaS (Platform as a Service).</strong> The provider looks after the hardware, the OS and the runtime. The startup brings only its code and data.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">IaaS</th><th scope="col">PaaS</th><th scope="col">SaaS</th></tr></thead><tbody><tr><th scope="row">You look after</th><td>OS, runtime, code, data</td><td>Code and data</td><td>Only your data and settings</td></tr><tr><th scope="row">You get</th><td>A virtual machine</td><td>A place to run your code</td><td>A finished app</td></tr><tr><th scope="row">Here</th><td>Too much work: the OS and runtime are yours</td><td><strong>Fits</strong></td><td>You cannot run your own app</td></tr></tbody></table></div><p><strong>Examples:</strong> Google App Engine and Heroku. Azure App Service and AWS Elastic Beanstalk are others.</p><p>It also grows with the number of users, and you pay for what you use. The drawback is that moving to another provider later may need changes in the code.</p><p class="more">Lesson: <a href="../operating-system/virtualization.html" lang="en">Virtualization and Cloud</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-06-27">Assistant Programmer, 27 June 2026</a>, question 3</small><p>A system must grow from 10,000 to 80,000 users; engineers want the cloud, management objects on cost and data sovereignty. What do you propose?</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p><strong>Proposal: a private cloud in our own data centre, built so that we can move to a hybrid cloud later.</strong> The data stays in the country and in our hands, and there is no large cost all at once.</p><p><strong>What to do:</strong></p><ol><li><strong>Measure first:</strong> use load tests and monitoring to see where it gets stuck. Do not buy servers without measuring.</li><li><strong>Lighten the database:</strong> indexes, fixing slow queries, a connection pool, read replicas. This usually gives the most for the least money.</li><li><strong>Cache:</strong> keep data that is asked for often in Redis.</li><li><strong>Load balancer and horizontal scaling:</strong> make the app stateless and run it on several servers.</li><li><strong>Virtualization and containers:</strong> use the present servers well and start new copies when the load grows.</li><li><strong>Buy in steps:</strong> 10 thousand → 30 thousand → 80 thousand, with a test at each step.</li></ol><p><strong>Why management can agree:</strong></p><ul><li>Data sovereignty: secret data does not leave.</li><li>Cost: the old machines are used and the cost is spread out.</li><li>Future: if the rules change, the parts that are not secret (pictures, public pages) can go to a public cloud.</li></ul><p class="more">Lesson: <a href="../operating-system/virtualization.html" lang="en">Virtualization and Cloud</a></p></details></li>
     <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-01-03">Officer (IT), 3 January 2026</a>, question 4</small><p>What is cloud computing? Its service models.</p>
@@ -2226,6 +2312,57 @@ Summing        : Vout = -Rf x (V1/R1 + V2/R2 + V3/R3 + ...)
 
 Example: R1 = 1k, R2 = 2k, R3 = 4k, R4 = 8k, Rf = 0.8k, input 1010
   Vout = -0.8 x (5/1 + 0/2 + 5/4 + 0/8) = -0.8 x 6.25 = -5 V</code></pre><p><strong>Everything comes from two rules:</strong> the two inputs of the op-amp have the same voltage (virtual short), and no current enters the inputs. The output cannot go beyond the supply voltage.</p><p class="more">Lesson: <a href="../architecture/electronics.html" lang="en">Diode, DAC and Protection</a></p></details></li>
+  </ol>
+</section>
+</div>
+
+<div class="by-topic" id="subnetting">
+<h2>Subnetting</h2>
+<p class="paper">Lesson: <a href="../networking/ip-address.html">IP Address</a></p>
+<section id="subnetting-w" data-kind="w">
+  <h3>Written questions</h3>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
+  <ol class="qs">
+    <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-07-31">Officer (IT), 31 July 2026</a>, question 7</small><p>Divide 192.168.1.0/24 into four equal subnets. Give network addresses and the mask (CIDR and dotted decimal).</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>We need 4 subnets, and 2² = 4, so we borrow <strong>2 bits</strong> from the host part: /24 becomes <strong>/26</strong>, mask <strong>255.255.255.192</strong>. Each has 2⁶ = 64 addresses, 62 of them for hosts.</p><pre tabindex="0" lang="en"><code>Network            Hosts               Broadcast
+192.168.1.0/26     .1   to .62         192.168.1.63
+192.168.1.64/26    .65  to .126        192.168.1.127
+192.168.1.128/26   .129 to .190        192.168.1.191
+192.168.1.192/26   .193 to .254        192.168.1.255</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 10</small><p>Divide 14.24.74.0/24 into subnet A (120 addresses) and subnet B (60 addresses), the largest first. Give the network address with its mask and the broadcast address of each.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>Take the largest first. Each subnet needs the smallest power of 2 that is big enough.</p><pre tabindex="0" lang="en"><code>A: 120 addresses -&gt; 128 = 2^7 -&gt; /25
+B:  60 addresses -&gt;  64 = 2^6 -&gt; /26
+
+Subnet   Network address     Broadcast address
+A        14.24.74.0/25       14.24.74.127
+B        14.24.74.128/26     14.24.74.191</code></pre><p>B begins right after A ends. 14.24.74.192/26, with 64 addresses, stays free for later.</p><p>If the question had meant 120 and 60 <strong>hosts</strong>, the answer would be the same, because a /25 has 126 host addresses and a /26 has 62. Giving each subnet its own size like this is called <strong>VLSM</strong>.</p><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
+    <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-06-27">Assistant Programmer, 27 June 2026</a>, question 4</small><p>Split 192.198.10.0/22 for departments of 250, 125, 120, 250 and 60 hosts.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>A /22 has 1024 addresses. 192.198.10.0 is really inside <strong>192.198.8.0/22</strong> (the step in the third octet is 4), so the whole range is 192.198.8.0 to 192.198.11.255. With VLSM, the largest goes first:</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Department</th><th scope="col">Needs</th><th scope="col">Network</th><th scope="col">Mask</th><th scope="col">Usable hosts</th></tr></thead><tbody><tr><th scope="row">Finance</th><td>250</td><td>192.198.8.0/24</td><td>255.255.255.0</td><td>192.198.8.1 – 8.254</td></tr><tr><th scope="row">Loan</th><td>250</td><td>192.198.9.0/24</td><td>255.255.255.0</td><td>192.198.9.1 – 9.254</td></tr><tr><th scope="row">Admin</th><td>125</td><td>192.198.10.0/25</td><td>255.255.255.128</td><td>192.198.10.1 – 10.126</td></tr><tr><th scope="row">IT</th><td>120</td><td>192.198.10.128/25</td><td>255.255.255.128</td><td>192.198.10.129 – 10.254</td></tr><tr><th scope="row">HR</th><td>60</td><td>192.198.11.0/26</td><td>255.255.255.192</td><td>192.198.11.1 – 11.62</td></tr></tbody></table></div><p><strong>Where the sizes come from:</strong> 2ʰ − 2 ≥ hosts. For 250, h = 8; for 125 and 120, h = 7 (126 hosts); for 60, h = 6 (62 hosts). 192.198.11.64 to 11.255 is left for the future.</p><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), 17 May 2024</a>, question 3</small><p>What is a subnet? What would the office gain from subnets?</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>A <strong>subnet</strong> is a small network made by dividing a larger one. It is done by borrowing some of the host bits.</p><p><strong>What this office gains (three departments of 50 to 70 people):</strong></p><ul><li><strong>Less broadcast:</strong> one department's broadcasts do not reach the others, so the network stays fast.</li><li><strong>Security:</strong> firewall rules can be set between departments.</li><li><strong>Easier to find faults:</strong> the IP tells you the department.</li><li><strong>No wasted addresses</strong>, and it is easy to grow later.</li></ul><p>For 70 hosts a /26 (62) is too small, so each gets a <strong>/25</strong> (126):</p><pre tabindex="0" lang="en"><code>Department 1 : 192.168.0.0/25
+Department 2 : 192.168.0.128/25
+Department 3 : 192.168.1.0/25
+Spare        : 192.168.1.128/25</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2022-01-31">Senior Officer (IT), 31 January 2022</a>, question 8</small><p>Version 1: split 15.13.0.0/8 into 32 subnets and give the first and last address of the last one. Version 2: mask, block size and network of 172.16.16.137/22.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p><strong>Version 1: 15.13.0.0/8 into 32.</strong> With /8 the network is really 15.0.0.0. 32 = 2⁵, so borrow 5 bits: <strong>/13</strong>, mask 255.248.0.0. In the second octet the step is 2⁸⁻⁵ = 8.</p><pre tabindex="0" lang="en"><code>Subnet 1  : 15.0.0.0/13
+Subnet 2  : 15.8.0.0/13
+...
+Subnet 32 : 15.248.0.0/13      (31 x 8 = 248)
+
+Last subnet : first address 15.248.0.0      (network)
+              last address  15.255.255.255  (broadcast)
+              hosts 15.248.0.1 to 15.255.255.254</code></pre><p><strong>Version 2: 172.16.16.137/22</strong></p><pre tabindex="0" lang="en"><code>Mask       : 255.255.252.0
+Block size : 256 - 252 = 4 in the third octet (1024 addresses)
+Network    : 172.16.16.0        (16 is a multiple of 4)
+Broadcast  : 172.16.19.255
+Hosts      : 1024 - 2 = 1022    (172.16.16.1 to 172.16.19.254)</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
+  </ol>
+</section>
+<section id="subnetting-m" data-kind="m">
+  <h3>MCQ</h3>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
+  <ol class="qs">
+    <li data-post="officer"><small lang="en"><a href="officer-mcq.html#p-2020-10-02">Officer (IT), 2 October 2020</a>, question 13</small><p>In a Class C address, how many bits show the network?</p><details lang="en"><summary>Show the answer</summary><p>24 bits. The other 8 are for hosts, so one network holds 254 hosts.</p></details></li>
   </ol>
 </section>
 </div>
@@ -2278,50 +2415,6 @@ P(at least one zero) = 1 - 1/1024
   <ol class="qs">
     <li data-a="C" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2025-10-17">Senior Officer (IT), 17 October 2025</a>, question 25</small><p>Find 2x² + 3y² when x = 2 and y = 3.</p>
       <ol class="opts"><li><button type="button">25</button></li><li><button type="button">30</button></li><li><button type="button">35</button></li><li><button type="button">40</button></li></ol><p class="why" lang="en" hidden><strong></strong> 2 × 4 + 3 × 9 = 8 + 27 = 35.</p></li>
-  </ol>
-</section>
-</div>
-
-<div class="by-topic" id="subnetting">
-<h2>Subnetting</h2>
-<p class="paper">Lesson: <a href="../networking/ip-address.html">IP Address</a></p>
-<section id="subnetting-w" data-kind="w">
-  <h3>Written questions</h3>
-  <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
-  <ol class="qs">
-    <li data-post="officer"><small lang="en"><a href="officer-written.html#p-2026-07-31">Officer (IT), 31 July 2026</a>, question 7</small><p>Divide 192.168.1.0/24 into four equal subnets. Give network addresses and the mask (CIDR and dotted decimal).</p>
-      <details lang="en"><summary lang="en">Show the answer</summary><p>We need 4 subnets, and 2² = 4, so we borrow <strong>2 bits</strong> from the host part: /24 becomes <strong>/26</strong>, mask <strong>255.255.255.192</strong>. Each has 2⁶ = 64 addresses, 62 of them for hosts.</p><pre tabindex="0" lang="en"><code>Network            Hosts               Broadcast
-192.168.1.0/26     .1   to .62         192.168.1.63
-192.168.1.64/26    .65  to .126        192.168.1.127
-192.168.1.128/26   .129 to .190        192.168.1.191
-192.168.1.192/26   .193 to .254        192.168.1.255</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
-    <li data-post="assistant-programmer"><small lang="en"><a href="assistant-programmer-written.html#p-2026-06-27">Assistant Programmer, 27 June 2026</a>, question 4</small><p>Split 192.198.10.0/22 for departments of 250, 125, 120, 250 and 60 hosts.</p>
-      <details lang="en"><summary lang="en">Show the answer</summary><p>A /22 has 1024 addresses. 192.198.10.0 is really inside <strong>192.198.8.0/22</strong> (the step in the third octet is 4), so the whole range is 192.198.8.0 to 192.198.11.255. With VLSM, the largest goes first:</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Department</th><th scope="col">Needs</th><th scope="col">Network</th><th scope="col">Mask</th><th scope="col">Usable hosts</th></tr></thead><tbody><tr><th scope="row">Finance</th><td>250</td><td>192.198.8.0/24</td><td>255.255.255.0</td><td>192.198.8.1 – 8.254</td></tr><tr><th scope="row">Loan</th><td>250</td><td>192.198.9.0/24</td><td>255.255.255.0</td><td>192.198.9.1 – 9.254</td></tr><tr><th scope="row">Admin</th><td>125</td><td>192.198.10.0/25</td><td>255.255.255.128</td><td>192.198.10.1 – 10.126</td></tr><tr><th scope="row">IT</th><td>120</td><td>192.198.10.128/25</td><td>255.255.255.128</td><td>192.198.10.129 – 10.254</td></tr><tr><th scope="row">HR</th><td>60</td><td>192.198.11.0/26</td><td>255.255.255.192</td><td>192.198.11.1 – 11.62</td></tr></tbody></table></div><p><strong>Where the sizes come from:</strong> 2ʰ − 2 ≥ hosts. For 250, h = 8; for 125 and 120, h = 7 (126 hosts); for 60, h = 6 (62 hosts). 192.198.11.64 to 11.255 is left for the future.</p><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
-    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), 17 May 2024</a>, question 3</small><p>What is a subnet? What would the office gain from subnets?</p>
-      <details lang="en"><summary lang="en">Show the answer</summary><p>A <strong>subnet</strong> is a small network made by dividing a larger one. It is done by borrowing some of the host bits.</p><p><strong>What this office gains (three departments of 50 to 70 people):</strong></p><ul><li><strong>Less broadcast:</strong> one department's broadcasts do not reach the others, so the network stays fast.</li><li><strong>Security:</strong> firewall rules can be set between departments.</li><li><strong>Easier to find faults:</strong> the IP tells you the department.</li><li><strong>No wasted addresses</strong>, and it is easy to grow later.</li></ul><p>For 70 hosts a /26 (62) is too small, so each gets a <strong>/25</strong> (126):</p><pre tabindex="0" lang="en"><code>Department 1 : 192.168.0.0/25
-Department 2 : 192.168.0.128/25
-Department 3 : 192.168.1.0/25
-Spare        : 192.168.1.128/25</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
-    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2022-01-31">Senior Officer (IT), 31 January 2022</a>, question 8</small><p>Version 1: split 15.13.0.0/8 into 32 subnets and give the first and last address of the last one. Version 2: mask, block size and network of 172.16.16.137/22.</p>
-      <details lang="en"><summary lang="en">Show the answer</summary><p><strong>Version 1: 15.13.0.0/8 into 32.</strong> With /8 the network is really 15.0.0.0. 32 = 2⁵, so borrow 5 bits: <strong>/13</strong>, mask 255.248.0.0. In the second octet the step is 2⁸⁻⁵ = 8.</p><pre tabindex="0" lang="en"><code>Subnet 1  : 15.0.0.0/13
-Subnet 2  : 15.8.0.0/13
-...
-Subnet 32 : 15.248.0.0/13      (31 x 8 = 248)
-
-Last subnet : first address 15.248.0.0      (network)
-              last address  15.255.255.255  (broadcast)
-              hosts 15.248.0.1 to 15.255.255.254</code></pre><p><strong>Version 2: 172.16.16.137/22</strong></p><pre tabindex="0" lang="en"><code>Mask       : 255.255.252.0
-Block size : 256 - 252 = 4 in the third octet (1024 addresses)
-Network    : 172.16.16.0        (16 is a multiple of 4)
-Broadcast  : 172.16.19.255
-Hosts      : 1024 - 2 = 1022    (172.16.16.1 to 172.16.19.254)</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="en">IP Address</a></p></details></li>
-  </ol>
-</section>
-<section id="subnetting-m" data-kind="m">
-  <h3>MCQ</h3>
-  <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
-  <ol class="qs">
-    <li data-post="officer"><small lang="en"><a href="officer-mcq.html#p-2020-10-02">Officer (IT), 2 October 2020</a>, question 13</small><p>In a Class C address, how many bits show the network?</p><details lang="en"><summary>Show the answer</summary><p>24 bits. The other 8 are for hosts, so one network holds 254 hosts.</p></details></li>
   </ol>
 </section>
 </div>
@@ -2422,6 +2515,25 @@ Change block 1 -&gt; its hash changes -&gt; block 2 no longer matches</code></pr
   <h3>Written questions</h3>
   <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
   <ol class="qs">
+    <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), 25 July 2026</a>, question 15</small><p>Show that the grammar E → E + E | E * E | id is ambiguous, using the string id + id * id.</p>
+      <details lang="en"><summary lang="en">Show the answer</summary><p>A grammar is <strong>ambiguous</strong> if one string has two different parse trees (or two different leftmost derivations). For <code>id + id * id</code> there are two:</p><pre tabindex="0" lang="en"><code>Derivation 1                     Derivation 2
+E =&gt; E + E                       E =&gt; E * E
+  =&gt; id + E                        =&gt; E + E * E
+  =&gt; id + E * E                    =&gt; id + E * E
+  =&gt; id + id * E                   =&gt; id + id * E
+  =&gt; id + id * id                  =&gt; id + id * id
+
+Tree 1: id + (id * id)           Tree 2: (id + id) * id
+
+      E                                E
+    / | \                            / | \
+   E  +  E                          E  *  E
+   |   / | \                      / | \   |
+  id  E  *  E                    E  +  E  id
+      |     |                    |     |
+     id    id                   id    id</code></pre><p>Both are leftmost derivations of the same string, but the trees differ, <strong>so the grammar is ambiguous</strong>. It matters: with 2 + 3 * 4, tree 1 gives 14 and tree 2 gives 20.</p><p><strong>To remove it,</strong> give each operator its own level, so that <code>*</code> binds tighter than <code>+</code>:</p><pre tabindex="0" lang="en"><code>E -&gt; E + T | T
+T -&gt; T * F | F
+F -&gt; id</code></pre><p class="more">Lesson: <a href="../programming/compiler.html" lang="en">Compiler and Interpreter</a></p></details></li>
     <li data-post="senior-officer"><small lang="en"><a href="senior-officer-written.html#p-2022-01-31">Senior Officer (IT), 31 January 2022</a>, question 14</small><p>DFA. Version 1: strings with at least two b's. Version 2: every a is followed by at least two b's.</p>
       <details lang="en"><summary lang="en">Show the answer</summary><p><strong>Version 1: strings with at least two b's.</strong> The state remembers how many b's have been seen.</p><pre tabindex="0" lang="en"><code>State        a     b
 -&gt; q0        q0    q1      no b yet

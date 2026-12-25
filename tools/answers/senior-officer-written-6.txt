@@ -1,244 +1,112 @@
-=== 1 database/transaction
+=== 1 networking/http
 %e
-A deadlock happens when two or more transactions wait for locks held by each other, and none can go on.
+**All four are false.**
+
+1. **False:** the page has text and three images, so the client sends **4** requests and gets 4 responses. One request, one response.
+2. **False:** google.com and facebook.com are different servers, and one connection goes to one server. For two pages on the **same** server it would be true.
+3. **False:** with non-persistent connections every request has its own TCP connection, so one segment cannot carry two HTTP messages.
+4. **False:** the body can be empty, as in `304 Not Modified`, `204 No Content`, or the answer to a HEAD request.
+=== 2 = officer-written:4:5
+=== 3 architecture/storage
+%e
+The number of words is the same (16); only each word must grow from 4 to 8 bits. So we need (16 × 8) / (16 × 4) = **2 chips, side by side**.
 %c
-T1: locks account A            T2: locks account B
-T1: wants B ... waits          T2: wants A ... waits
+              A0-A3 (address, 16 words)
+               |
+       +-------+---------+
+       |                 |
+  +---------+       +---------+
+  | RAM 1   |       | RAM 2   |
+  | 16 x 4  |       | 16 x 4  |
+  +---------+       +---------+
+    |  CS, R/W go to both  |
+    |                      |
+  D0-D3                  D4-D7
+    \______ 8-bit data ____/
 %e
-**How to prevent it:**
-
-- **Everyone takes locks in the same order**, say the smaller id first. Then no circle can form. This is the simplest way.
-- Take **all the locks at once** at the start.
-- **Timestamp rules:** in wait-die the older one waits, and the younger one is cancelled and starts again; in wound-wait the older one pushes the younger one out.
-- **Timeout:** roll back if a lock does not come in time.
-- Keep transactions short, never wait for a user in the middle, and keep the right indexes so fewer rows are locked.
-
-**If it happens:** the DBMS looks for a circle in the wait-for graph, rolls back one transaction (the victim), and the app runs it again.
-=== 2 software-security/security-basics
+- The address (A0 to A3), chip select and read/write go to **both alike**, so both open the same place together.
+- Only the data lines differ: one gives the lower 4 bits, the other the upper 4.
+- To get more words instead (such as 32 × 4), an extra address bit would choose the chip.
+=== 4 architecture/electronics
 %e
-| | Sniffing (snooping) | Spoofing |
-| What it does | Secretly reads others' packets | Sends packets under a false identity |
-| Kind | Passive, only listening | Active, deceiving |
-| Breaks | Confidentiality | Authentication, integrity |
-| Example | Reading passwords on open Wi-Fi | IP, ARP, DNS or email spoofing |
-| Tools | Wireshark, tcpdump | A false source IP or MAC |
-| Prevention | TLS, VPN, SSH | Packet filters, Dynamic ARP Inspection, DNSSEC, SPF/DKIM |
-
-They often go together: ARP spoofing pulls the traffic over, then it is sniffed. Sniffing is reading someone's letters; spoofing is writing letters in someone's name.
-=== 3 database/transaction
-%e
-- **Transaction failure:** one transaction cannot finish. The cause is logical (wrong input, not enough balance) or system (the DBMS cancels it because of a deadlock).
-- **System crash:** power goes or the OS stops; everything in RAM is lost but the disk is fine.
-- **Disk failure (media failure):** the disk breaks and stored data is lost too.
-
-| Failure | What is lost | Recovery |
-| Transaction | Only its own work | Rollback with the undo log |
-| System crash | Data in RAM | From the log: redo committed work, undo the rest |
-| Disk | Data on the disk | Restore the backup, then replay the log; RAID, replicas |
-
-Many books also list human mistakes, fire and flood (catastrophic failure); for those you need a backup in another place.
-=== 4 software-security/quality
-%e
-Debugging means finding the **cause** of a mistake and fixing it. Testing says there is a mistake; debugging says where.
-
-- **Brute force:** print statements everywhere, or reading logs. Easy but slow.
-- **Backtracking:** going back through the code from where the mistake showed. Good for small programs.
-- **Cause elimination:** list the possible causes and rule them out one by one. Binary search works too: switch off half the code and see which half has the mistake.
-- **Program slicing:** look only at the lines that touch the wrong variable.
-- **Debugger:** stop at a breakpoint and go line by line.
-- **Explaining it to someone** (rubber duck): you notice the mistake while telling it.
-
-**The right order:** first make it happen again and again → find the cause → change one thing at a time → test again, and keep a regression test for it.
-=== 5 architecture/processor-types architecture/multicore
-%e
-**Heterogeneous multicore** means different kinds of cores on one chip: some powerful (P-cores), some small and thrifty (E-cores), and often a GPU or NPU.
-
-**Why they are popular:**
-
-- **Saves battery:** messages and music run on small cores, games on big ones.
-- **Less heat:** all cores cannot run at full speed together, as the chip gets too hot (dark silicon).
-- **The right tool for the job:** pictures on the GPU, AI on the NPU, many times faster with less power.
-- **More work in the same space:** several small cores fit where one big core would.
-
-**Examples:** ARM big.LITTLE (almost every phone), Apple's M series, Intel from the 12th generation.
-
-**Drawbacks:** the OS scheduler must know which work goes to which core, and programs are harder to write.
-=== 6 = officer-written:5:4
-=== 7 data-structures/tree
-%e
-In a BST every node has **smaller values on the left and larger on the right**.
-
-- **Search:** start at the root; go left if smaller, right if larger, stop when equal.
-- **Insert:** go down the same way and put it in the empty place.
-- **Delete:** three cases.
-- **Traversal:** inorder (left, root, right) gives a sorted list.
-- **Minimum, maximum:** the far left and the far right.
+The circuit is not in the source, so the value of Vout cannot be given. The question says 1 = 5 V and 0 = 0 V, so it is probably a **DAC made from a summing amplifier**. The formulas:
 %c
-        50
-       /  \
-     30    70
-    /  \     \
-  20    40    80
+Inverting      : Vout = -(Rf / Rin) x Vin
+Non-inverting  : Vout = (1 + Rf / R1) x Vin
+Summing        : Vout = -Rf x (V1/R1 + V2/R2 + V3/R3 + ...)
 
-Search 40 : 50 -> 30 -> 40 found
-Insert 60 : 50 -> 70 -> left is empty, put it there
-Delete 20 : no child       -> just remove it
-Delete 70 : one child (80) -> 80 takes its place
-Delete 50 : two children   -> smallest on the right (70) goes up
+Example: R1 = 1k, R2 = 2k, R3 = 4k, R4 = 8k, Rf = 0.8k, input 1010
+  Vout = -0.8 x (5/1 + 0/2 + 5/4 + 0/8) = -0.8 x 6.25 = -5 V
 %e
-| | Average | Worst |
-| Search, insert, delete | O(log n) | O(n) |
-
-If sorted numbers are inserted one after another, the tree becomes one long line, and that is O(n). AVL and red-black trees keep themselves balanced, so they are always O(log n).
-=== 8 architecture/storage
+**Everything comes from two rules:** the two inputs of the op-amp have the same voltage (virtual short), and no current enters the inputs. The output cannot go beyond the supply voltage.
+=== 5 database/join
 %c
-SSD
- +-- Block 0  (erased as a whole)
- |     +--------+--------+--------+-----+----------+
- |     | Page 0 | Page 1 | Page 2 | ... | Page 127 |
- |     |  4 KB  |  4 KB  |  4 KB  |     |   4 KB   |
- |     +--------+--------+--------+-----+----------+
- |        read and written one page at a time
- +-- Block 1
- +-- Block 2 ...
-%e
-- **Page:** the smallest unit for reading and writing, usually 4 to 16 KB.
-- **Block:** many pages together (128 or 256, for example). Only a **whole block** can be erased.
+-- Employees(ename, street, city)   Works(ename, cname, salary, joindate)
+-- Company(cname, city)             Manages(ename, mname)
 
-A written page cannot be written over; it must be erased first. So the SSD writes new data to another empty page and marks the old one as invalid. Later **garbage collection** moves the good pages away and erases the whole block. A block can be erased only a limited number of times, so **wear leveling** uses all blocks evenly.
-=== 9 networking/devices
+-- i) work for First Corporation Bank and earn more than 3000
+SELECT e.ename, e.street, e.city
+FROM Employees e
+JOIN Works w ON w.ename = e.ename
+WHERE w.cname = 'First Corporation Bank' AND w.salary > 3000;
+
+-- ii) live in the same city as their company
+SELECT e.ename
+FROM Employees e
+JOIN Works w   ON w.ename = e.ename
+JOIN Company c ON c.cname = w.cname
+WHERE e.city = c.city;
+
+-- iii) 10 percent raise
+UPDATE Works
+SET salary = salary * 1.10
+WHERE cname = 'First Corporation Bank';
+
+-- iv) companies with a payroll under 100000
+SELECT cname, SUM(salary) AS payroll
+FROM Works
+GROUP BY cname
+HAVING SUM(salary) < 100000;
 %e
-**ARP (Address Resolution Protocol)** finds the **MAC address** of a device from its **IP address**. On a LAN a frame cannot be sent without the MAC.
+Payroll means the sum of all salaries, so SUM; and the condition is on a group, so HAVING.
+=== 6 architecture/k-map
+%e
+Choosing one of 8 inputs needs 3 select lines (2³ = 8). When E = 0 the output is always 0.
 %c
-A wants to reach 192.168.1.5
+        +--------+
+ D0 ----|        |
+ D1 ----|        |
+  ...   |  8:1   |---- Y
+ D7 ----|  MUX   |
+ E  ----|        |
+        +--------+
+          |  |  |
+          S2 S1 S0
 
-1. A looks in its ARP cache. Not there.
-2. A -> everyone (broadcast): "Who has 192.168.1.5?"
-3. 192.168.1.5 -> A (unicast): "I do. My MAC is AA:BB:CC:11:22:33"
-4. A saves it in the cache and sends the frame.
+Y = E ( S2'S1'S0' D0 + S2'S1'S0 D1 + S2'S1 S0' D2 + S2'S1 S0 D3
+      + S2 S1'S0' D4 + S2 S1'S0 D5 + S2 S1 S0' D6 + S2 S1 S0 D7 )
 %e
-**Its functions:**
-
-- Finding the MAC for an IP.
-- Remembering it in a cache for a while, so it need not ask again.
-- **Gratuitous ARP:** announcing its own IP, which shows if two devices have the same one.
-- For a device on another network, finding the MAC of the **router**.
-
-**Its weakness:** ARP does not check who answered, so ARP spoofing is possible. To see the table type `arp -a`. IPv6 uses NDP instead.
-=== 10 networking/topology
+Inside are 8 AND gates (one for each data line), 3 NOT gates and one OR gate at the end. Only one AND is open at a time. For example, with S2S1S0 = 101, Y = D5.
+=== 7 architecture/k-map
 %e
-**GGSN (Gateway GPRS Support Node)** is the door between a 2G/3G mobile network and the internet. In 4G the P-GW does this job.
+The segment is on for 2, 3, 5, 6, 7, 8, 9. The values 10 to 15 never happen in BCD, so they are **don't care (X)**.
 %c
-Phone --- BTS/NodeB --- BSC/RNC --- SGSN ===GTP tunnel=== GGSN --- Internet
+SOP: F = A'B'CD' + A'B'CD + A'BC'D + A'BCD' + A'BCD
+       + AB'C'D' + AB'C'D
+
+         CD
+         00  01  11  10
+AB  00    0   0   1   1
+    01    0   1   1   1
+    11    X   X   X   X
+    10    1   1   X   X
+
+Bottom two rows (8)      -> A
+Right two columns (8)    -> C
+Middle: 5, 7, 13, 15 (4) -> B D
+
+F = A + C + B D
 %e
-**Its main functions:**
+The groups are this large because we took the don't cares as 1.
 
-- Gives the phone an **IP address**.
-- Carries packets between the mobile network and the internet: a GTP tunnel inside, ordinary IP outside.
-- Remembers which SGSN each user is at, so the IP stays the same as the phone moves.
-- Counts the data used, for billing.
-- Applies firewall and speed rules (QoS).
-
-The SGSN looks after where the phone is; the GGSN looks after the outside connection.
-=== 11 networking/topology
-%e
-An **Internet Exchange (IX or IXP)** is a place where many ISPs and large companies join one switch and give traffic directly to each other. This is called **peering**, and BGP tells the routes.
-
-**National (NIX):** traffic inside the country stays inside.
-
-- When a user of one ISP in Dhaka sends to a user of another, the data does not go round through Singapore.
-- It is faster and saves costly international bandwidth.
-- If a submarine cable breaks, services inside the country still work.
-- BDIX is an example in Bangladesh.
-
-**International:** joins the country's network to the world.
-
-- An **IIG (International Internet Gateway)** gives local ISPs the internet from abroad, over submarine cables (SEA-ME-WE) or land cables (ITC).
-- Large exchanges include DE-CIX (Frankfurt), AMS-IX (Amsterdam) and Equinix in Singapore.
-=== 12 architecture/storage
-%e
-- **Access time:** how long from asking to getting the data.
-- **Cycle time:** how long from one read until the next can start. Equal to or longer than access time.
-- **Bandwidth (transfer rate):** bytes per second.
-- **Capacity:** how much it holds.
-- **Latency:** the wait for the first byte, written as CL for RAM.
-- **Hit ratio:** how often the data is found in the cache.
-- **Cost per bit, power and reliability.**
-%c
-Average access time = hit time + miss rate x miss penalty
-
-Example: cache 2 ns, hit ratio 95%, RAM 100 ns
-  = 2 + 0.05 x 100 = 7 ns
-=== 13 programming/number-programs
-%c
-n = int(input("Number: "))
-digits = str(n)
-total = sum(int(d) ** len(digits) for d in digits)
-
-if total == n:
-    print("Armstrong number")
-else:
-    print("Not an Armstrong number")
-
-153  = 1^3 + 5^3 + 3^3       = 1 + 125 + 27          = 153   yes
-9474 = 9^4 + 4^4 + 7^4 + 4^4 = 6561 + 256 + 2401 + 256 = 9474  yes
-%e
-Raise each digit to the power of the number of digits. If the sum equals the number, it is Armstrong. Using only cubes would be wrong for numbers that do not have 3 digits.
-=== 14 programming/flowchart
-%e
-**Ergonomics** means fitting work and tools to the human body, so there is less tiredness and pain.
-
-**How to judge a good chair:**
-
-- **The height can be changed:** feet flat on the floor, knees at about 90°.
-- **Lumbar support:** keeps the natural curve of the lower back.
-- **Seat depth:** two to four fingers of space behind the knees.
-- **Backrest:** leans back to 100° to 110°.
-- **Armrests:** shoulders relaxed, elbows at about 90°.
-- **Cushion and cloth:** spreads the pressure and lets air through.
-- **Stable:** five legs with wheels, does not tip over.
-
-Ways to measure: ask people about comfort after some hours, compare with body sizes, and use a pressure mat. Even in a good chair, stand up every 30 to 60 minutes.
-=== 15 algorithms/searching
-%c
-def linear_search(a, target):
-    for i in range(len(a)):
-        if a[i] == target:
-            return i
-    return -1
-
-numbers = [42, 17, 68, 9]
-i = linear_search(numbers, 68)
-if i == -1:
-    print("Not found")
-else:
-    print("Found at index", i)      # Found at index 2
-%e
-It compares one by one from the start. O(1) at best, O(n) at worst. The list need not be sorted. If it is sorted, binary search is better, O(log n).
-=== 16 architecture/logic-gate
-%c
-A ---+------+
-     | HA 1 |--- S1 = A XOR B ---+------+
-B ---+------+                    | HA 2 |--- Sum = S1 XOR Cin
-         |                Cin ---+------+
-         |                           |
-     C1 = A.B                    C2 = S1.Cin
-         |                           |
-         +----------[ OR ]-----------+
-                      |
-              Cout = C1 + C2
-
-A B Cin | Sum Cout
-0 0  0  |  0   0
-0 0  1  |  1   0
-0 1  0  |  1   0
-0 1  1  |  0   1
-1 0  0  |  1   0
-1 0  1  |  0   1
-1 1  0  |  0   1
-1 1  1  |  1   1
-%e
-- Half adder 1 adds A and B; half adder 2 adds Cin to that.
-- **Sum = A ⊕ B ⊕ Cin**
-- **Cout = AB + Cin(A ⊕ B)**
-- In all: 2 XOR, 2 AND and 1 OR. C1 and C2 are never both 1.
+Note: the real segment "a" is on for 0 as well. If the question included 0, the answer would be F = A + C + BD + B′D′.

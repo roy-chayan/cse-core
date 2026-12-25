@@ -1,265 +1,185 @@
-=== 1 database/join
+=== 1 architecture/processor-types
+%e
+| | 32-bit | 64-bit |
+| Registers | 32 bits | 64 bits |
+| RAM | 4 GB at most | 16 EB in theory, hundreds of GB or TB in practice |
+| Runs | Only a 32-bit OS | A 64-bit OS, and usually 32-bit programs too |
+| Large numbers | In several steps | In one step |
+
+**Core i3, i5, i7:** in the same generation, i3 is for ordinary work, i5 for medium, i7 for heavy work. Going up, there are more cores, more cache and more speed, and a higher price. But a new i5 can beat an old i7, so look at the generation too.
+
+**Why an SSD is better:** nothing spins, so it is much faster, silent, safe from shaking, and uses less power. An HDD is better only for a lot of space at a low price.
+
+**Platform-independent software** runs in the same form on different operating systems. Java is an example: once it is bytecode, the JVM runs it on Windows, Linux and macOS.
+=== 2 networking/transmission
+%e
+**Multiplexing** means sending many signals along one path.
+
+| | FDM | TDM | WDM |
+| Divides | Frequency | Time | Colour of light (wavelength) |
+| All at once | Yes, in separate bands | No, in turns | Yes, in separate colours |
+| Signal | Analog | Digital | Light |
+| Gap between | Guard band | Guard time or sync bits | A gap between colours |
+| Example | FM radio, cable TV | Older telephone lines (T1/E1) | Fiber optic |
+
+**Synchronous TDM:** each sender has a fixed time slot, even when it has nothing to send. One round of all the slots makes a frame.
 %c
--- Worker(worker_id, worker_name, hourly_rate, skill_type, supervisor_id)
--- Assignment(worker_id, building_id, start_date, num_days)
--- Building(building_id, address, building_type)
-
--- a) skill types of workers in building B02
-SELECT DISTINCT w.skill_type
-FROM Worker w
-JOIN Assignment a ON a.worker_id = w.worker_id
-WHERE a.building_id = 'B02';
-
--- b) names of workers in warehouses
-SELECT DISTINCT w.worker_id, w.worker_name
-FROM Worker w
-JOIN Assignment a ON a.worker_id = w.worker_id
-JOIN Building b   ON b.building_id = a.building_id
-WHERE b.building_type = 'warehouse';
-
--- c) buildings with more than 5 workers
-SELECT building_id, COUNT(DISTINCT worker_id) AS workers
-FROM Assignment
-GROUP BY building_id
-HAVING COUNT(DISTINCT worker_id) > 5;
-
--- d) 5% rise for workers of hospital buildings
-UPDATE Worker
-SET hourly_rate = hourly_rate * 1.05
-WHERE worker_id IN (
-    SELECT a.worker_id
-    FROM Assignment a
-    JOIN Building b ON b.building_id = a.building_id
-    WHERE b.building_type = 'hospital'
-);
+A: a1 a2 a3       frame 1     frame 2     frame 3
+B: b1 --  b3  ->  [a1 b1 c1] [a2 -- c2] [a3 b3 --]
+C: c1 c2 --                       ^ empty slot is wasted
 %e
-- DISTINCT is needed because one person may be assigned more than once.
-- In (d), IN makes sure that someone working at two hospitals gets the rise only once.
-=== 2 programming/recursion
+With n lines of equal speed, the shared path must be at least n times as fast. Empty slots are wasted; statistical TDM gives slots only to those who have data.
+=== 3 software-security/blockchain
+%e
+A **blockchain** is a ledger kept on many computers at once. New entries can be added, but old ones cannot be changed secretly.
+
+**How it works:**
+
+1. Someone sends a transaction with their digital signature.
+2. Computers on the network check it.
+3. Several transactions make a block.
+4. All agree on it (consensus: Proof of Work or Proof of Stake).
+5. The block joins the chain; it holds the **hash** of the block before it.
 %c
-def is_palindrome(s):
-    if len(s) <= 1:
-        return True
-    if s[0] != s[-1]:
-        return False
-    return is_palindrome(s[1:-1])
+[Block 1]      [Block 2]        [Block 3]
+prev: 0        prev: hash(1)    prev: hash(2)
+data           data             data
 
-print(is_palindrome("madam"))    # True
-print(is_palindrome("bank"))     # False
-
-madam -> m = m -> "ada" -> a = a -> "d" -> True
+Change block 1 -> its hash changes -> block 2 no longer matches
 %e
-If the first and last letters match, ask the same question about the inside. One letter or none is a palindrome. There are n/2 comparisons, but Python cuts a new string each time, so it is O(n²) in all. Passing two indexes instead makes it O(n).
-=== 3 software-security/hijack
+**Benefits:** almost impossible to change, open to everyone in it, no need to trust one person in the middle, still works if a computer fails.
+
+**Uses:** cryptocurrency, sending money abroad, letters of credit (trade finance), land records, tracing where goods came from, smart contracts.
+
+**Limits:** slow, takes much space, Proof of Work uses a lot of power, and a wrong entry cannot be erased.
+=== 4 networking/topology
 %e
-**Session hijacking:** after login the server gives a session ID, kept in a cookie. Whoever steals it enters as you without a password. It is stolen by listening on open Wi-Fi, through XSS, or by guessing.
+**Topology** is how the devices of a network are joined.
 
-**Solutions:**
+| | Bus | Ring | Star | Tree |
+| Shape | All on one main cable | In a circle, each to its neighbour | All to a central switch | Stars on stars, like branches |
+| Cable | Little | Little | More | More |
+| If a cable breaks | The main one stops all | All may stop | Only that device | That branch |
+| Weak point | The main cable | Any one | The central switch | The top switch |
+| Used in | Old LANs | Token Ring, SONET | Today's LANs | Large offices |
 
-- HTTPS on every page.
-- `HttpOnly`, `Secure` and `SameSite` on cookies.
-- A new session ID after login, long and random.
-- Log out after some idle time; ask for the password or an OTP again before sending money.
+**IEEE 802** is the family of standards for LANs and MANs. It divides the Data Link layer in two: **LLC** (talks to the layer above) and **MAC** (who uses the medium when, and MAC addresses). Below is the Physical layer.
 
-**SQL injection:** writing SQL in an input to change the query, such as `' OR '1'='1`. The result: login without a password, or all data leaked or deleted.
+- 802.3: Ethernet. In old half-duplex it uses CSMA/CD: listen first, then send, and after a collision stop and try again a little later.
+- 802.11: Wi-Fi. CSMA/CA: waits first, to avoid collisions.
+- 802.5: Token Ring. 802.15: short-range networks such as Bluetooth. 802.1Q: VLAN.
+=== 5 architecture/cache
+%e
+| | Register | Cache | Main memory (RAM) | Secondary (SSD, HDD) |
+| Where | Inside the CPU | In or beside the CPU | On the motherboard | A separate device |
+| Time | Under 1 ns | About 1 to 20 ns | About 100 ns | SSD about 0.1 ms, HDD about 10 ms |
+| Size | A few hundred bytes | A few MB | 8 to 64 GB | 256 GB to several TB |
+| Without power | Lost | Lost | Lost | Kept |
+| Price per GB | Highest | Very high | Medium | Low |
 
-**Solutions:**
+The closer to the CPU, the faster, smaller and more costly.
 
-- Parameterized queries (prepared statements), the most important.
-- Checking the input.
-- Few rights for the database user; no DROP, for example.
-- Not showing database errors to users; a WAF for extra protection.
-=== 4 architecture/storage
+**2.4 GHz** means the CPU's clock ticks 2.4 billion times a second. One tick is 1 / 2.4 = 0.417 ns. It does not mean 2.4 billion instructions a second: several may finish in one tick, or one may need many ticks.
+=== 6 networking/network-model
+%e
+| | OSI | TCP/IP |
+| Layers | 7 | 4 (some say 5) |
+| Made | By ISO, the model first and protocols later | Protocols first, the model later |
+| Session, Presentation | Separate | Inside Application |
+| Used for | Learning and finding faults | The real internet |
+
+**What data is called at each layer:**
+
+| Layer | Name | Protocols |
+| Application, Presentation, Session | Data | HTTP, DNS, SMTP, FTP |
+| Transport | Segment (datagram in UDP) | TCP, UDP |
+| Network | Packet | IP, ICMP, OSPF |
+| Data Link | Frame | Ethernet, PPP |
+| Physical | Bit | Standards for cables and signals |
+
+Going down, each layer adds its header (encapsulation): Data → Segment → Packet → Frame → Bits.
+=== 7 database/warehouse
+%e
+| | Database | Data warehouse | Data mining |
+| What | Keeps data for daily work | Old data from many places in one place | Finding hidden patterns in data; a job, not a thing |
+| Kind | OLTP, small quick transactions | OLAP, large analysis | Running algorithms |
+| Data | Today's | Many years' | From a warehouse or database |
+| Used by | Counter staff, apps | Managers, analysts | Data scientists |
+
+**In a bank:**
+
+- **Database:** taking 500 taka from Rahim's account now.
+- **Warehouse:** which branch got the most deposits in which month over 5 years.
+- **Mining:** who may not repay a loan, or which payments look like fraud.
+
+The order: database → (ETL) → warehouse → mining → decision.
+=== 8 = officer-written:3:7
+=== 9 software-security/encryption
+%e
+**Cryptography** means putting a message into a form that nobody can read without the right key.
+
+| | Symmetric | Asymmetric |
+| Key | One, held by both | A pair: public and private |
+| Speed | Fast | Slow |
+| Problem | How to send the key | Heavy calculation |
+| Key size | 128, 256 bits | RSA 2048 bits or more |
+| Example | AES | RSA, ECC |
+| Used for | Large data | Exchanging keys, digital signatures |
+
+**Online shopping uses both:** first a public key helps to agree on a secret key, then all the data travels with that symmetric key.
 %c
-Version 1: 16 surfaces, 128 tracks, 256 sectors, 512 bytes
+Symmetric:   text --[key K]--> cipher ~~~~> --[key K]--> text
 
-a) Capacity = 16 x 128 x 256 x 512 = 2^4 x 2^7 x 2^8 x 2^9
-            = 2^28 bytes = 256 MB
-b) Sectors  = 2^4 x 2^7 x 2^8 = 2^19   -> 19 bits
-c) 32 bytes overhead per sector:
-     lost      = 2^19 x 32 = 2^24 = 16 MB
-     formatted = 256 - 16  = 240 MB
-d) 64 bytes overhead: lost = 2^19 x 64 = 2^25 = 32 MB
+Asymmetric:  text --[shop's public key]--> cipher ~~~~>
+                  --[shop's private key]--> text
 
-Version 2: 512-byte sectors, 2000 tracks, 50 sectors, 5 platters x 2
-
-Track   = 50 x 512          = 25,600 bytes
-Surface = 25,600 x 2000     = 51,200,000 bytes
-Disk    = 51,200,000 x 10   = 512,000,000 bytes (512 MB)
+Customer                                   Shop
+   | -- hello -------------------------------> |
+   | <- certificate with public key ---------- |
+   | -- agree on a session key (asymmetric) -> |
+   | == card number, order (AES, symmetric) => |
+   | <= confirmation (AES) =================== |
+                                 Shop <---> Bank
 %e
-The main formula: **capacity = surfaces × tracks × sectors × bytes per sector.** Version 1 takes 1 MB = 2²⁰ bytes.
-=== 5 networking/http
+The certificate proves that the public key really belongs to the shop. In today's TLS 1.3 the session key is agreed by Diffie-Hellman, and the shop's key is used to sign.
+=== 10 software-security/blockchain
 %e
-**HTTP** is a rule for questions and answers:
+| | Traditional banking | Digital banking |
+| Where | At a branch | In an app or on the web, from home |
+| When | Office hours | 24 hours, 7 days |
+| Opening an account | Paper, photos, signature | e-KYC, in minutes |
+| Cost | Higher: buildings, staff | Lower |
+| Service | Talking to a person | By yourself, or a chatbot |
+| Risk | Forged cheques, robbery | Phishing, hacking, servers down |
+| Hard for | People far away or busy | People without a smartphone or internet |
 
-1. The browser finds the IP for the name (DNS) and opens a TCP connection (and TLS for HTTPS).
-2. It sends a request: method, path, headers.
-3. The server sends a response: status code (200, 404), headers and body.
-4. The browser reads the HTML; for each picture or CSS file in it, it sends another request.
-
-HTTP is stateless: the server does not remember earlier requests, so cookies are needed.
-
-**How many requests?** One for the page itself and one for each separate file in it. For example:
+Internet banking is an extra service of an ordinary bank. A full **digital bank** has no branches at all. Bangladesh Bank issued its guidelines for digital banks in 2023.
+=== 11 programming/number-programs
 %c
-1 HTML + 1 CSS + 1 JavaScript + 3 images = 6 requests
-%e
-A picture used twice is normally fetched once, and not at all if it is in the cache. A persistent connection reduces the number of connections, not of requests.
-=== 6 networking/cookie-cache
-%e
-**Web caching** means keeping a copy of a page, picture or file in the browser, a proxy or a CDN, so it comes faster next time and the server has less work.
+def read(name):
+    r, c = map(int, input(f"Rows and columns of {name}: ").split())
+    return [list(map(int, input().split())) for _ in range(r)]
 
-**Is it there for every request? No.** Because:
+def multiply(A, B):
+    if len(A[0]) != len(B):
+        return None                       # cannot multiply
+    return [[sum(A[i][k] * B[k][j] for k in range(len(B)))
+             for j in range(len(B[0]))]
+            for i in range(len(A))]
 
-- **First time:** there is no copy yet, so it must come from the server.
-- **Out of date:** after `max-age` it must ask again.
-- **Different for each person:** a bank balance or inbox cannot be shown to others, so `Cache-Control: no-store` or `private`.
-- **POST:** it changes something on the server, so it is normally not cached.
-- **Changes quickly:** share prices or a match score.
+A, B = read("A"), read("B")
+C = multiply(A, B)
+if C is None:
+    print("Columns of A must equal rows of B")
+else:
+    cells = [x for row in C for x in row]
+    for row in C:
+        print(*row)
+    print("Average:", sum(cells) / len(cells))
+    print("Maximum:", max(cells))
 
-It works well for logos, CSS, JavaScript, pictures and video.
-=== 7 algorithms/big-o
-%c
-for (i = 1; i < n/2; i++)       // about n/2 times
-    for (j = 1; j < n; j++)     // about n times, for each i
-        // some code
-
-T(n) = (n/2) x n = n^2 / 2  ->  O(n^2)
+A = 1 2    B = 5 6    C = 19 22    Average = 33.5
+    3 4        7 8        43 50    Maximum = 50
 %e
-**O(n²).** The inner loop runs fully for every round of the outer one, so we multiply. The constant 1/2 is dropped in Big-O.
-
-Be careful: if the outer loop had `i = i * 2`, it would run log n times and the answer would be O(n log n).
-=== 8 networking/ip-address
-%e
-**Version 1: 15.13.0.0/8 into 32.** With /8 the network is really 15.0.0.0. 32 = 2⁵, so borrow 5 bits: **/13**, mask 255.248.0.0. In the second octet the step is 2⁸⁻⁵ = 8.
-%c
-Subnet 1  : 15.0.0.0/13
-Subnet 2  : 15.8.0.0/13
-...
-Subnet 32 : 15.248.0.0/13      (31 x 8 = 248)
-
-Last subnet : first address 15.248.0.0      (network)
-              last address  15.255.255.255  (broadcast)
-              hosts 15.248.0.1 to 15.255.255.254
-%e
-**Version 2: 172.16.16.137/22**
-%c
-Mask       : 255.255.252.0
-Block size : 256 - 252 = 4 in the third octet (1024 addresses)
-Network    : 172.16.16.0        (16 is a multiple of 4)
-Broadcast  : 172.16.19.255
-Hosts      : 1024 - 2 = 1022    (172.16.16.1 to 172.16.19.254)
-=== 9 database/er-diagram
-%e
-The information is not in the source, so the diagram cannot be drawn. From any description, draw it like this:
-
-1. **Entities:** the nouns we must keep data about (Student, Course). Rectangles.
-2. **Attributes:** the facts about each one; underline the key. Ovals.
-3. **Relationships:** the verbs (enrols in, teaches). Diamonds.
-4. **Cardinality:** ask from both sides: how many for one? 1:1, 1:N or M:N.
-5. **Must it exist?** If so, a double line.
-6. Something without its own key is a weak entity, a double rectangle.
-
-Then the tables: a separate table for M:N, and a foreign key on the N side for 1:N.
-=== 10 data-structures/tree
-%e
-The root is first in preorder and last in postorder. So the root is 1.
-
-1. After 1, preorder has **2**, so 2 is the left child. In postorder, everything up to 2 is {4, 5, 2}: the left subtree.
-2. The rest, {8, 9, 6, 7, 3}, is the right subtree with root **3**.
-3. The children of 2 are 4 and 5.
-4. After 3, preorder has **6**; in postorder up to 6 is {8, 9, 6}. So 6 has children 8 and 9, and the right child of 3 is 7.
-%c
-          1
-        /   \
-       2     3
-      / \   / \
-     4   5 6   7
-          / \
-         8   9
-%e
-**Remember:** preorder and postorder alone give only one tree when every node has 0 or 2 children, as here. If a node had just one child, we could not tell left from right, and would need the inorder.
-=== 11 networking/transmission
-%c
-Bits per character = 1 start + 8 data + 1 parity + 2 stop = 12 bits
-
-Characters per second = 9600 / 12 = 800
-%e
-**800 characters per second.** Here each signal carries 1 bit, so 9600 baud = 9600 bps. Only 8/12 = 66.7% is real data; the rest goes to start, stop and parity bits.
-=== 12 architecture/k-map
-%e
-The expression of version 1 is printed broken in the source, so here is version 2: **F(w, x, y, z) = Σ(0, 4, 5, 6, 12, 14, 15)**.
-%c
-         yz
-         00  01  11  10
-wx  00    1   0   0   0
-    01    1   1   0   1
-    11    1   0   1   1
-    10    0   0   0   0
-
-Group of 4 : 4, 6, 12, 14   -> x z'
-Pair       : 0, 4           -> w' y' z'
-Pair       : 4, 5           -> w' x y'
-Pair       : 14, 15         -> w x y
-
-F = x z' + w' y' z' + w' x y' + w x y
-%e
-The group of 4 joins the first and last columns, because the edges of a K-map are neighbours. 0, 5 and 15 fit in no larger group, so their pairs are needed.
-=== 13 networking/error-control
-%e
-**The rule:** send one frame, stop, and send the next only when the ACK comes.
-%c
-Sender                         Receiver
-  | --- Frame 0 ---------------> |   good
-  | <-------------- ACK 1 ------ |
-  | --- Frame 1 ----X            |   lost
-  |   ... timer runs out ...     |
-  | --- Frame 1 again ---------> |   good
-  |        X------- ACK 0 ------ |   ACK lost
-  |   ... timer runs out ...     |
-  | --- Frame 1 again ---------> |   already have it: drop it,
-  | <-------------- ACK 0 ------ |   send the ACK again
-%e
-**Four things make it reliable:**
-
-- **Checksum or CRC:** damaged frames are noticed and dropped.
-- **ACK:** the news that it arrived.
-- **Timer:** if the frame or the ACK is lost, it is sent again.
-- **Sequence numbers 0 and 1:** the same frame arriving twice is noticed.
-
-**The drawback:** it sits waiting for ACKs. Efficiency = 1 / (1 + 2a), where a = travel time ÷ time to send a frame. Over long distances Go-Back-N or Selective Repeat is better.
-=== 14 math/automata
-%e
-**Version 1: strings with at least two b's.** The state remembers how many b's have been seen.
-%c
-State        a     b
--> q0        q0    q1      no b yet
-   q1        q1    q2      one b
-  *q2        q2    q2      two or more (accept)
-
--> (q0) --b--> (q1) --b--> ((q2))
-   loop a      loop a      loop a, b
-%e
-**Version 2: every a is followed at once by at least two b's.**
-%c
-State        a       b
-->*q0        q1      q0      nothing owed (accept)
-   q1        dead    q2      just saw a, needs two b's
-   q2        dead    q0      needs one more b
-   dead      dead    dead
-
-Accepted: "", b, abb, babbb, abbabb     Rejected: a, ab, aabb, abab
-%e
-The empty string is accepted too: it has no a, so no rule is broken. If another a comes before two b's, the state is dead.
-=== 15 networking/transmission
-%e
-The highest speed of a noisy channel is given by **Shannon's formula**:
-%c
-C = B x log2(1 + SNR)
-  = 3000 x log2(1 + 3162)
-  = 3000 x log2(3163)
-  = 3000 x 11.627
-  = 34,881 bps   (about 34.9 kbps)
-
-log2(3163) = log10(3163) / log10(2) = 3.5001 / 0.3010 = 11.627
-%e
-The SNR here is a ratio, not dB, so no conversion is needed (3162 is about 35 dB). Many books round to 11.62 and give **34,860 bps**, which is also accepted. Sending faster than this cannot be free of errors, whatever signal is used.
+- They can be multiplied only when **columns of A = rows of B**. If A is m × n and B is n × p, then C is m × p.
+- The time is O(m × n × p).

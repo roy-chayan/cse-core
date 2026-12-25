@@ -1,215 +1,72 @@
-=== 1 data-structures/graph
+=== 1 software-security/oop
 %e
-The two pictures are not in the source, so the answer itself cannot be given. Here is how to check:
+**OOP** means writing a program with data and the work done on it arranged into objects. Objects are made from a plan called a class.
 
-1. Is the number of vertices the same?
-2. Is the number of edges the same?
-3. Write the degree of every vertex in order. Are the two lists the same?
-4. Are the numbers and sizes of triangles and cycles the same?
-5. If all match, write which vertex goes with which, and check every edge.
+**The four main principles:**
 
-If any of 1 to 4 fails, they are **not isomorphic**. If all pass it is still not certain; step 5 is needed.
+- **Encapsulation:** data and methods in one class, data hidden from outside.
+- **Abstraction:** showing only what is needed and hiding the complexity inside.
+- **Inheritance:** one class gets the features of another.
+- **Polymorphism:** one name, different work in different objects.
 
-The one-sentence reason: "Yes, because with A→1, B→3, C→2 ... every edge matches", or "No, because one has two vertices of degree 3 and the other has one."
-=== 2 algorithms/fast-sorting
+| | Overloading | Overriding |
+| Where | Usually in the same class | In parent and child |
+| Parameters | Must differ | The same |
+| Settled at | Compile time | Run time |
+| Purpose | The same job for different inputs | Changing what the parent does |
+| Example | add(int, int), add(double, double) | Savings has its own interest() |
+=== 2 software-security/sdlc
 %e
-**Quick sort** takes one number as the pivot. Smaller numbers go to its left and larger ones to its right. Then the same is done on each side.
+**SDLC (Software Development Life Cycle)** is the set of phases from the first idea of a software to its use and care.
+
+1. **Planning:** what to build, the cost and time, and whether it is possible at all. Result: a project plan.
+2. **Requirement analysis:** what users really want. Result: the SRS.
+3. **Design:** structure, database, how the screens look. Result: a design document.
+4. **Implementation:** writing the code. Result: a working program.
+5. **Testing:** finding mistakes and checking the requirements. Result: a test report.
+6. **Deployment:** putting it into use and training people.
+7. **Maintenance:** fixing mistakes and adding new needs. The longest and most costly phase.
+
+Waterfall goes through the phases once; Agile repeats them in small cycles.
+=== 3 = officer-written:1:1
+=== 4 networking/topology
+%e
+A **computer network** is two or more computers joined by wire or wireless to share data, printers or the internet.
+
+| Type | Reach | Example |
+| PAN | A few metres | A phone and Bluetooth earphones |
+| LAN | A room or a building | An office network |
+| CAN | Several buildings of a campus | A university |
+| MAN | A city | A city cable network |
+| WAN | A country or the world | The internet, a bank's network of branches |
+
+A LAN is fast, cheap and your own. A WAN is slower and costs more, and its lines usually belong to a telecom company.
+
+**By who serves whom:** client-server (one server serves all) and peer-to-peer (all are equal).
+=== 5 programming/flowchart
 %c
-[7 2 9 4 5]          pivot 5
-[2 4] 5 [7 9]        5 is now in its final place
-[2 4]  -> 2 4        pivot 4
-[7 9]  -> 7 9        pivot 9
-Result: 2 4 5 7 9
+              ( Start )
+                  |
+             fails = 0
+                  |
+   +----> / Enter ID, password /
+   |              |
+   |     Look up in database
+   |              |
+   |        < Correct? >--- Yes ---> Open the account
+   |              |                         |
+   |              No                        |
+   |              |                         |
+   |       fails = fails + 1                |
+   |              |                         |
+   +--- No --< fails = 3? >                 |
+                  |                         |
+                 Yes                        |
+                  |                         |
+          Block the account                 |
+                  |                         |
+              ( End ) <---------------------+
 %e
-- Average and best case: O(n log n), because the pivot splits near the middle.
-- **Worst case: O(n²).** If the pivot is always the smallest or largest, one side is empty and only one number is removed each time. The comparisons add up to (n−1) + (n−2) + ... + 1 = n(n−1)/2.
+**Shapes:** start and end are rounded, input and output are parallelograms, work is a rectangle, a decision is a diamond.
 
-It happens when the list is already sorted and the first or last number is the pivot. To avoid it, choose the pivot at random, or take the median of the first, middle and last.
-=== 3 operating-system/paging
-%c
-Page size = 2 KB = 2^11 bytes   -> offset = 11 bits
-Pages     = 512  = 2^9          -> page number = 9 bits
-Frames    = 128  = 2^7          -> frame number = 7 bits
-
-Logical address  = 9 + 11 = 20 bits   (1 MB)
-Physical address = 7 + 11 = 18 bits   (256 KB)
-%e
-**(a) 20 bits, (b) 18 bits.** The offset is the same in both, because a page and a frame have the same size.
-=== 4 networking/dns
-%e
-**Why DNS uses UDP:**
-
-- The question and the answer are small and fit in one packet.
-- There is no handshake, so it is quick: one trip there and back.
-- The server need not remember connections, so it can serve many people.
-- If a packet is lost, just ask again.
-
-Large answers and zone transfers use TCP. Both use port 53.
-
-**After typing www.companybd.com and pressing Enter:**
-
-1. The browser and the OS look in their own caches.
-2. If it is not there, they ask the resolver (usually the ISP's DNS server).
-3. The resolver asks a **root** server, which says who knows about .com.
-4. The **.com** server says which server knows companybd.com.
-5. The **authoritative** server of companybd.com gives the IP address.
-6. The resolver keeps the answer until its TTL ends, and gives it to the browser.
-7. The browser opens a TCP connection (and TLS for HTTPS) to that IP and asks for the page.
-=== 5 operating-system/paging
-%e
-**Thrashing** means the OS spends more time moving pages in and out than doing real work.
-
-**How it happens:**
-
-1. Many processes are running, so each gets few frames, fewer than it needs.
-2. Page faults come again and again, and pages must be read from disk.
-3. Bringing one page in pushes another out, and that one is needed soon too.
-4. Everyone waits for the disk, so the CPU is used less.
-5. The OS thinks the CPU is free and brings in more processes. Things get worse.
-
-**The effect:** CPU utilization drops suddenly, the disk is busy all the time, and the computer almost stops.
-
-**The cure:** fewer processes, more RAM, giving frames by the working set, and watching the page-fault rate to give or take frames.
-=== 6 programming/loop
-%c
-n = int(input("n: "))
-total = 0
-for i in range(2, n + 1, 2):
-    total += i
-print("Sum:", total)
-
-# n = 10  ->  2 + 4 + 6 + 8 + 10 = 30
-%e
-`range(2, n + 1, 2)` starts at 2 and goes up by 2, so every number is even. It can also be done without a loop: with k = n // 2 the sum is k × (k + 1).
-=== 7 software-security/oop
-%c
-class BankAccount:
-    def __init__(self, holder, number, balance=0):
-        self.__holder = holder        # two underscores: private
-        self.__number = number
-        self.__balance = balance
-
-    def deposit(self, amount):
-        if amount <= 0:
-            print("Amount must be positive")
-            return
-        self.__balance += amount
-
-    def withdraw(self, amount):
-        if amount <= 0:
-            print("Amount must be positive")
-        elif amount > self.__balance:
-            print("Not enough balance")
-        else:
-            self.__balance -= amount
-
-    def display(self):
-        print(self.__holder, self.__number, self.__balance)
-
-acc = BankAccount("Rahim", "1001", 5000)
-acc.deposit(2000)
-acc.withdraw(10000)     # Not enough balance
-acc.withdraw(1500)
-acc.display()           # Rahim 1001 5500
-%e
-**Encapsulation:** the balance cannot be touched directly from outside. It changes only through deposit or withdraw, where the rules are checked. So the balance never becomes negative.
-=== 8 architecture/processor-types
-%e
-An addressing mode says where the operand is.
-
-| Mode | Operand is | Example | Speed |
-| Immediate | Inside the instruction | `MOV AX, 5` | Fast, no extra trip to memory |
-| Register | In a register | `MOV AX, BX` | Fastest |
-| Direct | In memory, its address is in the instruction | `MOV AX, [1234H]` | Slower, must go to memory |
-
-In direct mode the real address = DS × 10H + 1234H. In immediate mode the value is fixed, so it is good for constants.
-=== 9 database/sql
-%c
-SELECT region,
-       AVG(sale_amount) AS average_sale,
-       COUNT(*)         AS total_sales
-FROM Sales
-GROUP BY region
-HAVING AVG(sale_amount) > 50000
-   AND COUNT(*) >= 5;
-%e
-The conditions are about a whole group, not one row. So we use **HAVING**, not WHERE. "At least 5" means `>= 5`.
-=== 10 database/transaction
-%e
-A transaction is several steps that belong together. For example, taking 500 taka from A and adding 500 to B.
-
-- **Atomicity:** all of it happens or none of it. If the power fails halfway, it rolls back and no money is lost. The undo log does this.
-- **Consistency:** it goes from one valid state to another. For example, the total stays the same and no balance is negative. Constraints and the program's rules do this.
-- **Isolation:** transactions running together do not see each other's unfinished work. The result is as if they ran one after another. Locks or MVCC do this.
-- **Durability:** once committed it is never lost, even if the server goes down. The write-ahead log does this.
-=== 11 networking/http
-%e
-Both let one program talk to another over the web.
-
-- **SOAP** is a protocol. The message is always XML in a fixed envelope (Envelope, Header, Body). Its rules are written in a WSDL file.
-- **REST** is a style of design. Everything has a URL, and we use HTTP's GET, POST, PUT and DELETE.
-%c
-REST:  GET /accounts/5        ->  {"id": 5, "balance": 1200}
-
-SOAP:  POST /AccountService
-       <Envelope><Body><GetBalance><id>5</id></GetBalance></Body></Envelope>
-%e
-**The main difference in exchanging data:** SOAP sends only XML, and almost everything is a POST to one address. REST can use any format, usually JSON, which is smaller and quicker. Choose SOAP for strict contracts and extra security (WS-Security), otherwise REST.
-=== 12 ai/machine-learning
-%e
-| | Reinforcement Learning | Deep Learning | Federated Learning |
-| How it learns | By trying, from rewards and penalties | A neural network of many layers adjusts its weights from its errors | A model learns on each device; only what was learned is combined |
-| Data | Not needed beforehand; it comes from the environment | Lots of data in one place | Stays on each person's device |
-| Strength | Can decide step by step | Good with pictures, speech and text | Keeps data private |
-| Used for | Games, robots, traffic lights | Face recognition, translation, chatbots | Phone keyboards, banks finding fraud together |
-
-They are not opposites and can work together. The model trained in federated learning, for example, can be a deep network.
-=== 13 ai/deep-learning
-%e
-**How generative AI runs it:**
-
-1. The citizen types a question.
-2. The system finds the matching parts of government policies and documents (RAG).
-3. An LLM reads those parts and writes a simple answer, or summarises a long document.
-4. Difficult or sensitive questions go to a human officer.
-
-Without RAG the model may make up wrong facts (hallucination).
-
-**How explainable AI keeps it accountable:**
-
-- **Transparent:** each answer shows which section of which document it came from.
-- **Reliable:** it says how sure it is, and passes the question to a person when it is not.
-- **Accountable:** questions, answers and sources are logged and can be checked later.
-- **Fair:** LIME or SHAP shows how much each piece of information affected a decision, so bias can be found.
-
-It also needs protection of personal data, and a clear notice that "you are talking to an AI".
-=== 14 software-security/security-basics
-%e
-- **Confidentiality:** only people with permission can see it.
-- **Integrity:** the data stays correct and whole.
-- **Availability:** it can be used when needed.
-
-**Why together:** without one, the other two mean little. Data that is secret but wrong is useless. Correct but open to all is dangerous. Secret and correct, but on a server that is down, and customers cannot take out money. Pushing one too far also hurts another: a login that is too strict stops work. So they need balance.
-
-**A real case: Bangladesh Bank, February 2016.** Attackers got into the bank's network, obtained its SWIFT logins, and sent false payment orders to the Federal Reserve Bank of New York. About 81 million dollars went to the Philippines.
-
-- Confidentiality was broken: the logins were stolen.
-- Integrity was broken: false orders were sent, and malware altered records to hide them.
-- The lessons: MFA, separate networks, and instant alerts for unusual payments.
-=== 15 software-security/testing
-%e
-There is one rule: exactly 4 digits. We test by the rule without looking at the code (black box): groups of good and bad input (equivalence partitioning), and both sides of the limit (boundary values).
-
-| Input | Expected | Why |
-| 1234 | Accept | An ordinary valid input |
-| 0000, 9999 | Accept | The two ends; leading zeros must not be lost |
-| 123 | Reject | One less than the limit |
-| 12345 | Reject | One more than the limit |
-| (empty) | Reject | Nothing typed |
-| 12a4, 12 4, -123 | Reject | Letter, space, sign |
-| ' OR 1=1 | Reject | An injection attempt |
-| 3 wrong PINs in a row | Lock | Stops guessing |
-
-Also check that the screen shows ••••, that the PIN is never written in a log, and that the server checks it too, not only the browser.
-
-**Why it matters:** there are only 10,000 PINs of 4 digits, so without a lock one is easily found. And if bad input crashes the program, customers lose the service.
+In real life the number of fails must be kept in the database, or reopening the page would start the count again. After a correct login it goes back to 0. The password is compared by its hash.

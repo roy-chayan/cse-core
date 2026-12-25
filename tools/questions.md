@@ -166,420 +166,420 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 Technical questions 1 to 60 of 99. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank-officer-it-qns/).
 
-**1.** What is the full form of OOP?
+**1.** **OOP:** What is the full form of OOP?
 
 - A. Object Oriented Programming
 - B. Open Office Protocol
 - C. Object Operating Program
 - D. Output Oriented Process
 
-**2.** An attacker sends so much traffic that a server can no longer answer anyone. What is this attack called?
+**2.** **Security:** An attacker sends so much traffic that a server can no longer answer anyone. What is this attack called?
 
 - A. Phishing
 - B. DoS
 - C. Spoofing
 - D. Sniffing
 
-**3.** What does HTTPS have that HTTP does not, making it safer?
+**3.** **Security:** What does HTTPS have that HTTP does not, making it safer?
 
 - A. IP
 - B. Encryption
 - C. Cookies
 - D. Proxy
 
-**4.** What is the job of a firewall?
+**4.** **Security:** What is the job of a firewall?
 
 - A. Keeping data
 - B. Watching and controlling network traffic
 - C. Compiling programs
 - D. Making backups
 
-**5.** Which software process model goes through its phases one after another in a straight line?
+**5.** **Software engineering:** Which software process model goes through its phases one after another in a straight line?
 
 - A. Agile
 - B. Spiral
 - C. Waterfall
 - D. V-Model
 
-**6.** What does a cloud provider give its customers?
+**6.** **Cloud and virtualization:** What does a cloud provider give its customers?
 
 - A. Only hardware
 - B. Only software
 - C. Resources whenever they are needed
 - D. Services that work without a network
 
-**7.** Which protocol was made for moving files between computers?
+**7.** **Networking:** Which protocol was made for moving files between computers?
 
 - A. SMTP
 - B. FTP
 - C. SNMP
 - D. TELNET
 
-**8.** How long is an IPv4 address?
+**8.** **Networking:** How long is an IPv4 address?
 
 - A. 16 bits
 - B. 32 bits
 - C. 64 bits
 - D. 128 bits
 
-**9.** In the OSI model, which layer finds the route for a packet?
+**9.** **Networking:** In the OSI model, which layer finds the route for a packet?
 
 - A. Network
 - B. Transport
 - C. Data Link
 - D. Session
 
-**10.** Which of these keeps the history of changes to source code?
+**10.** **Software engineering:** Which of these keeps the history of changes to source code?
 
 - A. Git
 - B. Jenkins
 - C. Docker
 - D. Maven
 
-**11.** Which of these can be read the fastest?
+**11.** **Architecture:** Which of these can be read the fastest?
 
 - A. HDD
 - B. SSD
 - C. DVD
 - D. Cache
 
-**12.** Which part of a computer is called its "brain"?
+**12.** **Architecture:** Which part of a computer is called its "brain"?
 
 - A. The hard drive
 - B. The CPU
 - C. The RAM
 - D. The power supply
 
-**13.** What is the full form of GUI?
+**13.** **Computer basics:** What is the full form of GUI?
 
 - A. Global User Interface
 - B. Graphical User Interface
 - C. General User Interaction
 - D. Graphical Unit Integration
 
-**14.** Which protocol lets a browser open web pages safely?
+**14.** **Networking:** Which protocol lets a browser open web pages safely?
 
 - A. HTTP
 - B. FTP
 - C. HTTPS
 - D. SMTP
 
-**15.** A computer can ping 8.8.8.8, but the browser cannot open www.google.com. What is probably wrong?
+**15.** **Networking:** A computer can ping 8.8.8.8, but the browser cannot open www.google.com. What is probably wrong?
 
 - A. The ISP's gateway has stopped
 - B. The DNS server cannot be reached or is set up wrongly
 - C. The network cable has come out
 - D. The DHCP server has no addresses left
 
-**16.** What does it mean to keep files in cloud storage?
+**16.** **Cloud and virtualization:** What does it mean to keep files in cloud storage?
 
 - A. They are on your own hard disk
 - B. They are on a provider's servers, reached over the internet
 - C. They are on a CD
 - D. They are printed on paper
 
-**17.** Which security property stops a sender from saying later, "I never sent that message"?
+**17.** **Security:** Which security property stops a sender from saying later, "I never sent that message"?
 
 - A. Confidentiality
 - B. Integrity
 - C. Non-repudiation
 - D. Availability
 
-**18.** You want to see the IP settings of a Windows computer. Which command do you type?
+**18.** **Networking:** You want to see the IP settings of a Windows computer. Which command do you type?
 
 - A. ipconfig
 - B. route print
 - C. netstat
 - D. tracert
 
-**19.** Which of these is phishing?
+**19.** **Security:** Which of these is phishing?
 
 - A. Checking a computer's ports to see which services are open
 - B. Sending fake emails so that people give away their passwords
 - C. Sending a server more traffic than it can handle
 - D. Catching Wi-Fi signals from outside a building
 
-**20.** Work out (1 AND 0) OR (1 AND 1).
+**20.** **Digital logic:** Work out (1 AND 0) OR (1 AND 1).
 
 - A. 0
 - B. 1
 - C. Null
 - D. -1
 
-**21.** Which idea belongs to Agile?
+**21.** **Software engineering:** Which idea belongs to Agile?
 
 - A. Complete documents matter more than software that works
 - B. Keeping to the plan matters more than accepting change
 - C. Building in short rounds, together with the customer
 - D. Settling the contract is the main aim
 
-**22.** What protects an organisation best from social engineering?
+**22.** **Security:** What protects an organisation best from social engineering?
 
 - A. A more powerful firewall
 - B. Teaching employees about security regularly
 - C. More complex database passwords
 - D. More RAM in the server
 
-**23.** How is the IP address 192.168.1.1 written in binary?
+**23.** **Networking:** How is the IP address 192.168.1.1 written in binary?
 
 - A. 11000000.10101000.00000001.00000001
 - B. 10100000.10101000.00000001.00000001
 - C. 11000000.10001000.00000001.00000001
 - D. 11000000.10101000.00000011.00000001
 
-**24.** In networking, what is throughput?
+**24.** **Networking:** In networking, what is throughput?
 
 - A. The highest speed the cable could reach in theory
 - B. How much data really gets through in a given time
 - C. How long one packet takes to arrive
 - D. How many errors happen on the line
 
-**25.** Which gate gives 1 only when its two inputs are not the same?
+**25.** **Digital logic:** Which gate gives 1 only when its two inputs are not the same?
 
 - A. AND
 - B. OR
 - C. XOR
 - D. NAND
 
-**26.** Security controls can be administrative, technical or physical. Which of these is administrative?
+**26.** **Security:** Security controls can be administrative, technical or physical. Which of these is administrative?
 
 - A. Guards at the door
 - B. A training programme for users
 - C. Smart cards
 - D. Encryption
 
-**27.** A mail program must send email to its server. Which port has to be open?
+**27.** **Networking:** A mail program must send email to its server. Which port has to be open?
 
 - A. 25 or 587
 - B. 110
 - C. 143
 - D. 443
 
-**28.** What is the safest way to manage a Linux server from far away?
+**28.** **Security:** What is the safest way to manage a Linux server from far away?
 
 - A. Telnet, as the root user
 - B. SSH with a password
 - C. SSH with a key pair
 - D. VNC with no encryption
 
-**29.** What happens in a dictionary attack?
+**29.** **Security:** What happens in a dictionary attack?
 
 - A. Words from a ready-made list are tried as the password, one by one
 - B. Every possible mix of characters is tried (brute force)
 - C. The notebook with the passwords is stolen
 - D. The user is simply asked for the password
 
-**30.** Why does a network have a DMZ (demilitarized zone)?
+**30.** **Security:** Why does a network have a DMZ (demilitarized zone)?
 
 - A. To keep the main database in it
 - B. To keep servers used by the public, such as web and email, away from the internal LAN
 - C. To connect the manager's computer to the internet
 - D. To try out viruses without danger
 
-**31.** You must check that every bracket in an expression is closed in the right order. Which data structure do you need?
+**31.** **Data structures and algorithms:** You must check that every bracket in an expression is closed in the right order. Which data structure do you need?
 
 - A. Stack
 - B. Queue
 - C. Tree
 - D. Array
 
-**32.** Which data structure uses extra memory on purpose so that searching becomes faster?
+**32.** **Data structures and algorithms:** Which data structure uses extra memory on purpose so that searching becomes faster?
 
 - A. Arrays
 - B. Hash tables
 - C. Stacks
 - D. Queues
 
-**33.** In dynamic programming, which approach solves the smallest subproblems first and builds up from there?
+**33.** **Data structures and algorithms:** In dynamic programming, which approach solves the smallest subproblems first and builds up from there?
 
 - A. Greedy
 - B. Recursive
 - C. Top-down
 - D. Bottom-up
 
-**34.** Which of these normally runs over TCP?
+**34.** **Networking:** Which of these normally runs over TCP?
 
 - A. DHCP
 - B. SMTP
 - C. CSMA
 - D. DNS
 
-**35.** On which TCP port does an SSH server normally listen?
+**35.** **Networking:** On which TCP port does an SSH server normally listen?
 
 - A. 21
 - B. 22
 - C. 23
 - D. 24
 
-**36.** When a program creates an object, where is its memory taken from?
+**36.** **Programming:** When a program creates an object, where is its memory taken from?
 
 - A. Cache
 - B. HDD
 - C. ROM
 - D. RAM
 
-**37.** What do the letters ACID mean for a database transaction?
+**37.** **SQL and database:** What do the letters ACID mean for a database transaction?
 
 - A. All Columns In Database
 - B. Atomicity, Consistency, Isolation, Durability
 - C. Access, Commit, Index, Delete
 - D. Accurate Columns In Data
 
-**38.** What does a computer use to keep track of recursive calls?
+**38.** **Data structures and algorithms:** What does a computer use to keep track of recursive calls?
 
 - A. Stack
 - B. Queue
 - C. List
 - D. Array
 
-**39.** Which HTML tag puts a picture on a page?
+**39.** **Web:** Which HTML tag puts a picture on a page?
 
 - A. `<image>`
 - B. `<img>`
 - C. `<photo>`
 - D. `<src>`
 
-**40.** What is the full form of CSS?
+**40.** **Web:** What is the full form of CSS?
 
 - A. Computer Style Sheets
 - B. Creative Style Sheets
 - C. Cascading Style Sheets
 - D. Colorful Style Sheets
 
-**41.** Which memory still has its contents after the power goes off?
+**41.** **Architecture:** Which memory still has its contents after the power goes off?
 
 - A. RAM
 - B. ROM
 - C. Cache
 - D. Register
 
-**42.** In SQL, which clause filters groups after they are made, and so may use functions like SUM and COUNT?
+**42.** **SQL and database:** In SQL, which clause filters groups after they are made, and so may use functions like SUM and COUNT?
 
 - A. HAVING
 - B. WHERE
 - C. WITH
 - D. SELECT
 
-**43.** An administrator wants to see every router that packets pass on the way from a workstation to a server. Which command is best?
+**43.** **Networking:** An administrator wants to see every router that packets pass on the way from a workstation to a server. Which command is best?
 
 - A. traceroute
 - B. dig
 - C. ping
 - D. route
 
-**44.** What do we call putting data and the functions that work on it together in one unit?
+**44.** **OOP:** What do we call putting data and the functions that work on it together in one unit?
 
 - A. Abstraction
 - B. Encapsulation
 - C. Polymorphism
 - D. Modularity
 
-**45.** In an MVC web application, which part receives GET and POST requests?
+**45.** **Web:** In an MVC web application, which part receives GET and POST requests?
 
 - A. Model
 - B. View
 - C. Controller
 - D. Model and View together
 
-**46.** Moving code into another language and splitting a program into modules are steps of what?
+**46.** **Software engineering:** Moving code into another language and splitting a program into modules are steps of what?
 
 - A. Reverse engineering
 - B. Forward engineering
 - C. Reengineering
 - D. Testing
 
-**47.** Threads of one process share most things. Which of these does each thread have for itself?
+**47.** **Operating system:** Threads of one process share most things. Which of these does each thread have for itself?
 
 - A. Address space
 - B. Stack
 - C. Message queue
 - D. File descriptor table
 
-**48.** Which of these is true of a public IP address?
+**48.** **Networking:** Which of these is true of a public IP address?
 
 - A. It works only inside a local network
 - B. It cannot be reached over the internet
 - C. Only local routers can give it out
 - D. It is unique, and the whole internet can reach it
 
-**49.** Which port does HTTP use by default?
+**49.** **Networking:** Which port does HTTP use by default?
 
 - A. 21
 - B. 25
 - C. 80
 - D. 443
 
-**50.** Which of these languages is made for working with databases?
+**50.** **SQL and database:** Which of these languages is made for working with databases?
 
 - A. HTML
 - B. SQL
 - C. XML
 - D. Java
 
-**51.** Which SQL command deletes a whole table, structure included?
+**51.** **SQL and database:** Which SQL command deletes a whole table, structure included?
 
 - A. DELETE
 - B. DROP
 - C. REMOVE
 - D. TRUNCATE
 
-**52.** Which of these is not a programming language?
+**52.** **Programming:** Which of these is not a programming language?
 
 - A. Python
 - B. Java
 - C. HTML
 - D. C++
 
-**53.** Which command lists a computer's open connections and the ports it is listening on?
+**53.** **Networking:** Which command lists a computer's open connections and the ports it is listening on?
 
 - A. netstat
 - B. ping
 - C. nslookup
 - D. ipconfig
 
-**54.** Convert binary 111 to decimal.
+**54.** **Architecture:** Convert binary 111 to decimal.
 
 - A. 3
 - B. 5
 - C. 7
 - D. 9
 
-**55.** In Linux, which command changes who may read, write or run a file?
+**55.** **Operating system:** In Linux, which command changes who may read, write or run a file?
 
 - A. chown
 - B. chmod
 - C. chgrp
 - D. umask
 
-**56.** When a process crashes, where does the operating system usually write down the error?
+**56.** **Operating system:** When a process crashes, where does the operating system usually write down the error?
 
 - A. A new file
 - B. Another running process
 - C. A log file
 - D. A database
 
-**57.** While one process is in its critical section, all others must stay out of theirs. What is this rule called?
+**57.** **Operating system:** While one process is in its critical section, all others must stay out of theirs. What is this rule called?
 
 - A. Mutual exclusion
 - B. Race condition
 - C. Critical condition
 - D. Synchronous condition
 
-**58.** If every job's burst time is known, which scheduling method makes the average wait shortest?
+**58.** **Operating system:** If every job's burst time is known, which scheduling method makes the average wait shortest?
 
 - A. FCFS
 - B. Round Robin
 - C. SJF
 - D. Priority
 
-**59.** Which part of the computer goes through a context switch?
+**59.** **Operating system:** Which part of the computer goes through a context switch?
 
 - A. Compiler
 - B. Memory
 - C. CPU
 - D. An I/O device
 
-**60.** Most large language models today are built on which neural network design?
+**60.** **AI:** Most large language models today are built on which neural network design?
 
 - A. Bayesian network
 - B. Convolutional neural network (CNN)
@@ -591,45 +591,45 @@ Technical questions 1 to 60 of 99. Source: [jobqns](https://it.jobqns.com/previo
 
 39 of the 40 technical questions. The source gives no options, so use these for recall practice. Source: [Jobs Test BD](https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/).
 
-1. Relational algebra has unary and binary operations. Name one that is not unary.
-2. In a database, what counts as an entity?
-3. Machine learning has a learning phase. Which step does not belong to it?
-4. To which field does market basket analysis belong?
-5. Name an Intel processor family of the 7th generation.
-6. A cheque has a MICR line. What is not written in it?
-7. What is special about RFID?
-8. What has no effect on how fast a computer works?
-9. What is a vulnerability in software? Give an example.
-10. Which language can a computer run without any translation?
-11. What kind of code is made while a program is running?
-12. How long is an IPv6 address, in bits?
-13. In a Class C address, how many bits show the network?
-14. Name the modifier keys on a keyboard.
-15. Where does a computer keep its bootstrap program?
-16. What does the F1 key do in most programs?
-17. Name the first high-level programming language.
-18. Name the first search engine on the internet.
-19. Which language do people use most for AI?
-20. Why do we use a firewall?
-21. The OSI model is made of how many layers?
-22. Which operating system was the first to be 64-bit?
-23. What does a Trojan horse do?
-24. Which protocol brings email from the server to you?
-25. Windows does not allow some folder names. Give one.
-26. Which version of HTML is the latest?
-27. In which stage of the SDLC is the logic of a program first sketched?
-28. Which program turns source code into machine language?
-29. Some viruses hide in memory so that they are hard to find. What are they called?
-30. Every programming language has rules for how it must be written. What are these rules called?
-31. A program made for one system is changed so that it runs on another. What is this work called?
-32. Which software turns a picture of text, made of dots, into real text?
-33. What does a barcode reader send out to read the code?
-34. A plasma display has a grid that puts electricity through a gas. What is the grid made of?
-35. In which language is object code written?
-36. What do we call program steps written in plain language that looks like code?
-37. Where does Windows keep its settings?
-38. For what kind of data is a flat-file database good enough?
-39. In a spreadsheet, what tells the reader the meaning of the numbers?
+1. **SQL and database:** Relational algebra has unary and binary operations. Name one that is not unary.
+2. **SQL and database:** In a database, what counts as an entity?
+3. **AI:** Machine learning has a learning phase. Which step does not belong to it?
+4. **AI:** To which field does market basket analysis belong?
+5. **Architecture:** Name an Intel processor family of the 7th generation.
+6. **Banking IT:** A cheque has a MICR line. What is not written in it?
+7. **Data communication:** What is special about RFID?
+8. **Architecture:** What has no effect on how fast a computer works?
+9. **Security:** What is a vulnerability in software? Give an example.
+10. **Programming:** Which language can a computer run without any translation?
+11. **Programming:** What kind of code is made while a program is running?
+12. **Networking:** How long is an IPv6 address, in bits?
+13. **Subnetting:** In a Class C address, how many bits show the network?
+14. **Computer basics:** Name the modifier keys on a keyboard.
+15. **Operating system:** Where does a computer keep its bootstrap program?
+16. **Computer basics:** What does the F1 key do in most programs?
+17. **Programming:** Name the first high-level programming language.
+18. **Computer basics:** Name the first search engine on the internet.
+19. **AI:** Which language do people use most for AI?
+20. **Security:** Why do we use a firewall?
+21. **Networking:** The OSI model is made of how many layers?
+22. **Operating system:** Which operating system was the first to be 64-bit?
+23. **Security:** What does a Trojan horse do?
+24. **Networking:** Which protocol brings email from the server to you?
+25. **Operating system:** Windows does not allow some folder names. Give one.
+26. **Web:** Which version of HTML is the latest?
+27. **Software engineering:** In which stage of the SDLC is the logic of a program first sketched?
+28. **Programming:** Which program turns source code into machine language?
+29. **Security:** Some viruses hide in memory so that they are hard to find. What are they called?
+30. **Programming:** Every programming language has rules for how it must be written. What are these rules called?
+31. **Software engineering:** A program made for one system is changed so that it runs on another. What is this work called?
+32. **Computer basics:** Which software turns a picture of text, made of dots, into real text?
+33. **Computer basics:** What does a barcode reader send out to read the code?
+34. **Computer basics:** A plasma display has a grid that puts electricity through a gas. What is the grid made of?
+35. **Programming:** In which language is object code written?
+36. **Programming:** What do we call program steps written in plain language that looks like code?
+37. **Operating system:** Where does Windows keep its settings?
+38. **SQL and database:** For what kind of data is a flat-file database good enough?
+39. **Computer basics:** In a spreadsheet, what tells the reader the meaning of the numbers?
 
 ## Senior Officer (IT): written
 
@@ -738,175 +738,175 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 All 25 technical questions. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
 
-**1.** A 32-bit register holds the hexadecimal value ABCD. It is shifted right logically by two bits. What does it hold now, in hexadecimal?
+**1.** **Architecture:** A 32-bit register holds the hexadecimal value ABCD. It is shifted right logically by two bits. What does it hold now, in hexadecimal?
 
 - A. 2AF3
 - B. 6AF3
 - C. AF34
 - D. EAF3
 
-**2.** The sender divides the data by an agreed polynomial and adds the remainder to it. The receiver divides again by the same polynomial to see if anything went wrong. What is this method called?
+**2.** **Data communication:** The sender divides the data by an agreed polynomial and adds the remainder to it. The receiver divides again by the same polynomial to see if anything went wrong. What is this method called?
 
 - A. CRC
 - B. Hamming code
 - C. Horizontal parity check
 - D. Vertical parity check
 
-**3.** Which RAID level gives the fastest disk access but no protection if a disk fails?
+**3.** **Architecture:** Which RAID level gives the fastest disk access but no protection if a disk fails?
 
 - A. RAID 0
 - B. RAID 1
 - C. RAID 5
 - D. RAID 6
 
-**4.** Which CPU register keeps the address of the instruction that will be fetched next?
+**4.** **Architecture:** Which CPU register keeps the address of the instruction that will be fetched next?
 
 - A. Instruction register
 - B. Program counter
 - C. Index register
 - D. General-purpose register
 
-**5.** Which statement about the CPU and its cache is right?
+**5.** **Architecture:** Which statement about the CPU and its cache is right?
 
 - A. On a cache hit, the CPU takes the data from ROM.
 - B. On a cache hit, the CPU takes the data from main memory.
 - C. On a cache miss, the CPU takes the data from the cache.
 - D. On a cache miss, the CPU takes the data from main memory.
 
-**6.** Two signed 8-bit numbers in 2's complement are added. Which pair overflows?
+**6.** **Architecture:** Two signed 8-bit numbers in 2's complement are added. Which pair overflows?
 
 - A. 01111111 and 11111110
 - B. 01111111 and 01111110
 - C. 10000000 and 01110000
 - D. 11111111 and 11111111
 
-**7.** Let A = 14, B = 3, C = 5 and D = 6. Find the value of the postfix expression A B C × + D B − C × −
+**7.** **Data structures and algorithms:** Let A = 14, B = 3, C = 5 and D = 6. Find the value of the postfix expression A B C × + D B − C × −
 
 - A. -3
 - B. 0
 - C. 14
 - D. 403
 
-**8.** What is true about SRAM and DRAM?
+**8.** **Architecture:** What is true about SRAM and DRAM?
 
 - A. DRAM uses more power than SRAM
 - B. SRAM has fewer transistors for each bit than DRAM
 - C. DRAM must be refreshed again and again, SRAM need not be
 - D. SRAM keeps data in capacitors, DRAM in flip-flops
 
-**9.** One disk breaks. With which RAID level can the data still be recovered?
+**9.** **Architecture:** One disk breaks. With which RAID level can the data still be recovered?
 
 - A. RAID 0
 - B. RAID 1
 - C. RAID 6
 - D. RAID 5
 
-**10.** Which design starts a new instruction a little after the previous one, so that several are being worked on together?
+**10.** **Architecture:** Which design starts a new instruction a little after the previous one, so that several are being worked on together?
 
 - A. RISC
 - B. Pipeline
 - C. VLIW
 - D. Von Neumann architecture
 
-**11.** What is true about flash memory?
+**11.** **Architecture:** What is true about flash memory?
 
 - A. It can be erased with electricity, one block at a time
 - B. Its data must be written again at regular intervals
 - C. It is fast enough to write that CPUs use it as cache
 - D. Ultraviolet light erases all of it
 
-**12.** Convert the hexadecimal number 7B5 to octal.
+**12.** **Architecture:** Convert the hexadecimal number 7B5 to octal.
 
 - A. 735
 - B. 7551
 - C. 3665
 - D. 7561
 
-**13.** X is a whole number, zero or more. Which operation gives X mod 8?
+**13.** **Architecture:** X is a whole number, zero or more. Which operation gives X mod 8?
 
 - A. X AND 7, bit by bit
 - B. X AND 8, bit by bit
 - C. X OR 8, bit by bit
 - D. Shifting X right by 3 bits
 
-**14.** Quicksort picks its pivot at random. What are its time complexities on average and in the worst case?
+**14.** **Data structures and algorithms:** Quicksort picks its pivot at random. What are its time complexities on average and in the worst case?
 
 - A. O(n log n) and O(n)
 - B. O(n log n) and O(n²)
 - C. O(n) and O(n log n)
 - D. O(n²) and O(n²)
 
-**15.** Why is a repeater used in a network?
+**15.** **Networking:** Why is a repeater used in a network?
 
 - A. To filter traffic and control bandwidth
 - B. To send packets from one network to another by IP address
 - C. To make a weak signal strong again so that it can go further
 - D. To join networks that use different protocols
 
-**16.** How does RAID 5 store data?
+**16.** **Architecture:** How does RAID 5 store data?
 
 - A. In stripes, with no parity
 - B. In block stripes, with all parity on one disk
 - C. In block stripes, with the parity spread over all disks
 - D. As a mirror copy, with no parity
 
-**17.** Which search visits every node of one level before it goes down to the next?
+**17.** **Data structures and algorithms:** Which search visits every node of one level before it goes down to the next?
 
 - A. DFS
 - B. BFS
 - C. Hill climbing
 - D. A*
 
-**18.** What is the biggest weakness of hill climbing?
+**18.** **AI:** What is the biggest weakness of hill climbing?
 
 - A. It opens every node
 - B. It needs a heuristic function
 - C. It may stop at a local optimum
 - D. It needs too much memory
 
-**19.** In OOP, what is used to stop outside code from reaching some parts of an object?
+**19.** **OOP:** In OOP, what is used to stop outside code from reaching some parts of an object?
 
 - A. Polymorphism
 - B. Inheritance
 - C. Abstraction
 - D. Encapsulation
 
-**20.** Which of these is a Layer 2 device in the OSI model?
+**20.** **Networking:** Which of these is a Layer 2 device in the OSI model?
 
 - A. Switch
 - B. Hub
 - C. Router
 - D. Modem
 
-**21.** A transaction stops halfway and leaves the database in a wrong state. Which ACID property was broken?
+**21.** **SQL and database:** A transaction stops halfway and leaves the database in a wrong state. Which ACID property was broken?
 
 - A. Atomicity
 - B. Consistency
 - C. Isolation
 - D. Durability
 
-**22.** Which of these data structures is not linear?
+**22.** **Data structures and algorithms:** Which of these data structures is not linear?
 
 - A. Queue
 - B. Stack
 - C. Tree
 - D. Linked list
 
-**23.** How can an operating system run several processes truly at the same moment?
+**23.** **Operating system:** How can an operating system run several processes truly at the same moment?
 
 - A. Multithreading
 - B. Multiprocessing
 - C. Multilevel queue
 - D. Time slicing
 
-**24.** Convert (123.4)₁₀ to hexadecimal.
+**24.** **Architecture:** Convert (123.4)₁₀ to hexadecimal.
 
 - A. (7B.4)₁₆
 - B. (7B.6)₁₆
 - C. (7B.8)₁₆
 - D. (7C.6)₁₆
 
-**25.** Find 2x² + 3y² when x = 2 and y = 3.
+**25.** **Discrete maths:** Find 2x² + 3y² when x = 2 and y = 3.
 
 - A. 25
 - B. 30
@@ -918,350 +918,350 @@ All 25 technical questions. Source: [jobqns](https://it.jobqns.com/previous2021-
 
 Technical questions 41 to 100. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
 
-**41.** Which list goes from the fastest memory to the slowest?
+**41.** **Architecture:** Which list goes from the fastest memory to the slowest?
 
 - A. RAM > Cache > SSD > HDD
 - B. Cache > RAM > SSD > HDD
 - C. RAM > SSD > Cache > HDD
 - D. Cache > RAM > HDD > SSD
 
-**42.** In which flip-flop is the next output simply the same as the input?
+**42.** **Digital logic:** In which flip-flop is the next output simply the same as the input?
 
 - A. S-R
 - B. J-K
 - C. D
 - D. T
 
-**43.** What kind of set do you get when you take the complement of a regular set?
+**43.** **Theory of computation:** What kind of set do you get when you take the complement of a regular set?
 
 - A. CFG
 - B. A regular set
 - C. CSG
 - D. None of these
 
-**44.** The grammar is A → aA | a | b. How many steps does it take to derive "aab" from A?
+**44.** **Theory of computation:** The grammar is A → aA | a | b. How many steps does it take to derive "aab" from A?
 
 - A. 4
 - B. 3
 - C. 2
 - D. 1
 
-**45.** The operating system must know how many frames there are, which are free and which are in use. Where does it write this down?
+**45.** **Operating system:** The operating system must know how many frames there are, which are free and which are in use. Where does it write this down?
 
 - A. Memory table
 - B. Page table
 - C. Mapping table
 - D. Frame table
 
-**46.** N processes share 6 resources of the same kind, and each may ask for up to 2. For which N can a deadlock happen?
+**46.** **Operating system:** N processes share 6 resources of the same kind, and each may ask for up to 2. For which N can a deadlock happen?
 
 - A. 1
 - B. 2
 - C. 3
 - D. 4
 
-**47.** A counting semaphore starts at 10. After 6 wait and 4 signal operations, what is its value?
+**47.** **Operating system:** A counting semaphore starts at 10. After 6 wait and 4 signal operations, what is its value?
 
 - A. 0
 - B. 10
 - C. 8
 - D. 12
 
-**48.** Why does a computer usually get faster when RAM is added?
+**48.** **Operating system:** Why does a computer usually get faster when RAM is added?
 
 - A. Virtual memory grows
 - B. There are fewer segmentation faults
 - C. Bigger RAM works at a higher speed
 - D. There are fewer page faults
 
-**49.** Which of these does not store anything?
+**49.** **Architecture:** Which of these does not store anything?
 
 - A. Translation lookaside buffer (TLB)
 - B. Opcode of an instruction
 - C. Instruction cache
 - D. Instruction register
 
-**50.** Which part of a program is called its critical section?
+**50.** **Operating system:** Which part of a program is called its critical section?
 
 - A. The part that must finish within a fixed time
 - B. The part that prevents deadlock
 - C. The part that uses shared resources
 - D. The part with the wait and signal operations
 
-**51.** Which subject studies right and wrong behaviour in the digital world?
+**51.** **Security:** Which subject studies right and wrong behaviour in the digital world?
 
 - A. Cyber law
 - B. Cyber safety
 - C. Cyber ethics
 - D. Cyber security
 
-**52.** A computer learns a task from examples with answers, without being told the rules. Which kind of AI is this?
+**52.** **AI:** A computer learns a task from examples with answers, without being told the rules. Which kind of AI is this?
 
 - A. Supervised learning
 - B. Reinforcement learning
 - C. Unsupervised learning
 - D. Machine vision
 
-**53.** A computer can no longer be used when it is needed. Which security principle is broken?
+**53.** **Security:** A computer can no longer be used when it is needed. Which security principle is broken?
 
 - A. Availability
 - B. Access control
 - C. Confidentiality
 - D. All of these
 
-**54.** Which port does HTTPS use by default?
+**54.** **Networking:** Which port does HTTPS use by default?
 
 - A. 443
 - B. 80
 - C. 20
 - D. 40
 
-**55.** Response time and transit time tell us about which quality of a network?
+**55.** **Networking:** Response time and transit time tell us about which quality of a network?
 
 - A. Reliability
 - B. Longevity
 - C. Performance
 - D. Security
 
-**56.** What does reinforcement learning try to do?
+**56.** **AI:** What does reinforcement learning try to do?
 
 - A. Put data into classes
 - B. Make a system as efficient as possible
 - C. Predict from old data
 - D. Find the best actions by trying and making mistakes
 
-**57.** In AI, what is cross-validation?
+**57.** **AI:** In AI, what is cross-validation?
 
 - A. Training a model on a neural network
 - B. Training a model on several datasets
 - C. Dividing the data once into a training part and a test part
 - D. Testing a model several times, each time on a different part of the data
 
-**58.** Which method cuts down the number of features but keeps most of the information?
+**58.** **AI:** Which method cuts down the number of features but keeps most of the information?
 
 - A. Gradient boosting
 - B. K-means clustering
 - C. Principal component analysis (PCA)
 - D. Regression
 
-**59.** In AI, what is a hyperparameter?
+**59.** **AI:** In AI, what is a hyperparameter?
 
 - A. A value the model learns while training
 - B. A setting that decides how the model is built
 - C. A value that belongs to the loss function
 - D. A value used when making predictions
 
-**60.** Which of these protocols protects data the least?
+**60.** **Security:** Which of these protocols protects data the least?
 
 - A. SFTP
 - B. SMTP
 - C. SSL
 - D. HTTP
 
-**61.** Each requirement in an SRS can be checked without spending too much. Which quality does this SRS have?
+**61.** **Software engineering:** Each requirement in an SRS can be checked without spending too much. Which quality does this SRS have?
 
 - A. Complete
 - B. Traceable
 - C. Verifiable
 - D. Modifiable
 
-**62.** A class has 10 methods. For the highest cohesion, every method must be connected with every other. How many connections is that?
+**62.** **Software engineering:** A class has 10 methods. For the highest cohesion, every method must be connected with every other. How many connections is that?
 
 - A. 90
 - B. 100
 - C. 10
 - D. 45
 
-**63.** A value must be kept for as long as the object lives. In what kind of variable do you store it?
+**63.** **OOP:** A value must be kept for as long as the object lives. In what kind of variable do you store it?
 
 - A. A reference variable
 - B. A local variable of a method
 - C. An instance variable
 - D. A parameter
 
-**64.** To which kind of testing does boundary value analysis belong?
+**64.** **Software engineering:** To which kind of testing does boundary value analysis belong?
 
 - A. White-box testing
 - B. Black-box testing
 - C. Unit testing
 - D. None of these
 
-**65.** What kind of error does integration testing look for?
+**65.** **Software engineering:** What kind of error does integration testing look for?
 
 - A. Errors in the design
 - B. Errors in a function
 - C. Errors where modules meet
 - D. Errors in the coding
 
-**66.** In which kind of testing is cyclomatic complexity used?
+**66.** **Software engineering:** In which kind of testing is cyclomatic complexity used?
 
 - A. White-box testing
 - B. Black-box testing
 - C. Grey-box testing
 - D. None of these
 
-**67.** A multiplexer has 8 inputs. How many select lines does it need?
+**67.** **Digital logic:** A multiplexer has 8 inputs. How many select lines does it need?
 
 - A. 2
 - B. 3
 - C. 4
 - D. 5
 
-**68.** How many outputs does a decoder with 4 inputs have?
+**68.** **Digital logic:** How many outputs does a decoder with 4 inputs have?
 
 - A. 4
 - B. 8
 - C. 16
 - D. 32
 
-**69.** At least how many NAND gates do you need to build a NOT gate?
+**69.** **Digital logic:** At least how many NAND gates do you need to build a NOT gate?
 
 - A. 1
 - B. 2
 - C. 3
 - D. 4
 
-**70.** Add the binary numbers 10101 and 1011.
+**70.** **Architecture:** Add the binary numbers 10101 and 1011.
 
 - A. 10000
 - B. 101010
 - C. 100000
 - D. 111100
 
-**71.** You search for a value in a singly linked list of n nodes. How many comparisons may be needed at worst?
+**71.** **Data structures and algorithms:** You search for a value in a singly linked list of n nodes. How many comparisons may be needed at worst?
 
 - A. log₂n
 - B. n/2
 - C. n
 - D. log(2ⁿ) − 1
 
-**72.** At least how many stacks do you need to build a queue?
+**72.** **Data structures and algorithms:** At least how many stacks do you need to build a queue?
 
 - A. 1
 - B. 2
 - C. 3
 - D. 4
 
-**73.** The numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 go one by one into an empty binary search tree. What does an in-order traversal print?
+**73.** **Data structures and algorithms:** The numbers 7, 5, 1, 8, 3, 6, 0, 9, 4, 2 go one by one into an empty binary search tree. What does an in-order traversal print?
 
 - A. 9864230157
 - B. 0243165987
 - C. 7510324689
 - D. 0123456789
 
-**74.** A hash table has 25 slots and holds 2000 elements. What is its load factor?
+**74.** **Data structures and algorithms:** A hash table has 25 slots and holds 2000 elements. What is its load factor?
 
 - A. 0.012506
 - B. 1.25
 - C. 80
 - D. 8000
 
-**75.** Which algorithm sorts a linked list in random order with the lowest time complexity?
+**75.** **Data structures and algorithms:** Which algorithm sorts a linked list in random order with the lowest time complexity?
 
 - A. Insertion sort
 - B. Quick sort
 - C. Heap sort
 - D. Merge sort
 
-**76.** Which kind of symbol table finds a name fastest?
+**76.** **Data structures and algorithms:** Which kind of symbol table finds a name fastest?
 
 - A. Linear list
 - B. Linked list
 - C. Hash table
 - D. Self-organizing list
 
-**77.** 60, 25, 72, 15, 30, 68, 13 and 18 go into a binary search tree in this order. How many nodes are to the left of the root?
+**77.** **Data structures and algorithms:** 60, 25, 72, 15, 30, 68, 13 and 18 go into a binary search tree in this order. How many nodes are to the left of the root?
 
 - A. 4
 - B. 5
 - C. 6
 - D. 8
 
-**78.** In a binary tree with 11 nodes, every node has either no child or two children. What is the greatest possible height?
+**78.** **Data structures and algorithms:** In a binary tree with 11 nodes, every node has either no child or two children. What is the greatest possible height?
 
 - A. 2
 - B. 3
 - C. 4
 - D. 5
 
-**79.** Which search gives the level order of a tree when it starts from the root?
+**79.** **Data structures and algorithms:** Which search gives the level order of a tree when it starts from the root?
 
 - A. Deep search
 - B. Root search
 - C. Depth-first search
 - D. Breadth-first search
 
-**80.** What does normalization do to repeated data?
+**80.** **SQL and database:** What does normalization do to repeated data?
 
 - A. Makes it as much as possible
 - B. Makes it less
 - C. Removes all of it
 - D. Makes it more
 
-**81.** Attribute A determines both B and C. What else must be true?
+**81.** **SQL and database:** Attribute A determines both B and C. What else must be true?
 
 - A. A → B
 - B. B → A
 - C. C → A
 - D. (BC) → A
 
-**82.** In a table, every determinant is a candidate key. Which normal form is this?
+**82.** **SQL and database:** In a table, every determinant is a candidate key. Which normal form is this?
 
 - A. 1NF
 - B. 2NF
 - C. 3NF
 - D. BCNF
 
-**83.** Which statements build the structure of a database?
+**83.** **SQL and database:** Which statements build the structure of a database?
 
 - A. DML
 - B. DDL
 - C. BNF
 - D. None of these
 
-**84.** Which of these does not belong to DDL?
+**84.** **SQL and database:** Which of these does not belong to DDL?
 
 - A. CREATE
 - B. ALTER
 - C. DROP
 - D. SELECT
 
-**85.** Which loop gives `i` the same set of values as `for (i = 0; i < n; i++)`?
+**85.** **Programming:** Which loop gives `i` the same set of values as `for (i = 0; i < n; i++)`?
 
 - A. `for (i = n; i > 0; i--)`
 - B. `for (i = n - 1; i > 0; i--)`
 - C. `for (i = 0; i = 0; i--)`
 - D. `for (i = n - 1; i >= 0; i--)`
 
-**86.** What is the name for data that describes other data?
+**86.** **SQL and database:** What is the name for data that describes other data?
 
 - A. Data store
 - B. Data bank
 - C. Metadata
 - D. Data warehouse
 
-**87.** Which word means a group of objects that have the same structure and behave the same way?
+**87.** **OOP:** Which word means a group of objects that have the same structure and behave the same way?
 
 - A. Object
 - B. Entity
 - C. Instance
 - D. Class
 
-**88.** Which of these is not one of the four ACID properties?
+**88.** **SQL and database:** Which of these is not one of the four ACID properties?
 
 - A. Atomicity
 - B. Consistency
 - C. Display
 - D. Durability
 
-**89.** Which SQL keyword do you need to read information from a database?
+**89.** **SQL and database:** Which SQL keyword do you need to read information from a database?
 
 - A. UPDATE
 - B. SELECT
 - C. CREATE
 - D. ISOLATION
 
-**90.** What does this C program print?
+**90.** **Programming:** What does this C program print?
 
 ```c
 #include <stdio.h>
@@ -1277,7 +1277,7 @@ int main() {
 - C. 10
 - D. 20
 
-**91.** What happens when this C program runs?
+**91.** **Programming:** What happens when this C program runs?
 
 ```c
 #include <stdio.h>
@@ -1294,7 +1294,7 @@ int main() {
 - C. It prints hello twice
 - D. It prints hello three times
 
-**92.** What does this C program print?
+**92.** **Programming:** What does this C program print?
 
 ```c
 #include <stdio.h>
@@ -1313,14 +1313,14 @@ int main() {
 - C. 10
 - D. 25
 
-**93.** Which of these is an operation of a pushdown automaton?
+**93.** **Theory of computation:** Which of these is an operation of a pushdown automaton?
 
 - A. Delete
 - B. Push
 - C. Insert
 - D. None of these
 
-**94.** What does this C program print?
+**94.** **Programming:** What does this C program print?
 
 ```c
 #include <stdio.h>
@@ -1337,7 +1337,7 @@ int main() {
 - C. k, 0
 - D. Q, k
 
-**95.** What does this C program print?
+**95.** **Programming:** What does this C program print?
 
 ```c
 #include <stdio.h>
@@ -1354,7 +1354,7 @@ int main() {
 - C. 6
 - D. 11
 
-**96.** This Java method should return the largest number in an array, but it has a bug. When does it give a wrong answer?
+**96.** **Programming:** This Java method should return the largest number in an array, but it has a bug. When does it give a wrong answer?
 
 ```c
 public int largest(int[] numbers) {
@@ -1372,28 +1372,28 @@ public int largest(int[] numbers) {
 - C. Whenever all the numbers are negative
 - D. Whenever the first number is the largest
 
-**97.** About how far does ordinary Bluetooth reach?
+**97.** **Data communication:** About how far does ordinary Bluetooth reach?
 
 - A. 30 feet
 - B. 30 yards
 - C. 30 miles
 - D. 300 miles
 
-**98.** What do we call unwanted email that is sent to a great many people together?
+**98.** **Security:** What do we call unwanted email that is sent to a great many people together?
 
 - A. A worm
 - B. A virus
 - C. Spam
 - D. A dump
 
-**99.** The line `robot.move(steps);` is in a Java program that compiles and runs. What must be true?
+**99.** **OOP:** The line `robot.move(steps);` is in a Java program that compiles and runs. What must be true?
 
 - A. steps is an int
 - B. move is a field of an object
 - C. move is a method
 - D. robot is the name of a class
 
-**100.** What does this C program print?
+**100.** **Programming:** What does this C program print?
 
 ```c
 #include <stdio.h>

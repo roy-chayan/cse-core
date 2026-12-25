@@ -1970,6 +1970,24 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
   .counts thead th{font-size:15px;line-height:1.45}
 }
 
+/* questions by topic */
+.sift{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px 20px;max-width:860px;padding-top:32px}
+.sift label{min-width:0;color:var(--ink-2);font-size:16px}
+.sift select{display:block;width:100%;height:48px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--page);color:var(--ink);font:500 17px var(--sans);cursor:pointer}
+.sift select:hover{border-color:var(--draw)}
+.sift [role=status]{grid-column:1/-1;color:var(--ink-2)}
+.by-topic{padding-top:40px}
+.by-topic h2{margin-bottom:8px}
+.prose .by-topic section{padding-top:32px;scroll-margin-top:0}
+.by-topic h3{margin-top:0}
+.one-topic .by-topic:not(.on-show){display:none}
+.qs small a{color:var(--draw);text-underline-offset:4px}
+main.wrap.prose{padding-bottom:56px}
+@media (max-width:640px){
+  .sift{grid-template-columns:1fr 1fr;padding-top:24px}
+  .sift label:first-child{grid-column:1/-1}
+}
+
 /* MCQs you can answer */
 :root{--ok:#0B6B3A;--no:#A8261A}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#7FDDAE;--no:#FF9C8C}}

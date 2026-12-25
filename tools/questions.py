@@ -48,7 +48,7 @@ for slug,head,post,kind,notes in P:
                 n,b=re.match(r"\*\*(\d+)\.\*\* (.*)\Z",b,re.S).groups()
                 opts=re.findall(r"(?m)^- ([A-E])\. (.*)$",b); code=re.findall(r"```\w*\n(.*?)```",b,re.S)
                 text=re.sub(r"```.*?```","",b,flags=re.S); text=re.sub(r"(?m)^- [A-E]\. .*$","",text).strip()
-                items.append((int(n),None,text,code,opts))
+                tp=re.match(r"\*\*([^*]+):\*\* (.*)\Z",text,re.S); items.append((int(n),tp[1],tp[2],code,opts))
         else:
             for l in qs.strip().split("\n"):
                 n,l=re.match(r"(\d+)\. (.*)$",l).groups(); m=re.match(r"\*\*([^*]+):\*\* (.*)$",l)
@@ -58,7 +58,7 @@ for slug,head,post,kind,notes in P:
         if kind=="w":
             for t in {i[1] for i in items}: top[t][1]+=1; top[t][0]+=slug.startswith("officer")
             for i in items: top[i[1]][2]+=1
-        date,_,bank=title.partition(", "); papers.append(dict(date=date,bank=bank,en=en,bn=notes[k],src=src,items=items))
+        date,_,bank=title.partition(", "); d=date.split(); papers.append(dict(when=(int(d[-1]),MN.index(d[1]) if len(d)>1 else 0,int(d[0]) if len(d)>1 else 0),date=date,bank=bank,en=en,bn=notes[k],src=src,items=items))
     assert len(papers)==len(notes),(slug,len(papers)); data.append((slug,post,kind,papers))
 print(dict(tot),sum(tot.values()))
 rows=re.findall(r"(?m)^\| ([^|]+) \| (\d+) \| (\d+) \| (\d+) \|$",T); bad=[r for r in rows if top[r[0]]!=[int(x) for x in r[1:]]]; print("topic rows",len(rows),"different",bad, [(b[0],top[b[0]]) for b in bad])
@@ -70,8 +70,8 @@ def pid(d,seen):
 W={"bn":dict(skip="মূল অংশে যান",brand="CSE ভিত্তি",menu="প্রধান মেনু",subj="বিষয়",foot="CSE ভিত্তি · বোঝার জন্য পড়া",h="আগের বছরের প্রশ্ন",w="লিখিত প্রশ্ন",m="MCQ",src="উৎস",look="দেখুন",here="এই পাতায়"),
 "en":dict(skip="Skip to the main part",brand="CSE Foundations",menu="Main menu",subj="Subjects",foot="CSE Foundations · Reading to understand",h="Previous Questions",w="written questions",m="MCQ",src="Source",look="View",here="On this page")}
 enidx=open(R+"en/ai/index.html").read(); W["en"]["skip"]=re.search(r'class="skip"[^>]*>([^<]+)',enidx)[1]; W["en"]["foot"]=re.search(r'<footer class="wrap">([^<]+)',enidx)[1]
-def page(L,slug,title,desc,h1,sub,crumb,main,quiz=False):
-    w=W[L]; up="../" if L=="bn" else "../../"; qz=f'<script src="{up}quiz.js"></script>\n' if quiz else ""; other=f'../en/questions/{slug}.html' if L=="bn" else f'../../questions/{slug}.html'
+def page(L,slug,title,desc,h1,sub,crumb,main,scripts=()):
+    w=W[L]; up="../" if L=="bn" else "../../"; qz="".join(f'<script src="{up}{x}.js"></script>\n' for x in scripts); other=f'../en/questions/{slug}.html' if L=="bn" else f'../../questions/{slug}.html'
     lang=f'<a class="lang" href="{other}" hreflang="en" lang="en">English</a>' if L=="bn" else f'<a class="lang" href="{other}" hreflang="bn" lang="bn">বাংলা</a>'
     return f'''<!doctype html>
 <html lang="{L}">
@@ -117,9 +117,14 @@ try {{ var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === 
 {qz}</body>
 </html>
 '''
-LK={"SQL and database":"database/index","Networking":"networking/index","Programming":"programming/index","Software engineering":"software-security/index","Security":"software-security/index","Data structures and algorithms":"data-structures/index","Operating system":"operating-system/index","Architecture":"architecture/index","OOP":"software-security/oop","Web":"networking/http","Data communication":"networking/transmission","Digital logic":"architecture/logic-gate","Cloud and virtualization":"operating-system/virtualization","Discrete maths":"math/index","Electronics":"architecture/electronics","Subnetting":"networking/ip-address","AI":"ai/index","Banking IT":"software-security/blockchain","System administration":"software-security/recovery","Theory of computation":"math/automata"}
+LK={"SQL and database":"database/index","Networking":"networking/index","Programming":"programming/index","Software engineering":"software-security/index","Security":"software-security/index","Data structures and algorithms":"data-structures/index","Operating system":"operating-system/index","Architecture":"architecture/index","OOP":"software-security/oop","Web":"networking/http","Data communication":"networking/transmission","Digital logic":"architecture/logic-gate","Cloud and virtualization":"operating-system/virtualization","Discrete maths":"math/index","Electronics":"architecture/electronics","Subnetting":"networking/ip-address","AI":"ai/index","Banking IT":"software-security/blockchain","System administration":"software-security/recovery","Theory of computation":"math/automata","Computer basics and other":"architecture/index"}
+# topic -> its name in the address of topics.html
+TS={"SQL and database":"sql","Data structures and algorithms":"dsa","Cloud and virtualization":"cloud","Computer basics and other":"other"}
+TN=[r[0] for r in rows]+["Computer basics and other"]; tgroup=lambda t:TN[-1] if t in("Computer basics","Other") else t; tid=lambda t:TS.get(t,t.lower().replace(" ","-"))
+assert {tgroup(i[1]) for d in data for p in d[3] for i in p["items"]}==set(TN)==set(LK)
+SC=lambda bn:f'<p class="score" hidden><span></span><b><button type="button" class="restart">{"শুরু থেকে" if bn else "Restart"}</button><button type="button" class="show"></button></b></p>\n'
 for L in("bn","en"):
-    w=W[L]; bn=L=="bn"; out=R+("" if bn else "en/")+"questions/"; os.makedirs(out,exist_ok=True); num=bnd if bn else str; lis=[]
+    w=W[L]; bn=L=="bn"; out=R+("" if bn else "en/")+"questions/"; os.makedirs(out,exist_ok=True); num=bnd if bn else str; lis=[]; by=defaultdict(lambda:dict(w=[],m=[])) # topic -> its questions
     for slug,post,kind,papers in data:
         kindname=w["w"] if kind=="w" else w["m"]; name=f"{post}: {kindname}"; n=sum(len(p["items"]) for p in papers); seen=Counter(); toc=[];secs=[]
         for k,p in enumerate(papers):
@@ -128,7 +133,7 @@ for L in("bn","en"):
             q=[]
             for no,topic,text,code,opts in p["items"]:
                 A=ANS.get((slug,k,no)); used.add((slug,k,no)) if A else None
-                h="    <li"+(f' data-a="{A[0]}"' if A and opts else "")+">"+(f"<small>{topic}</small>" if topic else "")+f"<p>{inl(text)}</p>"
+                at=f' data-a="{A[0]}"' if A and opts else ""; h=f"<p>{inl(text)}</p>"
                 for c in code: h+=f'<pre tabindex="0"><code>{html.escape(c.rstrip(),quote=False)}</code></pre>'
                 if opts: h+='\n      <ol class="opts">'+"".join(f'<li><button type="button">{inl(o)}</button></li>' for _,o in opts)+"</ol>"
                 if opts: assert [o[0] for o in opts]==list("ABCDE")[:len(opts)] or no==39,(slug,no,opts)
@@ -141,18 +146,35 @@ for L in("bn","en"):
                 if wk in WR:
                     wused.add(wk); h+=f'\n      <details lang="en"><summary lang="{L}">{"উত্তর দেখুন" if bn else "Show the answer"}</summary>{written.render(WR[wk],L)}</details>'
                 elif kind=="w" and L=="en": missing.append(wk)
-                q.append(h+"</li>")
-            st=p["items"][0][0]; sc=f'  <p class="score" hidden><span></span><b><button type="button" class="restart">{"শুরু থেকে" if bn else "Restart"}</button><button type="button" class="show"></button></b></p>\n' if kind=="m" or any((slug,k,i[0]) in WR for i in p["items"]) else ""
+                q.append(f"    <li{at}>"+(f"<small>{topic}</small>" if kind=="w" else "")+h+"</li>")
+                by[tgroup(topic)][kind].append((p["when"],f'    <li{at} data-post="{slug.rsplit("-",1)[0]}"><small lang="{L}"><a href="{slug}.html#{i}">{post}, {d}</a>, {"প্রশ্ন "+num(no) if bn else f"question {no}"}</small>{h}</li>'))
+            st=p["items"][0][0]; sc="  "+SC(bn) if kind=="m" or any((slug,k,i[0]) in WR for i in p["items"]) else ""
             secs.append(f'<section id="{i}">\n  <h2>{d}</h2>\n  <p class="paper"><strong>{html.escape(bank)}</strong>{" · " if note else ""}{html.escape(note or "",quote=False)} {w["src"]}: {s}</p>\n{sc}  <ol class="qs"{"" if st==1 else f" start={chr(34)}{st}{chr(34)}"}{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(q)+"\n  </ol>\n</section>\n")
         if bn: sub=f"{num(len(papers))}টি পরীক্ষার {num(n)}টি প্রশ্ন, নতুনটি আগে। "+("প্রশ্নগুলো ছোট করে, নিজের ভাষায় লেখা।" if kind=="w" else "প্রশ্নগুলো নিজের ভাষায় লেখা।")+(" উত্তরগুলো English-এ: প্রশ্নের নিচে “উত্তর দেখুন” চাপুন, অথবা “সব উত্তর দেখুন”। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।" if kind=="w" else " Option-এ চাপ দিয়ে নিজেকে যাচাই করুন, অথবা “সব উত্তর দেখুন” চাপুন। প্রশ্ন বা উত্তর কোনোটিই official নয়।")
         else: sub=f"{n} questions from {len(papers)} exams, newest first. "+("They are shortened and reworded." if kind=="w" else "They are in our own words.")+(" Press “Show the answer” under a question, or “Show all answers”. Neither the questions nor the answers are official, so there may be mistakes." if kind=="w" else " Press an option to test yourself, or press “Show all answers”. Neither the questions nor the answers are official.")
         main=f'\n<div class="wrap page">\n<nav class="toc" aria-label="{w["here"]}">\n'+"\n".join(toc)+'\n</nav>\n<main id="main" class="prose">\n\n'+"\n".join(secs)+"\n</main>\n</div>\n"
-        open(out+slug+".html","w").write(page(L,slug,name,(f"{name}, {num(len(papers))}টি পরীক্ষা থেকে।" if bn else f"{name}, from {len(papers)} exams."),name,sub,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,True))
+        open(out+slug+".html","w").write(page(L,slug,name,(f"{name}, {num(len(papers))}টি পরীক্ষা থেকে।" if bn else f"{name}, from {len(papers)} exams."),name,sub,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["quiz"]))
         ab=f"{num(len(papers))}টি পরীক্ষা, {num(n)}টি প্রশ্ন" if bn else f"{len(papers)} exams, {n} questions"
         lis.append(f'    <li class="ready"><h2><a href="{slug}.html">{name}</a></h2><p>{ab}</p><span>{w["look"]}</span></li>')
-    tr="".join(f'\n      <tr><th scope="row"><a href="../{LK[t]}.html">{t}</a></th><td>{num(a)}</td><td>{num(b)}</td></tr>' for t,a,b,c in rows)
-    if bn: tb=("কোন বিষয় বেশি আসে","লিখিত পরীক্ষার কয়টিতে বিষয়টি এসেছে। হাতে ভাগ করা, তাই মোটামুটি ধারণা হিসেবে নিন। নামে চাপ দিলে ওই বিষয়ের পাতা খুলবে।","বিষয়","Officer (IT), ৭টিতে","সব মিলিয়ে, ১৯টিতে"); sub="Bank-এর IT পদের পরীক্ষায় ২০১৯ থেকে ২০২৬ পর্যন্ত যা এসেছে। সব প্রশ্নের উত্তর আছে; লিখিত প্রশ্নের উত্তরগুলো English-এ।"; pr="প্রশ্নগুলো বিভিন্ন question bank-এর website থেকে নেওয়া, অনেক সময় পরীক্ষার পরে মনে করে লেখা। তাই তারিখ বা শব্দে ভুল থাকতে পারে। অঙ্ক, বাংলা, অনুবাদ আর সাধারণ জ্ঞান বাদ দেওয়া হয়েছে।"
-    else: tb=("What comes up most","How many of the written papers asked about each topic. Sorted by hand, so take it as a rough guide. Press a name to open the page for that topic.","Topic","Officer (IT), out of 7","All, out of 19"); sub="What the exams for bank IT posts asked, from 2019 to 2026. Every question has an answer."; pr="The questions come from question-bank websites, often written down from memory after the exam, so a date or a word may be wrong. Maths, Bangla, translation and general knowledge are left out."
+    # topics.html: every question again, sorted by topic; topics.js shows one topic at a time
+    N=sum(tot.values()); tname="বিষয় ধরে প্রশ্ন" if bn else "Questions by topic"; blk=[]; H3=dict(w="লিখিত প্রশ্ন" if bn else "Written questions",m="MCQ")
+    for t in TN:
+        part=""
+        for kd in "wm":
+            x=[e[1] for e in sorted(by[t][kd],key=lambda e:e[0],reverse=True)]
+            if x: part+=f'<section id="{tid(t)}-{kd}" data-kind="{kd}">\n  <h3>{H3[kd]}</h3>\n  {SC(bn)}  <ol class="qs"{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(x)+"\n  </ol>\n</section>\n"
+        les=f'<a href="../{LK[t]}.html">{written.title(LK[t],L)}</a>'
+        blk.append(f'<div class="by-topic" id="{tid(t)}">\n<h2>{t}</h2>\n<p class="paper">{"পড়ার পাতা" if bn else "Lesson"}: {les}</p>\n{part}</div>\n')
+    assert sum(len(v[k]) for v in by.values() for k in v)==N
+    pick=lambda name,label,o:f'  <label>{label}\n    <select name="{name}">'+"".join(f'<option value="{v}">{x}</option>' for v,x in o)+"</select>\n  </label>\n"
+    form='<form class="sift" autocomplete="off" hidden>\n'+pick("topic","বিষয়" if bn else "Topic",[(tid(t),t) for t in TN])+pick("post","পদ" if bn else "Post",[("","সব পদ" if bn else "All posts")]+list(dict.fromkeys((d[0].rsplit("-",1)[0],d[1]) for d in data)))+pick("kind","ধরন" if bn else "Type",[("","লিখিত ও MCQ" if bn else "Written and MCQ"),("written",H3["w"]),("mcq","MCQ")])+'  <p role="status"></p>\n</form>\n'
+    sub2=f"সব {num(N)}টি প্রশ্ন, বিষয় ধরে সাজানো, নতুনটি আগে। বিষয়গুলো হাতে ভাগ করা। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।" if bn else f"All {N} questions, sorted by topic, newest first. We sorted them by hand. Neither the questions nor the answers are official, so there may be mistakes."
+    main=f'<main id="main" class="wrap prose">\n{form}<script>document.documentElement.classList.add("one-topic")</script>\n'+"\n".join(blk)+"</main>\n"
+    open(out+"topics.html","w").write(page(L,"topics",tname,sub2,tname,sub2,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["quiz","topics"]))
+    lis.insert(0,f'    <li class="ready"><h2><a href="topics.html">{tname}</a></h2><p>{f"{num(len(TN))}টি বিষয়, সব {num(N)}টি প্রশ্ন" if bn else f"{len(TN)} topics, all {N} questions"}</p><span>{w["look"]}</span></li>')
+    tr="".join(f'\n      <tr><th scope="row"><a href="topics.html#{tid(t)}">{t}</a></th><td>{num(a)}</td><td>{num(b)}</td></tr>' for t,a,b,c in rows)
+    if bn: tb=("কোন বিষয় বেশি আসে","লিখিত পরীক্ষার কয়টিতে বিষয়টি এসেছে। হাতে ভাগ করা, তাই মোটামুটি ধারণা হিসেবে নিন। নামে চাপ দিলে ওই বিষয়ের সব প্রশ্ন দেখা যাবে।","বিষয়","Officer (IT), ৭টিতে","সব মিলিয়ে, ১৯টিতে"); sub="Bank-এর IT পদের পরীক্ষায় ২০১৯ থেকে ২০২৬ পর্যন্ত যা এসেছে। সব প্রশ্নের উত্তর আছে; লিখিত প্রশ্নের উত্তরগুলো English-এ।"; pr="প্রশ্নগুলো বিভিন্ন question bank-এর website থেকে নেওয়া, অনেক সময় পরীক্ষার পরে মনে করে লেখা। তাই তারিখ বা শব্দে ভুল থাকতে পারে। অঙ্ক, বাংলা, অনুবাদ আর সাধারণ জ্ঞান বাদ দেওয়া হয়েছে।"
+    else: tb=("What comes up most","How many of the written papers asked about each topic. Sorted by hand, so take it as a rough guide. Press a name to see all its questions.","Topic","Officer (IT), out of 7","All, out of 19"); sub="What the exams for bank IT posts asked, from 2019 to 2026. Every question has an answer."; pr="The questions come from question-bank websites, often written down from memory after the exam, so a date or a word may be wrong. Maths, Bangla, translation and general knowledge are left out."
     main=f'<main id="main" class="wrap">\n  <ol class="lessons">\n'+"\n".join(lis)+f'\n  </ol>\n  <section class="prose often">\n  <h2>{tb[0]}</h2>\n  <p>{tb[1]}</p>\n  <table class="counts">\n    <thead><tr><th scope="col">{tb[2]}</th><th scope="col">{tb[3]}</th><th scope="col">{tb[4]}</th></tr></thead>\n    <tbody>{tr}\n    </tbody>\n  </table>\n  <p>{pr}</p>\n  </section>\n</main>\n'
     open(out+"index.html","w").write(page(L,"index",w["h"],sub,w["h"],sub,"",main))
 

@@ -2,7 +2,8 @@
    or show every answer of the exam at once.
    Each question is <li data-a="B">, or data-a="BCD" when several are right, or data-a="" when none is.
    What was picked is kept in this browser, so a reload does not lose it. Both languages share it.
-   Questions without options keep their answer in <details>. */
+   Questions without options keep their answer in <details>.
+   topics.js hides some questions; only the ones on the page count in the score. */
 (function () {
   var bn = document.documentElement.lang === "bn";
   function num(n) { return bn ? String(n).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; }) : n; }
@@ -19,7 +20,7 @@
     if (!bar) return;
     var questions = all(exam, "li[data-a]"), folds = all(exam, "details"), shown = false;
     var line = bar.querySelector("span"), restart = bar.querySelector(".restart"), show = bar.querySelector(".show");
-    var counted = questions.filter(function (q) { return q.dataset.a; });
+    function onPage(q) { return !q.closest("li[hidden]"); }
 
     /* Draw one question from its state: what was picked, and whether all the answers are showing. */
     function draw(q) {
@@ -36,12 +37,13 @@
       why.hidden = !open;
     }
     function score() {
+      var counted = questions.filter(function (q) { return q.dataset.a && onPage(q); }), n = folds.filter(onPage).length;
       var done = counted.filter(function (q) { return q.dataset.pick; });
       var right = done.filter(function (q) { return q.dataset.a.indexOf(q.dataset.pick) >= 0; }).length;
-      line.textContent = !counted.length ? (bn ? num(folds.length) + "টি প্রশ্ন" : folds.length + " questions")
+      line.textContent = !counted.length ? (bn ? num(n) + "টি প্রশ্ন" : n + (n === 1 ? " question" : " questions"))
         : bn ? "উত্তর " + num(done.length) + "/" + num(counted.length) + ", ঠিক " + num(right)
         : "Answered " + done.length + "/" + counted.length + ", right " + right;
-      restart.hidden = !exam.querySelector("[data-pick]");
+      restart.hidden = !questions.some(function (q) { return q.dataset.pick && onPage(q); });
       show.textContent = shown ? (bn ? "উত্তর লুকান" : "Hide answers") : (bn ? "সব উত্তর দেখুন" : "Show all answers");
     }
     function keep() {
@@ -75,10 +77,12 @@
     });
     restart.addEventListener("click", function () {
       shown = false;
-      questions.forEach(function (q) { delete q.dataset.pick; draw(q); });
+      questions.forEach(function (q) { if (onPage(q)) delete q.dataset.pick; draw(q); });
+      folds.forEach(function (d) { d.open = false; });
       score(); keep(); exam.scrollIntoView();
     });
     bar.hidden = false;
     score();
+    document.addEventListener("csecore-sift", score);
   });
 })();

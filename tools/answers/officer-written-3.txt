@@ -1,232 +1,109 @@
-=== 1 architecture/electronics
-%e
-The resolution is the smallest step by which the output can change. With n bits there are 2ⁿ − 1 steps.
+=== 1 database/sql
 %c
-Resolution = Vref / (2^n - 1)
-
-12 bits : 3.3 / 4095          = 0.000806 V    = about 0.81 mV
-32 bits : 3.3 / 4294967295    = 7.68 x 10^-10 V = about 0.77 nV
+SELECT d.department_name, AVG(e.salary) AS average_salary
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id
+WHERE e.salary > (SELECT AVG(salary) FROM employees)
+GROUP BY d.department_name
+HAVING COUNT(*) > 2
+ORDER BY average_salary DESC;
 %e
-Use the number of bits your question gives. One source says 32 bits, the other 12. For a real DAC 12 makes sense, because ordinary noise is far bigger than 0.77 nV.
-=== 2 math/logic-set
+The order in which it runs:
+
+1. The inner query finds the average salary of everyone.
+2. JOIN adds the department's name to each employee.
+3. WHERE keeps only those paid more than that average.
+4. GROUP BY splits them by department.
+5. HAVING keeps departments with **more than 2** such people, so at least 3.
+6. SELECT works out the average for each department.
+7. ORDER BY sorts from high to low.
+
+**In one line:** for departments with at least 3 people paid above the overall average, the average salary of those people, highest first. Note that it is not the average of the whole department, only of those who passed WHERE.
+=== 2 programming/recursion
 %c
-X = (X U Y) - (Y - X) = {1,2,3,5,6,8,9,10} - {2,6,9,10} = {1, 3, 5, 8}
-Y = (Y - X) U (X n Y) = {2,6,9,10} U {1,5}              = {1, 2, 5, 6, 9, 10}
-%e
-Y − X is what only Y has. Take it out of the union and what is left is all of X.
+int F(int n) {
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return F(n - 2) + F(n - 1);
+}
 
-**Check:** X ∩ Y = {1, 5} and X ∪ Y = {1, 2, 3, 5, 6, 8, 9, 10}. Correct.
-=== 3 data-structures/infix-postfix
+F(2) = F(0) + F(1) = 0 + 1 = 1
+F(3) = F(1) + F(2) = 1 + 1 = 2
+F(4) = F(2) + F(3) = 1 + 2 = 3
+F(5) = F(3) + F(4) = 2 + 3 = 5
+%e
+**Output: 5** (if main prints the result).
+
+**Time: O(2ⁿ).** Each call makes two more, and the same values are worked out again and again; F(5) makes 15 calls in all. More exactly it is about O(1.618ⁿ).
+
+**Memory: O(n)**, because the stack is at most n deep. If earlier results are remembered (memoization), the time falls to O(n).
+=== 3 programming/number-programs
 %c
-Infix  : 12 / (7 - 3) + 2
-Postfix: 12 7 3 - / 2 +
+n = 100
+for i in range(1, n + 1):        # which number
+    for j in range(i):           # print it i times
+        print(i, end=" ")
 
-Symbol   Stack        What happens
-12       12
-7        12 7
-3        12 7 3
--        12 4         7 - 3 = 4
-/        3            12 / 4 = 3
-2        3 2
-+        5            3 + 2 = 5
+# n = 4  ->  1 2 2 3 3 3 4 4 4 4
 %e
-**P = 5.** First `7 3 −` from inside the brackets, then the division, and the addition last. When evaluating, the number popped first is the one on the right.
-=== 4 software-security/oop
+The number i is printed i times. In all, 1 + 2 + ... + n = n(n+1)/2 prints; for n = 100 that is **5050**.
+
+**Time O(n²)**, extra memory O(1).
+=== 4 software-security/sdlc
 %e
-**Encapsulation** (data and methods in one class, data private):
+**It depends on the job**, but for most software I would choose **Agile**.
 
-- Nobody outside can set a wrong value, such as a negative balance.
-- The code inside can change without changing the code outside.
-- When something is wrong, you know where to look.
+- Users cannot tell you everything at the start; in Agile it can change later.
+- Working software arrives every 2 to 4 weeks.
+- Testing is done in every sprint, so mistakes are caught while small.
 
-**Inheritance** (a child class gets everything from its parent):
+**Example: a mobile banking app.** The first sprint gives login and balance. Customers try it and say the text is small. The next sprint fixes that and adds sending money. With Waterfall we would hear this a year later.
 
-- The same code is not written again. Savings and Current both get deposit from Account.
-- New kinds can be added easily without touching old code.
-- It makes overriding possible, and from that polymorphism.
-
-A caution: if the relation is not truly "is-a", it is better to keep one object inside another (composition) than to inherit.
-=== 5 math/probability
-%c
-Total outcomes = 6 x 6 = 36
-Sum 7: (1,6) (2,5) (3,4) (4,3) (5,2) (6,1) = 6
-P(7) = 6/36 = 1/6 = 0.167
+**When to use Waterfall:** the requirements are fixed, the rules are strict and documents are needed. For example, a system that makes a monthly report in a form set by law.
+=== 5 networking/tcp-udp networking/transmission operating-system/file-system
 %e
-**The answer is 1/6.** (1,6) and (6,1) are different, because the dice are different. Whatever the first die shows, exactly one value of the second makes 7. That is why 7 is the most likely sum.
-=== 6 architecture/cache
-%c
-Data   : 16 KB = 4096 words = 1024 blocks of 4 words = 2^10 blocks
-Index  : 10 bits        Word in block : 2 bits
-Data per block : 4 x 32 = 128 bits        Valid : 1 bit
+| | TCP | UDP |
+| Connection | Needed | Not needed |
+| Guarantee | Lost data is sent again, order is kept | None |
+| Speed, header | Slower, from 20 bytes | Fast, 8 bytes |
+| Used for | Web, email | DNS, video calls |
 
-Word-addressable (as in the source)
-  Tag   = 32 - 10 - 2     = 20 bits
-  Total = 1024 x (128 + 20 + 1) = 152576 bits = 149 Kbit
+| | CAT5 | CAT6 |
+| Bandwidth | 100 MHz | 250 MHz |
+| Speed | 100 Mbps (1 Gbps for CAT5e) | 1 Gbps, and 10 Gbps up to about 55 m |
+| Crosstalk | More | Less; tighter twists and often a divider inside |
+| Price | Lower | A little higher |
 
-Byte-addressable (the usual textbook case)
-  Tag   = 32 - 10 - 2 - 2 = 18 bits
-  Total = 1024 x (128 + 18 + 1) = 150528 bits = 147 Kbit
+| | FAT32 | NTFS |
+| Largest file | 4 GB (less one byte) | Practically no limit, over 16 TB |
+| Permissions and encryption | No | Yes |
+| Journaling | No | Yes, recovers after a power cut |
+| Works on | Almost every device | Mainly Windows |
+| Used for | Pen drives, memory cards | Windows disks |
+=== 6 operating-system/boot software-security/recovery
 %e
-The original paper says the address is **word addressable**, so the answer is **149 Kbit**. If that is not stated, take byte addresses and the answer is **147 Kbit** (about 18.4 KB). Write down which one you assumed.
+The source does not have the actual scenario. For any server problem, write your answer in this order:
 
-The data is only 128 Kbit; the rest is the extra cost of tags and valid bits.
-=== 7 operating-system/deadlock
+1. **Notice:** an alert from monitoring or a user's complaint. Write down what is down and how many are stuck.
+2. **Tell people:** inform the manager and users, and say how long it may take.
+3. **Service first:** start the standby server or send traffic to another one.
+4. **Find the cause:** go from bottom to top: power, cable, network (`ping`), is the disk full, CPU and RAM, is the service running, what do the last log lines say.
+5. **Fix it:** take a backup first, then change one thing at a time. If a new update caused it, go back to the old version.
+6. **Test:** check with a user, then close the case.
+7. **Write it down:** the root cause, and how to stop it happening again.
+
+**Example:** the CBS is very slow in the morning. The disk is 99% full because log files have grown. Moving the old logs brings the service back. The lasting fix: log rotation and an alert at 80%.
+=== 7 software-security/hijack software-security/security-basics
 %e
-A deadlock can happen only when four conditions hold **together**:
+1. **Phishing:** getting passwords with fake emails or pages.
+2. **Malware:** harmful software such as viruses, worms and Trojans.
+3. **Ransomware:** encrypting files and asking for money.
+4. **DoS and DDoS:** sending so many requests that the service stops.
+5. **Man-in-the-middle:** sitting between two people, reading or changing what they send.
+6. **SQL injection:** putting SQL into an input to reach the database.
+7. **XSS:** putting a script into a web page so that it runs in other users' browsers.
+8. **Password attacks:** brute force, dictionary, or trying leaked passwords.
+9. **Zero-day:** using a weakness that has no patch yet.
+10. **Social engineering:** fooling people by phone or face to face to get information.
 
-1. **Mutual exclusion:** only one can use the resource at a time.
-2. **Hold and wait:** it holds one and waits for another.
-3. **No preemption:** it cannot be taken away by force.
-4. **Circular wait:** P1 waits for P2 and P2 waits for P1, in a circle.
-
-**A deadlock with one process?** By the usual definition, **no**. In a circular wait one process wants what another holds. Alone, there is nobody else to wait for.
-
-But if a thread tries to take a lock it already holds, and the lock is not recursive, it waits for itself for ever. That is called self-deadlock.
-=== 8 software-security/use-case
-%e
-There are three actors: the **Customer**, and two outside the system, the **Payment Service** (approves the card) and the **Email Service**.
-%c
-            +------------ Online Shop -------------+
-            |  (Browse catalog)                    |
-Customer ---|  (Select items)                      |
-            |  (Check out)                         |
-            |    --include--> (Enter shipping)     |
-            |    --include--> (Show full price)    |
-            |    --include--> (Enter card)         |
-            |    --include--> (Authorize purchase) |--- Payment
-            |    --include--> (Confirm sale)       |    Service
-            |    --include--> (Send email)         |--- Email
-            +--------------------------------------+    Service
-%e
-- When you draw it, a use case is an oval, an actor is a stick figure and the system is a box.
-- Checking out always does the others, so they are **include**. "Use a coupon" would be **extend**, because it is optional.
-=== 9 software-security/class-diagram
-%c
-+-----------------------------+
-|           Circle            |
-+-----------------------------+
-| - x : float                 |
-| - y : float                 |
-| - radius : float            |
-+-----------------------------+
-| + translate(dx, dy)         |
-| + perimeter() : float       |
-| + area() : float            |
-+-----------------------------+
-
-import math
-
-class Circle:
-    def __init__(self, x, y, radius):
-        self.x, self.y, self.radius = x, y, radius
-
-    def translate(self, dx, dy):
-        self.x += dx
-        self.y += dy
-
-    def perimeter(self):
-        return 2 * math.pi * self.radius
-
-    def area(self):
-        return math.pi * self.radius ** 2
-%e
-- **Data:** the centre (x, y) and the radius.
-- **Methods:** translate, perimeter, area.
-
-**Data flow of translate:**
-%c
-(dx, dy) ------+
-               v
-(x, y) ---> [ x = x + dx, y = y + dy ] ---> new (x, y) ---> redraw
-
-Example: centre (2, 3), move (5, -1)  ->  centre (7, 2), radius unchanged
-%e
-Moving does not change the radius, so the perimeter and area stay the same.
-=== 10 networking/tcp-udp
-%e
-| | Flow control | Congestion control |
-| Protects | The **receiver** | The **network** (routers in between) |
-| Problem | The receiver's buffer fills up | Packets pile up on the way and get lost |
-| Who tells | The receiver, by sending a window in the ACK | The sender works it out from lost or late packets |
-| In TCP | rwnd (sliding window) | cwnd (slow start, AIMD) |
-
-At one time the sender sends min(rwnd, cwnd).
-
-**When latency is stable:**
-
-- The RTT is easy to estimate, so timeouts come at the right moment and nothing is sent again needlessly.
-- Delay that does not grow means no queue is building in the routers, so there is no congestion. The sender can keep its speed.
-- The right window, bandwidth × RTT, can be chosen, and throughput stays even.
-- Voice and video work well, because there is little jitter.
-
-But stable does not mean low: if latency is high but stable, a large window is needed.
-=== 11 data-structures/linked-list
-%c
-Singly: [5|*]--->[8|*]--->[2|None]
-
-Doubly: None<---[*|5|*]<--->[*|8|*]<--->[*|2|*]--->None
-%e
-| | Singly | Doubly |
-| Each node has | Data and next | Data, next and prev |
-| Can move | Only forward | Both ways |
-| Memory | Less | More |
-| Deleting a node you hold | O(n), must find the one before | O(1) |
-| Code | Simple | More links to fix |
-| Used for | Stack, chains of a hash table | Browser back/forward, LRU cache |
-=== 12 data-structures/heap
-%e
-1. Put the new number at the end of the array.
-2. Compare it with its parent. For index i the parent is (i − 1) // 2.
-3. If the new one is larger, swap them and keep moving up.
-4. Stop when the parent is larger or you reach the root.
-%c
-def insert(heap, value):
-    heap.append(value)
-    i = len(heap) - 1
-    while i > 0 and heap[(i - 1) // 2] < heap[i]:
-        p = (i - 1) // 2
-        heap[i], heap[p] = heap[p], heap[i]
-        i = p
-
-[50, 30, 40, 10]  insert 60
-[50, 30, 40, 10, 60] -> [50, 60, 40, 10, 30] -> [60, 50, 40, 10, 30]
-%e
-**Cost:** in the worst case it climbs to the root. A heap of n nodes has height ⌊log₂ n⌋, so **O(log n)**. The best case is O(1), and the average is about O(1) too. Extra memory is O(1).
-=== 13 algorithms/fast-sorting
-%e
-- **Time: O(n²)**
-- **Memory: O(n)**, because the recursion goes n deep. By recursing on the smaller part and looping on the larger, it can be kept at O(log n).
-
-**How it happens:** if the pivot is always the smallest or largest, one side is empty and the other has n − 1 numbers.
-%c
-[1 2 3 4 5]  pivot = last = 5   -> 4 left
-[1 2 3 4]    pivot = 4          -> 3 left
-[1 2 3]      pivot = 3          -> 2 left
-[1 2]        pivot = 2          -> 1 left
-
-T(n) = T(n - 1) + n = n + (n-1) + ... + 1 = n(n+1)/2 = O(n^2)
-%e
-This happens with a sorted or reversed list when the first or last number is the pivot; it can also happen when all numbers are equal. To prevent it: a random pivot or the median of three.
-=== 14 programming/function
-%c
-def print_divisible_by_3(numbers):
-    for n in numbers:
-        if n % 3 == 0:
-            print(n)
-
-print_divisible_by_3([4, 9, 12, 7, 0, -6])     # 9 12 0 -6
-%e
-`n % 3 == 0` means nothing is left over when dividing by 3. Zero is also divisible by 3. Each number is looked at once, so O(n).
-=== 15 database/join
-%c
-SELECT a.Type, COUNT(*) AS total_adoptions
-FROM Adoption ad
-JOIN Animals a ON a.ID = ad.AnimalID
-WHERE ad.AdoptDate = '2024-06-30'
-GROUP BY a.Type;
-%e
-- The type is in Animals and the date is in Adoption, so we JOIN.
-- WHERE first keeps only that day's rows, then GROUP BY counts for each type.
-- The Adopter table is not needed.
-
-To show 0 for types nobody adopted that day, LEFT JOIN from Animals, put the date condition in ON, and use `COUNT(ad.AnimalID)`.
+**General protection:** MFA, regular patches, backups, a firewall, parameterized queries and staff training.

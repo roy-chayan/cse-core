@@ -149,7 +149,7 @@ The two inputs of NAND 1 are A and B. Y is 1 only when A and B differ.
 | Use | Sending many phone calls over one wire | Separating them again at the other end |
 
 A 4-to-1 MUX: Y = S1′S0′D0 + S1′S0D1 + S1S0′D2 + S1S0D3.
-=== 12 database/sql
+=== 12 database/commands
 %e
 **JDBC (Java Database Connectivity)** is the Java API that lets a Java program talk to any relational database. If the database changes, only the driver and the URL change.
 

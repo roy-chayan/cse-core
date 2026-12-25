@@ -169,7 +169,7 @@ Interception is **passive** and hard to notice, so we prevent it. The other thre
 - **Data Link layer:** protects one link only; every router opens the data, so it is not end-to-end.
 
 **But be careful:** TLS ends at the server. If even the server must not read the data, as in WhatsApp chats, the encryption must be in the **Application layer**. Some answer books choose Application for this question for that reason. Either answer is good if you give the reason.
-=== 9 software-security/encryption
+=== 9 software-security/hijack
 %e
 Diffie-Hellman lets two people make a shared secret over an open line. Its weakness is that it **does not check who the other person is**. Mallory, in the middle, makes two key pairs, one for each side.
 %c

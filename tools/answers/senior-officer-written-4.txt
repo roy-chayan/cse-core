@@ -1,112 +1,265 @@
-=== 1 networking/http
-%e
-**All four are false.**
-
-1. **False:** the page has text and three images, so the client sends **4** requests and gets 4 responses. One request, one response.
-2. **False:** google.com and facebook.com are different servers, and one connection goes to one server. For two pages on the **same** server it would be true.
-3. **False:** with non-persistent connections every request has its own TCP connection, so one segment cannot carry two HTTP messages.
-4. **False:** the body can be empty, as in `304 Not Modified`, `204 No Content`, or the answer to a HEAD request.
-=== 2 = officer-written:5:5
-=== 3 architecture/storage
-%e
-The number of words is the same (16); only each word must grow from 4 to 8 bits. So we need (16 × 8) / (16 × 4) = **2 chips, side by side**.
+=== 1 database/join
 %c
-              A0-A3 (address, 16 words)
-               |
-       +-------+---------+
-       |                 |
-  +---------+       +---------+
-  | RAM 1   |       | RAM 2   |
-  | 16 x 4  |       | 16 x 4  |
-  +---------+       +---------+
-    |  CS, R/W go to both  |
-    |                      |
-  D0-D3                  D4-D7
-    \______ 8-bit data ____/
+-- Worker(worker_id, worker_name, hourly_rate, skill_type, supervisor_id)
+-- Assignment(worker_id, building_id, start_date, num_days)
+-- Building(building_id, address, building_type)
+
+-- a) skill types of workers in building B02
+SELECT DISTINCT w.skill_type
+FROM Worker w
+JOIN Assignment a ON a.worker_id = w.worker_id
+WHERE a.building_id = 'B02';
+
+-- b) names of workers in warehouses
+SELECT DISTINCT w.worker_id, w.worker_name
+FROM Worker w
+JOIN Assignment a ON a.worker_id = w.worker_id
+JOIN Building b   ON b.building_id = a.building_id
+WHERE b.building_type = 'warehouse';
+
+-- c) buildings with more than 5 workers
+SELECT building_id, COUNT(DISTINCT worker_id) AS workers
+FROM Assignment
+GROUP BY building_id
+HAVING COUNT(DISTINCT worker_id) > 5;
+
+-- d) 5% rise for workers of hospital buildings
+UPDATE Worker
+SET hourly_rate = hourly_rate * 1.05
+WHERE worker_id IN (
+    SELECT a.worker_id
+    FROM Assignment a
+    JOIN Building b ON b.building_id = a.building_id
+    WHERE b.building_type = 'hospital'
+);
 %e
-- The address (A0 to A3), chip select and read/write go to **both alike**, so both open the same place together.
-- Only the data lines differ: one gives the lower 4 bits, the other the upper 4.
-- To get more words instead (such as 32 × 4), an extra address bit would choose the chip.
-=== 4 architecture/electronics
-%e
-The circuit is not in the source, so the value of Vout cannot be given. The question says 1 = 5 V and 0 = 0 V, so it is probably a **DAC made from a summing amplifier**. The formulas:
+- DISTINCT is needed because one person may be assigned more than once.
+- In (d), IN makes sure that someone working at two hospitals gets the rise only once.
+=== 2 programming/recursion
 %c
-Inverting      : Vout = -(Rf / Rin) x Vin
-Non-inverting  : Vout = (1 + Rf / R1) x Vin
-Summing        : Vout = -Rf x (V1/R1 + V2/R2 + V3/R3 + ...)
+def is_palindrome(s):
+    if len(s) <= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return is_palindrome(s[1:-1])
 
-Example: R1 = 1k, R2 = 2k, R3 = 4k, R4 = 8k, Rf = 0.8k, input 1010
-  Vout = -0.8 x (5/1 + 0/2 + 5/4 + 0/8) = -0.8 x 6.25 = -5 V
+print(is_palindrome("madam"))    # True
+print(is_palindrome("bank"))     # False
+
+madam -> m = m -> "ada" -> a = a -> "d" -> True
 %e
-**Everything comes from two rules:** the two inputs of the op-amp have the same voltage (virtual short), and no current enters the inputs. The output cannot go beyond the supply voltage.
-=== 5 database/join
+If the first and last letters match, ask the same question about the inside. One letter or none is a palindrome. There are n/2 comparisons, but Python cuts a new string each time, so it is O(n²) in all. Passing two indexes instead makes it O(n).
+=== 3 software-security/hijack
+%e
+**Session hijacking:** after login the server gives a session ID, kept in a cookie. Whoever steals it enters as you without a password. It is stolen by listening on open Wi-Fi, through XSS, or by guessing.
+
+**Solutions:**
+
+- HTTPS on every page.
+- `HttpOnly`, `Secure` and `SameSite` on cookies.
+- A new session ID after login, long and random.
+- Log out after some idle time; ask for the password or an OTP again before sending money.
+
+**SQL injection:** writing SQL in an input to change the query, such as `' OR '1'='1`. The result: login without a password, or all data leaked or deleted.
+
+**Solutions:**
+
+- Parameterized queries (prepared statements), the most important.
+- Checking the input.
+- Few rights for the database user; no DROP, for example.
+- Not showing database errors to users; a WAF for extra protection.
+=== 4 architecture/storage
 %c
--- Employees(ename, street, city)   Works(ename, cname, salary, joindate)
--- Company(cname, city)             Manages(ename, mname)
+Version 1: 16 surfaces, 128 tracks, 256 sectors, 512 bytes
 
--- i) work for First Corporation Bank and earn more than 3000
-SELECT e.ename, e.street, e.city
-FROM Employees e
-JOIN Works w ON w.ename = e.ename
-WHERE w.cname = 'First Corporation Bank' AND w.salary > 3000;
+a) Capacity = 16 x 128 x 256 x 512 = 2^4 x 2^7 x 2^8 x 2^9
+            = 2^28 bytes = 256 MB
+b) Sectors  = 2^4 x 2^7 x 2^8 = 2^19   -> 19 bits
+c) 32 bytes overhead per sector:
+     lost      = 2^19 x 32 = 2^24 = 16 MB
+     formatted = 256 - 16  = 240 MB
+d) 64 bytes overhead: lost = 2^19 x 64 = 2^25 = 32 MB
 
--- ii) live in the same city as their company
-SELECT e.ename
-FROM Employees e
-JOIN Works w   ON w.ename = e.ename
-JOIN Company c ON c.cname = w.cname
-WHERE e.city = c.city;
+Version 2: 512-byte sectors, 2000 tracks, 50 sectors, 5 platters x 2
 
--- iii) 10 percent raise
-UPDATE Works
-SET salary = salary * 1.10
-WHERE cname = 'First Corporation Bank';
-
--- iv) companies with a payroll under 100000
-SELECT cname, SUM(salary) AS payroll
-FROM Works
-GROUP BY cname
-HAVING SUM(salary) < 100000;
+Track   = 50 x 512          = 25,600 bytes
+Surface = 25,600 x 2000     = 51,200,000 bytes
+Disk    = 51,200,000 x 10   = 512,000,000 bytes (512 MB)
 %e
-Payroll means the sum of all salaries, so SUM; and the condition is on a group, so HAVING.
-=== 6 architecture/k-map
+The main formula: **capacity = surfaces × tracks × sectors × bytes per sector.** Version 1 takes 1 MB = 2²⁰ bytes.
+=== 5 networking/http
 %e
-Choosing one of 8 inputs needs 3 select lines (2³ = 8). When E = 0 the output is always 0.
+**HTTP** is a rule for questions and answers:
+
+1. The browser finds the IP for the name (DNS) and opens a TCP connection (and TLS for HTTPS).
+2. It sends a request: method, path, headers.
+3. The server sends a response: status code (200, 404), headers and body.
+4. The browser reads the HTML; for each picture or CSS file in it, it sends another request.
+
+HTTP is stateless: the server does not remember earlier requests, so cookies are needed.
+
+**How many requests?** One for the page itself and one for each separate file in it. For example:
 %c
-        +--------+
- D0 ----|        |
- D1 ----|        |
-  ...   |  8:1   |---- Y
- D7 ----|  MUX   |
- E  ----|        |
-        +--------+
-          |  |  |
-          S2 S1 S0
+1 HTML + 1 CSS + 1 JavaScript + 3 images = 6 requests
+%e
+A picture used twice is normally fetched once, and not at all if it is in the cache. A persistent connection reduces the number of connections, not of requests.
+=== 6 networking/cookie-cache
+%e
+**Web caching** means keeping a copy of a page, picture or file in the browser, a proxy or a CDN, so it comes faster next time and the server has less work.
 
-Y = E ( S2'S1'S0' D0 + S2'S1'S0 D1 + S2'S1 S0' D2 + S2'S1 S0 D3
-      + S2 S1'S0' D4 + S2 S1'S0 D5 + S2 S1 S0' D6 + S2 S1 S0 D7 )
-%e
-Inside are 8 AND gates (one for each data line), 3 NOT gates and one OR gate at the end. Only one AND is open at a time. For example, with S2S1S0 = 101, Y = D5.
-=== 7 architecture/k-map
-%e
-The segment is on for 2, 3, 5, 6, 7, 8, 9. The values 10 to 15 never happen in BCD, so they are **don't care (X)**.
+**Is it there for every request? No.** Because:
+
+- **First time:** there is no copy yet, so it must come from the server.
+- **Out of date:** after `max-age` it must ask again.
+- **Different for each person:** a bank balance or inbox cannot be shown to others, so `Cache-Control: no-store` or `private`.
+- **POST:** it changes something on the server, so it is normally not cached.
+- **Changes quickly:** share prices or a match score.
+
+It works well for logos, CSS, JavaScript, pictures and video.
+=== 7 algorithms/big-o
 %c
-SOP: F = A'B'CD' + A'B'CD + A'BC'D + A'BCD' + A'BCD
-       + AB'C'D' + AB'C'D
+for (i = 1; i < n/2; i++)       // about n/2 times
+    for (j = 1; j < n; j++)     // about n times, for each i
+        // some code
 
-         CD
+T(n) = (n/2) x n = n^2 / 2  ->  O(n^2)
+%e
+**O(n²).** The inner loop runs fully for every round of the outer one, so we multiply. The constant 1/2 is dropped in Big-O.
+
+Be careful: if the outer loop had `i = i * 2`, it would run log n times and the answer would be O(n log n).
+=== 8 networking/ip-address
+%e
+**Version 1: 15.13.0.0/8 into 32.** With /8 the network is really 15.0.0.0. 32 = 2⁵, so borrow 5 bits: **/13**, mask 255.248.0.0. In the second octet the step is 2⁸⁻⁵ = 8.
+%c
+Subnet 1  : 15.0.0.0/13
+Subnet 2  : 15.8.0.0/13
+...
+Subnet 32 : 15.248.0.0/13      (31 x 8 = 248)
+
+Last subnet : first address 15.248.0.0      (network)
+              last address  15.255.255.255  (broadcast)
+              hosts 15.248.0.1 to 15.255.255.254
+%e
+**Version 2: 172.16.16.137/22**
+%c
+Mask       : 255.255.252.0
+Block size : 256 - 252 = 4 in the third octet (1024 addresses)
+Network    : 172.16.16.0        (16 is a multiple of 4)
+Broadcast  : 172.16.19.255
+Hosts      : 1024 - 2 = 1022    (172.16.16.1 to 172.16.19.254)
+=== 9 database/er-diagram
+%e
+The information is not in the source, so the diagram cannot be drawn. From any description, draw it like this:
+
+1. **Entities:** the nouns we must keep data about (Student, Course). Rectangles.
+2. **Attributes:** the facts about each one; underline the key. Ovals.
+3. **Relationships:** the verbs (enrols in, teaches). Diamonds.
+4. **Cardinality:** ask from both sides: how many for one? 1:1, 1:N or M:N.
+5. **Must it exist?** If so, a double line.
+6. Something without its own key is a weak entity, a double rectangle.
+
+Then the tables: a separate table for M:N, and a foreign key on the N side for 1:N.
+=== 10 data-structures/tree
+%e
+The root is first in preorder and last in postorder. So the root is 1.
+
+1. After 1, preorder has **2**, so 2 is the left child. In postorder, everything up to 2 is {4, 5, 2}: the left subtree.
+2. The rest, {8, 9, 6, 7, 3}, is the right subtree with root **3**.
+3. The children of 2 are 4 and 5.
+4. After 3, preorder has **6**; in postorder up to 6 is {8, 9, 6}. So 6 has children 8 and 9, and the right child of 3 is 7.
+%c
+          1
+        /   \
+       2     3
+      / \   / \
+     4   5 6   7
+          / \
+         8   9
+%e
+**Remember:** preorder and postorder alone give only one tree when every node has 0 or 2 children, as here. If a node had just one child, we could not tell left from right, and would need the inorder.
+=== 11 networking/transmission
+%c
+Bits per character = 1 start + 8 data + 1 parity + 2 stop = 12 bits
+
+Characters per second = 9600 / 12 = 800
+%e
+**800 characters per second.** Here each signal carries 1 bit, so 9600 baud = 9600 bps. Only 8/12 = 66.7% is real data; the rest goes to start, stop and parity bits.
+=== 12 architecture/k-map
+%e
+The expression of version 1 is printed broken in the source, so here is version 2: **F(w, x, y, z) = Σ(0, 4, 5, 6, 12, 14, 15)**.
+%c
+         yz
          00  01  11  10
-AB  00    0   0   1   1
-    01    0   1   1   1
-    11    X   X   X   X
-    10    1   1   X   X
+wx  00    1   0   0   0
+    01    1   1   0   1
+    11    1   0   1   1
+    10    0   0   0   0
 
-Bottom two rows (8)      -> A
-Right two columns (8)    -> C
-Middle: 5, 7, 13, 15 (4) -> B D
+Group of 4 : 4, 6, 12, 14   -> x z'
+Pair       : 0, 4           -> w' y' z'
+Pair       : 4, 5           -> w' x y'
+Pair       : 14, 15         -> w x y
 
-F = A + C + B D
+F = x z' + w' y' z' + w' x y' + w x y
 %e
-The groups are this large because we took the don't cares as 1.
+The group of 4 joins the first and last columns, because the edges of a K-map are neighbours. 0, 5 and 15 fit in no larger group, so their pairs are needed.
+=== 13 networking/error-control
+%e
+**The rule:** send one frame, stop, and send the next only when the ACK comes.
+%c
+Sender                         Receiver
+  | --- Frame 0 ---------------> |   good
+  | <-------------- ACK 1 ------ |
+  | --- Frame 1 ----X            |   lost
+  |   ... timer runs out ...     |
+  | --- Frame 1 again ---------> |   good
+  |        X------- ACK 0 ------ |   ACK lost
+  |   ... timer runs out ...     |
+  | --- Frame 1 again ---------> |   already have it: drop it,
+  | <-------------- ACK 0 ------ |   send the ACK again
+%e
+**Four things make it reliable:**
 
-Note: the real segment "a" is on for 0 as well. If the question included 0, the answer would be F = A + C + BD + B′D′.
+- **Checksum or CRC:** damaged frames are noticed and dropped.
+- **ACK:** the news that it arrived.
+- **Timer:** if the frame or the ACK is lost, it is sent again.
+- **Sequence numbers 0 and 1:** the same frame arriving twice is noticed.
+
+**The drawback:** it sits waiting for ACKs. Efficiency = 1 / (1 + 2a), where a = travel time ÷ time to send a frame. Over long distances Go-Back-N or Selective Repeat is better.
+=== 14 math/automata
+%e
+**Version 1: strings with at least two b's.** The state remembers how many b's have been seen.
+%c
+State        a     b
+-> q0        q0    q1      no b yet
+   q1        q1    q2      one b
+  *q2        q2    q2      two or more (accept)
+
+-> (q0) --b--> (q1) --b--> ((q2))
+   loop a      loop a      loop a, b
+%e
+**Version 2: every a is followed at once by at least two b's.**
+%c
+State        a       b
+->*q0        q1      q0      nothing owed (accept)
+   q1        dead    q2      just saw a, needs two b's
+   q2        dead    q0      needs one more b
+   dead      dead    dead
+
+Accepted: "", b, abb, babbb, abbabb     Rejected: a, ab, aabb, abab
+%e
+The empty string is accepted too: it has no a, so no rule is broken. If another a comes before two b's, the state is dead.
+=== 15 networking/transmission
+%e
+The highest speed of a noisy channel is given by **Shannon's formula**:
+%c
+C = B x log2(1 + SNR)
+  = 3000 x log2(1 + 3162)
+  = 3000 x log2(3163)
+  = 3000 x 11.627
+  = 34,881 bps   (about 34.9 kbps)
+
+log2(3163) = log10(3163) / log10(2) = 3.5001 / 0.3010 = 11.627
+%e
+The SNR here is a ratio, not dB, so no conversion is needed (3162 is about 35 dB). Many books round to 11.62 and give **34,860 bps**, which is also accepted. Sending faster than this cannot be free of errors, whatever signal is used.

@@ -1,4 +1,4 @@
-"""Reads ans/answers/<slug>-<paper>.txt: '=== n lesson' or '=== n = slug:paper:n', then %e (text) and %c (code or diagram) parts."""
+"""Reads ans/answers/<slug>-<paper>.txt: '=== n lesson' (or several lessons, with spaces between) or '=== n = slug:paper:n', then %e (text) and %c (code or diagram) parts."""
 import re,html,os,glob
 H=os.path.dirname(os.path.abspath(__file__))+"/"; A=H+"answers/"; R=os.path.dirname(H[:-1])+"/"
 def load():
@@ -11,14 +11,14 @@ def load():
                 key=(slug,int(k),int(m[1])); assert key not in out,key
                 if m[2].startswith("= "):
                     a,b,c=m[2][2:].split(":"); out[key]=("same",(a,int(b),int(c))); cur=None
-                else: cur=[]; out[key]=("ans",m[2].strip(),cur)
+                else: cur=[]; out[key]=("ans",m[2].split(),cur)
             elif re.match(r"%[ec]$",l): cur.append([l[1],[]])
             elif cur: cur[-1][1].append(l)
             else: assert not l.strip(),(f,l)
     for k,v in list(out.items()):
         if v[0]=="same": assert out[v[1]][0]=="ans",(k,v); out[k]=out[v[1]]
     for k,v in out.items():
-        assert os.path.exists(R+v[1]+".html"),(k,v[1]); kinds="".join(p[0] for p in v[2])
+        assert all(os.path.exists(R+x+".html") for x in v[1]),(k,v[1]); kinds="".join(p[0] for p in v[2])
         assert "e" in kinds,(k,kinds)
         for p in v[2]:
             t="\n".join(p[1])
@@ -52,4 +52,4 @@ def render(v,L):
         t="\n".join(lines)
         if kind=="c": h+=f'<pre tabindex="0" lang="en"><code>{html.escape(t.strip(chr(10)),quote=False)}</code></pre>'
         elif kind=="e": h+=blocks(t)
-    lab="Lesson"; return h+f'<p class="more">{lab}: <a href="../{v[1]}.html" lang="{L}">{title(v[1],L)}</a></p>'
+    lab="Lesson" if len(v[1])==1 else "Lessons"; return h+f'<p class="more">{lab}: '+", ".join(f'<a href="../{x}.html" lang="{L}">{title(x,L)}</a>' for x in v[1])+"</p>"

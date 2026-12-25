@@ -155,7 +155,7 @@ Do not edit the question pages by hand. Change the files in `tools/`, then run `
 
 - `tools/questions.md` has the questions. Each one starts with its topic, like `**Networking:**`, and the topic decides where it goes on `topics.html`.
 - `tools/answers/*-mcq-*.txt` has one line for each question: number, right letters, reason in Bangla, reason in English, with `|` between them.
-- `tools/answers/*-written-*.txt` has the written answers. `=== 5 networking/http` starts question 5 and names its lesson, `%e` starts text and `%c` starts code. `=== 3 = officer-written:1:1` uses the answer of another question: page, paper (counted from 0), question.
+- `tools/answers/*-written-*.txt` has the written answers. `=== 5 networking/http` starts question 5 and names its lesson (or several, with spaces between), `%e` starts text and `%c` starts code. `=== 3 = officer-written:1:1` uses the answer of another question: page, paper (counted from 0), question.
 
 If this is published on the same GitHub Pages address as the other sites, they share
 browser storage, so start every localStorage and cache name with `csecore-`.

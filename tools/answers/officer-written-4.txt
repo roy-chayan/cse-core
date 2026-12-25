@@ -1,109 +1,205 @@
-=== 1 database/sql
+=== 1 networking/cookie-cache
+%e
+**Web caching** means keeping a copy of a page, picture or file nearby after fetching it once, so that next time there is no trip to the server. Copies live in the browser, a proxy or a CDN.
+
+**Why:**
+
+- Pages open faster.
+- Bandwidth is saved.
+- The main server has less work.
+- If the main server is down for a while, the copy can still be shown.
+
+**How long to keep it** is set by the server: `Cache-Control: max-age=3600`. After that the browser asks whether it has changed; if not, the server gives a short reply, `304 Not Modified`. The risk: showing old information.
+=== 2 networking/firewall-proxy
+%e
+**A VPN (Virtual Private Network)** makes an encrypted path (a tunnel) through the ordinary internet. Even if someone catches the packets, they cannot read what is inside.
+
+**Advantages:**
+
+- **Privacy:** data is safe even on public Wi-Fi.
+- **Remote work:** you can enter the office network from home.
+- **Joining branches:** two branches share one network without a costly leased line.
+- **Hidden IP:** websites see the IP of the VPN server.
+
+**Disadvantages:** it is a little slower, and you must trust the VPN provider.
+
+There are two kinds: remote-access (one person to the office) and site-to-site (branch to branch). Protocols: IPsec, WireGuard, OpenVPN.
+=== 3 networking/routing
+%e
+| | Distance vector | Link state |
+| What it knows | Only the distances its neighbours tell it | A map of the whole network |
+| Whom it tells | Its neighbours, the whole table | Everyone, only about its own links |
+| When | At fixed intervals | When something changes |
+| Works out by | Bellman-Ford | Dijkstra |
+| Notices changes | Slowly | Quickly |
+| Problem | Count to infinity, loops | Needs more CPU and memory |
+| Example | RIP | OSPF, IS-IS |
+
+To remember it: distance vector is asking passers-by for the way; link state is carrying your own map.
+=== 4 networking/firewall-proxy
+%e
+A **firewall** sits between two networks and passes or blocks traffic by rules.
+
+- It stops unknown outsiders and keeps unneeded ports closed.
+- It also decides what may go out from inside.
+- It keeps a log of who tried to go where.
+
+A **cookie** is a small piece of text that the server sends and the browser keeps; it goes back with every later request. HTTP remembers nothing, and cookies fill that gap.
+
+- Staying logged in (the session ID).
+- Remembering choices: language, shopping basket.
+- Tracking for advertising (third-party cookies).
+
+For safety, set `HttpOnly`, `Secure` and `SameSite` on cookies.
+=== 5 programming/number-programs
 %c
-SELECT d.department_name, AVG(e.salary) AS average_salary
-FROM employees e
-JOIN departments d ON e.department_id = d.department_id
-WHERE e.salary > (SELECT AVG(salary) FROM employees)
-GROUP BY d.department_name
-HAVING COUNT(*) > 2
-ORDER BY average_salary DESC;
+n = int(input())
+while n > 9:
+    total = 0
+    while n > 0:
+        total += n % 10      # last digit
+        n //= 10             # drop it
+    n = total
+print(n)
+
+# 12345 -> 1+2+3+4+5 = 15 -> 1+5 = 6
 %e
-The order in which it runs:
+The inner loop adds the digits; the outer loop repeats it until one digit is left.
 
-1. The inner query finds the average salary of everyone.
-2. JOIN adds the department's name to each employee.
-3. WHERE keeps only those paid more than that average.
-4. GROUP BY splits them by department.
-5. HAVING keeps departments with **more than 2** such people, so at least 3.
-6. SELECT works out the average for each department.
-7. ORDER BY sorts from high to low.
+**In one line:** for n > 0 the answer is `1 + (n - 1) % 9`, because adding the digits does not change the remainder by 9. For 12345: 1 + 12344 % 9 = 1 + 5 = 6.
+=== 6 database/warehouse
+%e
+| | SQL | NoSQL |
+| Shape of data | Tables, rows, columns | Documents, key-value, columns, graphs |
+| Schema | Fixed beforehand | Flexible |
+| Growing | Usually a bigger server (vertical) | Adding many servers (horizontal) |
+| Guarantee | ACID | Often BASE, correct a little later |
+| JOIN | Good | Little or none |
+| Example | MySQL, PostgreSQL, Oracle | MongoDB, Redis, Cassandra, Neo4j |
 
-**In one line:** for departments with at least 3 people paid above the overall average, the average salary of those people, highest first. Note that it is not the average of the whole department, only of those who passed WHERE.
-=== 2 programming/recursion
+**In common:** both store and find data and offer indexes and backups. The line is blurred today: PostgreSQL stores JSON, and MongoDB has transactions.
+
+**Which one when:** a bank's accounts, SQL. Huge and changing data, such as social media posts or logs, NoSQL.
+=== 7 programming/debugging
+%e
+The program is not in the source, so the output cannot be given. For such a question:
+
+1. Draw a column for each variable.
+2. Run one line at a time and write each new value below.
+3. Check the last round of a loop separately: `<` or `<=`.
+4. Watch for `i++` and `++i`, integer division (7/2 = 3), and `=` against `==`.
+5. For recursion, write each call below the one before, then come back up.
+=== 8 networking/transmission
 %c
-int F(int n) {
-    if (n == 0) return 0;
-    if (n == 1) return 1;
-    return F(n - 2) + F(n - 1);
-}
+Bit rate N = 8000 bps,  Baud rate S = 1000 baud
 
-F(2) = F(0) + F(1) = 0 + 1 = 1
-F(3) = F(1) + F(2) = 1 + 1 = 2
-F(4) = F(2) + F(3) = 1 + 2 = 3
-F(5) = F(3) + F(4) = 2 + 3 = 5
+r = N / S = 8000 / 1000 = 8 data elements (bits) per signal element
+L = 2^r   = 2^8         = 256 different signal elements
 %e
-**Output: 5** (if main prints the result).
+**Each signal element carries 8 bits, and 256 different signal elements are needed.**
 
-**Time: O(2ⁿ).** Each call makes two more, and the same values are worked out again and again; F(5) makes 15 calls in all. More exactly it is about O(1.618ⁿ).
-
-**Memory: O(n)**, because the stack is at most n deep. If earlier results are remembered (memoization), the time falls to O(n).
-=== 3 programming/loop
+Bit rate is how many bits per second; baud rate is how many times the signal changes per second. For each change to mean 8 bits, 2⁸ different signals are needed.
+=== 9 networking/tcp-udp
 %c
-n = 100
-for i in range(1, n + 1):        # which number
-    for j in range(i):           # print it i times
-        print(i, end=" ")
-
-# n = 4  ->  1 2 2 3 3 3 4 4 4 4
+Client                          Server
+  | ---- SYN, seq = 100 ---------> |
+  | <--- SYN + ACK, seq = 300,     |
+  |      ack = 101 --------------- |
+  | ---- ACK, ack = 301 ---------> |
+  |        connection open         |
 %e
-The number i is printed i times. In all, 1 + 2 + ... + n = n(n+1)/2 prints; for n = 100 that is **5050**.
+1. **SYN:** the client says, "I want to talk; my starting number is 100."
+2. **SYN + ACK:** the server says, "Fine, send from 101. My starting number is 300."
+3. **ACK:** the client says, "Got it, send from 301."
 
-**Time O(n²)**, extra memory O(1).
-=== 4 software-security/sdlc
+**Why three:** each side must know that what it sends arrives and that the other's messages reach it. With two, the server would not know whether its reply arrived. It also stops an old, late SYN from opening a false connection.
+
+The SYN flood attack abuses this: it sends SYNs and never the last ACK.
+=== 10 database/er-diagram
+%c
+[Passenger] 1 ----< books >---- N [Ticket]
+  passenger_id (PK)                 ticket_no (PK)
+  name                              journey_date
+  phone                             fare
+
+[Ticket]   N ----< for >------ 1 [Seat]
+                                    seat_no
+                                    class
+
+[Train]    1 ----< has >------ N [Seat]
+  train_no (PK)
+  train_name
+
+[Train]    M ----< stops at >- N [Terminal]
+                 arrival_time       terminal_id (PK)
+                 departure_time     name, city
+
+[Ticket]   N ----< from / to >- 1 [Terminal]
 %e
-**It depends on the job**, but for most software I would choose **Agile**.
+- **Seat is a weak entity:** "seat 12" means nothing without its train. Its key is (train_no, seat_no).
+- **Train and Terminal are many-to-many:** a train stops at many stations and a station has many trains. So a separate table: STOP(train_no, terminal_id, arrival_time, departure_time).
+- To stop one seat being sold twice for the same day: UNIQUE (train_no, seat_no, journey_date).
 
-- Users cannot tell you everything at the start; in Agile it can change later.
-- Working software arrives every 2 to 4 weeks.
-- Testing is done in every sprint, so mistakes are caught while small.
-
-**Example: a mobile banking app.** The first sprint gives login and balance. Customers try it and say the text is small. The next sprint fixes that and adds sending money. With Waterfall we would hear this a year later.
-
-**When to use Waterfall:** the requirements are fixed, the rules are strict and documents are needed. For example, a system that makes a monthly report in a form set by law.
-=== 5 networking/tcp-udp
+When you draw it, an entity is a rectangle, a relationship a diamond, an attribute an oval, and the key is underlined.
+=== 11 algorithms/minimum-spanning-tree
 %e
-| | TCP | UDP |
-| Connection | Needed | Not needed |
-| Guarantee | Lost data is sent again, order is kept | None |
-| Speed, header | Slower, from 20 bytes | Fast, 8 bytes |
-| Used for | Web, email | DNS, video calls |
+The graph is not in the source. Here is the method on a small graph:
 
-| | CAT5 | CAT6 |
-| Bandwidth | 100 MHz | 250 MHz |
-| Speed | 100 Mbps (1 Gbps for CAT5e) | 1 Gbps, and 10 Gbps up to about 55 m |
-| Crosstalk | More | Less; tighter twists and often a divider inside |
-| Price | Lower | A little higher |
+1. Sort all edges by weight, smallest first.
+2. Take the smallest. If it makes a cycle, leave it out.
+3. Stop when there are n − 1 edges for n vertices.
+%c
+Vertices: A B C D E
+Edges   : AB 1, CD 2, BC 3, AC 4, DE 5, CE 6, BD 7
 
-| | FAT32 | NTFS |
-| Largest file | 4 GB (less one byte) | Practically no limit, over 16 TB |
-| Permissions and encryption | No | Yes |
-| Journaling | No | Yes, recovers after a power cut |
-| Works on | Almost every device | Mainly Windows |
-| Used for | Pen drives, memory cards | Windows disks |
-=== 6 software-security/recovery
+AB 1   take
+CD 2   take
+BC 3   take
+AC 4   leave out, makes cycle A-B-C
+DE 5   take  -> 4 edges, stop
+
+MST = AB, CD, BC, DE     Total = 1 + 2 + 3 + 5 = 11
 %e
-The source does not have the actual scenario. For any server problem, write your answer in this order:
-
-1. **Notice:** an alert from monitoring or a user's complaint. Write down what is down and how many are stuck.
-2. **Tell people:** inform the manager and users, and say how long it may take.
-3. **Service first:** start the standby server or send traffic to another one.
-4. **Find the cause:** go from bottom to top: power, cable, network (`ping`), is the disk full, CPU and RAM, is the service running, what do the last log lines say.
-5. **Fix it:** take a backup first, then change one thing at a time. If a new update caused it, go back to the old version.
-6. **Test:** check with a user, then close the case.
-7. **Write it down:** the root cause, and how to stop it happening again.
-
-**Example:** the CBS is very slow in the morning. The disk is 99% full because log files have grown. Moving the old logs brings the service back. The lasting fix: log rotation and an alert at 80%.
-=== 7 software-security/security-basics
+Cycles are found with union-find: if both ends are already in one group, it would make a cycle. The time is O(E log E), because sorting takes the most.
+=== 12 software-security/web-security
 %e
-1. **Phishing:** getting passwords with fake emails or pages.
-2. **Malware:** harmful software such as viruses, worms and Trojans.
-3. **Ransomware:** encrypting files and asking for money.
-4. **DoS and DDoS:** sending so many requests that the service stops.
-5. **Man-in-the-middle:** sitting between two people, reading or changing what they send.
-6. **SQL injection:** putting SQL into an input to reach the database.
-7. **XSS:** putting a script into a web page so that it runs in other users' browsers.
-8. **Password attacks:** brute force, dictionary, or trying leaked passwords.
-9. **Zero-day:** using a weakness that has no patch yet.
-10. **Social engineering:** fooling people by phone or face to face to get information.
+**DDoS (Distributed Denial of Service):** thousands of captured computers (a botnet) send requests to one server together. It gets so busy that real users get no service.
 
-**General protection:** MFA, regular patches, backups, a firewall, parameterized queries and staff training.
+- Kinds: volume (fills the bandwidth), protocol (SYN flood), application (asking for heavy pages again and again).
+- Prevention: a CDN or scrubbing service, rate limiting, SYN cookies, extra servers, help from the ISP.
+
+**SQL injection:** writing SQL in an input to change the command sent to the database.
+%c
+Password box:  ' OR '1'='1
+SELECT * FROM users WHERE name='admin' AND pass='' OR '1'='1'
+%e
+- The last part is always true, so they get in without a password.
+- Prevention: parameterized queries, checking input, few rights for the database user.
+
+DDoS breaks **availability**; SQL injection breaks **confidentiality** and **integrity**.
+=== 13 database/join
+%e
+The tables are not in the source. Here we assume Publisher(pub_id, name, location) and Book(book_id, title, type, year, pub_id).
+%c
+SELECT DISTINCT p.name
+FROM Publisher p
+JOIN Book b ON b.pub_id = p.pub_id
+WHERE p.location = 'Dhaka'
+  AND b.year > 1980;
+%e
+A publisher with several books would appear several times, so DISTINCT. "After 1980" means `> 1980`, not including 1980.
+=== 14 database/commands
+%e
+Again the tables are missing. We assume Book(book_id, title, type, ...), Branch(branch_id, branch_name, city) and Copies(book_id, branch_id, ...).
+%c
+UPDATE Book
+SET type = 'Computer Science'
+WHERE title = 'Science'
+  AND book_id IN (
+      SELECT c.book_id
+      FROM Copies c
+      JOIN Branch b ON b.branch_id = c.branch_id
+      WHERE b.city = 'Dhaka'
+  );
+%e
+If you forget WHERE in an UPDATE, every row changes. So first run a SELECT with the same WHERE to check.

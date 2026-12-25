@@ -4,27 +4,27 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 ## What comes up most
 
-| Topic | Officer (IT), 7 papers | All 19 papers | Questions in all |
+| Topic | Officer (IT), 6 papers | All 19 papers | Questions in all |
 |---|---|---|---|
-| SQL and database | 7 | 18 | 28 |
-| Networking | 7 | 15 | 23 |
-| Programming | 6 | 16 | 21 |
-| Software engineering | 6 | 13 | 19 |
-| Security | 5 | 13 | 21 |
-| Data structures and algorithms | 5 | 11 | 23 |
-| Operating system | 5 | 7 | 10 |
-| Architecture | 4 | 11 | 14 |
-| OOP | 4 | 9 | 10 |
-| Web | 3 | 6 | 7 |
+| SQL and database | 6 | 18 | 28 |
+| Networking | 6 | 15 | 23 |
+| Programming | 5 | 16 | 21 |
+| Software engineering | 5 | 13 | 19 |
+| Security | 4 | 13 | 21 |
+| Data structures and algorithms | 4 | 11 | 23 |
+| Operating system | 4 | 7 | 10 |
+| Architecture | 3 | 11 | 14 |
+| OOP | 3 | 9 | 10 |
 | Data communication | 2 | 7 | 9 |
+| Web | 2 | 6 | 7 |
 | Digital logic | 2 | 6 | 8 |
 | Cloud and virtualization | 2 | 4 | 5 |
-| Discrete maths | 2 | 4 | 6 |
 | Electronics | 2 | 3 | 4 |
+| Discrete maths | 1 | 4 | 6 |
 | Subnetting | 1 | 4 | 4 |
-| AI | 1 | 3 | 5 |
 | Banking IT | 1 | 2 | 3 |
 | System administration | 1 | 2 | 3 |
+| AI | 0 | 3 | 5 |
 | Theory of computation | 0 | 1 | 1 |
 
 ## Officer (IT): written
@@ -68,26 +68,6 @@ Complete. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank
 13. **Architecture:** Four 2 TB drives. Usable storage in RAID 0, RAID 5 and RAID 10.
 14. **Operating system:** Put the boot steps in order: OS kernel load, BIOS/UEFI POST, MBR/GPT lookup, user login, driver initialization.
 15. **SQL and database:** EMPLOYEES(ID, Name, DeptID) and DEPARTMENTS(DeptID, DeptName): list the names of employees who work in "IT".
-
-### 17 October 2025, Combined Bank
-
-Post: Officer (IT) or Senior Officer (IT). Complete; the sources disagree on the post. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
-
-1. **Discrete maths:** Are the two given pairs of graphs isomorphic? Justify in one sentence.
-2. **Data structures and algorithms:** Explain quick sort with an example. When does its worst case happen, and why?
-3. **Operating system:** Logical address space of 512 pages of 2 KB, mapped to 128 frames. Bits in the logical address? In the physical address?
-4. **Networking:** Why does DNS mainly use UDP? Describe the steps when a user enters www.companybd.com.
-5. **Operating system:** Explain thrashing under demand paging and its effect on CPU utilization.
-6. **Programming:** Read n and print the sum of the even numbers from 1 to n (C or Python).
-7. **OOP:** Write a BankAccount class with deposit, withdraw (checking the balance) and display, using private data members.
-8. **Architecture:** Direct, immediate and register addressing modes of the 8086.
-9. **SQL and database:** Sales(sales_id, salesman, region, sale_amount, sale_date): for each region show average sale and number of sales, where the average is over BDT 50,000 and there are at least 5 sales.
-10. **SQL and database:** Explain the ACID properties and how each keeps the database reliable.
-11. **Web:** What are SOAP and RESTful APIs? One main difference in how they exchange data.
-12. **AI:** Reinforcement learning, deep learning and federated learning: how they learn, data use, applications.
-13. **AI:** A government chatbot uses generative AI. How would it work, and how does explainable AI keep it accountable?
-14. **Security:** How do confidentiality, integrity and availability work together? Give one real breach.
-15. **Software engineering:** How would you test a 4-digit PIN field? Give test cases and say why they matter.
 
 ### 4 October 2024, Sonali and Janata Bank, Job ID 10184
 
@@ -642,6 +622,26 @@ Only 5 computer questions are public. Source: [Satt Academy](https://sattacademy
 3. **Networking:** What is the OSI model? Function of each layer, with examples.
 4. **Networking:** Define computer network. Types of computer network.
 5. **Software engineering:** Flowchart for a login: check the database, count failed attempts, block the account after 3.
+
+### 17 October 2025, Combined Bank, Job ID 10205
+
+Complete. The question bank PDF says Officer (IT), but the official exam notice (105/2025) says Senior Officer (IT). Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+
+1. **Discrete maths:** Are the two given pairs of graphs isomorphic? Justify in one sentence.
+2. **Data structures and algorithms:** Explain quick sort with an example. When does its worst case happen, and why?
+3. **Operating system:** Logical address space of 512 pages of 2 KB, mapped to 128 frames. Bits in the logical address? In the physical address?
+4. **Networking:** Why does DNS mainly use UDP? Describe the steps when a user enters www.companybd.com.
+5. **Operating system:** Explain thrashing under demand paging and its effect on CPU utilization.
+6. **Programming:** Read n and print the sum of the even numbers from 1 to n (C or Python).
+7. **OOP:** Write a BankAccount class with deposit, withdraw (checking the balance) and display, using private data members.
+8. **Architecture:** Direct, immediate and register addressing modes of the 8086.
+9. **SQL and database:** Sales(sales_id, salesman, region, sale_amount, sale_date): for each region show average sale and number of sales, where the average is over BDT 50,000 and there are at least 5 sales.
+10. **SQL and database:** Explain the ACID properties and how each keeps the database reliable.
+11. **Web:** What are SOAP and RESTful APIs? One main difference in how they exchange data.
+12. **AI:** Reinforcement learning, deep learning and federated learning: how they learn, data use, applications.
+13. **AI:** A government chatbot uses generative AI. How would it work, and how does explainable AI keep it accountable?
+14. **Security:** How do confidentiality, integrity and availability work together? Give one real breach.
+15. **Software engineering:** How would you test a 4-digit PIN field? Give test cases and say why they matter.
 
 ### 17 May 2024, Combined 3 Bank, Job ID 10185
 

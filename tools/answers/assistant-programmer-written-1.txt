@@ -1,4 +1,4 @@
-=== 1 = officer-written:6:2
+=== 1 = officer-written:5:2
 === 2 = senior-officer-written:0:2
 === 3 networking/routing
 %e
@@ -244,4 +244,4 @@ For a real file:
 | SHA-256 | Checking downloads | Catches changes made on purpose too |
 
 An attacker can work out a plain checksum again and replace it, so for security you need an HMAC or a digital signature.
-=== 15 = senior-officer-written:1:15
+=== 15 = senior-officer-written:2:15

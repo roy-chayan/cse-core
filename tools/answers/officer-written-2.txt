@@ -1,215 +1,232 @@
-=== 1 data-structures/graph
+=== 1 architecture/electronics
 %e
-The two pictures are not in the source, so the answer itself cannot be given. Here is how to check:
-
-1. Is the number of vertices the same?
-2. Is the number of edges the same?
-3. Write the degree of every vertex in order. Are the two lists the same?
-4. Are the numbers and sizes of triangles and cycles the same?
-5. If all match, write which vertex goes with which, and check every edge.
-
-If any of 1 to 4 fails, they are **not isomorphic**. If all pass it is still not certain; step 5 is needed.
-
-The one-sentence reason: "Yes, because with A→1, B→3, C→2 ... every edge matches", or "No, because one has two vertices of degree 3 and the other has one."
-=== 2 algorithms/fast-sorting
-%e
-**Quick sort** takes one number as the pivot. Smaller numbers go to its left and larger ones to its right. Then the same is done on each side.
+The resolution is the smallest step by which the output can change. With n bits there are 2ⁿ − 1 steps.
 %c
-[7 2 9 4 5]          pivot 5
-[2 4] 5 [7 9]        5 is now in its final place
-[2 4]  -> 2 4        pivot 4
-[7 9]  -> 7 9        pivot 9
-Result: 2 4 5 7 9
-%e
-- Average and best case: O(n log n), because the pivot splits near the middle.
-- **Worst case: O(n²).** If the pivot is always the smallest or largest, one side is empty and only one number is removed each time. The comparisons add up to (n−1) + (n−2) + ... + 1 = n(n−1)/2.
+Resolution = Vref / (2^n - 1)
 
-It happens when the list is already sorted and the first or last number is the pivot. To avoid it, choose the pivot at random, or take the median of the first, middle and last.
-=== 3 operating-system/paging
+12 bits : 3.3 / 4095          = 0.000806 V    = about 0.81 mV
+32 bits : 3.3 / 4294967295    = 7.68 x 10^-10 V = about 0.77 nV
+%e
+Use the number of bits your question gives. One source says 32 bits, the other 12. For a real DAC 12 makes sense, because ordinary noise is far bigger than 0.77 nV.
+=== 2 math/logic-set
 %c
-Page size = 2 KB = 2^11 bytes   -> offset = 11 bits
-Pages     = 512  = 2^9          -> page number = 9 bits
-Frames    = 128  = 2^7          -> frame number = 7 bits
-
-Logical address  = 9 + 11 = 20 bits   (1 MB)
-Physical address = 7 + 11 = 18 bits   (256 KB)
+X = (X U Y) - (Y - X) = {1,2,3,5,6,8,9,10} - {2,6,9,10} = {1, 3, 5, 8}
+Y = (Y - X) U (X n Y) = {2,6,9,10} U {1,5}              = {1, 2, 5, 6, 9, 10}
 %e
-**(a) 20 bits, (b) 18 bits.** The offset is the same in both, because a page and a frame have the same size.
-=== 4 networking/dns
-%e
-**Why DNS uses UDP:**
+Y − X is what only Y has. Take it out of the union and what is left is all of X.
 
-- The question and the answer are small and fit in one packet.
-- There is no handshake, so it is quick: one trip there and back.
-- The server need not remember connections, so it can serve many people.
-- If a packet is lost, just ask again.
-
-Large answers and zone transfers use TCP. Both use port 53.
-
-**After typing www.companybd.com and pressing Enter:**
-
-1. The browser and the OS look in their own caches.
-2. If it is not there, they ask the resolver (usually the ISP's DNS server).
-3. The resolver asks a **root** server, which says who knows about .com.
-4. The **.com** server says which server knows companybd.com.
-5. The **authoritative** server of companybd.com gives the IP address.
-6. The resolver keeps the answer until its TTL ends, and gives it to the browser.
-7. The browser opens a TCP connection (and TLS for HTTPS) to that IP and asks for the page.
-=== 5 operating-system/paging
-%e
-**Thrashing** means the OS spends more time moving pages in and out than doing real work.
-
-**How it happens:**
-
-1. Many processes are running, so each gets few frames, fewer than it needs.
-2. Page faults come again and again, and pages must be read from disk.
-3. Bringing one page in pushes another out, and that one is needed soon too.
-4. Everyone waits for the disk, so the CPU is used less.
-5. The OS thinks the CPU is free and brings in more processes. Things get worse.
-
-**The effect:** CPU utilization drops suddenly, the disk is busy all the time, and the computer almost stops.
-
-**The cure:** fewer processes, more RAM, giving frames by the working set, and watching the page-fault rate to give or take frames.
-=== 6 programming/loop
+**Check:** X ∩ Y = {1, 5} and X ∪ Y = {1, 2, 3, 5, 6, 8, 9, 10}. Correct.
+=== 3 data-structures/infix-postfix
 %c
-n = int(input("n: "))
-total = 0
-for i in range(2, n + 1, 2):
-    total += i
-print("Sum:", total)
+Infix  : 12 / (7 - 3) + 2
+Postfix: 12 7 3 - / 2 +
 
-# n = 10  ->  2 + 4 + 6 + 8 + 10 = 30
+Symbol   Stack        What happens
+12       12
+7        12 7
+3        12 7 3
+-        12 4         7 - 3 = 4
+/        3            12 / 4 = 3
+2        3 2
++        5            3 + 2 = 5
 %e
-`range(2, n + 1, 2)` starts at 2 and goes up by 2, so every number is even. It can also be done without a loop: with k = n // 2 the sum is k × (k + 1).
-=== 7 software-security/oop
+**P = 5.** First `7 3 −` from inside the brackets, then the division, and the addition last. When evaluating, the number popped first is the one on the right.
+=== 4 software-security/oop
+%e
+**Encapsulation** (data and methods in one class, data private):
+
+- Nobody outside can set a wrong value, such as a negative balance.
+- The code inside can change without changing the code outside.
+- When something is wrong, you know where to look.
+
+**Inheritance** (a child class gets everything from its parent):
+
+- The same code is not written again. Savings and Current both get deposit from Account.
+- New kinds can be added easily without touching old code.
+- It makes overriding possible, and from that polymorphism.
+
+A caution: if the relation is not truly "is-a", it is better to keep one object inside another (composition) than to inherit.
+=== 5 math/probability
 %c
-class BankAccount:
-    def __init__(self, holder, number, balance=0):
-        self.__holder = holder        # two underscores: private
-        self.__number = number
-        self.__balance = balance
-
-    def deposit(self, amount):
-        if amount <= 0:
-            print("Amount must be positive")
-            return
-        self.__balance += amount
-
-    def withdraw(self, amount):
-        if amount <= 0:
-            print("Amount must be positive")
-        elif amount > self.__balance:
-            print("Not enough balance")
-        else:
-            self.__balance -= amount
-
-    def display(self):
-        print(self.__holder, self.__number, self.__balance)
-
-acc = BankAccount("Rahim", "1001", 5000)
-acc.deposit(2000)
-acc.withdraw(10000)     # Not enough balance
-acc.withdraw(1500)
-acc.display()           # Rahim 1001 5500
+Total outcomes = 6 x 6 = 36
+Sum 7: (1,6) (2,5) (3,4) (4,3) (5,2) (6,1) = 6
+P(7) = 6/36 = 1/6 = 0.167
 %e
-**Encapsulation:** the balance cannot be touched directly from outside. It changes only through deposit or withdraw, where the rules are checked. So the balance never becomes negative.
-=== 8 architecture/processor-types
-%e
-An addressing mode says where the operand is.
-
-| Mode | Operand is | Example | Speed |
-| Immediate | Inside the instruction | `MOV AX, 5` | Fast, no extra trip to memory |
-| Register | In a register | `MOV AX, BX` | Fastest |
-| Direct | In memory, its address is in the instruction | `MOV AX, [1234H]` | Slower, must go to memory |
-
-In direct mode the real address = DS × 10H + 1234H. In immediate mode the value is fixed, so it is good for constants.
-=== 9 database/sql
+**The answer is 1/6.** (1,6) and (6,1) are different, because the dice are different. Whatever the first die shows, exactly one value of the second makes 7. That is why 7 is the most likely sum.
+=== 6 architecture/cache
 %c
-SELECT region,
-       AVG(sale_amount) AS average_sale,
-       COUNT(*)         AS total_sales
-FROM Sales
-GROUP BY region
-HAVING AVG(sale_amount) > 50000
-   AND COUNT(*) >= 5;
-%e
-The conditions are about a whole group, not one row. So we use **HAVING**, not WHERE. "At least 5" means `>= 5`.
-=== 10 database/transaction
-%e
-A transaction is several steps that belong together. For example, taking 500 taka from A and adding 500 to B.
+Data   : 16 KB = 4096 words = 1024 blocks of 4 words = 2^10 blocks
+Index  : 10 bits        Word in block : 2 bits
+Data per block : 4 x 32 = 128 bits        Valid : 1 bit
 
-- **Atomicity:** all of it happens or none of it. If the power fails halfway, it rolls back and no money is lost. The undo log does this.
-- **Consistency:** it goes from one valid state to another. For example, the total stays the same and no balance is negative. Constraints and the program's rules do this.
-- **Isolation:** transactions running together do not see each other's unfinished work. The result is as if they ran one after another. Locks or MVCC do this.
-- **Durability:** once committed it is never lost, even if the server goes down. The write-ahead log does this.
-=== 11 networking/http
-%e
-Both let one program talk to another over the web.
+Word-addressable (as in the source)
+  Tag   = 32 - 10 - 2     = 20 bits
+  Total = 1024 x (128 + 20 + 1) = 152576 bits = 149 Kbit
 
-- **SOAP** is a protocol. The message is always XML in a fixed envelope (Envelope, Header, Body). Its rules are written in a WSDL file.
-- **REST** is a style of design. Everything has a URL, and we use HTTP's GET, POST, PUT and DELETE.
+Byte-addressable (the usual textbook case)
+  Tag   = 32 - 10 - 2 - 2 = 18 bits
+  Total = 1024 x (128 + 18 + 1) = 150528 bits = 147 Kbit
+%e
+The original paper says the address is **word addressable**, so the answer is **149 Kbit**. If that is not stated, take byte addresses and the answer is **147 Kbit** (about 18.4 KB). Write down which one you assumed.
+
+The data is only 128 Kbit; the rest is the extra cost of tags and valid bits.
+=== 7 operating-system/deadlock
+%e
+A deadlock can happen only when four conditions hold **together**:
+
+1. **Mutual exclusion:** only one can use the resource at a time.
+2. **Hold and wait:** it holds one and waits for another.
+3. **No preemption:** it cannot be taken away by force.
+4. **Circular wait:** P1 waits for P2 and P2 waits for P1, in a circle.
+
+**A deadlock with one process?** By the usual definition, **no**. In a circular wait one process wants what another holds. Alone, there is nobody else to wait for.
+
+But if a thread tries to take a lock it already holds, and the lock is not recursive, it waits for itself for ever. That is called self-deadlock.
+=== 8 software-security/use-case
+%e
+There are three actors: the **Customer**, and two outside the system, the **Payment Service** (approves the card) and the **Email Service**.
 %c
-REST:  GET /accounts/5        ->  {"id": 5, "balance": 1200}
-
-SOAP:  POST /AccountService
-       <Envelope><Body><GetBalance><id>5</id></GetBalance></Body></Envelope>
+            +------------ Online Shop -------------+
+            |  (Browse catalog)                    |
+Customer ---|  (Select items)                      |
+            |  (Check out)                         |
+            |    --include--> (Enter shipping)     |
+            |    --include--> (Show full price)    |
+            |    --include--> (Enter card)         |
+            |    --include--> (Authorize purchase) |--- Payment
+            |    --include--> (Confirm sale)       |    Service
+            |    --include--> (Send email)         |--- Email
+            +--------------------------------------+    Service
 %e
-**The main difference in exchanging data:** SOAP sends only XML, and almost everything is a POST to one address. REST can use any format, usually JSON, which is smaller and quicker. Choose SOAP for strict contracts and extra security (WS-Security), otherwise REST.
-=== 12 ai/machine-learning
+- When you draw it, a use case is an oval, an actor is a stick figure and the system is a box.
+- Checking out always does the others, so they are **include**. "Use a coupon" would be **extend**, because it is optional.
+=== 9 software-security/class-diagram
+%c
++-----------------------------+
+|           Circle            |
++-----------------------------+
+| - x : float                 |
+| - y : float                 |
+| - radius : float            |
++-----------------------------+
+| + translate(dx, dy)         |
+| + perimeter() : float       |
+| + area() : float            |
++-----------------------------+
+
+import math
+
+class Circle:
+    def __init__(self, x, y, radius):
+        self.x, self.y, self.radius = x, y, radius
+
+    def translate(self, dx, dy):
+        self.x += dx
+        self.y += dy
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
 %e
-| | Reinforcement Learning | Deep Learning | Federated Learning |
-| How it learns | By trying, from rewards and penalties | A neural network of many layers adjusts its weights from its errors | A model learns on each device; only what was learned is combined |
-| Data | Not needed beforehand; it comes from the environment | Lots of data in one place | Stays on each person's device |
-| Strength | Can decide step by step | Good with pictures, speech and text | Keeps data private |
-| Used for | Games, robots, traffic lights | Face recognition, translation, chatbots | Phone keyboards, banks finding fraud together |
+- **Data:** the centre (x, y) and the radius.
+- **Methods:** translate, perimeter, area.
 
-They are not opposites and can work together. The model trained in federated learning, for example, can be a deep network.
-=== 13 ai/deep-learning
+**Data flow of translate:**
+%c
+(dx, dy) ------+
+               v
+(x, y) ---> [ x = x + dx, y = y + dy ] ---> new (x, y) ---> redraw
+
+Example: centre (2, 3), move (5, -1)  ->  centre (7, 2), radius unchanged
 %e
-**How generative AI runs it:**
-
-1. The citizen types a question.
-2. The system finds the matching parts of government policies and documents (RAG).
-3. An LLM reads those parts and writes a simple answer, or summarises a long document.
-4. Difficult or sensitive questions go to a human officer.
-
-Without RAG the model may make up wrong facts (hallucination).
-
-**How explainable AI keeps it accountable:**
-
-- **Transparent:** each answer shows which section of which document it came from.
-- **Reliable:** it says how sure it is, and passes the question to a person when it is not.
-- **Accountable:** questions, answers and sources are logged and can be checked later.
-- **Fair:** LIME or SHAP shows how much each piece of information affected a decision, so bias can be found.
-
-It also needs protection of personal data, and a clear notice that "you are talking to an AI".
-=== 14 software-security/security-basics
+Moving does not change the radius, so the perimeter and area stay the same.
+=== 10 networking/tcp-udp
 %e
-- **Confidentiality:** only people with permission can see it.
-- **Integrity:** the data stays correct and whole.
-- **Availability:** it can be used when needed.
+| | Flow control | Congestion control |
+| Protects | The **receiver** | The **network** (routers in between) |
+| Problem | The receiver's buffer fills up | Packets pile up on the way and get lost |
+| Who tells | The receiver, by sending a window in the ACK | The sender works it out from lost or late packets |
+| In TCP | rwnd (sliding window) | cwnd (slow start, AIMD) |
 
-**Why together:** without one, the other two mean little. Data that is secret but wrong is useless. Correct but open to all is dangerous. Secret and correct, but on a server that is down, and customers cannot take out money. Pushing one too far also hurts another: a login that is too strict stops work. So they need balance.
+At one time the sender sends min(rwnd, cwnd).
 
-**A real case: Bangladesh Bank, February 2016.** Attackers got into the bank's network, obtained its SWIFT logins, and sent false payment orders to the Federal Reserve Bank of New York. About 81 million dollars went to the Philippines.
+**When latency is stable:**
 
-- Confidentiality was broken: the logins were stolen.
-- Integrity was broken: false orders were sent, and malware altered records to hide them.
-- The lessons: MFA, separate networks, and instant alerts for unusual payments.
-=== 15 software-security/testing
+- The RTT is easy to estimate, so timeouts come at the right moment and nothing is sent again needlessly.
+- Delay that does not grow means no queue is building in the routers, so there is no congestion. The sender can keep its speed.
+- The right window, bandwidth × RTT, can be chosen, and throughput stays even.
+- Voice and video work well, because there is little jitter.
+
+But stable does not mean low: if latency is high but stable, a large window is needed.
+=== 11 data-structures/linked-list
+%c
+Singly: [5|*]--->[8|*]--->[2|None]
+
+Doubly: None<---[*|5|*]<--->[*|8|*]<--->[*|2|*]--->None
 %e
-There is one rule: exactly 4 digits. We test by the rule without looking at the code (black box): groups of good and bad input (equivalence partitioning), and both sides of the limit (boundary values).
+| | Singly | Doubly |
+| Each node has | Data and next | Data, next and prev |
+| Can move | Only forward | Both ways |
+| Memory | Less | More |
+| Deleting a node you hold | O(n), must find the one before | O(1) |
+| Code | Simple | More links to fix |
+| Used for | Stack, chains of a hash table | Browser back/forward, LRU cache |
+=== 12 data-structures/heap
+%e
+1. Put the new number at the end of the array.
+2. Compare it with its parent. For index i the parent is (i − 1) // 2.
+3. If the new one is larger, swap them and keep moving up.
+4. Stop when the parent is larger or you reach the root.
+%c
+def insert(heap, value):
+    heap.append(value)
+    i = len(heap) - 1
+    while i > 0 and heap[(i - 1) // 2] < heap[i]:
+        p = (i - 1) // 2
+        heap[i], heap[p] = heap[p], heap[i]
+        i = p
 
-| Input | Expected | Why |
-| 1234 | Accept | An ordinary valid input |
-| 0000, 9999 | Accept | The two ends; leading zeros must not be lost |
-| 123 | Reject | One less than the limit |
-| 12345 | Reject | One more than the limit |
-| (empty) | Reject | Nothing typed |
-| 12a4, 12 4, -123 | Reject | Letter, space, sign |
-| ' OR 1=1 | Reject | An injection attempt |
-| 3 wrong PINs in a row | Lock | Stops guessing |
+[50, 30, 40, 10]  insert 60
+[50, 30, 40, 10, 60] -> [50, 60, 40, 10, 30] -> [60, 50, 40, 10, 30]
+%e
+**Cost:** in the worst case it climbs to the root. A heap of n nodes has height ⌊log₂ n⌋, so **O(log n)**. The best case is O(1), and the average is about O(1) too. Extra memory is O(1).
+=== 13 algorithms/fast-sorting
+%e
+- **Time: O(n²)**
+- **Memory: O(n)**, because the recursion goes n deep. By recursing on the smaller part and looping on the larger, it can be kept at O(log n).
 
-Also check that the screen shows ••••, that the PIN is never written in a log, and that the server checks it too, not only the browser.
+**How it happens:** if the pivot is always the smallest or largest, one side is empty and the other has n − 1 numbers.
+%c
+[1 2 3 4 5]  pivot = last = 5   -> 4 left
+[1 2 3 4]    pivot = 4          -> 3 left
+[1 2 3]      pivot = 3          -> 2 left
+[1 2]        pivot = 2          -> 1 left
 
-**Why it matters:** there are only 10,000 PINs of 4 digits, so without a lock one is easily found. And if bad input crashes the program, customers lose the service.
+T(n) = T(n - 1) + n = n + (n-1) + ... + 1 = n(n+1)/2 = O(n^2)
+%e
+This happens with a sorted or reversed list when the first or last number is the pivot; it can also happen when all numbers are equal. To prevent it: a random pivot or the median of three.
+=== 14 programming/number-programs programming/function
+%c
+def print_divisible_by_3(numbers):
+    for n in numbers:
+        if n % 3 == 0:
+            print(n)
+
+print_divisible_by_3([4, 9, 12, 7, 0, -6])     # 9 12 0 -6
+%e
+`n % 3 == 0` means nothing is left over when dividing by 3. Zero is also divisible by 3. Each number is looked at once, so O(n).
+=== 15 database/join
+%c
+SELECT a.Type, COUNT(*) AS total_adoptions
+FROM Adoption ad
+JOIN Animals a ON a.ID = ad.AnimalID
+WHERE ad.AdoptDate = '2024-06-30'
+GROUP BY a.Type;
+%e
+- The type is in Animals and the date is in Adoption, so we JOIN.
+- WHERE first keeps only that day's rows, then GROUP BY counts for each type.
+- The Adopter table is not needed.
+
+To show 0 for types nobody adopted that day, LEFT JOIN from Animals, put the date condition in ON, and use `COUNT(ad.AnimalID)`.

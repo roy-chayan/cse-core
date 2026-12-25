@@ -8,10 +8,10 @@ MN=list("x"*13);
 for i,m in enumerate("January February March April May June July August September October November December".split(),1): MN[i]=m
 # slug, md heading, post, kind, extra papers' Bangla notes in order
 P=[("officer-written","Officer (IT): written","Officer (IT)","w",
- ["পুরো প্রশ্নপত্র।","১৪টি আলাদা প্রশ্ন; উৎসে দুটি প্রশ্ন দুবার ছাপা।","পদটি Officer (IT) না Senior Officer (IT), তা নিয়ে উৎসগুলো একমত নয়। পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","৭টি প্রশ্ন পাওয়া গেছে।","১৫টির মধ্যে ১৪টি ব্যবহার করা যায়।","পুরো প্রশ্নপত্র।"]),
+ ["পুরো প্রশ্নপত্র।","১৪টি আলাদা প্রশ্ন; উৎসে দুটি প্রশ্ন দুবার ছাপা।","পুরো প্রশ্নপত্র।","৭টি প্রশ্ন পাওয়া গেছে।","১৫টির মধ্যে ১৪টি ব্যবহার করা যায়।","পুরো প্রশ্নপত্র।"]),
 ("officer-mcq","Officer (IT): MCQ","Officer (IT)","m",["৯৯টির মধ্যে ১ থেকে ৬০ নম্বর, অর্থাৎ technical অংশ।","৪০টি technical প্রশ্নের ৩৯টি। উৎসে option দেওয়া নেই, তাই নিজে মনে করে উত্তর দিন।"]),
 ("senior-officer-written","Senior Officer (IT): written","Senior Officer (IT)","w",
- ["কেবল ৫টি computer-এর প্রশ্ন সবার জন্য খোলা।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
+ ["কেবল ৫টি computer-এর প্রশ্ন সবার জন্য খোলা।","পুরো প্রশ্নপত্র। Question bank-এর PDF-এ পদটি Officer (IT), কিন্তু পরীক্ষার official notice (105/2025) অনুযায়ী Senior Officer (IT)।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
 ("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",[None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ।"]),
 ("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"])]
 FLAG={("senior-officer-mcq",0,9):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
@@ -61,6 +61,7 @@ for slug,head,post,kind,notes in P:
         date,_,bank=title.partition(", "); d=date.split(); papers.append(dict(when=(int(d[-1]),MN.index(d[1]) if len(d)>1 else 0,int(d[0]) if len(d)>1 else 0),date=date,bank=bank,en=en,bn=notes[k],src=src,items=items))
     assert len(papers)==len(notes),(slug,len(papers)); data.append((slug,post,kind,papers))
 print(dict(tot),sum(tot.values()))
+PO=len(data[0][3]); PA=sum(len(d[3]) for d in data if d[2]=="w") # written papers: Officer (IT), all posts
 rows=re.findall(r"(?m)^\| ([^|]+) \| (\d+) \| (\d+) \| (\d+) \|$",T); bad=[r for r in rows if top[r[0]]!=[int(x) for x in r[1:]]]; print("topic rows",len(rows),"different",bad, [(b[0],top[b[0]]) for b in bad])
 def bdate(d):
     p=d.split(); return bnd(d) if len(p)==1 else f"{bnd(p[0])} {MB[p[1]]} {bnd(p[2])}"
@@ -182,8 +183,8 @@ for L in("bn","en"):
     open(out+"practice.html","w").write(page(L,"practice",pname,sub3,pname,sub3,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["practice"]))
     lis.insert(1,f'    <li class="ready"><h2><a href="practice.html">{pname}</a></h2><p>{"এলোমেলো প্রশ্ন, ঘড়ি ধরে, শেষে ফল" if bn else "Random questions, a timer, and your result at the end"}</p><span>{w["look"]}</span></li>')
     tr="".join(f'\n      <tr><th scope="row"><a href="topics.html#{tid(t)}">{t}</a></th><td>{num(a)}</td><td>{num(b)}</td></tr>' for t,a,b,c in rows)
-    if bn: tb=("কোন বিষয় বেশি আসে","লিখিত পরীক্ষার কয়টিতে বিষয়টি এসেছে। হাতে ভাগ করা, তাই মোটামুটি ধারণা হিসেবে নিন। নামে চাপ দিলে ওই বিষয়ের সব প্রশ্ন দেখা যাবে।","বিষয়","Officer (IT), ৭টিতে","সব মিলিয়ে, ১৯টিতে"); sub="Bank-এর IT পদের পরীক্ষায় ২০১৯ থেকে ২০২৬ পর্যন্ত যা এসেছে। সব প্রশ্নের উত্তর আছে; লিখিত প্রশ্নের উত্তরগুলো English-এ।"; pr="প্রশ্নগুলো বিভিন্ন question bank-এর website থেকে নেওয়া, অনেক সময় পরীক্ষার পরে মনে করে লেখা। তাই তারিখ বা শব্দে ভুল থাকতে পারে। অঙ্ক, বাংলা, অনুবাদ আর সাধারণ জ্ঞান বাদ দেওয়া হয়েছে।"
-    else: tb=("What comes up most","How many of the written papers asked about each topic. Sorted by hand, so take it as a rough guide. Press a name to see all its questions.","Topic","Officer (IT), out of 7","All, out of 19"); sub="What the exams for bank IT posts asked, from 2019 to 2026. Every question has an answer."; pr="The questions come from question-bank websites, often written down from memory after the exam, so a date or a word may be wrong. Maths, Bangla, translation and general knowledge are left out."
+    if bn: tb=("কোন বিষয় বেশি আসে","লিখিত পরীক্ষার কয়টিতে বিষয়টি এসেছে। হাতে ভাগ করা, তাই মোটামুটি ধারণা হিসেবে নিন। নামে চাপ দিলে ওই বিষয়ের সব প্রশ্ন দেখা যাবে।","বিষয়",f"Officer (IT), {num(PO)}টিতে",f"সব মিলিয়ে, {num(PA)}টিতে"); sub="Bank-এর IT পদের পরীক্ষায় ২০১৯ থেকে ২০২৬ পর্যন্ত যা এসেছে। সব প্রশ্নের উত্তর আছে; লিখিত প্রশ্নের উত্তরগুলো English-এ।"; pr="প্রশ্নগুলো বিভিন্ন question bank-এর website থেকে নেওয়া, অনেক সময় পরীক্ষার পরে মনে করে লেখা। তাই তারিখ বা শব্দে ভুল থাকতে পারে। অঙ্ক, বাংলা, অনুবাদ আর সাধারণ জ্ঞান বাদ দেওয়া হয়েছে।"
+    else: tb=("What comes up most","How many of the written papers asked about each topic. Sorted by hand, so take it as a rough guide. Press a name to see all its questions.","Topic",f"Officer (IT), out of {PO}",f"All, out of {PA}"); sub="What the exams for bank IT posts asked, from 2019 to 2026. Every question has an answer."; pr="The questions come from question-bank websites, often written down from memory after the exam, so a date or a word may be wrong. Maths, Bangla, translation and general knowledge are left out."
     main=f'<main id="main" class="wrap">\n  <ol class="lessons">\n'+"\n".join(lis)+f'\n  </ol>\n  <section class="prose often">\n  <h2>{tb[0]}</h2>\n  <p>{tb[1]}</p>\n  <table class="counts">\n    <thead><tr><th scope="col">{tb[2]}</th><th scope="col">{tb[3]}</th><th scope="col">{tb[4]}</th></tr></thead>\n    <tbody>{tr}\n    </tbody>\n  </table>\n  <p>{pr}</p>\n  </section>\n</main>\n'
     open(out+"index.html","w").write(page(L,"index",w["h"],sub,w["h"],sub,"",main))
 

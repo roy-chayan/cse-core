@@ -65,7 +65,7 @@ Authentication comes first, then authorization.
 - **Confidentiality:** only the right people can see it (encryption, access control).
 - **Integrity:** nobody can change it without permission (hashes, digital signatures).
 - **Availability:** it is there when needed (backups, spare servers, protection from DDoS).
-=== 7 software-security/password
+=== 7 software-security/security-basics software-security/password
 %e
 - **Social engineering:** getting information by fooling a person, not a machine. For example, phoning as "the bank" and asking for the OTP.
 - **Hashing:** making a fingerprint of fixed size from any data. The data cannot be got back from it. SHA-256 is one.

@@ -162,7 +162,7 @@ u -> v ?  list up to 999 steps  matrix 1 step
 Memory    list about 6,000      matrix 1,000,000 cells
 %e
 So a list for **sparse** graphs (few edges, such as roads or friends) and a matrix for **dense** graphs, or when edges are checked very often.
-=== 9 software-security/web-security
+=== 9 software-security/hijack
 %e
 **Because A gets no new power from it.** B is drawn inside A's area, so A already controls every pixel there. A could:
 

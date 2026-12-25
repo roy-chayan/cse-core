@@ -138,7 +138,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |
 
-The questions come from question-bank sites and are not official papers. The MCQ answers and reasons are our own, not official. The written questions have no answers yet.
+The questions come from question-bank sites and are not official papers. The answers and reasons are our own, not official. The written answers are in English on both versions of the site; the Bangla pages translate the MCQ reasons only.
 The written ones are reworded, but the MCQs keep the wording of their source, so rewrite those before publishing the site.
 
 If this is published on the same GitHub Pages address as the other sites, they share

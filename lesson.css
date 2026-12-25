@@ -1945,7 +1945,7 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .prose .qs>li>p{overflow-wrap:break-word}
 .qs small{display:block;color:var(--ink-2);font-size:15.5px;line-height:1.7}
 .qs pre{max-width:66ch;margin:12px 0;padding:16px 18px;border-radius:10px;font-size:14.5px;line-height:1.7}
-.prose .qs pre code{display:block;padding:0;border-radius:0;background:none;font:inherit;white-space:pre;overflow-wrap:normal}
+.prose .qs pre code{display:block;font-variant-ligatures:none!important;padding:0;border-radius:0;background:none;font:inherit;white-space:pre;overflow-wrap:normal}
 .qs .opts{display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;max-width:66ch;margin:8px 0 0;padding-left:26px;list-style:upper-alpha}
 .prose .opts li{min-width:0;margin:0;color:var(--ink-2);overflow-wrap:anywhere}
 .qs .flag{margin-top:8px;padding-left:12px;border-left:3px solid var(--line);color:var(--ink-2);font-size:16px}
@@ -1981,3 +1981,29 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .score button:hover{border-color:var(--draw)}
 .qs summary{width:max-content;margin-top:6px;color:var(--draw);font-weight:600;cursor:pointer}
 .qs details p{margin-top:4px}
+
+/* written answers */
+.qs details>*{max-width:66ch}
+.qs details>pre{max-width:none}
+.qs details[open]{margin-top:8px;padding:0 0 4px 18px;border-left:3px solid var(--line)}
+.qs details[open]>summary{margin:0 0 8px}
+.prose .qs details p{margin-top:12px}
+.prose .qs details ul,.prose .qs details ol{margin:10px 0;padding-left:24px}
+.prose .qs details li{margin:5px 0}
+.prose .qs details ul{list-style:disc}
+.qs .wide{overflow-x:auto;margin:14px 0}
+.qs details :not(pre)>code{overflow-wrap:anywhere;white-space:normal}
+.qs table{margin:0;font-size:16.5px;line-height:1.55}
+.qs th,.qs td,.qs td:nth-child(2){padding:8px 14px 8px 0;color:var(--ink);font:inherit;white-space:normal;vertical-align:top;overflow-wrap:break-word}
+.qs th{font-weight:600}
+.qs thead th{color:var(--ink-2)}
+.prose .qs details .more{color:var(--ink-2);font-size:16.5px}
+.more a{color:var(--draw);text-underline-offset:4px}
+@media (max-width:640px){
+  .qs details[open]{margin-left:-22px;padding-left:12px}
+  .qs pre{padding:12px 14px;font-size:12.5px}
+  .qs table{font-size:15px}
+  .qs thead{position:static}
+  .qs tr{display:table-row}
+  .qs th,.qs td,.qs td:nth-child(2){padding:7px 8px 7px 0;border-bottom:1px solid var(--line)}
+}

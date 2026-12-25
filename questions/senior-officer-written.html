@@ -34,7 +34,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <div class="wrap title">
     <p class="crumb"><a href="index.html">আগের বছরের প্রশ্ন</a></p>
     <h1>Senior Officer (IT): লিখিত প্রশ্ন</h1>
-    <p>৬টি পরীক্ষার ৬৯টি প্রশ্ন, নতুনটি আগে। প্রশ্নগুলো ছোট করে, নিজের ভাষায় লেখা। এগুলো official প্রশ্নপত্র নয়, তাই তারিখ বা শব্দে ভুল থাকতে পারে।</p>
+    <p>৬টি পরীক্ষার ৬৯টি প্রশ্ন, নতুনটি আগে। প্রশ্নগুলো ছোট করে, নিজের ভাষায় লেখা। উত্তরগুলো English-এ: প্রশ্নের নিচে “উত্তর দেখুন” চাপুন, অথবা “সব উত্তর দেখুন”। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।</p>
   </div>
 </div>
 
@@ -52,111 +52,547 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <section id="p-2026-05-22">
   <h2>২২ মে ২০২৬</h2>
   <p class="paper"><strong>Combined Banks</strong> · কেবল ৫টি computer-এর প্রশ্ন সবার জন্য খোলা। উৎস: <a href="https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF/all/written-questions">Satt Academy</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
   <ol class="qs" lang="en">
-    <li><small>OOP</small><p>What is OOP? Its main principles. Overloading vs overriding.</p></li>
-    <li><small>Software engineering</small><p>Phases of the SDLC.</p></li>
-    <li><small>Networking</small><p>What is the OSI model? Function of each layer, with examples.</p></li>
-    <li><small>Networking</small><p>Define computer network. Types of computer network.</p></li>
-    <li><small>Software engineering</small><p>Flowchart for a login: check the database, count failed attempts, block the account after 3.</p></li>
+    <li><small>OOP</small><p>What is OOP? Its main principles. Overloading vs overriding.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>OOP</strong> means writing a program with data and the work done on it arranged into objects. Objects are made from a plan called a class.</p><p><strong>The four main principles:</strong></p><ul><li><strong>Encapsulation:</strong> data and methods in one class, data hidden from outside.</li><li><strong>Abstraction:</strong> showing only what is needed and hiding the complexity inside.</li><li><strong>Inheritance:</strong> one class gets the features of another.</li><li><strong>Polymorphism:</strong> one name, different work in different objects.</li></ul><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Overloading</th><th scope="col">Overriding</th></tr></thead><tbody><tr><th scope="row">Where</th><td>Usually in the same class</td><td>In parent and child</td></tr><tr><th scope="row">Parameters</th><td>Must differ</td><td>The same</td></tr><tr><th scope="row">Settled at</th><td>Compile time</td><td>Run time</td></tr><tr><th scope="row">Purpose</th><td>The same job for different inputs</td><td>Changing what the parent does</td></tr><tr><th scope="row">Example</th><td>add(int, int), add(double, double)</td><td>Savings has its own interest()</td></tr></tbody></table></div><p class="more">Lesson: <a href="../software-security/oop.html" lang="bn">OOP</a></p></details></li>
+    <li><small>Software engineering</small><p>Phases of the SDLC.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>SDLC (Software Development Life Cycle)</strong> is the set of phases from the first idea of a software to its use and care.</p><ol><li><strong>Planning:</strong> what to build, the cost and time, and whether it is possible at all. Result: a project plan.</li><li><strong>Requirement analysis:</strong> what users really want. Result: the SRS.</li><li><strong>Design:</strong> structure, database, how the screens look. Result: a design document.</li><li><strong>Implementation:</strong> writing the code. Result: a working program.</li><li><strong>Testing:</strong> finding mistakes and checking the requirements. Result: a test report.</li><li><strong>Deployment:</strong> putting it into use and training people.</li><li><strong>Maintenance:</strong> fixing mistakes and adding new needs. The longest and most costly phase.</li></ol><p>Waterfall goes through the phases once; Agile repeats them in small cycles.</p><p class="more">Lesson: <a href="../software-security/sdlc.html" lang="bn">SDLC</a></p></details></li>
+    <li><small>Networking</small><p>What is the OSI model? Function of each layer, with examples.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Function</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row">7 Application</th><td>Gives network services to the user's program</td><td>HTTP, DNS, SMTP</td></tr><tr><th scope="row">6 Presentation</th><td>Changes the form of data, encrypts, compresses</td><td>TLS, JPEG</td></tr><tr><th scope="row">5 Session</th><td>Starts, keeps and ends a conversation</td><td>NetBIOS, RPC</td></tr><tr><th scope="row">4 Transport</th><td>Delivers from program to program, ports, sends again after errors</td><td>TCP, UDP</td></tr><tr><th scope="row">3 Network</th><td>Chooses the path by IP address</td><td>IP, ICMP, router</td></tr><tr><th scope="row">2 Data Link</th><td>Sends frames to the next device, MAC address, finds errors</td><td>Ethernet, switch</td></tr><tr><th scope="row">1 Physical</th><td>Turns bits into signals on the wire</td><td>Cable, hub</td></tr></tbody></table></div><p>When sending, data goes from top to bottom and each layer adds its own header. When receiving, the reverse.</p><p class="more">Lesson: <a href="../networking/network-model.html" lang="bn">Network Model</a></p></details></li>
+    <li><small>Networking</small><p>Define computer network. Types of computer network.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>computer network</strong> is two or more computers joined by wire or wireless to share data, printers or the internet.</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Type</th><th scope="col">Reach</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row">PAN</th><td>A few metres</td><td>A phone and Bluetooth earphones</td></tr><tr><th scope="row">LAN</th><td>A room or a building</td><td>An office network</td></tr><tr><th scope="row">CAN</th><td>Several buildings of a campus</td><td>A university</td></tr><tr><th scope="row">MAN</th><td>A city</td><td>A city cable network</td></tr><tr><th scope="row">WAN</th><td>A country or the world</td><td>The internet, a bank's network of branches</td></tr></tbody></table></div><p>A LAN is fast, cheap and your own. A WAN is slower and costs more, and its lines usually belong to a telecom company.</p><p><strong>By who serves whom:</strong> client-server (one server serves all) and peer-to-peer (all are equal).</p><p class="more">Lesson: <a href="../networking/topology.html" lang="bn">Network-এর ধরন ও Topology</a></p></details></li>
+    <li><small>Software engineering</small><p>Flowchart for a login: check the database, count failed attempts, block the account after 3.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>              ( Start )
+                  |
+             fails = 0
+                  |
+   +----&gt; / Enter ID, password /
+   |              |
+   |     Look up in database
+   |              |
+   |        &lt; Correct? &gt;--- Yes ---&gt; Open the account
+   |              |                         |
+   |              No                        |
+   |              |                         |
+   |       fails = fails + 1                |
+   |              |                         |
+   +--- No --&lt; fails = 3? &gt;                 |
+                  |                         |
+                 Yes                        |
+                  |                         |
+          Block the account                 |
+                  |                         |
+              ( End ) &lt;---------------------+</code></pre><p><strong>Shapes:</strong> start and end are rounded, input and output are parallelograms, work is a rectangle, a decision is a diamond.</p><p>In real life the number of fails must be kept in the database, or reopening the page would start the count again. After a correct login it goes back to 0. The password is compared by its hash.</p><p class="more">Lesson: <a href="../programming/flowchart.html" lang="bn">Flowchart ও Pseudocode</a></p></details></li>
   </ol>
 </section>
 
 <section id="p-2024-05-17">
   <h2>১৭ মে ২০২৪</h2>
   <p class="paper"><strong>Combined 3 Bank, Job ID 10185</strong> · পুরো প্রশ্নপত্র। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
   <ol class="qs" lang="en">
-    <li><small>Architecture</small><p>Microcontroller vs microprocessor; RISC vs CISC (the source prints "RISC and RISC").</p></li>
-    <li><small>System administration</small><p>What is Active Directory? Does an office with three departments and shared computers need it?</p></li>
-    <li><small>Subnetting</small><p>What is a subnet? What would the office gain from subnets?</p></li>
-    <li><small>Networking</small><p>Describe repeater, hub, bridge, switch and router.</p></li>
-    <li><small>Data communication</small><p>Types of transmission media, with advantages and disadvantages.</p></li>
-    <li><small>Cloud and virtualization</small><p>SaaS and multi-tenant architecture. One shared database or one per vendor?</p></li>
-    <li><small>Software engineering</small><p>Software quality assurance: what would you check when buying a system?</p></li>
-    <li><small>Programming</small><p>Sum of rows and columns of an m × n matrix, or primes from 1 to n.</p></li>
-    <li><small>Security</small><p>You host a microfinance application. Which threats, and what steps against them?</p></li>
-    <li><small>System administration</small><p>IT disaster recovery plan and business continuity for a data center.</p></li>
-    <li><small>SQL and database</small><p>Inner, left, right and full join on given Customers and Orders tables.</p></li>
-    <li><small>SQL and database</small><p>Primary key, foreign key and index. Does an index always make things faster?</p></li>
-    <li><small>Networking</small><p>Data transfer modes. TCP vs UDP.</p></li>
-    <li><small>Software engineering</small><p>Waterfall or incremental, when the software must be deployed fast?</p></li>
-    <li><small>AI</small><p>What is machine learning? Supervised vs unsupervised vs reinforcement.</p></li>
+    <li><small>Architecture</small><p>Microcontroller vs microprocessor; RISC vs CISC (the source prints "RISC and RISC").</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>microcontroller</strong> is a whole small computer in one chip: CPU, RAM, ROM and I/O together.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Microprocessor</th><th scope="col">Microcontroller</th></tr></thead><tbody><tr><th scope="row">On the chip</th><td>Only the CPU</td><td>CPU, RAM, ROM, timers, I/O ports</td></tr><tr><th scope="row">Job</th><td>Many kinds, whatever is needed</td><td>One fixed job</td></tr><tr><th scope="row">Price and power</th><td>High</td><td>Low</td></tr><tr><th scope="row">Speed</th><td>GHz</td><td>Usually MHz</td></tr><tr><th scope="row">Example</th><td>Intel Core i5</td><td>8051, ATmega328 (Arduino)</td></tr><tr><th scope="row">Used in</th><td>Laptops, servers</td><td>Washing machines, ATM keypads</td></tr></tbody></table></div><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">RISC</th><th scope="col">CISC</th></tr></thead><tbody><tr><th scope="row">Instructions</th><td>Few and simple</td><td>Many and complex</td></tr><tr><th scope="row">Size</th><td>All the same</td><td>Different sizes</td></tr><tr><th scope="row">Goes to memory</th><td>Only load and store</td><td>Many instructions</td></tr><tr><th scope="row">Registers</th><td>More</td><td>Fewer</td></tr><tr><th scope="row">Pipeline</th><td>Easy</td><td>Hard</td></tr><tr><th scope="row">Example</th><td>ARM, RISC-V</td><td>Intel x86</td></tr></tbody></table></div><p class="more">Lesson: <a href="../architecture/processor-types.html" lang="bn">Processor-এর ধরন ও Addressing Mode</a></p></details></li>
+    <li><small>System administration</small><p>What is Active Directory? Does an office with three departments and shared computers need it?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Active Directory (AD)</strong> is a Windows Server service that keeps all users, computers and groups of a network in one place. A domain controller checks the logins.</p><p><strong>Yes, this office needs it.</strong> Three departments have 150 to 210 people, and anyone may use any computer in their department. Without AD, every person would need an account on every computer.</p><p><strong>How it helps:</strong></p><ul><li><strong>One account, all computers:</strong> make the account once and log in anywhere.</li><li><strong>Three OUs and groups:</strong> one per department. Who may use which computers is set by department.</li><li><strong>Files follow the person:</strong> with folder redirection or a home folder, files on the server appear on any computer.</li><li><strong>Group Policy:</strong> password rules, blocked USB, printers, set once for everyone.</li><li><strong>Security:</strong> when someone leaves, closing one account closes everything.</li></ul><p>Keep at least two domain controllers, or nobody can log in when one breaks.</p><p class="more">Lesson: <a href="../operating-system/permission.html" lang="bn">User ও Permission</a></p></details></li>
+    <li><small>Subnetting</small><p>What is a subnet? What would the office gain from subnets?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>subnet</strong> is a small network made by dividing a larger one. It is done by borrowing some of the host bits.</p><p><strong>What this office gains (three departments of 50 to 70 people):</strong></p><ul><li><strong>Less broadcast:</strong> one department's broadcasts do not reach the others, so the network stays fast.</li><li><strong>Security:</strong> firewall rules can be set between departments.</li><li><strong>Easier to find faults:</strong> the IP tells you the department.</li><li><strong>No wasted addresses</strong>, and it is easy to grow later.</li></ul><p>For 70 hosts a /26 (62) is too small, so each gets a <strong>/25</strong> (126):</p><pre tabindex="0" lang="en"><code>Department 1 : 192.168.0.0/25
+Department 2 : 192.168.0.128/25
+Department 3 : 192.168.1.0/25
+Spare        : 192.168.1.128/25</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="bn">IP Address</a></p></details></li>
+    <li><small>Networking</small><p>Describe repeater, hub, bridge, switch and router.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Device</th><th scope="col">OSI layer</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">Repeater</th><td>1</td><td>Makes a weak signal strong again, so cables can be longer</td></tr><tr><th scope="row">Hub</th><td>1</td><td>Sends whatever it gets to every port. Two senders at once make a collision</td></tr><tr><th scope="row">Bridge</th><td>2</td><td>Joins two parts of a LAN and passes frames only when needed, by MAC address</td></tr><tr><th scope="row">Switch</th><td>2</td><td>A bridge with many ports; sends a frame only to the right device</td></tr><tr><th scope="row">Router</th><td>3</td><td>Joins different networks, chooses the path by IP, stops broadcasts</td></tr></tbody></table></div><p>To remember: a hub shouts to everyone, a switch speaks to the right person, a router sends letters to another area.</p><p class="more">Lesson: <a href="../networking/devices.html" lang="bn">Hub, Switch ও Router</a></p></details></li>
+    <li><small>Data communication</small><p>Types of transmission media, with advantages and disadvantages.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Guided (by wire):</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Medium</th><th scope="col">Advantages</th><th scope="col">Disadvantages</th></tr></thead><tbody><tr><th scope="row">Twisted pair</th><td>Cheap, easy to install</td><td>Up to 100 m, picks up noise</td></tr><tr><th scope="row">Coaxial</th><td>Less noise, more bandwidth</td><td>Thick, costs more</td></tr><tr><th scope="row">Fiber optic</th><td>Fastest, very long distance, no electrical noise, hard to tap</td><td>Costly, hard to join</td></tr></tbody></table></div><p><strong>Unguided (wireless):</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Medium</th><th scope="col">Advantages</th><th scope="col">Disadvantages</th></tr></thead><tbody><tr><th scope="row">Radio (Wi-Fi)</th><td>Passes through walls, works on the move</td><td>Easy to listen to, interference</td></tr><tr><th scope="row">Microwave</th><td>Long distance without wires</td><td>Needs a clear line of sight, trouble in rain</td></tr><tr><th scope="row">Infrared</th><td>Safe, stays in the room</td><td>Very short range, cannot pass walls</td></tr><tr><th scope="row">Satellite</th><td>Reaches everywhere</td><td>Long delay, costly</td></tr></tbody></table></div><p class="more">Lesson: <a href="../networking/transmission.html" lang="bn">Data Transmission</a></p></details></li>
+    <li><small>Cloud and virtualization</small><p>SaaS and multi-tenant architecture. One shared database or one per vendor?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>SaaS:</strong> using ready software over the internet without installing it. Gmail is one.</li><li><strong>Multi-tenant:</strong> many customers (tenants) share the same running software and servers but cannot see each other's data.</li></ul><p><strong>How they are related:</strong> SaaS is cheap because it is multi-tenant; one update reaches everyone.</p><p><strong>Advantages:</strong> low cost, easy updates, new customers added at once. <strong>Disadvantages:</strong> a mistake may leak data, one busy tenant slows others, special needs are hard to meet.</p><p><strong>Which for a multi-vendor e-commerce site?</strong></p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">One database, separated by vendor_id</th><th scope="col">One database per vendor</th></tr></thead><tbody><tr><th scope="row">Cost</th><td>Low</td><td>High</td></tr><tr><th scope="row">Searching all vendors</th><td>Easy</td><td>Hard</td></tr><tr><th scope="row">Isolation</th><td>Less</td><td>More</td></tr><tr><th scope="row">Backups, changes</th><td>Once</td><td>In each one</td></tr></tbody></table></div><p><strong>I would choose one database.</strong> Buyers search all the shops together and buy in one basket. Nobody can look after a thousand databases for a thousand vendors. Every table gets a vendor_id, with row-level security. A very large vendor, or strict rules, may get a separate database.</p><p class="more">Lesson: <a href="../operating-system/virtualization.html" lang="bn">Virtualization ও Cloud</a></p></details></li>
+    <li><small>Software engineering</small><p>Software quality assurance: what would you check when buying a system?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>SQA (Software Quality Assurance)</strong> means checking that the whole way of making software is right, so mistakes are stopped before they happen. Testing only looks for mistakes in the finished thing; SQA is wider: standards, reviews, audits, measurements.</p><p><strong>What I would check when buying (following ISO/IEC 25010):</strong></p><ul><li><strong>Function:</strong> does it meet all our needs? Run a demo with our own data.</li><li><strong>Reliability:</strong> how long it stays up and how fast it recovers.</li><li><strong>Security:</strong> encryption, roles, audit log, a penetration test report.</li><li><strong>Speed:</strong> how many people can use it at once.</li><li><strong>Ease of use:</strong> can staff learn it quickly?</li><li><strong>Compatibility:</strong> does it work with our OS, database and other software?</li><li><strong>Maintenance:</strong> updates, documents, source code or escrow.</li><li><strong>The vendor:</strong> what earlier customers say, how fast support is (SLA), total cost, licence.</li></ul><p class="more">Lesson: <a href="../software-security/quality.html" lang="bn">Software-এর মান ও মাপ</a></p></details></li>
+    <li><small>Programming</small><p>Sum of rows and columns of an m × n matrix, or primes from 1 to n.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>m, n = map(int, input("Rows and columns: ").split())
+a = [list(map(int, input().split())) for _ in range(m)]
+
+for row in a:
+    print(*row, sum(row))
+
+columns = [sum(a[i][j] for i in range(m)) for j in range(n)]
+print(*columns)
+
+Input      Output
+3 4
+1 3 4 2    1 3 4 2 10
+2 4 5 3    2 4 5 3 14
+3 2 2 1    3 2 2 1 8
+           6 9 11 6</code></pre><p>Every cell is added twice, so the time is O(m × n).</p><p><strong>Or, primes from 1 to n:</strong></p><pre tabindex="0" lang="en"><code>n = int(input("Enter value of n: "))
+primes = []
+for x in range(2, n + 1):
+    if all(x % d != 0 for d in range(2, int(x ** 0.5) + 1)):
+        primes.append(x)
+print("Prime Numbers:", *primes)
+
+# n = 20 -&gt; 2 3 5 7 11 13 17 19</code></pre><p>Checking up to √x is enough, because a divisor larger than that always has a smaller partner.</p><p class="more">Lesson: <a href="../programming/number-programs.html" lang="bn">ছোট ছোট Program</a></p></details></li>
+    <li><small>Security</small><p>You host a microfinance application. Which threats, and what steps against them?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Threat</th><th scope="col">What may happen</th><th scope="col">What to do</th></tr></thead><tbody><tr><th scope="row">Phishing</th><td>Staff logins stolen</td><td>Training, MFA</td></tr><tr><th scope="row">SQL injection, XSS</th><td>Customer data leaked</td><td>Parameterized queries, WAF, code review</td></tr><tr><th scope="row">Ransomware</th><td>All accounts locked</td><td>Offline backups, patches, antivirus</td></tr><tr><th scope="row">DDoS</th><td>Field staff cannot work</td><td>Rate limiting, ISP or CDN</td></tr><tr><th scope="row">Insiders</th><td>Fake loans, changed accounts</td><td>Few rights, approval by two people, audit log</td></tr><tr><th scope="row">Eavesdropping</th><td>Data stolen on the way</td><td>TLS, VPN</td></tr><tr><th scope="row">Entry to the data center</th><td>Machines stolen or damaged</td><td>Locks, CCTV, a visitor book</td></tr></tbody></table></div><p><strong>The order of work:</strong> assess the risks → harden the server (close unneeded ports and services) → firewall and DMZ, with the database on the inner network → regular patches → backups and practice restoring them → watch the logs (SIEM) → a penetration test at least once a year → a written plan for incidents.</p><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
+    <li><small>System administration</small><p>IT disaster recovery plan and business continuity for a data center.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>Disaster recovery (DR) plan:</strong> a written plan for bringing IT systems back after a disaster.</li><li><strong>Business continuity (BC):</strong> how the business keeps going even before IT is back. DR is one part of it.</li></ul><p>Two numbers are set first: <strong>RTO</strong>, how soon it must be running, and <strong>RPO</strong>, the most data we can afford to lose.</p><p><strong>My approach:</strong></p><ol><li><strong>Risk and impact:</strong> fire, flood, earthquake, cyber attack; which services matter most.</li><li><strong>Backup:</strong> the 3-2-1 rule: 3 copies, 2 kinds of media, 1 somewhere else.</li><li><strong>DR site:</strong> hot (all running, minutes), warm (some hours), cold (some days). For a bank's core accounts, a hot site in a different earthquake zone.</li><li><strong>A strong data center:</strong> UPS, generator, two ISPs, fire suppression, RAID, clusters.</li><li><strong>Roles:</strong> who declares it, who starts what, with phone numbers.</li><li><strong>Drills:</strong> run from the DR site at least twice a year.</li><li><strong>Keep it current:</strong> when systems change, the plan changes.</li></ol><p class="more">Lesson: <a href="../software-security/recovery.html" lang="bn">Backup ও Disaster Recovery</a></p></details></li>
+    <li><small>SQL and database</small><p>Inner, left, right and full join on given Customers and Orders tables.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>Customers                 Orders
+id  name                  order_id  amount  customer_id
+1   Rahim                 1         200     10
+2   Karim                 2         500     3
+3   Belal                 3         300     6
+4   Rony                  4         800     5
+5   Helal                 5         150     8
+
+INNER (2 rows)      LEFT (5 rows)       RIGHT (5 rows)
+Belal  500          Rahim  NULL         NULL   200
+Helal  800          Karim  NULL         Belal  500
+                    Belal  500          NULL   300
+                    Rony   NULL         Helal  800
+                    Helal  800          NULL   150
+
+FULL (8 rows) = 2 matches + 3 customers without orders
+                + 3 orders without customers</code></pre><ul><li><strong>Inner:</strong> only what matches in both tables. Ids 3 and 5 match.</li><li><strong>Left:</strong> all customers; NULL where there is no order.</li><li><strong>Right:</strong> all orders; NULL where there is no customer.</li><li><strong>Full:</strong> everything from both sides. MySQL has no FULL JOIN; use a UNION of LEFT and RIGHT.</li></ul><pre tabindex="0" lang="en"><code>SELECT c.first_name, o.amount
+FROM Customers c
+LEFT JOIN Orders o ON o.customer_id = c.customer_id;</code></pre><p>Notice that orders 1, 3 and 5 have no customer. A foreign key would not have let such data in.</p><p class="more">Lesson: <a href="../database/join.html" lang="bn">JOIN</a></p></details></li>
+    <li><small>SQL and database</small><p>Primary key, foreign key and index. Does an index always make things faster?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>Primary key:</strong> tells each row apart. Never empty, never repeated, one per table.</li><li><strong>Foreign key:</strong> points to the primary key of another table. It refuses an order for a customer who does not exist.</li><li><strong>Index:</strong> like the index of a book, mostly a B+ tree. It finds rows without reading the whole table.</li></ul><p><strong>How they relate:</strong> for a primary key the database makes an index by itself. For a foreign key many databases do not; you add one to make JOINs fast.</p><p><strong>Does an index always make things faster? No.</strong></p><ul><li>INSERT, UPDATE and DELETE become slower, because the index must change too.</li><li>It takes extra space.</li><li>A small table gains nothing.</li><li>It does not help on a column with only two or three values, such as gender.</li><li>With <code>WHERE YEAR(date) = 2024</code> or <code>LIKE '%rahim'</code> an ordinary index is not even used.</li></ul><p>So index only the columns that are often searched, joined or sorted.</p><p class="more">Lesson: <a href="../database/indexing.html" lang="bn">Index</a></p></details></li>
+    <li><small>Networking</small><p>Data transfer modes. TCP vs UDP.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>There are three modes:</strong></p><ul><li><strong>Simplex:</strong> one way only. A keyboard to a computer, or TV.</li><li><strong>Half-duplex:</strong> both ways, but not at once. A walkie-talkie.</li><li><strong>Full-duplex:</strong> both ways at once. A phone, or Ethernet on today's switches.</li></ul><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">TCP</th><th scope="col">UDP</th></tr></thead><tbody><tr><th scope="row">Connection</th><td>Handshake first</td><td>None</td></tr><tr><th scope="row">Guarantee and order</th><td>Yes</td><td>No</td></tr><tr><th scope="row">Header</th><td>From 20 bytes</td><td>8 bytes</td></tr><tr><th scope="row">Speed</th><td>Slower</td><td>Fast</td></tr><tr><th scope="row">Used for</th><td>Web, email, files</td><td>DNS, video calls, games</td></tr></tbody></table></div><p class="more">Lesson: <a href="../networking/transmission.html" lang="bn">Data Transmission</a></p></details></li>
+    <li><small>Software engineering</small><p>Waterfall or incremental, when the software must be deployed fast?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>I would choose incremental</strong>, because it must be deployed as fast as possible.</p><ul><li>The most important part can be built first and used within weeks. In Waterfall nothing arrives until everything is done.</li><li>Several teams can work on different parts at the same time.</li><li>Users' feedback goes into the next part.</li><li>Small parts are easier to test, so there is less risk.</li></ul><p><strong>Example: a leave application system.</strong> First applying and approving (3 weeks), then reports, then a mobile app.</p><p><strong>What to watch:</strong> the main structure must be thought out at the start, or later parts are hard to join. If requirements were completely fixed and there were no hurry, Waterfall would also do.</p><p class="more">Lesson: <a href="../software-security/sdlc.html" lang="bn">SDLC</a></p></details></li>
+    <li><small>AI</small><p>What is machine learning? Supervised vs unsupervised vs reinforcement.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Machine learning</strong> means teaching a computer by showing examples instead of writing rules, so that it can decide about new data too.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Supervised</th><th scope="col">Unsupervised</th><th scope="col">Reinforcement</th></tr></thead><tbody><tr><th scope="row">Data</th><td>Examples with answers</td><td>Without answers</td><td>No data beforehand</td></tr><tr><th scope="row">Learns</th><td>From input to answer</td><td>Hidden groups or patterns</td><td>From trying, rewards and penalties</td></tr><tr><th scope="row">Job</th><td>Classification, regression</td><td>Clustering, reducing dimensions</td><td>A chain of decisions</td></tr><tr><th scope="row">Algorithm</th><td>Decision tree, linear regression</td><td>K-means, PCA</td><td>Q-learning</td></tr><tr><th scope="row">Example</th><td>Catching spam, will a loan be repaid</td><td>Grouping customers</td><td>Playing games, robots</td></tr></tbody></table></div><p class="more">Lesson: <a href="../ai/machine-learning.html" lang="bn">Machine Learning</a></p></details></li>
   </ol>
 </section>
 
 <section id="p-2023-10-13">
   <h2>১৩ অক্টোবর ২০২৩</h2>
   <p class="paper"><strong>Combined 4 Bank, Job ID 10149</strong> · ১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
   <ol class="qs" lang="en">
-    <li><small>Architecture</small><p>32-bit vs 64-bit; core i3, i5, i7; why SSD is better than HDD. What is platform-independent software?</p></li>
-    <li><small>Data communication</small><p>TDM, FDM and WDM. How does synchronous TDM work?</p></li>
-    <li><small>Banking IT</small><p>What is blockchain? How it works, benefits and uses.</p></li>
-    <li><small>Networking</small><p>Bus, ring, tree and star topology. How does IEEE 802 work?</p></li>
-    <li><small>Architecture</small><p>CPU register, cache, main and secondary memory. What does 2.4 GHz mean?</p></li>
-    <li><small>Networking</small><p>OSI vs TCP/IP. Packet, frame, bit and segment, with protocols.</p></li>
-    <li><small>SQL and database</small><p>Database, data warehouse and data mining.</p></li>
-    <li><small>Security</small><p>10 most common cyber attacks.</p></li>
-    <li><small>Security</small><p>What is cryptography? Symmetric vs asymmetric encryption, with a diagram.</p></li>
-    <li><small>Banking IT</small><p>Digital banking vs traditional banking.</p></li>
-    <li><small>Programming</small><p>Multiply matrices A and B, then find the average and the maximum of the result.</p></li>
+    <li><small>Architecture</small><p>32-bit vs 64-bit; core i3, i5, i7; why SSD is better than HDD. What is platform-independent software?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">32-bit</th><th scope="col">64-bit</th></tr></thead><tbody><tr><th scope="row">Registers</th><td>32 bits</td><td>64 bits</td></tr><tr><th scope="row">RAM</th><td>4 GB at most</td><td>16 EB in theory, hundreds of GB or TB in practice</td></tr><tr><th scope="row">Runs</th><td>Only a 32-bit OS</td><td>A 64-bit OS, and usually 32-bit programs too</td></tr><tr><th scope="row">Large numbers</th><td>In several steps</td><td>In one step</td></tr></tbody></table></div><p><strong>Core i3, i5, i7:</strong> in the same generation, i3 is for ordinary work, i5 for medium, i7 for heavy work. Going up, there are more cores, more cache and more speed, and a higher price. But a new i5 can beat an old i7, so look at the generation too.</p><p><strong>Why an SSD is better:</strong> nothing spins, so it is much faster, silent, safe from shaking, and uses less power. An HDD is better only for a lot of space at a low price.</p><p><strong>Platform-independent software</strong> runs in the same form on different operating systems. Java is an example: once it is bytecode, the JVM runs it on Windows, Linux and macOS.</p><p class="more">Lesson: <a href="../architecture/processor-types.html" lang="bn">Processor-এর ধরন ও Addressing Mode</a></p></details></li>
+    <li><small>Data communication</small><p>TDM, FDM and WDM. How does synchronous TDM work?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Multiplexing</strong> means sending many signals along one path.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">FDM</th><th scope="col">TDM</th><th scope="col">WDM</th></tr></thead><tbody><tr><th scope="row">Divides</th><td>Frequency</td><td>Time</td><td>Colour of light (wavelength)</td></tr><tr><th scope="row">All at once</th><td>Yes, in separate bands</td><td>No, in turns</td><td>Yes, in separate colours</td></tr><tr><th scope="row">Signal</th><td>Analog</td><td>Digital</td><td>Light</td></tr><tr><th scope="row">Gap between</th><td>Guard band</td><td>Guard time or sync bits</td><td>A gap between colours</td></tr><tr><th scope="row">Example</th><td>FM radio, cable TV</td><td>Older telephone lines (T1/E1)</td><td>Fiber optic</td></tr></tbody></table></div><p><strong>Synchronous TDM:</strong> each sender has a fixed time slot, even when it has nothing to send. One round of all the slots makes a frame.</p><pre tabindex="0" lang="en"><code>A: a1 a2 a3       frame 1     frame 2     frame 3
+B: b1 --  b3  -&gt;  [a1 b1 c1] [a2 -- c2] [a3 b3 --]
+C: c1 c2 --                       ^ empty slot is wasted</code></pre><p>With n lines of equal speed, the shared path must be at least n times as fast. Empty slots are wasted; statistical TDM gives slots only to those who have data.</p><p class="more">Lesson: <a href="../networking/transmission.html" lang="bn">Data Transmission</a></p></details></li>
+    <li><small>Banking IT</small><p>What is blockchain? How it works, benefits and uses.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>blockchain</strong> is a ledger kept on many computers at once. New entries can be added, but old ones cannot be changed secretly.</p><p><strong>How it works:</strong></p><ol><li>Someone sends a transaction with their digital signature.</li><li>Computers on the network check it.</li><li>Several transactions make a block.</li><li>All agree on it (consensus: Proof of Work or Proof of Stake).</li><li>The block joins the chain; it holds the <strong>hash</strong> of the block before it.</li></ol><pre tabindex="0" lang="en"><code>[Block 1]      [Block 2]        [Block 3]
+prev: 0        prev: hash(1)    prev: hash(2)
+data           data             data
+
+Change block 1 -&gt; its hash changes -&gt; block 2 no longer matches</code></pre><p><strong>Benefits:</strong> almost impossible to change, open to everyone in it, no need to trust one person in the middle, still works if a computer fails.</p><p><strong>Uses:</strong> cryptocurrency, sending money abroad, letters of credit (trade finance), land records, tracing where goods came from, smart contracts.</p><p><strong>Limits:</strong> slow, takes much space, Proof of Work uses a lot of power, and a wrong entry cannot be erased.</p><p class="more">Lesson: <a href="../software-security/blockchain.html" lang="bn">Blockchain ও ডিজিটাল ব্যাংকিং</a></p></details></li>
+    <li><small>Networking</small><p>Bus, ring, tree and star topology. How does IEEE 802 work?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Topology</strong> is how the devices of a network are joined.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Bus</th><th scope="col">Ring</th><th scope="col">Star</th><th scope="col">Tree</th></tr></thead><tbody><tr><th scope="row">Shape</th><td>All on one main cable</td><td>In a circle, each to its neighbour</td><td>All to a central switch</td><td>Stars on stars, like branches</td></tr><tr><th scope="row">Cable</th><td>Little</td><td>Little</td><td>More</td><td>More</td></tr><tr><th scope="row">If a cable breaks</th><td>The main one stops all</td><td>All may stop</td><td>Only that device</td><td>That branch</td></tr><tr><th scope="row">Weak point</th><td>The main cable</td><td>Any one</td><td>The central switch</td><td>The top switch</td></tr><tr><th scope="row">Used in</th><td>Old LANs</td><td>Token Ring, SONET</td><td>Today's LANs</td><td>Large offices</td></tr></tbody></table></div><p><strong>IEEE 802</strong> is the family of standards for LANs and MANs. It divides the Data Link layer in two: <strong>LLC</strong> (talks to the layer above) and <strong>MAC</strong> (who uses the medium when, and MAC addresses). Below is the Physical layer.</p><ul><li>802.3: Ethernet. In old half-duplex it uses CSMA/CD: listen first, then send, and after a collision stop and try again a little later.</li><li>802.11: Wi-Fi. CSMA/CA: waits first, to avoid collisions.</li><li>802.5: Token Ring. 802.15: short-range networks such as Bluetooth. 802.1Q: VLAN.</li></ul><p class="more">Lesson: <a href="../networking/topology.html" lang="bn">Network-এর ধরন ও Topology</a></p></details></li>
+    <li><small>Architecture</small><p>CPU register, cache, main and secondary memory. What does 2.4 GHz mean?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Register</th><th scope="col">Cache</th><th scope="col">Main memory (RAM)</th><th scope="col">Secondary (SSD, HDD)</th></tr></thead><tbody><tr><th scope="row">Where</th><td>Inside the CPU</td><td>In or beside the CPU</td><td>On the motherboard</td><td>A separate device</td></tr><tr><th scope="row">Time</th><td>Under 1 ns</td><td>About 1 to 20 ns</td><td>About 100 ns</td><td>SSD about 0.1 ms, HDD about 10 ms</td></tr><tr><th scope="row">Size</th><td>A few hundred bytes</td><td>A few MB</td><td>8 to 64 GB</td><td>256 GB to several TB</td></tr><tr><th scope="row">Without power</th><td>Lost</td><td>Lost</td><td>Lost</td><td>Kept</td></tr><tr><th scope="row">Price per GB</th><td>Highest</td><td>Very high</td><td>Medium</td><td>Low</td></tr></tbody></table></div><p>The closer to the CPU, the faster, smaller and more costly.</p><p><strong>2.4 GHz</strong> means the CPU's clock ticks 2.4 billion times a second. One tick is 1 / 2.4 = 0.417 ns. It does not mean 2.4 billion instructions a second: several may finish in one tick, or one may need many ticks.</p><p class="more">Lesson: <a href="../architecture/cache.html" lang="bn">Cache</a></p></details></li>
+    <li><small>Networking</small><p>OSI vs TCP/IP. Packet, frame, bit and segment, with protocols.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">OSI</th><th scope="col">TCP/IP</th></tr></thead><tbody><tr><th scope="row">Layers</th><td>7</td><td>4 (some say 5)</td></tr><tr><th scope="row">Made</th><td>By ISO, the model first and protocols later</td><td>Protocols first, the model later</td></tr><tr><th scope="row">Session, Presentation</th><td>Separate</td><td>Inside Application</td></tr><tr><th scope="row">Used for</th><td>Learning and finding faults</td><td>The real internet</td></tr></tbody></table></div><p><strong>What data is called at each layer:</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Name</th><th scope="col">Protocols</th></tr></thead><tbody><tr><th scope="row">Application, Presentation, Session</th><td>Data</td><td>HTTP, DNS, SMTP, FTP</td></tr><tr><th scope="row">Transport</th><td>Segment (datagram in UDP)</td><td>TCP, UDP</td></tr><tr><th scope="row">Network</th><td>Packet</td><td>IP, ICMP, OSPF</td></tr><tr><th scope="row">Data Link</th><td>Frame</td><td>Ethernet, PPP</td></tr><tr><th scope="row">Physical</th><td>Bit</td><td>Standards for cables and signals</td></tr></tbody></table></div><p>Going down, each layer adds its header (encapsulation): Data → Segment → Packet → Frame → Bits.</p><p class="more">Lesson: <a href="../networking/network-model.html" lang="bn">Network Model</a></p></details></li>
+    <li><small>SQL and database</small><p>Database, data warehouse and data mining.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Database</th><th scope="col">Data warehouse</th><th scope="col">Data mining</th></tr></thead><tbody><tr><th scope="row">What</th><td>Keeps data for daily work</td><td>Old data from many places in one place</td><td>Finding hidden patterns in data; a job, not a thing</td></tr><tr><th scope="row">Kind</th><td>OLTP, small quick transactions</td><td>OLAP, large analysis</td><td>Running algorithms</td></tr><tr><th scope="row">Data</th><td>Today's</td><td>Many years'</td><td>From a warehouse or database</td></tr><tr><th scope="row">Used by</th><td>Counter staff, apps</td><td>Managers, analysts</td><td>Data scientists</td></tr></tbody></table></div><p><strong>In a bank:</strong></p><ul><li><strong>Database:</strong> taking 500 taka from Rahim's account now.</li><li><strong>Warehouse:</strong> which branch got the most deposits in which month over 5 years.</li><li><strong>Mining:</strong> who may not repay a loan, or which payments look like fraud.</li></ul><p>The order: database → (ETL) → warehouse → mining → decision.</p><p class="more">Lesson: <a href="../database/warehouse.html" lang="bn">NoSQL ও Data Warehouse</a></p></details></li>
+    <li><small>Security</small><p>10 most common cyber attacks.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ol><li><strong>Phishing:</strong> getting passwords with fake emails or pages.</li><li><strong>Malware:</strong> harmful software such as viruses, worms and Trojans.</li><li><strong>Ransomware:</strong> encrypting files and asking for money.</li><li><strong>DoS and DDoS:</strong> sending so many requests that the service stops.</li><li><strong>Man-in-the-middle:</strong> sitting between two people, reading or changing what they send.</li><li><strong>SQL injection:</strong> putting SQL into an input to reach the database.</li><li><strong>XSS:</strong> putting a script into a web page so that it runs in other users' browsers.</li><li><strong>Password attacks:</strong> brute force, dictionary, or trying leaked passwords.</li><li><strong>Zero-day:</strong> using a weakness that has no patch yet.</li><li><strong>Social engineering:</strong> fooling people by phone or face to face to get information.</li></ol><p><strong>General protection:</strong> MFA, regular patches, backups, a firewall, parameterized queries and staff training.</p><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
+    <li><small>Security</small><p>What is cryptography? Symmetric vs asymmetric encryption, with a diagram.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Cryptography</strong> means putting a message into a form that nobody can read without the right key.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Symmetric</th><th scope="col">Asymmetric</th></tr></thead><tbody><tr><th scope="row">Key</th><td>One, held by both</td><td>A pair: public and private</td></tr><tr><th scope="row">Speed</th><td>Fast</td><td>Slow</td></tr><tr><th scope="row">Problem</th><td>How to send the key</td><td>Heavy calculation</td></tr><tr><th scope="row">Key size</th><td>128, 256 bits</td><td>RSA 2048 bits or more</td></tr><tr><th scope="row">Example</th><td>AES</td><td>RSA, ECC</td></tr><tr><th scope="row">Used for</th><td>Large data</td><td>Exchanging keys, digital signatures</td></tr></tbody></table></div><p><strong>Online shopping uses both:</strong> first a public key helps to agree on a secret key, then all the data travels with that symmetric key.</p><pre tabindex="0" lang="en"><code>Symmetric:   text --[key K]--&gt; cipher ~~~~&gt; --[key K]--&gt; text
+
+Asymmetric:  text --[shop's public key]--&gt; cipher ~~~~&gt;
+                  --[shop's private key]--&gt; text
+
+Customer                                   Shop
+   | -- hello -------------------------------&gt; |
+   | &lt;- certificate with public key ---------- |
+   | -- agree on a session key (asymmetric) -&gt; |
+   | == card number, order (AES, symmetric) =&gt; |
+   | &lt;= confirmation (AES) =================== |
+                                 Shop &lt;---&gt; Bank</code></pre><p>The certificate proves that the public key really belongs to the shop. In today's TLS 1.3 the session key is agreed by Diffie-Hellman, and the shop's key is used to sign.</p><p class="more">Lesson: <a href="../software-security/encryption.html" lang="bn">Encryption</a></p></details></li>
+    <li><small>Banking IT</small><p>Digital banking vs traditional banking.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Traditional banking</th><th scope="col">Digital banking</th></tr></thead><tbody><tr><th scope="row">Where</th><td>At a branch</td><td>In an app or on the web, from home</td></tr><tr><th scope="row">When</th><td>Office hours</td><td>24 hours, 7 days</td></tr><tr><th scope="row">Opening an account</th><td>Paper, photos, signature</td><td>e-KYC, in minutes</td></tr><tr><th scope="row">Cost</th><td>Higher: buildings, staff</td><td>Lower</td></tr><tr><th scope="row">Service</th><td>Talking to a person</td><td>By yourself, or a chatbot</td></tr><tr><th scope="row">Risk</th><td>Forged cheques, robbery</td><td>Phishing, hacking, servers down</td></tr><tr><th scope="row">Hard for</th><td>People far away or busy</td><td>People without a smartphone or internet</td></tr></tbody></table></div><p>Internet banking is an extra service of an ordinary bank. A full <strong>digital bank</strong> has no branches at all. Bangladesh Bank issued its guidelines for digital banks in 2023.</p><p class="more">Lesson: <a href="../software-security/blockchain.html" lang="bn">Blockchain ও ডিজিটাল ব্যাংকিং</a></p></details></li>
+    <li><small>Programming</small><p>Multiply matrices A and B, then find the average and the maximum of the result.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>def read(name):
+    r, c = map(int, input(f"Rows and columns of {name}: ").split())
+    return [list(map(int, input().split())) for _ in range(r)]
+
+def multiply(A, B):
+    if len(A[0]) != len(B):
+        return None                       # cannot multiply
+    return [[sum(A[i][k] * B[k][j] for k in range(len(B)))
+             for j in range(len(B[0]))]
+            for i in range(len(A))]
+
+A, B = read("A"), read("B")
+C = multiply(A, B)
+if C is None:
+    print("Columns of A must equal rows of B")
+else:
+    cells = [x for row in C for x in row]
+    for row in C:
+        print(*row)
+    print("Average:", sum(cells) / len(cells))
+    print("Maximum:", max(cells))
+
+A = 1 2    B = 5 6    C = 19 22    Average = 33.5
+    3 4        7 8        43 50    Maximum = 50</code></pre><ul><li>They can be multiplied only when <strong>columns of A = rows of B</strong>. If A is m × n and B is n × p, then C is m × p.</li><li>The time is O(m × n × p).</li></ul><p class="more">Lesson: <a href="../programming/loop.html" lang="bn">Loop</a></p></details></li>
   </ol>
 </section>
 
 <section id="p-2022-01-31">
   <h2>৩১ জানুয়ারি ২০২২</h2>
   <p class="paper"><strong>Sonali Bank and BDBL</strong> · দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a>, <a href="https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/">jobqns</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
   <ol class="qs" lang="en">
-    <li><small>SQL and database</small><p>Worker, Assignment and Building tables (version 1): skill types in building B02, workers in warehouses, buildings with more than 5 workers, a 5% rise for hospital workers.</p></li>
-    <li><small>Programming</small><p>Recursive function that checks for a palindrome.</p></li>
-    <li><small>Security</small><p>Session hijacking and SQL injection: problems and solutions.</p></li>
-    <li><small>Architecture</small><p>Disk capacity. Version 1: 16 surfaces, 128 tracks, 256 sectors, 512 bytes, then with 32-byte and 64-byte format overhead. Version 2: 512-byte sectors, 2000 tracks per surface, 50 sectors per track, five double-sided platters.</p></li>
-    <li><small>Web</small><p>How does HTTP work? How many requests does a given page need?</p></li>
-    <li><small>Web</small><p>What is web caching? Is it available for every request?</p></li>
-    <li><small>Data structures and algorithms</small><p>Time complexity of a nested loop.</p></li>
-    <li><small>Subnetting</small><p>Version 1: split 15.13.0.0/8 into 32 subnets and give the first and last address of the last one. Version 2: mask, block size and network of 172.16.16.137/22.</p></li>
-    <li><small>SQL and database</small><p>ER diagram from given information.</p></li>
-    <li><small>Data structures and algorithms</small><p>Build a tree from preorder {1,2,4,5,3,6,8,9,7} and postorder {4,5,2,8,9,6,7,3,1}.</p></li>
-    <li><small>Data communication</small><p>Characters per second on a 9600 baud asynchronous link (1 start, 8 data, 2 stop, 1 parity bit).</p></li>
-    <li><small>Digital logic</small><p>Minimize a function with a K-map.</p></li>
-    <li><small>Networking</small><p>How does stop-and-wait ARQ give reliable transfer?</p></li>
-    <li><small>Theory of computation</small><p>DFA. Version 1: strings with at least two b's. Version 2: every a is followed by at least two b's.</p></li>
-    <li><small>Data communication</small><p>Channel capacity of a 3000 Hz telephone line with a signal-to-noise ratio of 3162.</p></li>
+    <li><small>SQL and database</small><p>Worker, Assignment and Building tables (version 1): skill types in building B02, workers in warehouses, buildings with more than 5 workers, a 5% rise for hospital workers.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>-- Worker(worker_id, worker_name, hourly_rate, skill_type, supervisor_id)
+-- Assignment(worker_id, building_id, start_date, num_days)
+-- Building(building_id, address, building_type)
+
+-- a) skill types of workers in building B02
+SELECT DISTINCT w.skill_type
+FROM Worker w
+JOIN Assignment a ON a.worker_id = w.worker_id
+WHERE a.building_id = 'B02';
+
+-- b) names of workers in warehouses
+SELECT DISTINCT w.worker_id, w.worker_name
+FROM Worker w
+JOIN Assignment a ON a.worker_id = w.worker_id
+JOIN Building b   ON b.building_id = a.building_id
+WHERE b.building_type = 'warehouse';
+
+-- c) buildings with more than 5 workers
+SELECT building_id, COUNT(DISTINCT worker_id) AS workers
+FROM Assignment
+GROUP BY building_id
+HAVING COUNT(DISTINCT worker_id) &gt; 5;
+
+-- d) 5% rise for workers of hospital buildings
+UPDATE Worker
+SET hourly_rate = hourly_rate * 1.05
+WHERE worker_id IN (
+    SELECT a.worker_id
+    FROM Assignment a
+    JOIN Building b ON b.building_id = a.building_id
+    WHERE b.building_type = 'hospital'
+);</code></pre><ul><li>DISTINCT is needed because one person may be assigned more than once.</li><li>In (d), IN makes sure that someone working at two hospitals gets the rise only once.</li></ul><p class="more">Lesson: <a href="../database/join.html" lang="bn">JOIN</a></p></details></li>
+    <li><small>Programming</small><p>Recursive function that checks for a palindrome.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>def is_palindrome(s):
+    if len(s) &lt;= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return is_palindrome(s[1:-1])
+
+print(is_palindrome("madam"))    # True
+print(is_palindrome("bank"))     # False
+
+madam -&gt; m = m -&gt; "ada" -&gt; a = a -&gt; "d" -&gt; True</code></pre><p>If the first and last letters match, ask the same question about the inside. One letter or none is a palindrome. There are n/2 comparisons, but Python cuts a new string each time, so it is O(n²) in all. Passing two indexes instead makes it O(n).</p><p class="more">Lesson: <a href="../programming/recursion.html" lang="bn">Recursion</a></p></details></li>
+    <li><small>Security</small><p>Session hijacking and SQL injection: problems and solutions.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Session hijacking:</strong> after login the server gives a session ID, kept in a cookie. Whoever steals it enters as you without a password. It is stolen by listening on open Wi-Fi, through XSS, or by guessing.</p><p><strong>Solutions:</strong></p><ul><li>HTTPS on every page.</li><li><code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code> on cookies.</li><li>A new session ID after login, long and random.</li><li>Log out after some idle time; ask for the password or an OTP again before sending money.</li></ul><p><strong>SQL injection:</strong> writing SQL in an input to change the query, such as <code>' OR '1'='1</code>. The result: login without a password, or all data leaked or deleted.</p><p><strong>Solutions:</strong></p><ul><li>Parameterized queries (prepared statements), the most important.</li><li>Checking the input.</li><li>Few rights for the database user; no DROP, for example.</li><li>Not showing database errors to users; a WAF for extra protection.</li></ul><p class="more">Lesson: <a href="../software-security/hijack.html" lang="bn">মাঝখানের লোক ও Session চুরি</a></p></details></li>
+    <li><small>Architecture</small><p>Disk capacity. Version 1: 16 surfaces, 128 tracks, 256 sectors, 512 bytes, then with 32-byte and 64-byte format overhead. Version 2: 512-byte sectors, 2000 tracks per surface, 50 sectors per track, five double-sided platters.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>Version 1: 16 surfaces, 128 tracks, 256 sectors, 512 bytes
+
+a) Capacity = 16 x 128 x 256 x 512 = 2^4 x 2^7 x 2^8 x 2^9
+            = 2^28 bytes = 256 MB
+b) Sectors  = 2^4 x 2^7 x 2^8 = 2^19   -&gt; 19 bits
+c) 32 bytes overhead per sector:
+     lost      = 2^19 x 32 = 2^24 = 16 MB
+     formatted = 256 - 16  = 240 MB
+d) 64 bytes overhead: lost = 2^19 x 64 = 2^25 = 32 MB
+
+Version 2: 512-byte sectors, 2000 tracks, 50 sectors, 5 platters x 2
+
+Track   = 50 x 512          = 25,600 bytes
+Surface = 25,600 x 2000     = 51,200,000 bytes
+Disk    = 51,200,000 x 10   = 512,000,000 bytes (512 MB)</code></pre><p>The main formula: <strong>capacity = surfaces × tracks × sectors × bytes per sector.</strong> Version 1 takes 1 MB = 2²⁰ bytes.</p><p class="more">Lesson: <a href="../architecture/storage.html" lang="bn">RAM, Disk ও SSD</a></p></details></li>
+    <li><small>Web</small><p>How does HTTP work? How many requests does a given page need?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>HTTP</strong> is a rule for questions and answers:</p><ol><li>The browser finds the IP for the name (DNS) and opens a TCP connection (and TLS for HTTPS).</li><li>It sends a request: method, path, headers.</li><li>The server sends a response: status code (200, 404), headers and body.</li><li>The browser reads the HTML; for each picture or CSS file in it, it sends another request.</li></ol><p>HTTP is stateless: the server does not remember earlier requests, so cookies are needed.</p><p><strong>How many requests?</strong> One for the page itself and one for each separate file in it. For example:</p><pre tabindex="0" lang="en"><code>1 HTML + 1 CSS + 1 JavaScript + 3 images = 6 requests</code></pre><p>A picture used twice is normally fetched once, and not at all if it is in the cache. A persistent connection reduces the number of connections, not of requests.</p><p class="more">Lesson: <a href="../networking/http.html" lang="bn">HTTP</a></p></details></li>
+    <li><small>Web</small><p>What is web caching? Is it available for every request?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Web caching</strong> means keeping a copy of a page, picture or file in the browser, a proxy or a CDN, so it comes faster next time and the server has less work.</p><p><strong>Is it there for every request? No.</strong> Because:</p><ul><li><strong>First time:</strong> there is no copy yet, so it must come from the server.</li><li><strong>Out of date:</strong> after <code>max-age</code> it must ask again.</li><li><strong>Different for each person:</strong> a bank balance or inbox cannot be shown to others, so <code>Cache-Control: no-store</code> or <code>private</code>.</li><li><strong>POST:</strong> it changes something on the server, so it is normally not cached.</li><li><strong>Changes quickly:</strong> share prices or a match score.</li></ul><p>It works well for logos, CSS, JavaScript, pictures and video.</p><p class="more">Lesson: <a href="../networking/cookie-cache.html" lang="bn">Cookie ও Web Cache</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Time complexity of a nested loop.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>for (i = 1; i &lt; n/2; i++)       // about n/2 times
+    for (j = 1; j &lt; n; j++)     // about n times, for each i
+        // some code
+
+T(n) = (n/2) x n = n^2 / 2  -&gt;  O(n^2)</code></pre><p><strong>O(n²).</strong> The inner loop runs fully for every round of the outer one, so we multiply. The constant 1/2 is dropped in Big-O.</p><p>Be careful: if the outer loop had <code>i = i * 2</code>, it would run log n times and the answer would be O(n log n).</p><p class="more">Lesson: <a href="../algorithms/big-o.html" lang="bn">Big-O</a></p></details></li>
+    <li><small>Subnetting</small><p>Version 1: split 15.13.0.0/8 into 32 subnets and give the first and last address of the last one. Version 2: mask, block size and network of 172.16.16.137/22.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Version 1: 15.13.0.0/8 into 32.</strong> With /8 the network is really 15.0.0.0. 32 = 2⁵, so borrow 5 bits: <strong>/13</strong>, mask 255.248.0.0. In the second octet the step is 2⁸⁻⁵ = 8.</p><pre tabindex="0" lang="en"><code>Subnet 1  : 15.0.0.0/13
+Subnet 2  : 15.8.0.0/13
+...
+Subnet 32 : 15.248.0.0/13      (31 x 8 = 248)
+
+Last subnet : first address 15.248.0.0      (network)
+              last address  15.255.255.255  (broadcast)
+              hosts 15.248.0.1 to 15.255.255.254</code></pre><p><strong>Version 2: 172.16.16.137/22</strong></p><pre tabindex="0" lang="en"><code>Mask       : 255.255.252.0
+Block size : 256 - 252 = 4 in the third octet (1024 addresses)
+Network    : 172.16.16.0        (16 is a multiple of 4)
+Broadcast  : 172.16.19.255
+Hosts      : 1024 - 2 = 1022    (172.16.16.1 to 172.16.19.254)</code></pre><p class="more">Lesson: <a href="../networking/ip-address.html" lang="bn">IP Address</a></p></details></li>
+    <li><small>SQL and database</small><p>ER diagram from given information.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The information is not in the source, so the diagram cannot be drawn. From any description, draw it like this:</p><ol><li><strong>Entities:</strong> the nouns we must keep data about (Student, Course). Rectangles.</li><li><strong>Attributes:</strong> the facts about each one; underline the key. Ovals.</li><li><strong>Relationships:</strong> the verbs (enrols in, teaches). Diamonds.</li><li><strong>Cardinality:</strong> ask from both sides: how many for one? 1:1, 1:N or M:N.</li><li><strong>Must it exist?</strong> If so, a double line.</li><li>Something without its own key is a weak entity, a double rectangle.</li></ol><p>Then the tables: a separate table for M:N, and a foreign key on the N side for 1:N.</p><p class="more">Lesson: <a href="../database/er-diagram.html" lang="bn">ER Diagram</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Build a tree from preorder {1,2,4,5,3,6,8,9,7} and postorder {4,5,2,8,9,6,7,3,1}.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The root is first in preorder and last in postorder. So the root is 1.</p><ol><li>After 1, preorder has <strong>2</strong>, so 2 is the left child. In postorder, everything up to 2 is {4, 5, 2}: the left subtree.</li><li>The rest, {8, 9, 6, 7, 3}, is the right subtree with root <strong>3</strong>.</li><li>The children of 2 are 4 and 5.</li><li>After 3, preorder has <strong>6</strong>; in postorder up to 6 is {8, 9, 6}. So 6 has children 8 and 9, and the right child of 3 is 7.</li></ol><pre tabindex="0" lang="en"><code>          1
+        /   \
+       2     3
+      / \   / \
+     4   5 6   7
+          / \
+         8   9</code></pre><p><strong>Remember:</strong> preorder and postorder alone give only one tree when every node has 0 or 2 children, as here. If a node had just one child, we could not tell left from right, and would need the inorder.</p><p class="more">Lesson: <a href="../data-structures/tree.html" lang="bn">Tree</a></p></details></li>
+    <li><small>Data communication</small><p>Characters per second on a 9600 baud asynchronous link (1 start, 8 data, 2 stop, 1 parity bit).</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>Bits per character = 1 start + 8 data + 1 parity + 2 stop = 12 bits
+
+Characters per second = 9600 / 12 = 800</code></pre><p><strong>800 characters per second.</strong> Here each signal carries 1 bit, so 9600 baud = 9600 bps. Only 8/12 = 66.7% is real data; the rest goes to start, stop and parity bits.</p><p class="more">Lesson: <a href="../networking/transmission.html" lang="bn">Data Transmission</a></p></details></li>
+    <li><small>Digital logic</small><p>Minimize a function with a K-map.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The expression of version 1 is printed broken in the source, so here is version 2: <strong>F(w, x, y, z) = Σ(0, 4, 5, 6, 12, 14, 15)</strong>.</p><pre tabindex="0" lang="en"><code>         yz
+         00  01  11  10
+wx  00    1   0   0   0
+    01    1   1   0   1
+    11    1   0   1   1
+    10    0   0   0   0
+
+Group of 4 : 4, 6, 12, 14   -&gt; x z'
+Pair       : 0, 4           -&gt; w' y' z'
+Pair       : 4, 5           -&gt; w' x y'
+Pair       : 14, 15         -&gt; w x y
+
+F = x z' + w' y' z' + w' x y' + w x y</code></pre><p>The group of 4 joins the first and last columns, because the edges of a K-map are neighbours. 0, 5 and 15 fit in no larger group, so their pairs are needed.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li><small>Networking</small><p>How does stop-and-wait ARQ give reliable transfer?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>The rule:</strong> send one frame, stop, and send the next only when the ACK comes.</p><pre tabindex="0" lang="en"><code>Sender                         Receiver
+  | --- Frame 0 ---------------&gt; |   good
+  | &lt;-------------- ACK 1 ------ |
+  | --- Frame 1 ----X            |   lost
+  |   ... timer runs out ...     |
+  | --- Frame 1 again ---------&gt; |   good
+  |        X------- ACK 0 ------ |   ACK lost
+  |   ... timer runs out ...     |
+  | --- Frame 1 again ---------&gt; |   already have it: drop it,
+  | &lt;-------------- ACK 0 ------ |   send the ACK again</code></pre><p><strong>Four things make it reliable:</strong></p><ul><li><strong>Checksum or CRC:</strong> damaged frames are noticed and dropped.</li><li><strong>ACK:</strong> the news that it arrived.</li><li><strong>Timer:</strong> if the frame or the ACK is lost, it is sent again.</li><li><strong>Sequence numbers 0 and 1:</strong> the same frame arriving twice is noticed.</li></ul><p><strong>The drawback:</strong> it sits waiting for ACKs. Efficiency = 1 / (1 + 2a), where a = travel time ÷ time to send a frame. Over long distances Go-Back-N or Selective Repeat is better.</p><p class="more">Lesson: <a href="../networking/error-control.html" lang="bn">ভুল ধরা ও আবার পাঠানো</a></p></details></li>
+    <li><small>Theory of computation</small><p>DFA. Version 1: strings with at least two b's. Version 2: every a is followed by at least two b's.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Version 1: strings with at least two b's.</strong> The state remembers how many b's have been seen.</p><pre tabindex="0" lang="en"><code>State        a     b
+-&gt; q0        q0    q1      no b yet
+   q1        q1    q2      one b
+  *q2        q2    q2      two or more (accept)
+
+-&gt; (q0) --b--&gt; (q1) --b--&gt; ((q2))
+   loop a      loop a      loop a, b</code></pre><p><strong>Version 2: every a is followed at once by at least two b's.</strong></p><pre tabindex="0" lang="en"><code>State        a       b
+-&gt;*q0        q1      q0      nothing owed (accept)
+   q1        dead    q2      just saw a, needs two b's
+   q2        dead    q0      needs one more b
+   dead      dead    dead
+
+Accepted: "", b, abb, babbb, abbabb     Rejected: a, ab, aabb, abab</code></pre><p>The empty string is accepted too: it has no a, so no rule is broken. If another a comes before two b's, the state is dead.</p><p class="more">Lesson: <a href="../math/automata.html" lang="bn">Automata</a></p></details></li>
+    <li><small>Data communication</small><p>Channel capacity of a 3000 Hz telephone line with a signal-to-noise ratio of 3162.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The highest speed of a noisy channel is given by <strong>Shannon's formula</strong>:</p><pre tabindex="0" lang="en"><code>C = B x log2(1 + SNR)
+  = 3000 x log2(1 + 3162)
+  = 3000 x log2(3163)
+  = 3000 x 11.627
+  = 34,881 bps   (about 34.9 kbps)
+
+log2(3163) = log10(3163) / log10(2) = 3.5001 / 0.3010 = 11.627</code></pre><p>The SNR here is a ratio, not dB, so no conversion is needed (3162 is about 35 dB). Many books round to 11.62 and give <strong>34,860 bps</strong>, which is also accepted. Sending faster than this cannot be free of errors, whatever signal is used.</p><p class="more">Lesson: <a href="../networking/transmission.html" lang="bn">Data Transmission</a></p></details></li>
   </ol>
 </section>
 
 <section id="p-2020-11-16">
   <h2>১৬ নভেম্বর ২০২০</h2>
   <p class="paper"><strong>Combined 3 Bank</strong> · ৭টি প্রশ্ন। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
   <ol class="qs" lang="en">
-    <li><small>Web</small><p>True or false: four statements about HTTP requests, persistent connections and message bodies.</p></li>
-    <li><small>Programming</small><p>Add the digits of a number until one digit is left (12345 gives 6).</p></li>
-    <li><small>Architecture</small><p>Build a 16×8 RAM from 16×4 RAM.</p></li>
-    <li><small>Electronics</small><p>Find the output voltage of an op-amp circuit.</p></li>
-    <li><small>SQL and database</small><p>Employees, Works, Company and Manages: four queries, including a 10% raise and companies with payroll under 100,000.</p></li>
-    <li><small>Digital logic</small><p>Output equation of an 8-to-1 multiplexer.</p></li>
-    <li><small>Digital logic</small><p>Expression for one segment of a 7-segment display, simplified with a K-map.</p></li>
+    <li><small>Web</small><p>True or false: four statements about HTTP requests, persistent connections and message bodies.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>All four are false.</strong></p><ol><li><strong>False:</strong> the page has text and three images, so the client sends <strong>4</strong> requests and gets 4 responses. One request, one response.</li><li><strong>False:</strong> google.com and facebook.com are different servers, and one connection goes to one server. For two pages on the <strong>same</strong> server it would be true.</li><li><strong>False:</strong> with non-persistent connections every request has its own TCP connection, so one segment cannot carry two HTTP messages.</li><li><strong>False:</strong> the body can be empty, as in <code>304 Not Modified</code>, <code>204 No Content</code>, or the answer to a HEAD request.</li></ol><p class="more">Lesson: <a href="../networking/http.html" lang="bn">HTTP</a></p></details></li>
+    <li><small>Programming</small><p>Add the digits of a number until one digit is left (12345 gives 6).</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>n = int(input())
+while n &gt; 9:
+    total = 0
+    while n &gt; 0:
+        total += n % 10      # last digit
+        n //= 10             # drop it
+    n = total
+print(n)
+
+# 12345 -&gt; 1+2+3+4+5 = 15 -&gt; 1+5 = 6</code></pre><p>The inner loop adds the digits; the outer loop repeats it until one digit is left.</p><p><strong>In one line:</strong> for n &gt; 0 the answer is <code>1 + (n - 1) % 9</code>, because adding the digits does not change the remainder by 9. For 12345: 1 + 12344 % 9 = 1 + 5 = 6.</p><p class="more">Lesson: <a href="../programming/number-programs.html" lang="bn">ছোট ছোট Program</a></p></details></li>
+    <li><small>Architecture</small><p>Build a 16×8 RAM from 16×4 RAM.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The number of words is the same (16); only each word must grow from 4 to 8 bits. So we need (16 × 8) / (16 × 4) = <strong>2 chips, side by side</strong>.</p><pre tabindex="0" lang="en"><code>              A0-A3 (address, 16 words)
+               |
+       +-------+---------+
+       |                 |
+  +---------+       +---------+
+  | RAM 1   |       | RAM 2   |
+  | 16 x 4  |       | 16 x 4  |
+  +---------+       +---------+
+    |  CS, R/W go to both  |
+    |                      |
+  D0-D3                  D4-D7
+    \______ 8-bit data ____/</code></pre><ul><li>The address (A0 to A3), chip select and read/write go to <strong>both alike</strong>, so both open the same place together.</li><li>Only the data lines differ: one gives the lower 4 bits, the other the upper 4.</li><li>To get more words instead (such as 32 × 4), an extra address bit would choose the chip.</li></ul><p class="more">Lesson: <a href="../architecture/storage.html" lang="bn">RAM, Disk ও SSD</a></p></details></li>
+    <li><small>Electronics</small><p>Find the output voltage of an op-amp circuit.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The circuit is not in the source, so the value of Vout cannot be given. The question says 1 = 5 V and 0 = 0 V, so it is probably a <strong>DAC made from a summing amplifier</strong>. The formulas:</p><pre tabindex="0" lang="en"><code>Inverting      : Vout = -(Rf / Rin) x Vin
+Non-inverting  : Vout = (1 + Rf / R1) x Vin
+Summing        : Vout = -Rf x (V1/R1 + V2/R2 + V3/R3 + ...)
+
+Example: R1 = 1k, R2 = 2k, R3 = 4k, R4 = 8k, Rf = 0.8k, input 1010
+  Vout = -0.8 x (5/1 + 0/2 + 5/4 + 0/8) = -0.8 x 6.25 = -5 V</code></pre><p><strong>Everything comes from two rules:</strong> the two inputs of the op-amp have the same voltage (virtual short), and no current enters the inputs. The output cannot go beyond the supply voltage.</p><p class="more">Lesson: <a href="../architecture/electronics.html" lang="bn">Diode, DAC ও সুরক্ষা</a></p></details></li>
+    <li><small>SQL and database</small><p>Employees, Works, Company and Manages: four queries, including a 10% raise and companies with payroll under 100,000.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>-- Employees(ename, street, city)   Works(ename, cname, salary, joindate)
+-- Company(cname, city)             Manages(ename, mname)
+
+-- i) work for First Corporation Bank and earn more than 3000
+SELECT e.ename, e.street, e.city
+FROM Employees e
+JOIN Works w ON w.ename = e.ename
+WHERE w.cname = 'First Corporation Bank' AND w.salary &gt; 3000;
+
+-- ii) live in the same city as their company
+SELECT e.ename
+FROM Employees e
+JOIN Works w   ON w.ename = e.ename
+JOIN Company c ON c.cname = w.cname
+WHERE e.city = c.city;
+
+-- iii) 10 percent raise
+UPDATE Works
+SET salary = salary * 1.10
+WHERE cname = 'First Corporation Bank';
+
+-- iv) companies with a payroll under 100000
+SELECT cname, SUM(salary) AS payroll
+FROM Works
+GROUP BY cname
+HAVING SUM(salary) &lt; 100000;</code></pre><p>Payroll means the sum of all salaries, so SUM; and the condition is on a group, so HAVING.</p><p class="more">Lesson: <a href="../database/join.html" lang="bn">JOIN</a></p></details></li>
+    <li><small>Digital logic</small><p>Output equation of an 8-to-1 multiplexer.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Choosing one of 8 inputs needs 3 select lines (2³ = 8). When E = 0 the output is always 0.</p><pre tabindex="0" lang="en"><code>        +--------+
+ D0 ----|        |
+ D1 ----|        |
+  ...   |  8:1   |---- Y
+ D7 ----|  MUX   |
+ E  ----|        |
+        +--------+
+          |  |  |
+          S2 S1 S0
+
+Y = E ( S2'S1'S0' D0 + S2'S1'S0 D1 + S2'S1 S0' D2 + S2'S1 S0 D3
+      + S2 S1'S0' D4 + S2 S1'S0 D5 + S2 S1 S0' D6 + S2 S1 S0 D7 )</code></pre><p>Inside are 8 AND gates (one for each data line), 3 NOT gates and one OR gate at the end. Only one AND is open at a time. For example, with S2S1S0 = 101, Y = D5.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li><small>Digital logic</small><p>Expression for one segment of a 7-segment display, simplified with a K-map.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The segment is on for 2, 3, 5, 6, 7, 8, 9. The values 10 to 15 never happen in BCD, so they are <strong>don't care (X)</strong>.</p><pre tabindex="0" lang="en"><code>SOP: F = A'B'CD' + A'B'CD + A'BC'D + A'BCD' + A'BCD
+       + AB'C'D' + AB'C'D
+
+         CD
+         00  01  11  10
+AB  00    0   0   1   1
+    01    0   1   1   1
+    11    X   X   X   X
+    10    1   1   X   X
+
+Bottom two rows (8)      -&gt; A
+Right two columns (8)    -&gt; C
+Middle: 5, 7, 13, 15 (4) -&gt; B D
+
+F = A + C + B D</code></pre><p>The groups are this large because we took the don't cares as 1.</p><p>Note: the real segment "a" is on for 0 as well. If the question included 0, the answer would be F = A + C + BD + B′D′.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
   </ol>
 </section>
 
 <section id="p-2020-11-03">
   <h2>৩ নভেম্বর ২০২০</h2>
   <p class="paper"><strong>Sonali Bank and BDBL</strong> উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
   <ol class="qs" lang="en">
-    <li><small>SQL and database</small><p>When does deadlock happen in a database, and how is it prevented?</p></li>
-    <li><small>Security</small><p>Packet sniffing vs packet spoofing.</p></li>
-    <li><small>SQL and database</small><p>Classify database failures.</p></li>
-    <li><small>Software engineering</small><p>Approaches to debugging.</p></li>
-    <li><small>Architecture</small><p>Why are heterogeneous multicore processors popular?</p></li>
-    <li><small>Data structures and algorithms</small><p>Factors that affect the complexity of an algorithm.</p></li>
-    <li><small>Data structures and algorithms</small><p>Operations of a binary search tree.</p></li>
-    <li><small>Architecture</small><p>Block and page in an SSD, with a diagram.</p></li>
-    <li><small>Networking</small><p>Functions of ARP.</p></li>
-    <li><small>Data communication</small><p>What is GGSN? Its main function.</p></li>
-    <li><small>Networking</small><p>Internet Exchange (IX): national and international.</p></li>
-    <li><small>Architecture</small><p>Parameters used to judge memory performance.</p></li>
-    <li><small>Programming</small><p>Check whether a number is an Armstrong number.</p></li>
-    <li><small>Other</small><p>Ergonomics: how do you judge a good chair?</p></li>
-    <li><small>Data structures and algorithms</small><p>Program for linear search.</p></li>
-    <li><small>Digital logic</small><p>Full adder from two half adders.</p></li>
+    <li><small>SQL and database</small><p>When does deadlock happen in a database, and how is it prevented?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A deadlock happens when two or more transactions wait for locks held by each other, and none can go on.</p><pre tabindex="0" lang="en"><code>T1: locks account A            T2: locks account B
+T1: wants B ... waits          T2: wants A ... waits</code></pre><p><strong>How to prevent it:</strong></p><ul><li><strong>Everyone takes locks in the same order</strong>, say the smaller id first. Then no circle can form. This is the simplest way.</li><li>Take <strong>all the locks at once</strong> at the start.</li><li><strong>Timestamp rules:</strong> in wait-die the older one waits, and the younger one is cancelled and starts again; in wound-wait the older one pushes the younger one out.</li><li><strong>Timeout:</strong> roll back if a lock does not come in time.</li><li>Keep transactions short, never wait for a user in the middle, and keep the right indexes so fewer rows are locked.</li></ul><p><strong>If it happens:</strong> the DBMS looks for a circle in the wait-for graph, rolls back one transaction (the victim), and the app runs it again.</p><p class="more">Lesson: <a href="../database/transaction.html" lang="bn">Transaction</a></p></details></li>
+    <li><small>Security</small><p>Packet sniffing vs packet spoofing.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Sniffing (snooping)</th><th scope="col">Spoofing</th></tr></thead><tbody><tr><th scope="row">What it does</th><td>Secretly reads others' packets</td><td>Sends packets under a false identity</td></tr><tr><th scope="row">Kind</th><td>Passive, only listening</td><td>Active, deceiving</td></tr><tr><th scope="row">Breaks</th><td>Confidentiality</td><td>Authentication, integrity</td></tr><tr><th scope="row">Example</th><td>Reading passwords on open Wi-Fi</td><td>IP, ARP, DNS or email spoofing</td></tr><tr><th scope="row">Tools</th><td>Wireshark, tcpdump</td><td>A false source IP or MAC</td></tr><tr><th scope="row">Prevention</th><td>TLS, VPN, SSH</td><td>Packet filters, Dynamic ARP Inspection, DNSSEC, SPF/DKIM</td></tr></tbody></table></div><p>They often go together: ARP spoofing pulls the traffic over, then it is sniffed. Sniffing is reading someone's letters; spoofing is writing letters in someone's name.</p><p class="more">Lesson: <a href="../software-security/hijack.html" lang="bn">মাঝখানের লোক ও Session চুরি</a></p></details></li>
+    <li><small>SQL and database</small><p>Classify database failures.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>Transaction failure:</strong> one transaction cannot finish. The cause is logical (wrong input, not enough balance) or system (the DBMS cancels it because of a deadlock).</li><li><strong>System crash:</strong> power goes or the OS stops; everything in RAM is lost but the disk is fine.</li><li><strong>Disk failure (media failure):</strong> the disk breaks and stored data is lost too.</li></ul><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Failure</th><th scope="col">What is lost</th><th scope="col">Recovery</th></tr></thead><tbody><tr><th scope="row">Transaction</th><td>Only its own work</td><td>Rollback with the undo log</td></tr><tr><th scope="row">System crash</th><td>Data in RAM</td><td>From the log: redo committed work, undo the rest</td></tr><tr><th scope="row">Disk</th><td>Data on the disk</td><td>Restore the backup, then replay the log; RAID, replicas</td></tr></tbody></table></div><p>Many books also list human mistakes, fire and flood (catastrophic failure); for those you need a backup in another place.</p><p class="more">Lesson: <a href="../database/transaction.html" lang="bn">Transaction</a></p></details></li>
+    <li><small>Software engineering</small><p>Approaches to debugging.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Debugging means finding the <strong>cause</strong> of a mistake and fixing it. Testing says there is a mistake; debugging says where.</p><ul><li><strong>Brute force:</strong> print statements everywhere, or reading logs. Easy but slow.</li><li><strong>Backtracking:</strong> going back through the code from where the mistake showed. Good for small programs.</li><li><strong>Cause elimination:</strong> list the possible causes and rule them out one by one. Binary search works too: switch off half the code and see which half has the mistake.</li><li><strong>Program slicing:</strong> look only at the lines that touch the wrong variable.</li><li><strong>Debugger:</strong> stop at a breakpoint and go line by line.</li><li><strong>Explaining it to someone</strong> (rubber duck): you notice the mistake while telling it.</li></ul><p><strong>The right order:</strong> first make it happen again and again → find the cause → change one thing at a time → test again, and keep a regression test for it.</p><p class="more">Lesson: <a href="../programming/debugging.html" lang="bn">Error ও Debugging</a></p></details></li>
+    <li><small>Architecture</small><p>Why are heterogeneous multicore processors popular?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Heterogeneous multicore</strong> means different kinds of cores on one chip: some powerful (P-cores), some small and thrifty (E-cores), and often a GPU or NPU.</p><p><strong>Why they are popular:</strong></p><ul><li><strong>Saves battery:</strong> messages and music run on small cores, games on big ones.</li><li><strong>Less heat:</strong> all cores cannot run at full speed together, as the chip gets too hot (dark silicon).</li><li><strong>The right tool for the job:</strong> pictures on the GPU, AI on the NPU, many times faster with less power.</li><li><strong>More work in the same space:</strong> several small cores fit where one big core would.</li></ul><p><strong>Examples:</strong> ARM big.LITTLE (almost every phone), Apple's M series, Intel from the 12th generation.</p><p><strong>Drawbacks:</strong> the OS scheduler must know which work goes to which core, and programs are harder to write.</p><p class="more">Lesson: <a href="../architecture/multicore.html" lang="bn">Multicore</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Factors that affect the complexity of an algorithm.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>The two main measures:</strong></p><ul><li><strong>Time:</strong> how many more steps are needed as the input grows.</li><li><strong>Space:</strong> how much memory is needed: a fixed part (code, constants) and a variable part (arrays that depend on the input, the recursion stack).</li></ul><p><strong>What decides them:</strong></p><ul><li>The size of the input (n).</li><li>How the input is arranged: best, average and worst case.</li><li>The shape of the algorithm: loops inside loops, recursion.</li><li>The data structure: searching an array is O(n), a hash table O(1) on average.</li></ul><p><strong>What Big-O leaves out,</strong> though it changes the real time: the speed of the processor, the language, the compiler, and what else is running.</p><p>To judge an algorithm we also look at whether it is correct and simple.</p><p class="more">Lesson: <a href="../algorithms/big-o.html" lang="bn">Big-O</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Operations of a binary search tree.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>In a BST every node has <strong>smaller values on the left and larger on the right</strong>.</p><ul><li><strong>Search:</strong> start at the root; go left if smaller, right if larger, stop when equal.</li><li><strong>Insert:</strong> go down the same way and put it in the empty place.</li><li><strong>Delete:</strong> three cases.</li><li><strong>Traversal:</strong> inorder (left, root, right) gives a sorted list.</li><li><strong>Minimum, maximum:</strong> the far left and the far right.</li></ul><pre tabindex="0" lang="en"><code>        50
+       /  \
+     30    70
+    /  \     \
+  20    40    80
+
+Search 40 : 50 -&gt; 30 -&gt; 40 found
+Insert 60 : 50 -&gt; 70 -&gt; left is empty, put it there
+Delete 20 : no child       -&gt; just remove it
+Delete 70 : one child (80) -&gt; 80 takes its place
+Delete 50 : two children   -&gt; smallest on the right (70) goes up</code></pre><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Average</th><th scope="col">Worst</th></tr></thead><tbody><tr><th scope="row">Search, insert, delete</th><td>O(log n)</td><td>O(n)</td></tr></tbody></table></div><p>If sorted numbers are inserted one after another, the tree becomes one long line, and that is O(n). AVL and red-black trees keep themselves balanced, so they are always O(log n).</p><p class="more">Lesson: <a href="../data-structures/tree.html" lang="bn">Tree</a></p></details></li>
+    <li><small>Architecture</small><p>Block and page in an SSD, with a diagram.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>SSD
+ +-- Block 0  (erased as a whole)
+ |     +--------+--------+--------+-----+----------+
+ |     | Page 0 | Page 1 | Page 2 | ... | Page 127 |
+ |     |  4 KB  |  4 KB  |  4 KB  |     |   4 KB   |
+ |     +--------+--------+--------+-----+----------+
+ |        read and written one page at a time
+ +-- Block 1
+ +-- Block 2 ...</code></pre><ul><li><strong>Page:</strong> the smallest unit for reading and writing, usually 4 to 16 KB.</li><li><strong>Block:</strong> many pages together (128 or 256, for example). Only a <strong>whole block</strong> can be erased.</li></ul><p>A written page cannot be written over; it must be erased first. So the SSD writes new data to another empty page and marks the old one as invalid. Later <strong>garbage collection</strong> moves the good pages away and erases the whole block. A block can be erased only a limited number of times, so <strong>wear leveling</strong> uses all blocks evenly.</p><p class="more">Lesson: <a href="../architecture/storage.html" lang="bn">RAM, Disk ও SSD</a></p></details></li>
+    <li><small>Networking</small><p>Functions of ARP.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>ARP (Address Resolution Protocol)</strong> finds the <strong>MAC address</strong> of a device from its <strong>IP address</strong>. On a LAN a frame cannot be sent without the MAC.</p><pre tabindex="0" lang="en"><code>A wants to reach 192.168.1.5
+
+1. A looks in its ARP cache. Not there.
+2. A -&gt; everyone (broadcast): "Who has 192.168.1.5?"
+3. 192.168.1.5 -&gt; A (unicast): "I do. My MAC is AA:BB:CC:11:22:33"
+4. A saves it in the cache and sends the frame.</code></pre><p><strong>Its functions:</strong></p><ul><li>Finding the MAC for an IP.</li><li>Remembering it in a cache for a while, so it need not ask again.</li><li><strong>Gratuitous ARP:</strong> announcing its own IP, which shows if two devices have the same one.</li><li>For a device on another network, finding the MAC of the <strong>router</strong>.</li></ul><p><strong>Its weakness:</strong> ARP does not check who answered, so ARP spoofing is possible. To see the table type <code>arp -a</code>. IPv6 uses NDP instead.</p><p class="more">Lesson: <a href="../networking/devices.html" lang="bn">Hub, Switch ও Router</a></p></details></li>
+    <li><small>Data communication</small><p>What is GGSN? Its main function.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>GGSN (Gateway GPRS Support Node)</strong> is the door between a 2G/3G mobile network and the internet. In 4G the P-GW does this job.</p><pre tabindex="0" lang="en"><code>Phone --- BTS/NodeB --- BSC/RNC --- SGSN ===GTP tunnel=== GGSN --- Internet</code></pre><p><strong>Its main functions:</strong></p><ul><li>Gives the phone an <strong>IP address</strong>.</li><li>Carries packets between the mobile network and the internet: a GTP tunnel inside, ordinary IP outside.</li><li>Remembers which SGSN each user is at, so the IP stays the same as the phone moves.</li><li>Counts the data used, for billing.</li><li>Applies firewall and speed rules (QoS).</li></ul><p>The SGSN looks after where the phone is; the GGSN looks after the outside connection.</p><p class="more">Lesson: <a href="../networking/transmission.html" lang="bn">Data Transmission</a></p></details></li>
+    <li><small>Networking</small><p>Internet Exchange (IX): national and international.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>An <strong>Internet Exchange (IX or IXP)</strong> is a place where many ISPs and large companies join one switch and give traffic directly to each other. This is called <strong>peering</strong>, and BGP tells the routes.</p><p><strong>National (NIX):</strong> traffic inside the country stays inside.</p><ul><li>When a user of one ISP in Dhaka sends to a user of another, the data does not go round through Singapore.</li><li>It is faster and saves costly international bandwidth.</li><li>If a submarine cable breaks, services inside the country still work.</li><li>BDIX is an example in Bangladesh.</li></ul><p><strong>International:</strong> joins the country's network to the world.</p><ul><li>An <strong>IIG (International Internet Gateway)</strong> gives local ISPs the internet from abroad, over submarine cables (SEA-ME-WE) or land cables (ITC).</li><li>Large exchanges include DE-CIX (Frankfurt), AMS-IX (Amsterdam) and Equinix in Singapore.</li></ul><p class="more">Lesson: <a href="../networking/routing.html" lang="bn">Routing</a></p></details></li>
+    <li><small>Architecture</small><p>Parameters used to judge memory performance.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>Access time:</strong> how long from asking to getting the data.</li><li><strong>Cycle time:</strong> how long from one read until the next can start. Equal to or longer than access time.</li><li><strong>Bandwidth (transfer rate):</strong> bytes per second.</li><li><strong>Capacity:</strong> how much it holds.</li><li><strong>Latency:</strong> the wait for the first byte, written as CL for RAM.</li><li><strong>Hit ratio:</strong> how often the data is found in the cache.</li><li><strong>Cost per bit, power and reliability.</strong></li></ul><pre tabindex="0" lang="en"><code>Average access time = hit time + miss rate x miss penalty
+
+Example: cache 2 ns, hit ratio 95%, RAM 100 ns
+  = 2 + 0.05 x 100 = 7 ns</code></pre><p class="more">Lesson: <a href="../architecture/storage.html" lang="bn">RAM, Disk ও SSD</a></p></details></li>
+    <li><small>Programming</small><p>Check whether a number is an Armstrong number.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>n = int(input("Number: "))
+digits = str(n)
+total = sum(int(d) ** len(digits) for d in digits)
+
+if total == n:
+    print("Armstrong number")
+else:
+    print("Not an Armstrong number")
+
+153  = 1^3 + 5^3 + 3^3       = 1 + 125 + 27          = 153   yes
+9474 = 9^4 + 4^4 + 7^4 + 4^4 = 6561 + 256 + 2401 + 256 = 9474  yes</code></pre><p>Raise each digit to the power of the number of digits. If the sum equals the number, it is Armstrong. Using only cubes would be wrong for numbers that do not have 3 digits.</p><p class="more">Lesson: <a href="../programming/number-programs.html" lang="bn">ছোট ছোট Program</a></p></details></li>
+    <li><small>Other</small><p>Ergonomics: how do you judge a good chair?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Ergonomics</strong> means fitting work and tools to the human body, so there is less tiredness and pain.</p><p><strong>How to judge a good chair:</strong></p><ul><li><strong>The height can be changed:</strong> feet flat on the floor, knees at about 90°.</li><li><strong>Lumbar support:</strong> keeps the natural curve of the lower back.</li><li><strong>Seat depth:</strong> two to four fingers of space behind the knees.</li><li><strong>Backrest:</strong> leans back to 100° to 110°.</li><li><strong>Armrests:</strong> shoulders relaxed, elbows at about 90°.</li><li><strong>Cushion and cloth:</strong> spreads the pressure and lets air through.</li><li><strong>Stable:</strong> five legs with wheels, does not tip over.</li></ul><p>Ways to measure: ask people about comfort after some hours, compare with body sizes, and use a pressure mat. Even in a good chair, stand up every 30 to 60 minutes.</p><p class="more">Lesson: <a href="../programming/flowchart.html" lang="bn">Flowchart ও Pseudocode</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Program for linear search.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>def linear_search(a, target):
+    for i in range(len(a)):
+        if a[i] == target:
+            return i
+    return -1
+
+numbers = [42, 17, 68, 9]
+i = linear_search(numbers, 68)
+if i == -1:
+    print("Not found")
+else:
+    print("Found at index", i)      # Found at index 2</code></pre><p>It compares one by one from the start. O(1) at best, O(n) at worst. The list need not be sorted. If it is sorted, binary search is better, O(log n).</p><p class="more">Lesson: <a href="../algorithms/searching.html" lang="bn">Searching</a></p></details></li>
+    <li><small>Digital logic</small><p>Full adder from two half adders.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>A ---+------+
+     | HA 1 |--- S1 = A XOR B ---+------+
+B ---+------+                    | HA 2 |--- Sum = S1 XOR Cin
+         |                Cin ---+------+
+         |                           |
+     C1 = A.B                    C2 = S1.Cin
+         |                           |
+         +----------[ OR ]-----------+
+                      |
+              Cout = C1 + C2
+
+A B Cin | Sum Cout
+0 0  0  |  0   0
+0 0  1  |  1   0
+0 1  0  |  1   0
+0 1  1  |  0   1
+1 0  0  |  1   0
+1 0  1  |  0   1
+1 1  0  |  0   1
+1 1  1  |  1   1</code></pre><ul><li>Half adder 1 adds A and B; half adder 2 adds Cin to that.</li><li><strong>Sum = A ⊕ B ⊕ Cin</strong></li><li><strong>Cout = AB + Cin(A ⊕ B)</strong></li><li>In all: 2 XOR, 2 AND and 1 OR. C1 and C2 are never both 1.</li></ul><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
   </ol>
 </section>
 
@@ -165,5 +601,6 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 
 <footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
 <script src="../theme.js"></script>
+<script src="../quiz.js"></script>
 </body>
 </html>

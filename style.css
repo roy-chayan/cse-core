@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- top ---------- */
 .top{background:var(--blue);color:var(--on-blue)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:16px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:16px}
 .brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none;font-size:22px;font-weight:650;line-height:1.3;white-space:nowrap}
 .brand svg{width:22px;fill:#fff}
 .brand .cap{fill:var(--amber)}
@@ -49,6 +49,30 @@ nav a:hover,nav button:hover{background:var(--blue-deep)}
 .to-top:hover{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 @media (min-width:760px){.to-top{right:28px;bottom:28px}}
 @media print{.to-top{display:none}}
+
+/* ---------- search ---------- */
+.find-open{display:flex;align-items:center;gap:8px}
+.find svg,.find-open svg{flex:none;width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.find{width:min(660px,calc(100% - 24px));max-width:none;max-height:min(80vh,720px);margin:min(9vh,80px) auto auto;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--page);color:var(--ink)}
+.find[open]{display:flex;flex-direction:column}
+.find::backdrop{background:rgba(8,12,30,.6)}
+.find-top{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.find input{flex:1;min-width:0;height:46px;padding:0;border:0;outline:0;background:none;color:var(--ink);font:500 20px var(--sans)}
+.find input::placeholder{color:var(--ink-2);opacity:.8;font-weight:400}
+.find-top:focus-within{box-shadow:inset 0 -2px var(--draw)}
+.find-top button{padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.find-top button:hover{border-color:var(--draw)}
+.find-note{padding:12px 18px;color:var(--ink-2);font-size:16px}
+.find-list{list-style:none;margin:0;padding:0 8px 10px;overflow-y:auto;overscroll-behavior:contain}
+.find-list:empty{display:none}
+.find-list li{padding:6px 0;border-top:1px solid var(--line)}
+.find-list a{display:block;padding:7px 10px 7px 26px;border-radius:8px;color:var(--ink-2);font-size:17px;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
+.find-list .find-lesson{padding-left:10px;color:var(--ink);font-size:19px}
+.find-list small{margin-left:6px;color:var(--ink-2);font-size:15px}
+.find-list a:hover,.find-list a:focus-visible{background:var(--band);color:var(--draw)}
+.find-list a:focus-visible{outline-offset:-3px}
+@media (max-width:900px){.find-open span{display:none}}
+@media (max-width:640px){.find{max-height:calc(100dvh - 24px);margin-top:12px}}
 
 .hero{display:grid;gap:40px;padding-top:36px;padding-bottom:48px}
 h1{font-size:clamp(42px,6vw,76px);line-height:1.16}
@@ -148,9 +172,9 @@ footer{padding-top:32px;padding-bottom:40px;color:var(--ink-2);font-size:16px}
   .cost{display:flex;justify-content:space-between;align-items:baseline}
   .cost b{font-size:17px}
 }
-@media (max-width:420px){nav a[href="#lesson-h"]{display:none}}
-@media (max-width:720px){nav a[href="questions/index.html"]{display:none}.cta.second{margin-left:0}.bar{flex-wrap:wrap}h1{overflow-wrap:anywhere}}
+@media (max-width:720px){nav a[href="questions/index.html"],nav a[href="#lesson-h"]{display:none}.cta.second{margin-left:0}h1{overflow-wrap:anywhere}}
 @media (max-width:540px){nav{gap:0}nav a,nav button{padding:8px 9px}}
-@media (max-width:480px){:lang(en) nav a[href$="#subjects-h"]{display:none}}
+@media (max-width:480px){nav a[href$="#subjects-h"]{display:none}}
+@media (max-width:400px){.bar{gap:6px}.brand{gap:8px;font-size:19px}nav a,nav button{padding:8px 7px}}
 @media (max-width:350px){.bar{gap:4px}nav a,nav button{padding:8px 5px;font-size:15px}.brand{gap:5px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

@@ -1,4 +1,5 @@
 /* Used by every page: the light/dark button, the button to the top, the mark in the side menu, and what has been read.
+   It also loads search.js, the search box.
    Everything it remembers stays in this browser. */
 (function () {
   var root = document.documentElement, english = root.lang === "en";
@@ -95,4 +96,9 @@
     go.textContent = stop[root.lang] || stop.bn || stop.en;
     line.appendChild(go); pitch.appendChild(line);
   }
+
+  /* ---------- the search box ---------- */
+  var search = document.createElement("script");
+  search.src = document.currentScript.src.replace(/[^\/]*$/, "search.js");
+  document.body.appendChild(search);
 })();

@@ -12,7 +12,7 @@ A static site: nothing to build before opening it. Open `index.html` in a browse
 Every page has two versions: `networking/dns.html` is Bangla, `en/networking/dns.html` is English,
 and the button at the top goes from one to the other. When you change a lesson, change both.
 Links, numbers and code are the same in the two; only the words differ. `style.css`, `lesson.css`,
-`lesson.js`, `theme.js`, `app.js`, `hero.js`, `quiz.js`, `subjects.js` and `icon.svg` are shared, so change those once.
+`lesson.js`, `theme.js`, `app.js`, `hero.js`, `quiz.js`, `search.js`, `subjects.js` and `icon.svg` are shared, so change those once.
 
 | File | What it does |
 |---|---|
@@ -133,14 +133,19 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html` | Assistant Programmer questions |
+| `search.js` | The search box on every page |
+| `search-bn.js`, `search-en.js` | The words it looks through, made by `tools/search.py` |
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |
 | `tools/questions.py`, `written.py` | Build the pages in `questions/` and `en/questions/` |
+| `tools/search.py` | Makes the word lists of the search box from the lessons |
 | `tools/questions.md`, `answers/` | The questions and answers those pages are built from |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |
 
 The questions come from question-bank sites, are written here in our own words, and are not official papers. The answers and reasons are our own, not official. The written answers are in English on both versions of the site; the Bangla pages translate the MCQ reasons only.
+
+After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words.
 
 Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 12 pages again. It needs only Python.
 

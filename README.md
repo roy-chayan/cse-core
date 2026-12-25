@@ -20,7 +20,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `en/` | The English version, with the same file names as below |
 | `subjects.js` | The list of subjects, in learning order |
 | `app.js` | Draws the subject tiles |
-| `theme.js` | Light/dark button, used by every page |
+| `theme.js` | Used by every page: light/dark button, button to the top, the mark in the side menu, and which lessons were read |
 | `lesson.css`, `lesson.js` | Look of lesson pages; Python colouring, copy button and helpers for the visuals |
 | `data-structures/index.html` | List of Data Structures lessons |
 | `data-structures/array.html`, `array.js` | The Array lesson and its visuals |
@@ -133,7 +133,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html` | Assistant Programmer questions |
-| `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages |
+| `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |
 | `tools/questions.py`, `written.py` | Build the pages in `questions/` and `en/questions/` |
 | `tools/questions.md`, `answers/` | The questions and answers those pages are built from |
 | `hero.js` | The moving data structures at the top |
@@ -150,3 +150,4 @@ Do not edit the question pages by hand. Change the files in `tools/`, then run `
 
 If this is published on the same GitHub Pages address as the other sites, they share
 browser storage, so start every localStorage and cache name with `csecore-`.
+Reading marks and MCQ picks are kept only in the reader's own browser.

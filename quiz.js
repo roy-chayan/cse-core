@@ -1,6 +1,7 @@
 /* MCQ pages, both languages: press an option to see if it is right and why, with a score for each exam,
    or show every answer of the exam at once.
    Each question is <li data-a="B">, or data-a="BCD" when several are right, or data-a="" when none is.
+   What was picked is kept in this browser, so a reload does not lose it. Both languages share it.
    Questions without options keep their answer in <details>. */
 (function () {
   var bn = document.documentElement.lang === "bn";
@@ -9,6 +10,9 @@
   var voice = document.createElement("p");
   voice.className = "skip"; voice.setAttribute("aria-live", "polite");
   document.body.appendChild(voice);
+
+  var store = "csecore-quiz-" + location.pathname.replace(/\.html$/, "").split("/").pop(), kept = {};
+  try { kept = JSON.parse(localStorage.getItem(store)) || {}; } catch (e) {}
 
   document.querySelectorAll(".prose section").forEach(function (exam) {
     var bar = exam.querySelector(".score");
@@ -40,12 +44,21 @@
       restart.hidden = !exam.querySelector("[data-pick]");
       show.textContent = shown ? (bn ? "উত্তর লুকান" : "Hide answers") : (bn ? "সব উত্তর দেখুন" : "Show all answers");
     }
+    function keep() {
+      kept[exam.id] = questions.map(function (q) { return q.dataset.pick || "-"; }).join("");
+      try { localStorage.setItem(store, JSON.stringify(kept)); } catch (e) {}
+    }
+    var before = String(kept[exam.id] || "");
+    if (before.length === questions.length) questions.forEach(function (q, i) {
+      var k = "ABCDE".indexOf(before[i]);
+      if (k >= 0 && k < all(q, ".opts button").length) { q.dataset.pick = before[i]; draw(q); }
+    });
     questions.forEach(function (q) {
       all(q, ".opts button").forEach(function (b, i) {
         b.addEventListener("click", function () {
           if (q.dataset.pick || shown) return;
           q.dataset.pick = "ABCDE"[i];
-          draw(q); score();
+          draw(q); score(); keep();
           voice.textContent = q.querySelector(".why").textContent;
         });
       });
@@ -63,7 +76,7 @@
     restart.addEventListener("click", function () {
       shown = false;
       questions.forEach(function (q) { delete q.dataset.pick; draw(q); });
-      score(); exam.scrollIntoView();
+      score(); keep(); exam.scrollIntoView();
     });
     bar.hidden = false;
     score();

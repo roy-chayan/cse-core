@@ -16,6 +16,9 @@
 .lessons .ready h2 a::after{content:"";position:absolute;inset:0}
 .lessons .ready span{padding:7px 20px;border-radius:9px;background:var(--blue);color:#fff;font-weight:600}
 .lessons .ready:hover span{background:var(--amber);color:var(--amber-ink)}
+.read-count{padding-top:36px;color:var(--ink-2)}
+.read-count+.lessons{padding-top:8px}
+.read-tick{margin-left:10px;color:var(--draw);font-size:16px;font-weight:600;white-space:nowrap}
 
 /* ---------- lesson text ---------- */
 .page{padding-top:24px;padding-bottom:40px}
@@ -92,6 +95,9 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
 .code.bad pre.py,.code.good pre.py{padding-top:10px}
 
 .after{margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.after .mark-read{display:block;margin-bottom:24px;padding:11px 20px;border:1px solid var(--draw);border-radius:10px;color:var(--draw);font-weight:600}
+.after .mark-read:hover{background:var(--band)}
+.after .mark-read[aria-pressed="true"]{border-color:var(--line);background:var(--band);color:var(--ink)}
 .after a{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none}
 .after a:hover{background:var(--blue-deep)}
 
@@ -111,6 +117,8 @@ td:nth-child(2),td[data-in]{color:var(--ink);font:600 17px var(--mono);white-spa
 @media (min-width:1020px){
   .page{display:grid;grid-template-columns:210px minmax(0,1fr);gap:72px}
   .toc{position:sticky;top:40px;align-self:start;margin-top:52px;flex-direction:column;align-items:flex-start;border:0}
+  .toc a{margin-left:-17px;padding-left:14px;border-left:3px solid transparent;border-radius:0}
+  .toc a[aria-current]{border-color:var(--amber);color:var(--ink)}
   .play{padding:28px 32px}
 }
 

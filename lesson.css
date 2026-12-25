@@ -2008,6 +2008,25 @@ main.wrap.prose{padding-bottom:56px}
 .qs summary{width:max-content;margin-top:6px;color:var(--draw);font-weight:600;cursor:pointer}
 .qs details p{margin-top:4px}
 
+/* MCQ practice */
+.sift [type=submit],.outcome button{padding:9px 22px;border:1px solid var(--draw);border-radius:8px;color:var(--draw);font-weight:600}
+.sift [type=submit],.outcome .again-new{border-color:var(--blue);background:var(--blue);color:var(--on-blue)}
+.sift [type=submit]{justify-self:start}
+.sift [type=submit]:hover,.outcome .again-new:hover{background:var(--blue-deep)}
+.outcome button:hover{border-color:var(--ink)}
+.sift>p{grid-column:1/-1;color:var(--ink-2)}
+.outcome{padding-top:40px;outline:0}
+.outcome h2{margin-bottom:8px}
+.outcome p+p{margin-top:8px}
+.outcome a{color:var(--draw);text-underline-offset:4px}
+.outcome div{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.outcome [aria-pressed=true]{background:var(--band)}
+.test-paper{padding-top:16px;outline:0}
+.test-paper.testing small,.test-paper.testing .flag{display:none}
+.opts [aria-pressed=true]{border-color:var(--draw);background:var(--band);color:var(--ink);font-weight:600}
+.time-left{align-self:center;font-variant-numeric:tabular-nums}
+.time-left.hurry{color:var(--no)}
+
 /* written answers */
 .qs details>*{max-width:66ch}
 .qs details>pre{max-width:none}

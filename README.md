@@ -131,6 +131,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `ai/deep-learning.html`, `deep-learning.js` | The Deep Learning and Generative AI lesson and its visuals |
 | `questions/index.html` | List of the previous-question pages, and which topics come up most |
 | `questions/topics.html` | All the questions sorted by topic, with a choice of topic, post and type |
+| `questions/practice.html` | A timed test with MCQs picked at random |
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html` | Assistant Programmer questions |
@@ -138,6 +139,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `search-bn.js`, `search-en.js` | The words it looks through, made by `tools/search.py` |
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |
 | `topics.js` | Shows one topic at a time on the questions-by-topic page |
+| `practice.js` | Picks the questions, runs the clock and shows the result on the practice page |
 | `tools/questions.py`, `written.py` | Build the pages in `questions/` and `en/questions/` |
 | `tools/search.py` | Makes the word lists of the search box from the lessons |
 | `tools/questions.md`, `answers/` | The questions and answers those pages are built from |
@@ -149,7 +151,7 @@ The questions come from question-bank sites, are written here in our own words, 
 
 After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words.
 
-Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 14 pages again. It needs only Python.
+Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 16 pages again. It needs only Python.
 
 - `tools/questions.md` has the questions. Each one starts with its topic, like `**Networking:**`, and the topic decides where it goes on `topics.html`.
 - `tools/answers/*-mcq-*.txt` has one line for each question: number, right letters, reason in Bangla, reason in English, with `|` between them.
@@ -157,4 +159,4 @@ Do not edit the question pages by hand. Change the files in `tools/`, then run `
 
 If this is published on the same GitHub Pages address as the other sites, they share
 browser storage, so start every localStorage and cache name with `csecore-`.
-Reading marks and MCQ picks are kept only in the reader's own browser.
+Reading marks, MCQ picks and the last practice are kept only in the reader's own browser.

@@ -31,7 +31,7 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 ### 31 July 2026, Combined Bank, Job ID 25105
 
-Complete. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank-officer-it-qns/).
+Complete. Copy: typed. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank-officer-it-qns/).
 
 1. **Electronics:** Fuse vs Miniature Circuit Breaker (MCB). Which suits a modern office, and why?
 2. **Electronics:** Working principle of a PN junction diode. Draw its symbol; forward bias vs reverse bias.
@@ -51,7 +51,7 @@ Complete. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank
 
 ### 3 January 2026, Sonali and Janata Bank
 
-14 distinct questions; the source prints two of them twice. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+14 distinct questions; the source prints two of them twice. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Networking:** Layers of the OSI model and the function of each.
 2. **Networking:** Compare TCP and UDP with examples.
@@ -71,7 +71,7 @@ Complete. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank
 
 ### 4 October 2024, Sonali and Janata Bank, Job ID 10184
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A7%A8-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A7%8B%E0%A6%A8%E0%A6%BE%E0%A6%B2%E0%A7%80-%E0%A6%93-%E0%A6%9C%E0%A6%A8%E0%A6%A4%E0%A6%BE-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-04-10-2024/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/written-questions).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A7%A8-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A7%8B%E0%A6%A8%E0%A6%BE%E0%A6%B2%E0%A7%80-%E0%A6%93-%E0%A6%9C%E0%A6%A8%E0%A6%A4%E0%A6%BE-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-04-10-2024/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/written-questions).
 
 1. **Electronics:** A DAC turns a digital number into 0 to 3.3 V. What is the output resolution? (One source says 12 bits, the other 32.)
 2. **Discrete maths:** Find X and Y if X ∪ Y = {1,2,3,5,6,8,9,10}, X ∩ Y = {1,5} and Y − X = {2,6,9,10}.
@@ -91,7 +91,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 14 October 2023, Combined Bank, Job ID 10152
 
-7 questions recovered. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+7 questions recovered. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **SQL and database:** Explain a given query: average salary by department for employees paid above the overall average, HAVING COUNT(*) > 2, sorted.
 2. **Data structures and algorithms:** Complexity and output of a recursive Fibonacci function called with 5.
@@ -103,7 +103,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 11 December 2021, Sonali Bank
 
-14 of 15 usable. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+14 of 15 usable. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Web:** What is web caching, and why use it?
 2. **Networking:** What is a VPN? Some advantages.
@@ -122,7 +122,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 2020, Sonali and Janata Bank
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Software engineering:** Tests carried out in the implementation stage.
 2. **OOP:** Explain the types of inheritance.
@@ -144,7 +144,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 3 January 2026, Sonali and Janata Bank
 
-Technical questions 1 to 60 of 99. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank-officer-it-qns/).
+Technical questions 1 to 60 of 99. Copy: typed. Source: [jobqns](https://it.jobqns.com/previous2020-2026-combined-bank-officer-it-qns/).
 
 **1.** **OOP:** What is the full form of OOP?
 
@@ -569,7 +569,7 @@ Technical questions 1 to 60 of 99. Source: [jobqns](https://it.jobqns.com/previo
 
 ### 2 October 2020, Officer (IT)
 
-All 40 technical questions. The source gives the options but no answers; the answers are ours. Source: [jobqns](https://it.jobqns.com/sonali-n-janata-bank-oit-20-mcq/), [Jobs Test BD](https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/).
+All 40 technical questions. The source gives the options but no answers; the answers are ours. Copy: typed. Source: [jobqns](https://it.jobqns.com/sonali-n-janata-bank-oit-20-mcq/), [Jobs Test BD](https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/).
 
 **1.** **SQL and database:** Which relational algebra operation needs two tables?
 
@@ -855,7 +855,7 @@ All 40 technical questions. The source gives the options but no answers; the ans
 
 ### 25 July 2026, Combined 4 Bank, Job ID 25104
 
-The whole IT part. Questions 1 to 10 were checked against a photo of the paper; 11 to 15 are from a typed copy. Source: [Satt Academy](https://sattacademy.com/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/written-questions), [photos](https://sattacademy.com/pdf-questions/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF-%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA-%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%8B%E0%A6%97-%E0%A6%AA%E0%A6%B0%E0%A7%80%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE%E0%A6%B0-%E0%A6%AE%E0%A7%82%E0%A6%B2-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A7%8D%E0%A6%A8-%E0%A6%93-%E0%A6%B8%E0%A6%AE).
+The whole IT part. Questions 11 to 15 are from a typed copy. Copy: photo 1-10. Source: [Satt Academy](https://sattacademy.com/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/written-questions), [photos](https://sattacademy.com/pdf-questions/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF-%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA-%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%8B%E0%A6%97-%E0%A6%AA%E0%A6%B0%E0%A7%80%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE%E0%A6%B0-%E0%A6%AE%E0%A7%82%E0%A6%B2-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A7%8D%E0%A6%A8-%E0%A6%93-%E0%A6%B8%E0%A6%AE).
 
 1. **Architecture:** Why do modern processors use a pipeline with several stages and not a single-cycle design?
 2. **Security:** Hashing vs encryption: how does each work?
@@ -875,7 +875,7 @@ The whole IT part. Questions 1 to 10 were checked against a photo of the paper; 
 
 ### 22 May 2026, Combined Banks, Job ID 10225
 
-All 13 computer questions of the public copy, which was retyped and not a photo: there no. 13 is missing and no. 15 repeats no. 14. Source: [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF/all/written-questions), [image](https://sattacademy.com/pdf-questions/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%93-%E0%A6%86%E0%A6%B0%E0%A7%8D%E0%A6%A5%E0%A6%BF%E0%A6%95-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A6%BF%E0%A6%B7%E0%A7%8D%E0%A6%A0%E0%A6%BE%E0%A6%A8-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%8B%E0%A6%97-%E0%A6%AA%E0%A6%B0%E0%A7%80%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE%E0%A6%B0-%E0%A6%AE%E0%A7%82%E0%A6%B2-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A7%8D%E0%A6%A8-).
+All 13 computer questions of the public copy: there no. 13 is missing and no. 15 repeats no. 14. Copy: typed. Source: [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF/all/written-questions), [image](https://sattacademy.com/pdf-questions/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%93-%E0%A6%86%E0%A6%B0%E0%A7%8D%E0%A6%A5%E0%A6%BF%E0%A6%95-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A6%BF%E0%A6%B7%E0%A7%8D%E0%A6%A0%E0%A6%BE%E0%A6%A8-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%8B%E0%A6%97-%E0%A6%AA%E0%A6%B0%E0%A7%80%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE%E0%A6%B0-%E0%A6%AE%E0%A7%82%E0%A6%B2-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A7%8D%E0%A6%A8-).
 
 1. **OOP:** What is OOP? Its main principles. Overloading vs overriding.
 2. **Software engineering:** Phases of the SDLC.
@@ -893,7 +893,7 @@ All 13 computer questions of the public copy, which was retyped and not a photo:
 
 ### 17 October 2025, Combined Bank, Job ID 10205
 
-Complete. The question bank PDF says Officer (IT), but the official exam notice (105/2025) says Senior Officer (IT). Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+Complete. The question bank PDF says Officer (IT), but the official exam notice (105/2025) says Senior Officer (IT). Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
 
 1. **Discrete maths:** Are the two given pairs of graphs isomorphic? Justify in one sentence.
 2. **Data structures and algorithms:** Explain quick sort with an example. When does its worst case happen, and why?
@@ -913,7 +913,7 @@ Complete. The question bank PDF says Officer (IT), but the official exam notice 
 
 ### 17 May 2024, Combined 3 Bank, Job ID 10185
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Architecture:** Microcontroller vs microprocessor; RISC vs CISC (the source prints "RISC and RISC").
 2. **System administration:** What is Active Directory? Does an office with three departments and shared computers need it?
@@ -933,7 +933,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 13 October 2023, Combined 4 Bank, Job ID 10149
 
-11 clear questions; 4 more are only named as topics. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+11 clear questions; 4 more are only named as topics. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Architecture:** 32-bit vs 64-bit; core i3, i5, i7; why SSD is better than HDD. What is platform-independent software?
 2. **Data communication:** TDM, FDM and WDM. How does synchronous TDM work?
@@ -949,7 +949,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 31 January 2022, Sonali Bank and BDBL
 
-The two sources print quite different questions, so this list has both versions. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+The two sources print quite different questions, so this list has both versions. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
 
 1. **SQL and database:** Worker, Assignment and Building tables (version 1): skill types in building B02, workers in warehouses, buildings with more than 5 workers, a 5% rise for hospital workers.
 2. **Programming:** Recursive function that checks for a palindrome.
@@ -969,7 +969,7 @@ The two sources print quite different questions, so this list has both versions.
 
 ### 16 November 2020, Combined 3 Bank
 
-7 questions. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+7 questions. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Web:** True or false: four statements about HTTP requests, persistent connections and message bodies.
 2. **Programming:** Add the digits of a number until one digit is left (12345 gives 6).
@@ -981,7 +981,7 @@ The two sources print quite different questions, so this list has both versions.
 
 ### 3 November 2020, Sonali Bank and BDBL
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **SQL and database:** When does deadlock happen in a database, and how is it prevented?
 2. **Security:** Packet sniffing vs packet spoofing.
@@ -1004,7 +1004,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 25 July 2026, Combined 4 Bank, Job ID 25104
 
-The first 15 of the 60 technical questions; the source keeps the other 45 behind a login. It gives no answers; the answers are ours. Source: [Satt Academy](https://sattacademy.com/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF-%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/mcq-questions).
+The first 15 of the 60 technical questions; the source keeps the other 45 behind a login. It gives no answers; the answers are ours. Copy: typed. Source: [Satt Academy](https://sattacademy.com/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF-%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/mcq-questions).
 
 **1.** **SQL and database:** Which normal form removes partial dependency?
 
@@ -1113,7 +1113,7 @@ The first 15 of the 60 technical questions; the source keeps the other 45 behind
 
 ### 17 October 2025
 
-All 25 technical questions. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+All 25 technical questions. Copy: typed. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
 
 **1.** **Architecture:** A 32-bit register holds the hexadecimal value ABCD. It is shifted right logically by two bits. What does it hold now, in hexadecimal?
 
@@ -1293,7 +1293,7 @@ All 25 technical questions. Source: [jobqns](https://it.jobqns.com/previous2021-
 
 ### 4 October 2024
 
-Technical questions 41 to 100. The sources disagree about the post: another website lists the exam of this date as Officer (IT), and we found no official notice. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+Technical questions 41 to 100. The sources disagree about the post: another website lists the exam of this date as Officer (IT), and we found no official notice. Copy: typed. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
 
 **41.** **Architecture:** Which list goes from the fastest memory to the slowest?
 
@@ -1790,7 +1790,7 @@ int main() {
 
 ### 31 October 2026, Combined Bank, Job ID 25106
 
-All 15 computer questions, from a typed copy; we have not seen a photo of the paper. Source: [jobqns](https://it.jobqns.com/combined-bank-assistant-programmer-2026-3/).
+All 15 computer questions. Copy: typed. Source: [jobqns](https://it.jobqns.com/combined-bank-assistant-programmer-2026-3/).
 
 1. **Networking:** The OSI reference model and the functions of its seven layers.
 2. **Operating system:** What is deadlock? Its necessary conditions, and the methods of handling it.
@@ -1810,7 +1810,7 @@ All 15 computer questions, from a typed copy; we have not seen a photo of the pa
 
 ### 27 June 2026, ICB
 
-Complete. Source: [jobqns](https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/).
+Complete. Copy: typed. Source: [jobqns](https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/).
 
 1. **Programming:** Move each letter of a string forward by one (a to b, z to a).
 2. **SQL and database:** Student and Course tables: marks above 80, and passed students by department and subject.
@@ -1823,7 +1823,7 @@ Complete. Source: [jobqns](https://it.jobqns.com/previous2021-2026-bank-assistan
 
 ### 17 January 2026, Combined Bank
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **OOP:** Explain inheritance and three common types.
 2. **Software engineering:** SDLC and its phases.
@@ -1843,7 +1843,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 9 February 2024, Combined 5 Bank, Job ID 10198
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Programming:** Print the primes from 1 to n.
 2. **Programming:** Sum of the series 1 + 2 + 4 + 7 + 11 and so on.
@@ -1857,7 +1857,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 3 February 2023, Bangladesh Bank
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf), [jobqns](https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/).
 
 1. **Data structures and algorithms:** Hash table of size 13 with linear probing, h(k) = k mod 13.
 2. **Data structures and algorithms:** Adjacency list and matrix of a 7-vertex complete binary tree.
@@ -1871,7 +1871,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 3 February 2023, Combined 5 Bank
 
-Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+Complete. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Data structures and algorithms:** Show a max-heap after each insert and extract.
 2. **SQL and database:** Join S, R, T, Q and U to list related sid and uid.
@@ -1886,7 +1886,7 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ### 25 October 2019, Bangladesh Bank
 
-Written part. Source: [SlideShare](https://www.slideshare.net/slideshow/assistant-programmer-bangladesh-bank/255546901).
+Written part. Copy: unknown. Source: [SlideShare](https://www.slideshare.net/slideshow/assistant-programmer-bangladesh-bank/255546901).
 
 1. **Programming:** C program for the highest price among 20 items.
 2. **Discrete maths:** A random 10-bit number: probability that at least one bit is zero.
@@ -1902,7 +1902,7 @@ Written part. Source: [SlideShare](https://www.slideshare.net/slideshow/assistan
 
 ### 2020, Combined 4 Bank
 
-36 of the 41 technical questions, set by Dhaka University; the day is not known. Three need a picture that the source does not show, and two are repeats. The source gives no answer key; the answers are ours. Source: [jobqns](https://it.jobqns.com/combined-4-bank-ap-2020-mcq/).
+36 of the 41 technical questions, set by Dhaka University; the day is not known. Three need a picture that the source does not show, and two are repeats. The source gives no answer key; the answers are ours. Copy: typed. Source: [jobqns](https://it.jobqns.com/combined-4-bank-ap-2020-mcq/).
 
 **1.** **Software engineering:** Which word says how many connections there are between modules, and how complex those connections are?
 
@@ -2217,7 +2217,7 @@ i) Private methods are final. ii) Protected methods are final. iii) Private meth
 
 ### 28 November 2026, Combined Bank
 
-All 15 computer questions, from a typed copy; we have not seen a photo of the paper. Source: [jobqns](https://it.jobqns.com/combined-bank-assistant-engineer-it-2026-based-year-25/).
+All 15 computer questions. Copy: typed. Source: [jobqns](https://it.jobqns.com/combined-bank-assistant-engineer-it-2026-based-year-25/).
 
 1. **Subnetting:** Divide 192.168.10.0/24 into four equal subnets. For each: network address, subnet mask, usable host range and broadcast address.
 2. **Operating system:** Define RAID. RAID 0, 1, 5 and 10: how each works, advantages and disadvantages.
@@ -2237,7 +2237,7 @@ All 15 computer questions, from a typed copy; we have not seen a photo of the pa
 
 ### 8 May 2026, Combined Bank
 
-11 questions. The source says these are all it could find, and a reader says some are missing. Source: [jobqns](https://it.jobqns.com/combined-bank-ame-ae-2026/).
+11 questions. The source says these are all it could find, and a reader says some are missing. Copy: typed. Source: [jobqns](https://it.jobqns.com/combined-bank-ame-ae-2026/).
 
 1. **Operating system:** Five disks of 4 TB each are set up as RAID 5. What is the usable capacity, and why is it not 20 TB?
 2. **System administration:** Preventive vs corrective maintenance, with an example of each from a data centre. A system has a power supply, a motherboard and storage in series, each with reliability 0.95: what is the reliability of the whole?
@@ -2253,7 +2253,7 @@ All 15 computer questions, from a typed copy; we have not seen a photo of the pa
 
 ### 24 February 2024, Combined 3 Bank, Job ID 10199
 
-10 of the 11 technical questions, set by BIBM; it was also for Assistant Maintenance Engineer. One is left out, because the source says only “differentiate the following terms” and the terms are lost. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+10 of the 11 technical questions, set by BIBM; it was also for Assistant Maintenance Engineer. One is left out, because the source says only “differentiate the following terms” and the terms are lost. Copy: typed. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Architecture:** Multiprocessor vs multicomputer. What is pipelining? Explain a pipeline of 4 stages. Describe PPI.
 2. **Networking:** A table of the TCP/IP model: the work of each layer, its protocols, devices and software. Types of network firewall, and what a next-generation firewall (NGFW) does better than a traditional one.
@@ -2268,7 +2268,7 @@ All 15 computer questions, from a typed copy; we have not seen a photo of the pa
 
 ### 24 December 2021, Combined 3 Bank
 
-All 14 questions in the source. It was for three posts: Assistant Engineer (IT), Assistant Hardware Maintenance Engineer and Senior Officer. Another copy has 13 questions, and some of its numbers differ. Source: [jobqns](https://it.jobqns.com/combined-3-bank-ae-it-2021/), [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+All 14 questions in the source. It was for three posts: Assistant Engineer (IT), Assistant Hardware Maintenance Engineer and Senior Officer. Another copy has 13 questions, and some of its numbers differ. Copy: typed. Source: [jobqns](https://it.jobqns.com/combined-3-bank-ae-it-2021/), [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
 
 1. **Subnetting:** For the classless address 105.38.89.230/20: net ID, host ID, network address, broadcast address and network size. Which class would it be as a classful address?
 2. **Operating system:** Round Robin with quantum 3. Jobs 1 to 4 arrive at 0, 2, 8 and 5, with burst times 9, 7, 2 and 3. What is the average waiting time?
@@ -2289,7 +2289,7 @@ All 14 questions in the source. It was for three posts: Assistant Engineer (IT),
 
 ### 25 October 2021, Sonali, Janata and Rupali Bank
 
-All 60 technical questions. The paper was for three posts: Assistant Engineer (IT), Senior Officer (Assistant Hardware Engineer) and Assistant Hardware Maintenance Engineer. The source gives no answer key; the answers are ours. Source: [jobqns](https://it.jobqns.com/sonali-janata-n-rupali-bank-so-ae-ahme-2021/).
+All 60 technical questions. The paper was for three posts: Assistant Engineer (IT), Senior Officer (Assistant Hardware Engineer) and Assistant Hardware Maintenance Engineer. The source gives no answer key; the answers are ours. Copy: typed. Source: [jobqns](https://it.jobqns.com/sonali-janata-n-rupali-bank-so-ae-ahme-2021/).
 
 **1.** **Operating system:** A system has 12 tape drives. P0, P1 and P2 may need 10, 4 and 9 of them, and now hold 5, 2 and 2. Which order is safe?
 

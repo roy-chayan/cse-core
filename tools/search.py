@@ -1,5 +1,5 @@
 """Builds search-bn.js and search-en.js, the word lists behind the search box. Run after changing a lesson: python3 tools/search.py"""
-import html,json,os,re,unicodedata
+import html,json,os,re,sys,unicodedata
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+"/"
 plain=lambda s:unicodedata.normalize("NFC"," ".join(html.unescape(re.sub(r"<[^>]+>"," ",s)).split()))
 words=lambda s:re.findall(r"[a-z0-9\u0980-\u09ff+#]+",re.sub("['’]","",s.lower()))
@@ -37,3 +37,4 @@ for lang,up in(("bn",""),("en","en/")):
     assert len(out)==len(english)
     open(f"{R}search-{lang}.js","w").write("/* Made by tools/search.py. Do not edit. Each lesson: page, title, subject, about, other names, parts [id, heading, terms, words]. */\nwindow.CORE_SEARCH = [\n"+",\n".join(json.dumps(l,ensure_ascii=False,separators=(",",":")) for l in out)+"\n];\n")
     print(lang,len(out),"lessons",total,"parts",os.path.getsize(f"{R}search-{lang}.js")//1024,"KB")
+sys.dont_write_bytecode=True; import preview; preview.run()

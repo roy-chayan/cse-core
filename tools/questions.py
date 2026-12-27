@@ -236,3 +236,4 @@ for f,pat,new in(("index.html",r"[০-৯]+টি প্রশ্ন: [০-৯]+
     nw=sum(n for s,n in tot.items() if s.endswith("-written")); al=sum(tot.values()); t=open(R+f).read(); u=bnd if f=="index.html" else str
     t,k=re.subn(pat,new.format(u(al),u(nw),u(al-nw)),t); assert k==1,(f,k); open(R+f,"w").write(t)
 print('MCQs without a lesson',sum(v=="-" for v in TEACH.values()),'of',len(TEACH)); print('written answers',len(wused),'missing',len(missing),missing[:3])
+import preview; preview.run()

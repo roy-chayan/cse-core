@@ -1,9 +1,11 @@
-/* The MCQ practice page, both languages: picks questions at random, runs the clock, then shows the result.
-   The page holds every question that can be asked, <li data-q="o-2026-01-03-12" data-a="B" data-topic="sql">.
+/* The MCQ practice page, both languages: picks questions at random or takes one whole paper,
+   runs the clock, then shows the result.
+   The page holds every question that can be asked, <li data-q="o-2026-01-03-12" data-a="B" data-topic="sql" data-post="officer">.
    The test is kept in this browser, so a reload or the other language goes on with the same one.
-   The clock goes by the time of day: it does not stop while the page is closed. */
+   The clock goes by the time of day: it does not stop while the page is closed.
+   Questions that were missed are kept too, for the choice "Ones I missed". */
 (function () {
-  var bn = document.documentElement.lang === "bn", KEY = "csecore-practice";
+  var bn = document.documentElement.lang === "bn", KEY = "csecore-practice", MISSED = "csecore-practice-missed", REST = 3 * 86400000;
   function say(b, e) { return bn ? b : e; }
   function num(n) { return bn ? String(n).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; }) : String(n); }
   function one(what) { return document.querySelector(what); }
@@ -17,6 +19,22 @@
 
   /* test = { q: ids in order, p: one letter for each, "-" when not answered,
               from: when it began, end: when time is up or 0, took: seconds used, once it is finished } */
+  /* missed = { id: [how many times right since it was missed, when it may be asked again] } */
+  function missed() {
+    var m = null;
+    try { m = JSON.parse(localStorage.getItem(MISSED)); } catch (e) {}
+    return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+  }
+  function keepMissed() {
+    var m = missed(), now = Date.now(), last = test.p.replace(/-+$/, "").length;
+    test.q.forEach(function (id, i) {
+      if (right(find(id), i)) {
+        if (!m[id] || m[id][1] > now) return;
+        if (m[id][0]) delete m[id]; else m[id] = [1, now + REST];
+      } else if (i < last) m[id] = [0, now]; /* not the ones after the last answer: the reader never reached them */
+    });
+    try { localStorage.setItem(MISSED, JSON.stringify(m)); } catch (e) {}
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(test)); } catch (e) {} }
   function load() {
     var t = null;
@@ -60,12 +78,37 @@
     if (!left) end();
   }
 
+  /* The questions that fit the choices in the form. A whole paper keeps its own order. */
+  function fits() {
+    var f = form.elements, m = missed(), now = Date.now();
+    return pool.filter(function (q) {
+      var id = q.dataset.q;
+      if (f.sheet.value) return id.slice(0, id.lastIndexOf("-")) === f.sheet.value;
+      return (!f.topic.value || q.dataset.topic === f.topic.value) && (!f.post.value || q.dataset.post === f.post.value) && (!f.which.value || (m[id] && m[id][1] <= now));
+    });
+  }
+  function drawForm() {
+    var f = form.elements, n = fits().length, m = missed(), due = f.which.value && !f.sheet.value, text;
+    ["post", "which", "topic", "many"].forEach(function (k) { f[k].disabled = !!f.sheet.value; });
+    text = f.sheet.value ? say("আসল ক্রমে " + num(n) + "টি প্রশ্ন।", n + " questions, in their own order.") : say(num(n) + "টি প্রশ্ন আছে।", n + (n === 1 ? " question fits." : " questions fit."));
+    if (due) {
+      var rest = Object.keys(m).filter(function (id) { return find(id) && m[id][1] > Date.now(); });
+      text = n ? say(num(n) + "টি প্রশ্ন আবার করার সময় হয়েছে।", n + (n === 1 ? " question is" : " questions are") + " ready to try again.") : say("এখন আবার করার কিছু নেই।", "Nothing to try again now.");
+      if (rest.length) {
+        var days = Math.ceil((Math.min.apply(null, rest.map(function (id) { return m[id][1]; })) - Date.now()) / 86400000);
+        text += say(" বিশ্রামে আছে " + num(rest.length) + "টি, প্রথমটি ফিরবে " + num(days) + " দিনের মধ্যে।", " " + rest.length + " resting, the first is back within " + days + (days === 1 ? " day." : " days."));
+      }
+    }
+    form.querySelector("[role=status]").textContent = text;
+    form.querySelector("[type=submit]").disabled = !n;
+  }
+
   function draw() {
     clearInterval(ticking);
     form.hidden = !!test; paper.hidden = !test; outcome.hidden = !test || !done();
     pool.forEach(function (q) { q.hidden = true; });
     only.setAttribute("aria-pressed", "false");
-    if (!test) return;
+    if (!test) return drawForm();
     asked().forEach(function (q, i) { q.hidden = false; q.value = i + 1; list.appendChild(q); drawQuestion(q, i); });
     paper.classList.toggle("testing", !done());
     one(".test-paper .score").hidden = done();
@@ -82,6 +125,8 @@
     outcome.querySelector("p").textContent = (late ? say("সময় শেষ। ", "Time is up. ") : "") +
       say("ভুল " + num(bad) + "টি, উত্তর দেননি " + num(blank) + "টি। সময় লেগেছে " + long(test.took) + "।",
         bad + " wrong, " + blank + " not answered. Time used: " + long(test.took) + ".");
+    outcome.querySelector(".marks").hidden = !bad;
+    outcome.querySelector(".marks span").textContent = say("প্রতি ভুলে ০.২৫ কাটলে নম্বর হতো " + num(good - bad / 4) + "।", "With 0.25 taken off for each wrong answer, your mark would be " + (good - bad / 4) + ".");
     /* The topics to read again, the weakest first. */
     var miss = {}, line = outcome.querySelector(".revise");
     qs.forEach(function (q, i) { if (!right(q, i)) miss[q.dataset.topic] = (miss[q.dataset.topic] || 0) + 1; });
@@ -98,20 +143,21 @@
     if (!test || done()) return;
     var now = test.end ? Math.min(Date.now(), test.end) : Date.now();
     test.took = Math.max(0, Math.round((now - test.from) / 1000));
-    save(); draw();
+    save(); keepMissed(); draw();
     outcome.focus({ preventScroll: true });
     outcome.scrollIntoView({ behavior: "instant" });
   }
 
+  form.addEventListener("change", drawForm);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var topic = form.elements.topic.value, pace = +form.elements.pace.value;
-    var bag = pool.filter(function (q) { return !topic || q.dataset.topic === topic; });
-    for (var i = bag.length - 1; i > 0; i--) {
+    var pace = +form.elements.pace.value, whole = !!form.elements.sheet.value, bag = fits();
+    if (!bag.length) return drawForm();
+    if (!whole) for (var i = bag.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), x = bag[i];
       bag[i] = bag[j]; bag[j] = x;
     }
-    bag = bag.slice(0, +form.elements.many.value);
+    if (!whole) bag = bag.slice(0, +form.elements.many.value);
     var now = Date.now();
     test = { q: bag.map(function (q) { return q.dataset.q; }), p: bag.map(function () { return "-"; }).join(""), from: now, end: pace ? now + pace * bag.length * 1000 : 0 };
     save(); draw();
@@ -145,7 +191,7 @@
     try { localStorage.removeItem(KEY); } catch (e) {}
     draw();
     window.scrollTo({ top: 0, behavior: "instant" });
-    form.elements.topic.focus({ preventScroll: true });
+    form.elements.sheet.focus({ preventScroll: true });
   });
 
   test = load();

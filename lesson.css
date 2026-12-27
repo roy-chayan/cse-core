@@ -2012,7 +2012,7 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 main.wrap.prose{padding-bottom:56px}
 @media (max-width:640px){
   .sift{grid-template-columns:1fr 1fr;padding-top:24px}
-  .sift label:first-child{grid-column:1/-1}
+  .sift label:first-child,.sift label:nth-of-type(6){grid-column:1/-1}
 }
 
 /* MCQs you can answer */
@@ -2055,7 +2055,7 @@ main.wrap.prose{padding-bottom:56px}
 .time-left.hurry{color:var(--no)}
 
 /* written practice */
-.sift [type=submit]:disabled{opacity:.5;cursor:default}
+.sift [type=submit]:disabled,.sift select:disabled{opacity:.5;cursor:default}
 .sift [role=status]+p{max-width:66ch}
 .prose .write-note{margin-top:18px;color:var(--ink-2)}
 .check{max-width:66ch;margin-top:28px}

@@ -133,7 +133,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/index.html` | List of the previous-question pages, and which topics come up most |
 | `questions/exam.html` | How the exam works: marks, time, what is not known, and what to read first |
 | `questions/topics.html` | All the questions sorted by topic, with a choice of topic, post and type |
-| `questions/practice.html` | A timed test with MCQs picked at random |
+| `questions/practice.html` | A timed MCQ test: mixed questions, one whole paper, or the ones missed before |
 | `questions/writing.html` | Written questions one at a time against the clock; the reader writes on paper and checks it |
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
@@ -166,4 +166,4 @@ Do not edit the question pages by hand. Change the files in `tools/`, then run `
 
 If this is published on the same GitHub Pages address as the other sites, they share
 browser storage, so start every localStorage and cache name with `csecore-`.
-Reading marks, MCQ picks, the last practices and which written questions went well are kept only in the reader's own browser.
+Reading marks, MCQ picks, the last practices, missed MCQs and which written questions went well are kept only in the reader's own browser.

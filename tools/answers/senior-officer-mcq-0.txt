@@ -1,25 +1,15 @@
-1|A|২ bit ডানে সরানো মানে ৪ দিয়ে ভাগ: ABCD = 43981, ভাগ ৪ = 10995 = 2AF3।|Shifting right by 2 bits divides by 4: ABCD = 43981, divided by 4 is 10995 = 2AF3.
-2|A|Polynomial দিয়ে ভাগ করে ভাগশেষ জুড়ে দেওয়াই CRC।|Dividing by a polynomial and adding the remainder to the data is CRC.
-3|A|RAID 0 data ভাগ করে সব disk-এ একসঙ্গে লেখে, তাই দ্রুত। কিন্তু একটি disk গেলেই সব শেষ।|RAID 0 splits the data over all disks at once, so it is fast. But lose one disk and everything is lost.
-4|B|Program Counter পরের নির্দেশের address রাখে। Instruction Register রাখে এখনকার নির্দেশটি।|The Program Counter holds the address of the next instruction. The Instruction Register holds the current one.
-5|D|Cache-এ না পেলে (miss) CPU main memory থেকে আনে। পেলে (hit) cache থেকেই নেয়।|On a miss the CPU goes to main memory. On a hit it reads from the cache.
-6|B|১২৭ + ১২৬ = ২৫৩, অথচ ৮ bit signed সংখ্যা সবচেয়ে বেশি ১২৭ হতে পারে।|127 + 126 = 253, but an 8-bit signed number can be at most 127.
-7|C|১৪ + ৩ × ৫ = ২৯। (৬ − ৩) × ৫ = ১৫। ২৯ − ১৫ = ১৪।|14 + 3 × 5 = 29. (6 − 3) × 5 = 15. 29 − 15 = 14.
-8|C|DRAM-এর capacitor থেকে charge চুইয়ে যায়, তাই বারবার refresh লাগে। SRAM flip-flop দিয়ে তৈরি, লাগে না।|Charge leaks from the capacitors of DRAM, so it must be refreshed. SRAM uses flip-flops and needs none.
-9|BCD|RAID 1, RAID 5 আর RAID 6, তিনটিই একটি disk নষ্ট হলে data বাঁচায়। শুধু RAID 0 পারে না।|RAID 1, RAID 5 and RAID 6 all save the data when one disk fails. Only RAID 0 cannot.
-10|B|Pipeline-এ একটি নির্দেশ শেষ হওয়ার আগেই পরেরটি শুরু হয়, একটু পিছিয়ে।|In a pipeline the next instruction starts, a little later, before the first one has finished.
-11|A|Flash memory বিদ্যুৎ দিয়ে block ধরে মোছা হয়। Ultraviolet আলো লাগে EPROM-এ।|Flash is erased electrically, a block at a time. Ultraviolet light is for EPROM.
-12|C|7B5 = 0111 1011 0101। তিনটি করে bit: 011 110 110 101 = 3665।|7B5 = 0111 1011 0101. In groups of three bits: 011 110 110 101 = 3665.
-13|A|৮ হলো ২-এর ঘাত, তাই ভাগশেষ থাকে শেষ ৩ bit-এ, আর ৭ = 111 ঠিক সেগুলোই রাখে।|8 is a power of 2, so the remainder is the last 3 bits, and 7 = 111 keeps exactly those.
-14|B|গড়ে O(n log n)। তবে প্রতিবার খারাপ pivot পড়লে O(n²); random নিলে তা খুব কম হয়, অসম্ভব নয়।|O(n log n) on average. If every pivot is bad it is O(n²); random choice makes that rare, not impossible.
-15|C|Repeater দুর্বল signal নতুন করে তৈরি করে, তাই তার আরও লম্বা হতে পারে।|A repeater makes a weak signal fresh again, so the cable can be longer.
-16|C|RAID 5-এ parity সব disk-এ ছড়ানো থাকে। আলাদা একটি parity disk থাকে RAID 4-এ।|RAID 5 spreads the parity over all the disks. A single parity disk is RAID 4.
-17|B|BFS queue দিয়ে এক level শেষ করে পরের level-এ যায়।|BFS uses a queue and finishes one level before the next.
-18|C|আশপাশে আর ভালো কিছু না পেলে থেমে যায়, অথচ দূরে আরও উঁচু চূড়া থাকতে পারে।|It stops when nothing nearby is better, though a higher peak may exist further away.
-19|D|Encapsulation private দিয়ে ভেতরের data-য় সরাসরি হাত দেওয়া আটকায়। Abstraction জটিলতা লুকায়।|Encapsulation uses private to stop direct access to the data inside. Abstraction hides complexity.
-20|A|Switch MAC address দেখে কাজ করে, layer 2। Hub layer 1, router layer 3।|A switch works with MAC addresses, layer 2. A hub is layer 1 and a router layer 3.
-21|A|Atomicity বলে, হয় সবটুকু হবে, নয় কিছুই না। অর্ধেক হয়ে থামলে এটিই ভাঙে।|Atomicity says all or nothing. Stopping halfway breaks exactly this.
-22|C|Tree-তে একটি node-এর নিচে একাধিক শাখা থাকে, তাই এটি সোজা লাইনের নয়।|In a tree one node can have several branches below it, so it is not a straight line.
-23|B|একাধিক CPU বা core থাকলে কয়েকটি process সত্যিই একসঙ্গে চলে। Time slicing-এ শুধু একসঙ্গে মনে হয়।|With several CPUs or cores, processes really run at the same time. Time slicing only makes it look so.
-24|B|১২৩ = 7B। আর ০.৪ × ১৬ = ৬.৪, তাই point-এর পরে প্রথম অঙ্ক 6।|123 = 7B. And 0.4 × 16 = 6.4, so the first digit after the point is 6.
-25|C|২ × ৪ + ৩ × ৯ = ৮ + ২৭ = ৩৫।|2 × 4 + 3 × 9 = 8 + 27 = 35.
+1|B|Partial dependency মানে জোড়া key-র শুধু একটি অংশের ওপর নির্ভর করা। 2NF-এ প্রতিটি তথ্য পুরো key-র ওপর নির্ভর করে।|Partial dependency is depending on only one part of a key made of several columns. In 2NF every fact depends on the whole key.
+2|B|Core Banking System: সব শাখার হিসাব এক জায়গায় রাখে, তাই যেকোনো শাখা থেকে লেনদেন করা যায়।|Core Banking System: it keeps the accounts of all branches in one place, so a customer can use any branch.
+3|C|ছোট কাজ আসতেই থাকলে বড় কাজটির পালা আর আসে না। Round robin-এ সবার পালা আসে, আর FCFS-এ আগে এলে আগে।|If short jobs keep coming, the long one never gets its turn. In round robin everybody gets a turn, and in FCFS the first to come goes first.
+4|B|RISC-এর instruction কম আর সরল, তাই chip-ও সরল। Phone-এর ARM processor এই ধরনের।|RISC has few and simple instructions, so the chip is simple too. The ARM processors in phones are of this kind.
+5|A|Cache CPU-র ভেতরেই থাকে, আর বারবার লাগে এমন data রাখে। এর চেয়ে দ্রুত শুধু register।|The cache is inside the CPU and keeps what is needed again and again. Only the registers are faster.
+6|D|Disk-এর একেবারে প্রথম sector-এ। ROM-এ থাকে BIOS, সে-ই boot sector পড়ে।|In the very first sector of the disk. The BIOS is in ROM, and it reads the boot sector.
+7|C|X + XY = X(1 + Y) = X। XY-কে X নিজের ভেতরে টেনে নেয়, তাই নাম absorption।|X + XY = X(1 + Y) = X. X swallows XY, so it is called absorption.
+8|D|প্রতিটি hex অঙ্ক ৪ bit: 0001 1110 . 0101 0011। Point থেকে দুই দিকে ৩টি করে ভাগ করুন: 011 110 . 010 100 110 = 36.246।|Each hex digit is 4 bits: 0001 1110 . 0101 0011. Group by 3 from the point both ways: 011 110 . 010 100 110 = 36.246.
+9|D|সব request আগে এই এক দরজায় আসে। সে দেখে কে চাইছে, কত ঘন ঘন চাইছে, তারপর ঠিক service-এ পাঠায়।|Every request comes to this one door first. It sees who is asking and how often, and sends the request to the right service.
+10|D|দুটি আলাদা ধরনের প্রমাণ চাই: যা জানি (password) আর যা আমার শরীরে (আঙুলের ছাপ)। Password আর প্রশ্নের উত্তর দুটোই “যা জানি”।|Two different kinds of proof are needed: something I know (the password) and something I am (the fingerprint). A password and the answer to a question are both things I know.
+11|D|একটি class শুধু একটি class-কেই extend করতে পারে। একাধিক দরকার হলে interface লাগে।|A class can extend only one class. For more than one, use interfaces.
+12|C|Trojan কাজের software সেজে আসে, user নিজেই install করে। Worm নিজে নিজে ছড়ায়।|A Trojan comes dressed up as useful software and the user installs it. A worm spreads by itself.
+13|A|commit নিজের computer-এ জমা রাখে। push তা server-এ পাঠায়, pull server থেকে আনে, clone পুরোটা প্রথমবার নামায়।|commit keeps them on your own computer. push sends them to the server, pull brings from it, and clone copies everything the first time.
+14|C|Atomicity। টাকা কাটা হলো কিন্তু জমা হলো না, এমন যেন না হয়।|Atomicity. Money must not leave one account without reaching the other.
+15|C|যাকে আগে পাওয়া গেছে, তাকে আগে দেখা হয়: queue-র নিয়ম। DFS-এ লাগে stack।|The one found first is visited first, which is the rule of a queue. DFS uses a stack.

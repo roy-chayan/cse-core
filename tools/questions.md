@@ -1002,6 +1002,115 @@ Complete. Source: [question bank PDF](https://duranta.app/storage/questionbank/1
 
 ## Senior Officer (IT): MCQ
 
+### 25 July 2026, Combined 4 Bank, Job ID 25104
+
+The first 15 of the 60 technical questions; the source keeps the other 45 behind a login. It gives no answers; the answers are ours. Source: [Satt Academy](https://sattacademy.com/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%9C%E0%A6%AC-%E0%A6%86%E0%A6%87%E0%A6%A1%E0%A6%BF-%E0%A7%A8%E0%A7%AB%E0%A7%A7%E0%A7%A6%E0%A7%AA/%E0%A6%A4%E0%A6%A5%E0%A7%8D%E0%A6%AF-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%AF%E0%A7%81%E0%A6%95%E0%A7%8D%E0%A6%A4%E0%A6%BF/mcq-questions).
+
+**1.** **SQL and database:** Which normal form removes partial dependency?
+
+- A. 1NF
+- B. 2NF
+- C. 3NF
+- D. BCNF
+
+**2.** **Banking IT:** What does CBS stand for in banking?
+
+- A. Central Banking Service
+- B. Core Banking System
+- C. Customer Banking Solution
+- D. Commercial Banking Service
+
+**3.** **Operating system:** In which scheduling algorithm can a process starve?
+
+- A. First come, first served
+- B. Round robin
+- C. Shortest job first
+- D. First in, first out
+
+**4.** **Architecture:** Which kind of processor uses the least power?
+
+- A. CISC
+- B. RISC
+- C. VLIW
+- D. EPIC
+
+**5.** **Architecture:** Which memory is very fast and close to the CPU?
+
+- A. Cache
+- B. RAM
+- C. ROM
+- D. Secondary memory
+
+**6.** **Operating system:** Where is the boot sector?
+
+- A. RAM
+- B. ROM
+- C. Cache
+- D. Hard disk
+
+**7.** **Digital logic:** Which law is X + XY = X?
+
+- A. Commutative
+- B. Associative
+- C. Absorption
+- D. Distributive
+
+**8.** **Architecture:** What is the hexadecimal number 1E.53 in octal?
+
+- A. 36.256
+- B. 37.246
+- C. 35.246
+- D. 36.246
+
+**9.** **Web:** What is an API gateway for?
+
+- A. Storing and backing up data
+- B. Designing the screens
+- C. Compiling and debugging code
+- D. Routing requests, checking who is asking, limiting the rate and sharing the load
+
+**10.** **Security:** Which of these is multi-factor authentication?
+
+- A. Password and username
+- B. Password and security question
+- C. Username and email address
+- D. Password and fingerprint
+
+**11.** **OOP:** Which inheritance do classes in Java not support?
+
+- A. Single
+- B. Multilevel
+- C. Hierarchical
+- D. Multiple
+
+**12.** **Security:** Which harmful program pretends to be useful software?
+
+- A. Worm
+- B. Spyware
+- C. Trojan horse
+- D. Adware
+
+**13.** **Software engineering:** Which Git command saves changes in the local repository?
+
+- A. `git commit`
+- B. `git pull`
+- C. `git clone`
+- D. `git push`
+
+**14.** **SQL and database:** “Either the whole transaction is done or none of it.” Which ACID property is this?
+
+- A. Consistency
+- B. Isolation
+- C. Atomicity
+- D. Durability
+
+**15.** **Data structures and algorithms:** Which data structure does breadth-first search (BFS) use?
+
+- A. Stack
+- B. Linked list
+- C. Queue
+- D. Tree
+
 ### 17 October 2025
 
 All 25 technical questions. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).

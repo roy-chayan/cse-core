@@ -12,7 +12,7 @@ P=[("officer-written","Officer (IT): written","Officer (IT)","w",
 ("officer-mcq","Officer (IT): MCQ","Officer (IT)","m",["৯৯টির মধ্যে ১ থেকে ৬০ নম্বর, অর্থাৎ technical অংশ।","Technical অংশের ৪০টি প্রশ্নের সবগুলো। উৎসে option আছে, উত্তর নেই; উত্তরগুলো আমাদের।"]),
 ("senior-officer-written","Senior Officer (IT): written","Senior Officer (IT)","w",
  ["পুরো IT অংশ। ১ থেকে ১০ নম্বর প্রশ্ন আসল প্রশ্নপত্রের ছবির সঙ্গে মেলানো, ১১ থেকে ১৫ নম্বর typed copy থেকে।","সবার জন্য খোলা copy-র ১৩টি computer-এর প্রশ্নের সবগুলো। Copy-টি নতুন করে type করা, আসল প্রশ্নপত্রের ছবি নয়: সেখানে ১৩ নম্বর প্রশ্ন নেই, আর ১৫ নম্বরে ১৪ নম্বরটিই আবার এসেছে।","পুরো প্রশ্নপত্র। Question bank-এর PDF-এ পদটি Officer (IT), কিন্তু পরীক্ষার official notice (105/2025) অনুযায়ী Senior Officer (IT)।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
-("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",[None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ। পদ নিয়ে মিল নেই: আরেকটি website এই তারিখের পরীক্ষাকে Officer (IT) বলে, official notice আমরা পাইনি।"]),
+("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",["Technical অংশের ৬০টি প্রশ্নের প্রথম ১৫টি; বাকি ৪৫টি দেখতে উৎসে login লাগে। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।",None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ। পদ নিয়ে মিল নেই: আরেকটি website এই তারিখের পরীক্ষাকে Officer (IT) বলে, official notice আমরা পাইনি।"]),
 ("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"]),
 ("assistant-programmer-mcq","Assistant Programmer: MCQ","Assistant Programmer","m",["Technical অংশের ৪১টি প্রশ্নের ৩৬টি; প্রশ্ন করেছে ঢাকা বিশ্ববিদ্যালয়, দিনটি জানা যায়নি। তিনটি প্রশ্নের ছবি উৎসে নেই, আর দুটি একই প্রশ্ন আবার। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"]),
 ("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।"]),
@@ -24,14 +24,14 @@ FLAG={("officer-mcq",1,22):("সবার আগের ৬৪-bit operating syst
 ("assistant-engineer-mcq",0,10):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("assistant-engineer-mcq",0,50):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("assistant-programmer-mcq",0,10):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
-("senior-officer-mcq",0,9):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
-("senior-officer-mcq",1,42):("উৎসে প্রশ্নটি এলোমেলো ছিল; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was garbled in the source; this is what it seems to mean."),
-("senior-officer-mcq",1,46):("কোনো option-ই ঠিক মনে হয় না।","No option looks correct."),
-("senior-officer-mcq",1,93):("উৎসে প্রশ্নটি পরিষ্কার ছিল না; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was unclear in the source; this is what it seems to mean."),
-("senior-officer-mcq",1,85):("উৎসে loop-এর শেষটা হারিয়ে গেছে; i &lt; n আমাদের অনুমান।","The end of the loop was lost in the source; i &lt; n is our guess."),
-("senior-officer-mcq",1,92):("উৎসে ভেতরের loop-এর সীমা হারিয়ে গেছে; ৫ আমাদের অনুমান।","The limit of the inner loop was lost in the source; 5 is our guess."),
+("senior-officer-mcq",1,9):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
+("senior-officer-mcq",2,42):("উৎসে প্রশ্নটি এলোমেলো ছিল; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was garbled in the source; this is what it seems to mean."),
+("senior-officer-mcq",2,46):("কোনো option-ই ঠিক মনে হয় না।","No option looks correct."),
+("senior-officer-mcq",2,93):("উৎসে প্রশ্নটি পরিষ্কার ছিল না; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was unclear in the source; this is what it seems to mean."),
+("senior-officer-mcq",2,85):("উৎসে loop-এর শেষটা হারিয়ে গেছে; i &lt; n আমাদের অনুমান।","The end of the loop was lost in the source; i &lt; n is our guess."),
+("senior-officer-mcq",2,92):("উৎসে ভেতরের loop-এর সীমা হারিয়ে গেছে; ৫ আমাদের অনুমান।","The limit of the inner loop was lost in the source; 5 is our guess."),
 ("officer-mcq",0,39):("উৎসে তিনটি option হারিয়ে গেছে; A, C আর D আমাদের লেখা।","Three options were lost in the source; A, C and D are ours."),
-("senior-officer-mcq",1,94):("কোনো option-ই ঠিক মনে হয় না।","No option looks correct.")}
+("senior-officer-mcq",2,94):("কোনো option-ই ঠিক মনে হয় না।","No option looks correct.")}
 # written questions that need a table, code or picture the source did not have: nobody can answer them on paper, so writing.html leaves them out
 NEEDS={("officer-written","p-2024-10-04"):[15],("officer-written","p-2023-10-14"):[1,6],("officer-written","p-2021-12-11"):[7,11,13,14],
 ("senior-officer-written","p-2025-10-17"):[1],("senior-officer-written","p-2024-05-17"):[11],("senior-officer-written","p-2022-01-31"):[1,5,7,9,12],("senior-officer-written","p-2020-11-16"):[1,4,5],
@@ -42,7 +42,7 @@ def inl(s):
     return re.sub(r"\*\*([^*]+)\*\*",r"<strong>\1</strong>",s)
 def links(s): return re.findall(r"\[([^\]]+)\]\((http[^)]+)\)",s)
 ANS={}
-for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-officer-mcq",1),("assistant-programmer-mcq",0),("assistant-engineer-mcq",0)):
+for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-officer-mcq",1),("senior-officer-mcq",2),("assistant-programmer-mcq",0),("assistant-engineer-mcq",0)):
     for l in open(H+"answers/%s-%d.txt"%k):
         n,key,b,e=l.rstrip("\n").split("|"); ANS[k+(int(n),)]=(key,b,e)
 TEACH={} # MCQ -> its lesson, or "-"

@@ -54,6 +54,20 @@ programming/flowchart: 36
 software-security/quality: 31
 -: 1 5 7 14 16 17 18 19 22 25 29 32 33 34 37 38 39 40
 = senior-officer-mcq 0
+database/normalization: 1
+operating-system/cpu-scheduling: 3
+architecture/processor-types: 4
+architecture/cache: 5
+operating-system/boot: 6
+architecture/binary: 8
+software-security/password: 10
+programming/c-java: 11
+software-security/security-basics: 12
+software-security/git: 13
+database/transaction: 14
+data-structures/graph: 15
+-: 2 7 9
+= senior-officer-mcq 1
 architecture/binary: 1 6 12 13 24
 networking/error-control: 2
 operating-system/raid: 3 9 16
@@ -70,7 +84,7 @@ database/transaction: 21
 data-structures/tree: 22
 architecture/multicore: 23
 -: 18 25
-= senior-officer-mcq 1
+= senior-officer-mcq 2
 architecture/storage: 41
 architecture/logic-gate: 42 67 68 69
 math/automata: 43 93

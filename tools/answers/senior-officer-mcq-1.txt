@@ -1,60 +1,25 @@
-41|B|CPU-র যত কাছে, তত দ্রুত: cache, তারপর RAM, SSD, শেষে HDD।|The closer to the CPU, the faster: cache, then RAM, SSD and last HDD.
-42|C|D flip-flop-এর পরের output ঠিক তার input-এর সমান। তাই এটি এক bit ধরে রাখতে ব্যবহার হয়।|In a D flip-flop the next output is exactly its input. That is why it is used to hold one bit.
-43|B|DFA-র accept আর অন্য state অদলবদল করলেই complement পাওয়া যায়, তাই সেটিও regular।|Swap the accepting and other states of the DFA and you have the complement, so it is regular too.
-44|B|A → aA → aaA → aab, মোট ৩ ধাপ।|A → aA → aaA → aab, which is 3 steps.
-45|D|Frame table লেখে কোন frame কার কাছে আর কোনটি খালি। Page table থাকে প্রতিটি process-এর আলাদা।|The frame table records who has each frame and which are free. Each process has its own page table.
-46||Deadlock হতে হলে প্রত্যেকে একটি করে ধরে আরেকটির জন্য বসে থাকবে, অর্থাৎ N অন্তত ৬। ৪টি process হলেও ২টি resource খালি থাকে।|For a deadlock everyone must hold one and wait for another, so N must be at least 6. With 4 processes, 2 resources are still free.
-47|C|wait ১ কমায়, signal ১ বাড়ায়: ১০ − ৬ + ৪ = ৮।|wait takes away 1 and signal adds 1: 10 − 6 + 4 = 8.
-48|D|বেশি page RAM-এ ধরে, তাই disk থেকে কম আনতে হয়।|More pages fit in RAM, so fewer have to be brought from disk.
-49|B|Opcode হলো নির্দেশের একটি অংশ, যা বলে কী করতে হবে। বাকি তিনটি কিছু জমা রাখে।|An opcode is the part of an instruction that says what to do. The other three store something.
-50|C|যে অংশে ভাগ করা data ছোঁয়া হয়, সেটিই critical section।|The part of the code that touches shared data is the critical section.
-51|C|Ethics মানে ভালো-মন্দের বিচার। আইন হলো cyber law।|Ethics is about right and wrong. The legal side is cyber law.
-52|A|উত্তরসহ উদাহরণ দেখিয়ে শেখানোই supervised learning।|Teaching with examples that carry their answers is supervised learning.
-53|A|দরকারের সময় ব্যবহার করতে না পারা মানে availability ভাঙা।|If it cannot be used when needed, availability is broken.
-54|A|HTTPS-এর port ৪৪৩, HTTP-র ৮০।|HTTPS uses port 443 and HTTP uses 80.
-55|C|উত্তর আসতে কত সময় লাগে, তা দিয়ে performance মাপা হয়।|How long an answer takes is a measure of performance.
-56|D|Agent কাজ করে দেখে, পুরস্কার বা শাস্তি পায়, আর ধীরে ধীরে সেরা কাজটি শেখে।|The agent tries actions, gets rewards or penalties, and slowly learns the best ones.
-57|D|Data কয়েক ভাগে ভেঙে পালা করে একেক ভাগে পরীক্ষা নেওয়া হয়, তারপর গড়।|The data is cut into parts, each part takes a turn as the test, and the results are averaged.
-58|C|PCA অনেক column থেকে অল্প কয়েকটি নতুন column বানায়, যাতে বেশির ভাগ তথ্য থাকে।|PCA turns many columns into a few new ones that keep most of the information.
-59|B|Hyperparameter training-এর আগে মানুষ ঠিক করে, যেমন কয়টি layer। Weight শেখে model নিজে।|People set a hyperparameter before training, such as the number of layers. The model learns the weights itself.
-60|D|HTTP-তে কোনো encryption নেই। সাধারণ SMTP-তেও নেই, তবে উত্তর হিসেবে HTTP-ই বেশি মানায়।|HTTP has no encryption. Plain SMTP has none either, but HTTP is the better fit.
-61|C|কম খরচে মিলিয়ে দেখা যায় যে প্রতিটি শর্ত মানা হয়েছে, এটিই verifiable।|Verifiable means each requirement can be checked at a reasonable cost.
-62|D|প্রতি জোড়া method-এ একটি করে সংযোগ: ১০ × ৯ ÷ ২ = ৪৫।|One connection for each pair of methods: 10 × 9 ÷ 2 = 45.
-63|C|Instance variable object-এর সঙ্গে জন্মায় আর তার সঙ্গেই শেষ হয়। Method-এর variable থাকে শুধু method চলার সময়।|An instance variable lives as long as its object. A method's variable lives only while the method runs.
-64|B|সীমানার মান বাছতে code দেখা লাগে না, শুধু নিয়ম জানলেই হয়। তাই black box।|Choosing boundary values needs only the rules, not the code, so it is black box.
-65|C|Module-গুলো জোড়া দেওয়ার জায়গায় যে ভুল, integration testing তা-ই খোঁজে।|Integration testing looks for faults where the modules join.
-66|A|এটি code-এর আলাদা পথ গোনে, তাই code দেখতে হয়: white box।|It counts the separate paths in the code, so you must see the code: white box.
-67|B|৮ = ২³, তাই ৩টি select line।|8 = 2³, so 3 select lines.
-68|C|n input-এ ২ⁿ output: ২⁴ = ১৬।|n inputs give 2ⁿ outputs: 2⁴ = 16.
-69|A|একটি NAND-এর দুই input জুড়ে দিলেই NOT।|Join the two inputs of one NAND and you have NOT.
-70|C|২১ + ১১ = ৩২ = 100000।|21 + 11 = 32 = 100000.
-71|C|সংখ্যাটি একদম শেষে থাকলে বা না থাকলে সব n টি node দেখতে হয়।|If the number is at the very end or missing, all n nodes must be checked.
-72|B|একটিতে ঢোকে, অন্যটিতে উল্টে নিলে আগে আসা আগে বের হয়।|Items go into one stack; tipping them into the other brings the first one out first.
-73|D|BST-র in-order traversal সবসময় ছোট থেকে বড় ক্রমে দেয়।|In-order traversal of a BST always gives the numbers in rising order.
-74|C|Load factor = element ÷ slot = ২০০০ ÷ ২৫ = ৮০।|Load factor = elements ÷ slots = 2000 ÷ 25 = 80.
-75|D|Merge sort-এ মাঝখানের element-এ লাফ দেওয়া লাগে না, তাই linked list-এও সবসময় O(n log n)।|Merge sort never needs to jump to a middle element, so on a linked list it is always O(n log n).
-76|C|Hash table-এ গড়ে O(1)-এ পাওয়া যায়। বাকিগুলোতে একে একে খুঁজতে হয়।|A hash table finds an item in O(1) on average. The others must be searched one by one.
-77|B|৬০-এর চেয়ে ছোটগুলো বাঁয়ে যায়: ২৫, ১৫, ৩০, ১৩, ১৮, মোট ৫টি।|Numbers smaller than 60 go left: 25, 15, 30, 13 and 18, which is 5.
-78|D|প্রতি level-এ ২টি node যোগ হয়: root ১টি, বাকি ১০টিতে ৫ level। Height ৫, edge গুনে।|Each level adds 2 nodes: 1 root, and the other 10 make 5 levels. Height 5, counting edges.
-79|D|BFS এক level শেষ করে পরের level-এ যায়, আর level order ঠিক এটিই।|BFS finishes one level before the next, which is exactly level order.
-80|B|Normalization একই তথ্য বারবার রাখা কমায়। পুরোপুরি যায় না, foreign key-তে কিছু মান আবার থাকে।|Normalization reduces repeated data. It does not remove all of it, since foreign keys still repeat values.
-81|A|A → BC হলে A → B আর A → C দুটিই সত্য। উল্টোটা সত্য হতে হবে এমন নয়।|If A → BC then A → B and A → C are both true. The reverse need not be.
-82|D|BCNF-এর শর্ত এটিই: প্রতিটি determinant একটি candidate key।|This is the rule of BCNF: every determinant is a candidate key.
-83|B|DDL (CREATE, ALTER, DROP) গঠন বানায়। DML ভেতরের data নিয়ে কাজ করে।|DDL (CREATE, ALTER, DROP) builds the structure. DML works on the data inside.
-84|D|SELECT data পড়ে, গঠন বদলায় না।|SELECT reads data and does not change the structure.
-85|D|i নেয় ০ থেকে n−১। উল্টো দিকে সেই একই মান: n−১ থেকে ০ পর্যন্ত।|i takes 0 to n−1. Backwards, the same values run from n−1 down to 0.
-86|C|Data-র বর্ণনাই metadata, যেমন ছবি তোলার তারিখ বা column-এর ধরন।|A description of data is metadata, such as the date a photo was taken or the type of a column.
-87|D|একই গঠন আর আচরণের object-গুলোর নকশা হলো class।|A class is the plan shared by objects with the same structure and behaviour.
-88|C|ACID = Atomicity, Consistency, Isolation, Durability। Display নেই।|ACID = Atomicity, Consistency, Isolation, Durability. There is no Display.
-89|B|তথ্য পেতে SELECT লাগবেই।|To get information you must use SELECT.
-90|B|আগে x>y হয় ১। তারপর ১>৫ মিথ্যা, তাই ০।|First x>y gives 1. Then 1>5 is false, so 0.
-91|D|k হয় ০, ১, ২, তাই তিনবার ছাপে। k int হলেও 3.0-এর সঙ্গে তুলনা চলে।|k is 0, 1 and 2, so it prints three times. Comparing an int with 3.0 is allowed.
-92|D|বাইরের loop ৫ বার চলে, আর প্রতিবার ভেতরেরটি ৫ বার: ৫ × ৫ = ২৫।|The outer loop runs 5 times, and the inner one 5 times for each: 5 × 5 = 25.
-93|B|PDA তার stack-এ কাজ করে push আর pop দিয়ে। Pop এখানে নেই, তাই Push।|A PDA works on its stack with push and pop. Pop is not listed, so Push.
-94||%d দিয়ে 'Q' ছাপলে তার ASCII মান ৮১ আসে। তাই ছাপে 107 81, যা কোনো option-এ নেই।|Printing 'Q' with %d gives its ASCII value, 81. So it prints 107 81, which is not among the options.
-95|B|data[0][2][1]-এর জায়গা: ০ × ৬ + ২ × ২ + ১ = ৫, আর সেখানে আছে 5।|The place of data[0][2][1] is 0 × 6 + 2 × 2 + 1 = 5, and 5 is stored there.
-96|C|max শুরু হয় ০ থেকে। সব সংখ্যা ঋণাত্মক হলে কেউ ০-কে হারাতে পারে না, ভুল করে ০ ফেরে।|max starts at 0. If every number is negative, none can beat 0, so it wrongly returns 0.
-97|A|সাধারণ Bluetooth প্রায় ১০ মিটার, অর্থাৎ ৩০ ফুটের মতো যায়।|Ordinary Bluetooth reaches about 10 metres, which is about 30 feet.
-98|C|না চাইতে একসঙ্গে বহু মানুষকে পাঠানো email-ই spam।|Email that nobody asked for, sent to many people at once, is spam.
-99|C|নামের পরে bracket আছে, তাই move একটি method। robot object-ও হতে পারে, class-ও।|There are brackets after the name, so move is a method. robot could be an object or a class.
-100|D|1011 OR 0011 = 1011 = ১১।|1011 OR 0011 = 1011 = 11.
+1|A|২ bit ডানে সরানো মানে ৪ দিয়ে ভাগ: ABCD = 43981, ভাগ ৪ = 10995 = 2AF3।|Shifting right by 2 bits divides by 4: ABCD = 43981, divided by 4 is 10995 = 2AF3.
+2|A|Polynomial দিয়ে ভাগ করে ভাগশেষ জুড়ে দেওয়াই CRC।|Dividing by a polynomial and adding the remainder to the data is CRC.
+3|A|RAID 0 data ভাগ করে সব disk-এ একসঙ্গে লেখে, তাই দ্রুত। কিন্তু একটি disk গেলেই সব শেষ।|RAID 0 splits the data over all disks at once, so it is fast. But lose one disk and everything is lost.
+4|B|Program Counter পরের নির্দেশের address রাখে। Instruction Register রাখে এখনকার নির্দেশটি।|The Program Counter holds the address of the next instruction. The Instruction Register holds the current one.
+5|D|Cache-এ না পেলে (miss) CPU main memory থেকে আনে। পেলে (hit) cache থেকেই নেয়।|On a miss the CPU goes to main memory. On a hit it reads from the cache.
+6|B|১২৭ + ১২৬ = ২৫৩, অথচ ৮ bit signed সংখ্যা সবচেয়ে বেশি ১২৭ হতে পারে।|127 + 126 = 253, but an 8-bit signed number can be at most 127.
+7|C|১৪ + ৩ × ৫ = ২৯। (৬ − ৩) × ৫ = ১৫। ২৯ − ১৫ = ১৪।|14 + 3 × 5 = 29. (6 − 3) × 5 = 15. 29 − 15 = 14.
+8|C|DRAM-এর capacitor থেকে charge চুইয়ে যায়, তাই বারবার refresh লাগে। SRAM flip-flop দিয়ে তৈরি, লাগে না।|Charge leaks from the capacitors of DRAM, so it must be refreshed. SRAM uses flip-flops and needs none.
+9|BCD|RAID 1, RAID 5 আর RAID 6, তিনটিই একটি disk নষ্ট হলে data বাঁচায়। শুধু RAID 0 পারে না।|RAID 1, RAID 5 and RAID 6 all save the data when one disk fails. Only RAID 0 cannot.
+10|B|Pipeline-এ একটি নির্দেশ শেষ হওয়ার আগেই পরেরটি শুরু হয়, একটু পিছিয়ে।|In a pipeline the next instruction starts, a little later, before the first one has finished.
+11|A|Flash memory বিদ্যুৎ দিয়ে block ধরে মোছা হয়। Ultraviolet আলো লাগে EPROM-এ।|Flash is erased electrically, a block at a time. Ultraviolet light is for EPROM.
+12|C|7B5 = 0111 1011 0101। তিনটি করে bit: 011 110 110 101 = 3665।|7B5 = 0111 1011 0101. In groups of three bits: 011 110 110 101 = 3665.
+13|A|৮ হলো ২-এর ঘাত, তাই ভাগশেষ থাকে শেষ ৩ bit-এ, আর ৭ = 111 ঠিক সেগুলোই রাখে।|8 is a power of 2, so the remainder is the last 3 bits, and 7 = 111 keeps exactly those.
+14|B|গড়ে O(n log n)। তবে প্রতিবার খারাপ pivot পড়লে O(n²); random নিলে তা খুব কম হয়, অসম্ভব নয়।|O(n log n) on average. If every pivot is bad it is O(n²); random choice makes that rare, not impossible.
+15|C|Repeater দুর্বল signal নতুন করে তৈরি করে, তাই তার আরও লম্বা হতে পারে।|A repeater makes a weak signal fresh again, so the cable can be longer.
+16|C|RAID 5-এ parity সব disk-এ ছড়ানো থাকে। আলাদা একটি parity disk থাকে RAID 4-এ।|RAID 5 spreads the parity over all the disks. A single parity disk is RAID 4.
+17|B|BFS queue দিয়ে এক level শেষ করে পরের level-এ যায়।|BFS uses a queue and finishes one level before the next.
+18|C|আশপাশে আর ভালো কিছু না পেলে থেমে যায়, অথচ দূরে আরও উঁচু চূড়া থাকতে পারে।|It stops when nothing nearby is better, though a higher peak may exist further away.
+19|D|Encapsulation private দিয়ে ভেতরের data-য় সরাসরি হাত দেওয়া আটকায়। Abstraction জটিলতা লুকায়।|Encapsulation uses private to stop direct access to the data inside. Abstraction hides complexity.
+20|A|Switch MAC address দেখে কাজ করে, layer 2। Hub layer 1, router layer 3।|A switch works with MAC addresses, layer 2. A hub is layer 1 and a router layer 3.
+21|A|Atomicity বলে, হয় সবটুকু হবে, নয় কিছুই না। অর্ধেক হয়ে থামলে এটিই ভাঙে।|Atomicity says all or nothing. Stopping halfway breaks exactly this.
+22|C|Tree-তে একটি node-এর নিচে একাধিক শাখা থাকে, তাই এটি সোজা লাইনের নয়।|In a tree one node can have several branches below it, so it is not a straight line.
+23|B|একাধিক CPU বা core থাকলে কয়েকটি process সত্যিই একসঙ্গে চলে। Time slicing-এ শুধু একসঙ্গে মনে হয়।|With several CPUs or cores, processes really run at the same time. Time slicing only makes it look so.
+24|B|১২৩ = 7B। আর ০.৪ × ১৬ = ৬.৪, তাই point-এর পরে প্রথম অঙ্ক 6।|123 = 7B. And 0.4 × 16 = 6.4, so the first digit after the point is 6.
+25|C|২ × ৪ + ৩ × ৯ = ৮ + ২৭ = ৩৫।|2 × 4 + 3 × 9 = 8 + 27 = 35.

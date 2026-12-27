@@ -150,7 +150,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `writing.js` | Shows the questions, the clock, the checklist and the result on the written practice page |
 | `tools/questions.py`, `written.py`, `exam.py` | Build the pages in `questions/` and `en/questions/` |
 | `tools/search.py` | Makes the word lists of the search box from the lessons |
-| `tools/preview.py`, `preview/` | The tags and pictures a link shows when it is shared. The two tools above run it |
+| `tools/preview.py`, `preview/` | The tags and pictures a link shows when it is shared, the language tags for search engines, and `sitemap.xml`. The two tools above run it |
 | `tools/questions.md`, `answers/` | The questions and answers those pages are built from |
 | `hero.js` | The moving data structures at the top |
 | `icon.svg` | Browser tab icon |
@@ -158,7 +158,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 
 The questions come from question-bank sites, are written here in our own words, and are not official papers. The answers and reasons are our own, not official. The written answers are in English on both versions of the site; the Bangla pages translate the MCQ reasons only.
 
-After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words. It also gives the page its link preview. If the site moves to another address, change `SITE` in `tools/preview.py`.
+After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words. It also gives the page its link preview and language tags, and adds it to the sitemap. If the site moves to another address, change `SITE` in `tools/preview.py`.
 
 Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 26 pages again. It needs only Python.
 

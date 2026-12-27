@@ -92,6 +92,11 @@ h1 span{display:block}
 .cta.second{margin-left:8px;border:1px solid var(--blue-line);background:none;color:#fff}
 .cta.second:hover{border-color:var(--amber);background:var(--amber);color:var(--amber-ink)}
 .pitch .last-read{font-size:17px}
+.wrap.lost{grid-template-columns:1fr;min-height:min(620px,70vh);align-content:center}
+.lost h1{font-size:clamp(38px,6vw,68px)}
+.lost [hidden]{display:none}
+.ways{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.ways .cta{margin:0}
 .last-read a{color:#fff;font-weight:600;text-underline-offset:5px}
 .block .cta{background:var(--blue);color:#fff}
 .block .cta:hover{background:var(--amber);color:var(--amber-ink)}

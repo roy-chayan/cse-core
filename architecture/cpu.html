@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CPU · CSE ভিত্তি</title>
-<meta name="description" content="CPU কীভাবে কাজ করে, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, von Neumann architecture, আর Python-এ একটি CPU। Interactive visual-সহ।">
+<meta name="description" content="CPU কীভাবে কাজ করে, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, address bus, data bus, control bus, von Neumann architecture, আর Python-এ একটি CPU। Interactive visual-সহ।">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/architecture/cpu.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/architecture/cpu.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/architecture/cpu.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE ভিত্তি">
 <meta property="og:title" content="CPU">
-<meta property="og:description" content="CPU কীভাবে কাজ করে, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, von Neumann architecture, আর Python-এ একটি CPU। Interactive visual-সহ।">
+<meta property="og:description" content="CPU কীভাবে কাজ করে, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, address bus, data bus, control bus, von Neumann architecture, আর Python-এ একটি CPU। Interactive visual-সহ।">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/architecture/cpu.html">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/bn.png">
@@ -58,6 +58,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#idea">মূল ধারণা</a>
   <a href="#run-it">ছোট্ট একটি CPU</a>
   <a href="#parts">CPU-র ভেতরে কে কী করে</a>
+  <a href="#buses">CPU আর memory-র মাঝের পথ</a>
   <a href="#time">কোন CPU দ্রুত</a>
   <a href="#python">Python-এ একটি CPU</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -127,6 +128,30 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>Register সাধারণত মাত্র 16 বা 32টি, প্রতিটিতে 64 bit। এত কম বলেই বারবার memory থেকে আনা আর ফেরত রাখা। <a href="../operating-system/process.html">এক process থেকে আরেকটিতে যাওয়ার সময়</a> operating system এই register-গুলোই তুলে রাখে।</p>
+</section>
+
+<section id="buses">
+  <h2>তিনটি bus: CPU থেকে memory</h2>
+  <p>রাঁধুনি ভাঁড়ার ঘরের সহকারীকে বলেন, “১২ নম্বর তাক।” তারপর বলেন, “আনো” বা “রাখো”। আর জিনিসটি হাতে হাতে যায়, কখনো এদিকে, কখনো ওদিকে। CPU আর memory-র মধ্যেও ঠিক এই তিনটি কথা চলে, তিন গোছা তার দিয়ে। এমন এক গোছা তারের নাম <strong>bus</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Bus</th><th scope="col">কী যায়</th><th scope="col">কোন দিকে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Address bus</strong></th><td class="plain" data-in="কী যায়:">কোন ঘর, তার ঠিকানা</td><td class="plain" data-in="কোন দিকে:"><strong>এক দিকে</strong>: CPU থেকে memory-তে</td></tr>
+      <tr><th scope="row"><strong>Data bus</strong></th><td class="plain" data-in="কী যায়:">আসল জিনিসটি</td><td class="plain" data-in="কোন দিকে:"><strong>দুই দিকে</strong>: পড়লে CPU-র দিকে, লিখলে memory-র দিকে</td></tr>
+      <tr><th scope="row"><strong>Control bus</strong></th><td class="plain" data-in="কী যায়:">পড়ো, লেখো, ঘড়ির তাল, interrupt</td><td class="plain" data-in="কোন দিকে:">তারভেদে আলাদা: “পড়ো” যায় CPU থেকে, interrupt আসে CPU-তে</td></tr>
+    </tbody>
+  </table>
+  <p>Address bus কেন এক দিকে? কারণ কোন ঘর চাই, সেটি বলে CPU। Memory নিজে থেকে কোনো ঘর চায় না, শুধু উত্তর দেয়।</p>
+  <h3>কত তার, কত ঘর</h3>
+  <p>Address bus-এ nটি তার হলে ঠিকানা হয় 2<sup>n</sup> রকম, তাই তত ঘর memory-ই CPU চিনতে পারে। প্রতি ঘরে এক byte ধরলে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>for lines in [16, 20, 32]:
+    boxes = 2 ** lines
+    print(lines, "address lines:", boxes, "boxes,", boxes // 1024, "KB")</code></pre><pre class="out" aria-label="Output">16 address lines: 65536 boxes, 64 KB
+20 address lines: 1048576 boxes, 1024 KB
+32 address lines: 4294967296 boxes, 4194304 KB</pre></div>
+  <p>Intel 8086-এর address-এর তার 20টি, তাই তার সীমা 1 MB। আর 32টি তারে 4 GB। Data bus-এর তার বলে অন্য কথা: এক খেপে কত bit যায়। 8086-এ 16টি। তাই ঠিকানার তার বাড়লে memory <strong>বেশি</strong> ধরে, data-র তার বাড়লে জিনিস আসে <strong>দ্রুত</strong>।</p>
+  <p>Keyboard বা printer-ও এই পথেই কথা বলে। <strong>Memory-mapped I/O</strong>-তে যন্ত্রের register-গুলো memory-র মতোই ঠিকানা পায়, তাই LOAD আর STORE দিয়েই কাজ চলে। <strong>Isolated I/O</strong>-তে যন্ত্রের ঠিকানা আলাদা, আর লাগে নিজের নির্দেশ, যেমন <code>IN</code> আর <code>OUT</code>।</p>
+  <p>এখনকার computer-এ সবাই মিলে এক গোছা তার ভাগ করে না, RAM আর যন্ত্রের জন্য আলাদা দ্রুত পথ থাকে। তবু প্রশ্ন সেই তিনটিই: কোথায়, কী, আর পড়ব না লিখব।</p>
 </section>
 
 <section id="time">
@@ -260,6 +285,7 @@ print(run(again, {8: 3}))</code></pre><pre class="out" aria-label="Output">8</pr
     <li>Program আর data একই memory-তে থাকে।</li>
     <li>Register সবচেয়ে দ্রুত, আর সংখ্যায় খুব কম।</li>
     <li>সময় = নির্দেশ × CPI ÷ GHz। শুধু GHz কিছু বলে না।</li>
+    <li>Address bus এক দিকে, data bus দুই দিকে। nটি address-এর তারে 2<sup>n</sup>টি ঘর।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> ওপরের ছোট CPU-র নির্দেশ দিয়ে 5 আর 4-এর গুণ লিখুন, শুধু LOAD, ADD, SUB আর JNZ দিয়ে।</p>
   <div class="after">

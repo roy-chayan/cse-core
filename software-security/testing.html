@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Testing · CSE ভিত্তি</title>
-<meta name="description" content="Software testing কী, unit test, integration test, edge case, coverage, TDD, pytest, regression test আর সাধারণ ভুল। Interactive visual-সহ।">
+<meta name="description" content="Software testing কী, unit test, integration test, edge case, coverage, TDD, pytest, smoke test, sanity test, regression test আর সাধারণ ভুল। Interactive visual-সহ।">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/software-security/testing.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/software-security/testing.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/software-security/testing.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE ভিত্তি">
 <meta property="og:title" content="Testing">
-<meta property="og:description" content="Software testing কী, unit test, integration test, edge case, coverage, TDD, pytest, regression test আর সাধারণ ভুল। Interactive visual-সহ।">
+<meta property="og:description" content="Software testing কী, unit test, integration test, edge case, coverage, TDD, pytest, smoke test, sanity test, regression test আর সাধারণ ভুল। Interactive visual-সহ।">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/software-security/testing.html">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/bn.png">
@@ -59,6 +59,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#hunt">Bug শিকার</a>
   <a href="#steps">আগে test, পরে code</a>
   <a href="#kinds">ছোট test, বড় test</a>
+  <a href="#smoke">Smoke test</a>
   <a href="#enough">কয়টি test যথেষ্ট</a>
   <a href="#python">Python-এ test</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -151,6 +152,23 @@ print("সব পাস")</code></pre><pre class="out" aria-label="Output">স�
     <li><strong>Regression test:</strong> নতুন বদলে পুরোনো কিছু ভাঙল কি না। তাই পুরোনো test প্রতিবার চলে।</li>
     <li><strong>Black box:</strong> ভেতর না দেখে শুধু input আর output। <strong>White box:</strong> code দেখে প্রতিটি শাখা ছোঁয়া।</li>
   </ul>
+</section>
+
+<section id="smoke">
+  <h2>আগে দেখুন ধোঁয়া বেরোয় কি না: smoke test</h2>
+  <p>নতুন একটি বৈদ্যুতিক যন্ত্র বানিয়ে প্রথমে শুধু plug লাগানো হয়। ধোঁয়া বেরোলে আর কিছু মাপার দরকার নেই, খুলে ফেলুন। Software-এ <strong>smoke test</strong> সেই কাজ। নতুন build তৈরি হতেই কয়েক মিনিটে দেখা হয় প্রধান কাজগুলো আদৌ চলে কি না: app খোলে? Login হয়? টাকা পাঠানোর পাতা আসে?</p>
+  <p>না চললে বড় test শুরুই হয় না, build ফেরত যায়। কয়েকজনের লেখা অংশ যখন বারবার জোড়া লাগে, তখন প্রতিবার সব test চালানোর সময় থাকে না। তাই smoke test চলে প্রতিটি জোড়ার পরে, প্রায়ই CI-তে নিজে থেকে।</p>
+  <p>তিনটি নাম প্রায়ই গুলিয়ে যায়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Test</th><th scope="col">প্রশ্ন</th><th scope="col">কতখানি দেখে</th><th scope="col">কখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Smoke</strong></th><td class="plain" data-in="প্রশ্ন:">এটি কি আদৌ test করার মতো?</td><td class="plain" data-in="কতখানি দেখে:">সব প্রধান কাজ, ওপর ওপর</td><td class="plain" data-in="কখন:">প্রতিটি নতুন build-এ, সবার আগে</td></tr>
+      <tr><th scope="row"><strong>Sanity</strong></th><td class="plain" data-in="প্রশ্ন:">যেটুকু বদলালাম, সেটুকু কি ঠিক?</td><td class="plain" data-in="কতখানি দেখে:">ছোট একটি জায়গা, একটু গভীরে</td><td class="plain" data-in="কখন:">ছোট বদল বা bug সারানোর পরে</td></tr>
+      <tr><th scope="row"><strong>Regression</strong></th><td class="plain" data-in="প্রশ্ন:">পুরোনো কিছু ভাঙল না তো?</td><td class="plain" data-in="কতখানি দেখে:">আগের সব test, পুরোটা</td><td class="plain" data-in="কখন:">বদলের পরে, আর release-এর আগে</td></tr>
+    </tbody>
+  </table>
+  <p>সবখানে নামগুলো এক রকম চলে না। কোনো কোনো দল smoke আর sanity-কে একই জিনিস বলে।</p>
+  <p>মনে রাখার মতো কথা একটিই: smoke test পাস মানে software ভালো নয়। মানে শুধু, এবার আসল test শুরু করা যায়।</p>
 </section>
 
 <section id="enough">
@@ -275,6 +293,7 @@ print(math.isclose(0.1 + 0.2, 0.3))</code></pre><pre class="out" aria-label="Out
     <li>Coverage 100% মানে bug শূন্য নয়।</li>
     <li>Test-কে একবার ফেল করতে দেখুন, নইলে বিশ্বাস নেই।</li>
     <li>প্রতিটি সারানো bug-এর জন্য একটি test রেখে দিন।</li>
+    <li>Smoke test আগে, কয়েক মিনিটে: প্রধান কাজগুলো চলে তো? তারপর বাকি সব test।</li>
   </ul>
   <p>Test প্রমাণ করে না যে bug নেই, শুধু দেখায় যে এই এই জায়গায় নেই। তবু যাদের test আছে, তারা রাতে ঘুমায় ভালো।</p>
   <p><strong>অভ্যাস করুন:</strong> <code>is_leap(year)</code>-এর জন্য আগে test লিখুন, code নয়। অন্তত কয়টি বছর লাগবে সব নিয়ম ধরতে? 2024, 2023, 1900 আর 2000 দিয়ে শুরু করুন।</p>

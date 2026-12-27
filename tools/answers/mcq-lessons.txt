@@ -66,7 +66,8 @@ software-security/security-basics: 12
 software-security/git: 13
 database/transaction: 14
 data-structures/graph: 15
--: 2 7 9
+architecture/k-map: 7
+-: 2 9
 = senior-officer-mcq 1
 architecture/binary: 1 6 12 13 24
 networking/error-control: 2
@@ -118,7 +119,7 @@ programming/c-java: 90 91 92 94 95 96 100
 -: 51 57 59 86 98
 = assistant-programmer-mcq 0
 software-security/design: 1
-software-security/testing: 2
+software-security/testing: 2 9
 database/normalization: 6
 software-security/security-basics: 7 8
 software-security/quality: 10
@@ -127,13 +128,14 @@ architecture/binary: 15 34
 networking/web-page: 16 28 29
 networking/ip-address: 17
 database/transaction: 19
-programming/c-java: 21 33
+programming/c-java: 18 21 33
 algorithms/greedy: 26
 programming/recursion: 27
 algorithms/simple-sorting: 30
 algorithms/shortest-path: 35
 data-structures/hash-table: 36
--: 3 4 5 9 12 13 14 18 20 22 23 24 25 31
+networking/transmission: 3
+-: 4 5 12 13 14 20 22 23 24 25 31
 = assistant-engineer-mcq 0
 operating-system/deadlock: 1
 networking/ip-address: 2 16 39 42 43
@@ -148,11 +150,11 @@ architecture/cache: 13
 data-structures/hash-table: 14
 algorithms/dynamic-programming: 15
 networking/devices: 18
-architecture/cpu: 19
+architecture/cpu: 12 19 23
 database/commands: 20
 algorithms/searching: 21
 networking/firewall-proxy: 24
-database/transaction: 26 40
+database/transaction: 22 26 40
 networking/routing: 27
 algorithms/simple-sorting: 28
 database/normalization: 29
@@ -165,4 +167,6 @@ operating-system/virtualization: 46
 architecture/processor-types: 49
 database/er-diagram: 53
 operating-system/paging: 54 58
--: 4 10 12 17 22 23 25 30 32 33 34 35 36 37 47 48 50 51 52 55 56 57 59 60
+algorithms/big-o: 56
+architecture/k-map: 51
+-: 4 10 17 25 30 32 33 34 35 36 37 47 48 50 52 55 57 59 60

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>K-map and Multiplexer · CSE Foundations</title>
-<meta name="description" content="Boolean expressions, SOP, simplifying with a K-map, don't care, 7-segment display, multiplexer, demultiplexer, decoder and encoder. With interactive visuals and Python code.">
+<meta name="description" content="Boolean expressions, the laws of Boolean algebra, absorption, De Morgan, SOP, simplifying with a K-map, don't care, 7-segment display, multiplexer, demultiplexer, decoder and encoder. With interactive visuals and Python code.">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/en/architecture/k-map.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/architecture/k-map.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/architecture/k-map.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE Foundations">
 <meta property="og:title" content="K-map and Multiplexer">
-<meta property="og:description" content="Boolean expressions, SOP, simplifying with a K-map, don't care, 7-segment display, multiplexer, demultiplexer, decoder and encoder. With interactive visuals and Python code.">
+<meta property="og:description" content="Boolean expressions, the laws of Boolean algebra, absorption, De Morgan, SOP, simplifying with a K-map, don't care, 7-segment display, multiplexer, demultiplexer, decoder and encoder. With interactive visuals and Python code.">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/en/architecture/k-map.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/en.png">
@@ -57,6 +57,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <nav class="toc" aria-label="In this lesson">
   <a href="#idea">The main idea</a>
   <a href="#write">Writing the rule</a>
+  <a href="#laws">Boolean laws</a>
   <a href="#map">K-map</a>
   <a href="#mux">Multiplexer</a>
   <a href="#build">Any rule with a MUX</a>
@@ -89,6 +90,51 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <p>This is always right, but often long for no reason. There is one main rule for making it shorter:</p>
   <p><strong>XA + XA′ = X</strong></p>
   <p>Σm(1, 5) means A′B′C′D + A′BC′D. They differ only in B, so B goes and A′C′D remains. From eight letters to three.</p>
+</section>
+
+<section id="laws">
+  <h2>The laws of Boolean algebra</h2>
+  <p>The rule above is not alone. This arithmetic of 0 and 1 has laws of its own, called <strong>Boolean algebra</strong>. Each law comes in a pair: swap + and ·, and 0 and 1, and you get the other one. This is called <strong>duality</strong>.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Law</th><th scope="col">With OR</th><th scope="col">With AND</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Identity</strong><br>it stays as it was</th><td class="plain" data-in="With OR:">A + 0 = A</td><td class="plain" data-in="With AND:">A · 1 = A</td></tr>
+      <tr><th scope="row"><strong>Null</strong><br>one alone decides</th><td class="plain" data-in="With OR:">A + 1 = 1</td><td class="plain" data-in="With AND:">A · 0 = 0</td></tr>
+      <tr><th scope="row"><strong>Idempotent</strong><br>saying it twice</th><td class="plain" data-in="With OR:">A + A = A</td><td class="plain" data-in="With AND:">A · A = A</td></tr>
+      <tr><th scope="row"><strong>Complement</strong><br>itself and its opposite</th><td class="plain" data-in="With OR:">A + A′ = 1</td><td class="plain" data-in="With AND:">A · A′ = 0</td></tr>
+      <tr><th scope="row"><strong>Commutative</strong><br>order does not matter</th><td class="plain" data-in="With OR:">A + B = B + A</td><td class="plain" data-in="With AND:">AB = BA</td></tr>
+      <tr><th scope="row"><strong>Associative</strong><br>brackets do not matter</th><td class="plain" data-in="With OR:">A + (B + C) = (A + B) + C</td><td class="plain" data-in="With AND:">A(BC) = (AB)C</td></tr>
+      <tr><th scope="row"><strong>Distributive</strong><br>opening the bracket</th><td class="plain" data-in="With OR:">A + BC = (A + B)(A + C)</td><td class="plain" data-in="With AND:">A(B + C) = AB + AC</td></tr>
+      <tr><th scope="row"><strong>Absorption</strong><br>one swallows the other</th><td class="plain" data-in="With OR:">A + AB = A</td><td class="plain" data-in="With AND:">A(A + B) = A</td></tr>
+      <tr><th scope="row"><strong>De Morgan</strong><br>NOT goes in, the sign changes</th><td class="plain" data-in="With OR:">(A + B)′ = A′B′</td><td class="plain" data-in="With AND:">(AB)′ = A′ + B′</td></tr>
+    </tbody>
+  </table>
+  <p>Most of them are like school algebra, but two look strange. A + A is not 2A here, it is A. And A + BC = (A + B)(A + C) does not hold for ordinary numbers, but it holds here. Also, NOT done twice brings back what you had: A″ = A.</p>
+  <p>The reason for absorption is simple. “Friday is a holiday, and a Friday with rain is a holiday too.” The second part says nothing new: A + AB = A(1 + B) = A · 1 = A.</p>
+  <h3>Making it shorter, step by step</h3>
+  <p>How short can AB + A(B + C) + B(B + C) become?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Step</th><th scope="col">Now</th><th scope="col">By which law</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1</th><td class="plain" data-in="Now:">AB + AB + AC + BB + BC</td><td class="plain" data-in="By which law:">Distributive: opening the brackets</td></tr>
+      <tr><th scope="row">2</th><td class="plain" data-in="Now:">AB + AC + B + BC</td><td class="plain" data-in="By which law:">Idempotent: AB + AB = AB, BB = B</td></tr>
+      <tr><th scope="row">3</th><td class="plain" data-in="Now:">B + AC</td><td class="plain" data-in="By which law:">Absorption: B swallowed its own AB and BC</td></tr>
+    </tbody>
+  </table>
+  <p>Only two gates in place of many. The plainest way to see whether it is right is to compare every row:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import product
+
+def same(left, right):                   # do the two agree in all eight rows?
+    return all(left(a, b, c) == right(a, b, c) for a, b, c in product((0, 1), repeat=3))
+
+print(same(lambda a, b, c: a | (a &amp; b),       lambda a, b, c: a))
+print(same(lambda a, b, c: a | (b &amp; c),       lambda a, b, c: (a | b) &amp; (a | c)))
+print(same(lambda a, b, c: (a &amp; b) | (a &amp; (b | c)) | (b &amp; (b | c)), lambda a, b, c: b | (a &amp; c)))
+print(same(lambda a, b, c: 1 - (a | b),       lambda a, b, c: (1 - a) | (1 - b)))     # a wrong De Morgan</code></pre><pre class="out" aria-label="Output">True
+True
+True
+False</pre></div>
+  <p>The last one is a wrong law, so False. With few letters you can work like this by hand, but you have to notice which law fits where. That noticing is exactly what a K-map makes easy.</p>
 </section>
 
 <section id="map">
@@ -269,6 +315,7 @@ for x, y in zip(order, order[1:]):
     <li>X is 1 or 0, whichever suits you.</li>
     <li>MUX: many inputs, n selects, one output. A DEMUX is the opposite.</li>
     <li>With n bits in, a decoder has 2<sup>n</sup> wires.</li>
+    <li>Boolean laws: A + AB = A, A + A = A, A + A′ = 1, and when NOT goes inside, + and · change places.</li>
   </ul>
   <p><strong>Practise:</strong> the middle line of a 7-segment is lit in 2, 3, 4, 5, 6, 8, 9. Draw the K-map on paper and find the shortest rule, with 10 to 15 as X. Then put it on the map above and compare.</p>
   <div class="after">

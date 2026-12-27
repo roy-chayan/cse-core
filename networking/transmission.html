@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Data Transmission · CSE ভিত্তি</title>
-<meta name="description" content="Simplex, half ও full duplex, তার, fiber ও radio, CAT5 ও CAT6, bit rate ও baud rate, Nyquist ও Shannon-এর সীমা, FDM, guard band, TDM ও WDM। Interactive visual ও Python code-সহ।">
+<meta name="description" content="Simplex, half ও full duplex, তার, fiber ও radio, CAT5 ও CAT6, bit rate ও baud rate, Nyquist ও Shannon-এর সীমা, FDM, guard band, TDM, WDM, আর hard ও soft handoff। Interactive visual ও Python code-সহ।">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/networking/transmission.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/networking/transmission.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/networking/transmission.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE ভিত্তি">
 <meta property="og:title" content="Data Transmission">
-<meta property="og:description" content="Simplex, half ও full duplex, তার, fiber ও radio, CAT5 ও CAT6, bit rate ও baud rate, Nyquist ও Shannon-এর সীমা, FDM, guard band, TDM ও WDM। Interactive visual ও Python code-সহ।">
+<meta property="og:description" content="Simplex, half ও full duplex, তার, fiber ও radio, CAT5 ও CAT6, bit rate ও baud rate, Nyquist ও Shannon-এর সীমা, FDM, guard band, TDM, WDM, আর hard ও soft handoff। Interactive visual ও Python code-সহ।">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/networking/transmission.html">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/bn.png">
@@ -61,6 +61,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#baud">Bit rate আর baud</a>
   <a href="#limit">সর্বোচ্চ সীমা</a>
   <a href="#share">এক তারে অনেকে</a>
+  <a href="#handoff">চলতে চলতে কথা</a>
   <a href="#python">Python-এ</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -185,6 +186,24 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <p>ফাঁক n − 1টি, nটি নয়, কারণ ফাঁক থাকে শুধু দুটি channel-এর <strong>মাঝখানে</strong>। পাঁচ আঙুলে ফাঁক চারটি।</p>
 </section>
 
+<section id="handoff">
+  <h2>চলতে চলতে কথা: handoff</h2>
+  <p>মোবাইলের network এলাকাটিকে ছোট ছোট ভাগ করে, প্রতিটির নাম <strong>cell</strong>। প্রতিটি cell দেখে একটি tower, মানে <strong>base station</strong>। বাসে বসে কথা বলতে বলতে আপনি এক cell থেকে আরেকটিতে ঢুকলেন। কথা না কেটে phone-কে নতুন tower-এর হাতে তুলে দেওয়ার নাম <strong>handoff</strong>, বা handover।</p>
+  <p>রাস্তা পার হতে একটি শিশুর হাত মায়ের কাছ থেকে বাবার কাছে যাচ্ছে। দুভাবে হতে পারে। মা আগে ছাড়লেন, তারপর বাবা ধরলেন। অথবা বাবা আগে ধরলেন, এক মুহূর্ত দুজনের হাতই ধরা, তারপর মা ছাড়লেন:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Hard handoff</th><th scope="col">Soft handoff</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কোনটি আগে</th><td class="plain" data-in="Hard handoff:">আগে ছাড়া, পরে ধরা (break before make)</td><td class="plain" data-in="Soft handoff:">আগে ধরা, পরে ছাড়া (make before break)</td></tr>
+      <tr><th scope="row">একসঙ্গে কয়টি tower</th><td class="plain" data-in="Hard handoff:">একটি</td><td class="plain" data-in="Soft handoff:">দুই বা তার বেশি</td></tr>
+      <tr><th scope="row">ভালো দিক</th><td class="plain" data-in="Hard handoff:">সরল, এক কথায় এক tower-এর জায়গাই লাগে</td><td class="plain" data-in="Soft handoff:">কিনারায়ও কথা পরিষ্কার, কাটার ভয় কম</td></tr>
+      <tr><th scope="row">খারাপ দিক</th><td class="plain" data-in="Hard handoff:">খুব ছোট একটি ফাঁক, নতুনটি না পেলে কথা কাটে</td><td class="plain" data-in="Soft handoff:">একই কথায় কয়েকটি tower-এর জায়গা যায়</td></tr>
+      <tr><th scope="row">কোথায়</th><td class="plain" data-in="Hard handoff:">GSM (2G), LTE (4G)</td><td class="plain" data-in="Soft handoff:">CDMA, আর WCDMA (3G)</td></tr>
+    </tbody>
+  </table>
+  <p>CDMA-তে soft handoff সহজ কেন? সেখানে পাশাপাশি সব tower একই frequency-তে কথা বলে, আলাদা হয় শুধু code দিয়ে। তাই phone এক radio-তেই দুজনকে শুনতে পারে। GSM-এ পাশের tower-এর frequency আলাদা, তাই একটি ছেড়ে অন্যটিতে যেতে হয়।</p>
+  <p>Hard শুনতে খারাপ লাগলেও ফাঁকটি এত ছোট যে সাধারণত কানে ধরা পড়ে না। আর phone ঠিক সীমানায় দাঁড়িয়ে থাকলে যাতে বারবার এদিক-ওদিক না করে, তাই নতুন tower-এর signal একটু নয়, <strong>যথেষ্ট</strong> বেশি জোরালো হলে তবেই বদল হয়।</p>
+</section>
+
 <section id="python">
   <h2>Python-এ হিসাব</h2>
   <div class="code "><pre class="py" tabindex="0"><code>from math import log2
@@ -237,6 +256,7 @@ print(round(snr), "times;", round(3000 * log2(1 + snr)), "bps")</code></pre><pre
     <li>Bit rate = baud rate × এক ঢেউয়ের bit।</li>
     <li>Shannon: B × log₂(1 + S/N)। এর বেশি কোনো চালাকিতেই নয়।</li>
     <li>FDM ভাগ করে frequency, TDM সময়, WDM আলোর রঙ। FDM-এ nটি channel-এ guard band n − 1টি।</li>
+    <li>Hard handoff আগে ছাড়ে, পরে ধরে। Soft handoff আগে ধরে, তাই এক মুহূর্ত দুই tower-এ।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> একটি লাইনের bandwidth 4000 Hz, S/N = 255। সর্বোচ্চ গতি হাতে বের করুন (log₂ 256 মনে রাখলেই হবে)। সেই গতি পেতে গোলমালহীন লাইনে কয়টি ধাপ লাগত, Nyquist দিয়ে বের করুন।</p>
   <div class="after">

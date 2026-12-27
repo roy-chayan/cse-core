@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Big-O · CSE Foundations</title>
-<meta name="description" content="What Big-O is, why we count steps, how fast each algorithm grows, and how to find the Big-O by reading code. With interactive visuals.">
+<meta name="description" content="What Big-O is, why we count steps, how fast each algorithm grows, how to find the Big-O by reading code, and Ω and Θ notation. With interactive visuals.">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/en/algorithms/big-o.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/algorithms/big-o.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/algorithms/big-o.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE Foundations">
 <meta property="og:title" content="Big-O">
-<meta property="og:description" content="What Big-O is, why we count steps, how fast each algorithm grows, and how to find the Big-O by reading code. With interactive visuals.">
+<meta property="og:description" content="What Big-O is, why we count steps, how fast each algorithm grows, how to find the Big-O by reading code, and Ω and Θ notation. With interactive visuals.">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/en/algorithms/big-o.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/en.png">
@@ -59,6 +59,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#grow">Who grows how fast</a>
   <a href="#read">Big-O by reading code</a>
   <a href="#rules">Rules for counting</a>
+  <a href="#bounds">O, Ω and Θ</a>
   <a href="#cost">Well-known Big-Os</a>
   <a href="#python">Counting in Python</a>
   <a href="#mistakes">Common mistakes</a>
@@ -115,7 +116,33 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 
   <h3>Memory can be measured too</h3>
   <p>In the same way, counting the extra memory is called <strong>space complexity</strong>. Copying n items takes O(n) memory, working with a few variables takes O(1). Often a little more memory saves a lot of time.</p>
-  <p>By the strict definition, Big-O is an upper limit: the work will not grow faster than this. In everyday talk we name the closest limit.</p>
+</section>
+
+<section id="bounds">
+  <h2>A limit above, a limit below: O, Ω and Θ</h2>
+  <p>Before going to the market you can speak of the cost in three ways. “It will not take more than 500 taka.” “It will not take less than 300.” And “it will take between 300 and 500.” All three can be true, but the last one tells you the most. In counting steps there are the same three:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Sign</th><th scope="col">What it says</th><th scope="col">For 3n + 5 steps</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>O</strong> (big O)</th><td class="plain" data-in="What it says:">A limit above: it will not grow <strong>faster</strong> than this</td><td class="plain" data-in="For 3n + 5 steps:">O(n) is right. O(n²) is right too, but loose</td></tr>
+      <tr><th scope="row"><strong>Ω</strong> (omega)</th><td class="plain" data-in="What it says:">A limit below: it will not grow <strong>slower</strong> than this</td><td class="plain" data-in="For 3n + 5 steps:">Ω(n) is right. Ω(1) is right too, but loose</td></tr>
+      <tr><th scope="row"><strong>Θ</strong> (theta)</th><td class="plain" data-in="What it says:">Tight from both sides: it grows at exactly this rate</td><td class="plain" data-in="For 3n + 5 steps:">Only Θ(n)</td></tr>
+    </tbody>
+  </table>
+  <p>So by the strict definition Big-O is only the limit above. In everyday talk we say O and mean the closest limit, which is really Θ.</p>
+  <p>“Tight” means there is a multiple of the same thing on each side. 3n + 5 is always more than 3n. And once n is at least 5, it is not more than 4n. It is caught in between, so Θ(n):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def steps(n):
+    return 3 * n + 5
+
+for n in [1, 4, 5, 100, 10000]:
+    print(n, 3 * n, steps(n), 4 * n, 3 * n &lt;= steps(n) &lt;= 4 * n)</code></pre><pre class="out" aria-label="Output">1 3 8 4 False
+4 12 17 16 False
+5 15 20 20 True
+100 300 305 400 True
+10000 30000 30005 40000 True</pre></div>
+  <p>For small n it did not fit, and that does no harm. This counting is for a large n. It is enough that from some n onwards it is always true.</p>
+  <h3>These are not names for the best and worst case</h3>
+  <p>Many people think O means the worst case, Ω the best case and Θ the average. They do not. First decide <strong>which</strong> case you are talking about, then give its limits. When searching one by one, the best case is Θ(1), because the first one was right. The worst case is Θ(n). Each of the two has its own O, Ω and Θ.</p>
 </section>
 
 <section id="cost">
@@ -239,6 +266,7 @@ print(two_loops(1000))       # 2n, that is, O(n)</code></pre><pre class="out" ar
     <li>Drop constants and smaller parts, keep only the largest.</li>
     <li>Add for work one after another, multiply for work inside work.</li>
     <li>From good to bad: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ).</li>
+    <li>O is a limit above, Ω a limit below, Θ both together.</li>
   </ul>
   <p><strong>While writing code</strong>, ask yourself: if n becomes ten times larger, how many times longer will this take?</p>
   <div class="after">

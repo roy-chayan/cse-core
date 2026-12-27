@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Testing · CSE Foundations</title>
-<meta name="description" content="What software testing is, unit test, integration test, edge case, coverage, TDD, pytest, regression test and common mistakes. With interactive visuals.">
+<meta name="description" content="What software testing is, unit test, integration test, edge case, coverage, TDD, pytest, smoke test, sanity test, regression test and common mistakes. With interactive visuals.">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/en/software-security/testing.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/software-security/testing.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/software-security/testing.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE Foundations">
 <meta property="og:title" content="Testing">
-<meta property="og:description" content="What software testing is, unit test, integration test, edge case, coverage, TDD, pytest, regression test and common mistakes. With interactive visuals.">
+<meta property="og:description" content="What software testing is, unit test, integration test, edge case, coverage, TDD, pytest, smoke test, sanity test, regression test and common mistakes. With interactive visuals.">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/en/software-security/testing.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/en.png">
@@ -59,6 +59,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#hunt">Bug hunting</a>
   <a href="#steps">First the test, then the code</a>
   <a href="#kinds">Small tests, big tests</a>
+  <a href="#smoke">Smoke test</a>
   <a href="#enough">How many tests are enough</a>
   <a href="#python">Tests in Python</a>
   <a href="#mistakes">Common mistakes</a>
@@ -151,6 +152,23 @@ print("all passed")</code></pre><pre class="out" aria-label="Output">all passed<
     <li><strong>Regression test:</strong> whether a new change broke something old. That is why old tests run every time.</li>
     <li><strong>Black box:</strong> only input and output, without looking inside. <strong>White box:</strong> reading the code and touching every branch.</li>
   </ul>
+</section>
+
+<section id="smoke">
+  <h2>First see if smoke comes out: the smoke test</h2>
+  <p>When a new electrical machine is built, the first thing is just to plug it in. If smoke comes out, there is no need to measure anything, pull the plug. In software a <strong>smoke test</strong> does that job. As soon as a new build is ready, a few minutes go into seeing whether the main things work at all: does the app open? Can you log in? Does the page for sending money come up?</p>
+  <p>If not, the big tests do not even start, and the build goes back. When parts written by several people are joined again and again, there is no time to run every test each time. So the smoke test runs after each joining, often by itself in CI.</p>
+  <p>Three names are often mixed up:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Test</th><th scope="col">Question</th><th scope="col">How much it looks at</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Smoke</strong></th><td class="plain" data-in="Question:">Is this worth testing at all?</td><td class="plain" data-in="How much it looks at:">All the main jobs, on the surface</td><td class="plain" data-in="When:">On every new build, before anything else</td></tr>
+      <tr><th scope="row"><strong>Sanity</strong></th><td class="plain" data-in="Question:">Is the bit we changed right?</td><td class="plain" data-in="How much it looks at:">One small place, a little deeper</td><td class="plain" data-in="When:">After a small change or a bug fix</td></tr>
+      <tr><th scope="row"><strong>Regression</strong></th><td class="plain" data-in="Question:">Did something old break?</td><td class="plain" data-in="How much it looks at:">All the earlier tests, in full</td><td class="plain" data-in="When:">After a change, and before a release</td></tr>
+    </tbody>
+  </table>
+  <p>The names are not used the same way everywhere. Some teams call smoke and sanity the same thing.</p>
+  <p>There is one thing to remember: passing a smoke test does not mean the software is good. It only means that the real testing can now begin.</p>
 </section>
 
 <section id="enough">
@@ -275,6 +293,7 @@ print(math.isclose(0.1 + 0.2, 0.3))</code></pre><pre class="out" aria-label="Out
     <li>100% coverage does not mean zero bugs.</li>
     <li>See a test fail once, or do not trust it.</li>
     <li>Leave one test behind for every bug you repair.</li>
+    <li>The smoke test comes first and takes minutes: do the main things work? Then all the other tests.</li>
   </ul>
   <p>A test does not prove that there are no bugs, only that there are none in these places. Even so, people who have tests sleep better.</p>
   <p><strong>Practise:</strong> for <code>is_leap(year)</code>, write the tests first, not the code. How many years do you need at least to catch all the rules? Start with 2024, 2023, 1900 and 2000.</p>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C আর Java পড়া · CSE ভিত্তি</title>
-<meta name="description" content="Python জানা থাকলে C আর Java পড়া: type, printf, i++ আর ++i, পূর্ণসংখ্যার ভাগ, switch, pointer, extends, @Override আর interface। আন্দাজ করার মতো দশটি ছোট program, আর সত্যিই চালানো code-সহ।">
+<meta name="description" content="Python জানা থাকলে C আর Java পড়া: type, printf, i++ আর ++i, পূর্ণসংখ্যার ভাগ, switch, pointer, extends, @Override, interface আর do…while। আন্দাজ করার মতো দশটি ছোট program, আর সত্যিই চালানো code-সহ।">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/programming/c-java.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/programming/c-java.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/programming/c-java.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE ভিত্তি">
 <meta property="og:title" content="C আর Java পড়া">
-<meta property="og:description" content="Python জানা থাকলে C আর Java পড়া: type, printf, i++ আর ++i, পূর্ণসংখ্যার ভাগ, switch, pointer, extends, @Override আর interface। আন্দাজ করার মতো দশটি ছোট program, আর সত্যিই চালানো code-সহ।">
+<meta property="og:description" content="Python জানা থাকলে C আর Java পড়া: type, printf, i++ আর ++i, পূর্ণসংখ্যার ভাগ, switch, pointer, extends, @Override, interface আর do…while। আন্দাজ করার মতো দশটি ছোট program, আর সত্যিই চালানো code-সহ।">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/programming/c-java.html">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/bn.png">
@@ -57,6 +57,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <nav class="toc" aria-label="এই lesson-এ">
   <a href="#idea">মূল ধারণা</a>
   <a href="#same">এক program, তিন ভাষা</a>
+  <a href="#do-while">do…while</a>
   <a href="#guess">কী ছাপবে?</a>
   <a href="#pointer">C-র pointer</a>
   <a href="#java">Java-র class</a>
@@ -106,6 +107,49 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
       <tr><th scope="row"><code>\n</code></th><td class="plain" data-in="কী বসে:">ফাঁক নয়: নতুন লাইনে যাও</td></tr>
     </tbody>
   </table>
+</section>
+
+<section id="do-while">
+  <h2>আগে কাজ, পরে প্রশ্ন: do…while</h2>
+  <p>ATM আগে PIN চায়, তারপর দেখে ঠিক হলো কি না। ভুল হলে আবার চায়। একবার না চেয়ে তো দেখার কিছুই নেই। এমন কাজের জন্য C আর Java-তে <code>while</code> আর <code>for</code>-এর পাশে আরেকটি loop আছে, <strong>do…while</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">while</th><th scope="col">do…while</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">শর্ত দেখে</th><td class="plain" data-in="while:">পাকের <strong>আগে</strong></td><td class="plain" data-in="do…while:">পাকের <strong>পরে</strong></td></tr>
+      <tr><th scope="row">সবচেয়ে কম কতবার চলে</th><td class="plain" data-in="while:">একবারও না</td><td class="plain" data-in="do…while:">একবার</td></tr>
+      <tr><th scope="row">কখন লাগে</th><td class="plain" data-in="while:">কাজটি আদৌ লাগবে কি না জানা নেই</td><td class="plain" data-in="do…while:">অন্তত একবার করতেই হবে: menu দেখানো, PIN চাওয়া</td></tr>
+    </tbody>
+  </table>
+  <p>দুটি loop-এর শর্ত একই, শুরুর মানও একই, আর শর্তটি প্রথম থেকেই মিথ্যা:</p>
+  <div class="code cpp"><pre class="py" tabindex="0"><code>#include &lt;stdio.h>
+
+int main(void) {
+    int a = 5, b = 5;
+    while (a &lt; 3) {
+        printf("while: %d\n", a);
+        a++;
+    }
+    do {
+        printf("do: %d\n", b);
+        b++;
+    } while (b &lt; 3);
+    printf("a is %d, b is %d\n", a, b);
+    return 0;
+}</code></pre><pre class="out" aria-label="Output">do: 5
+a is 5, b is 6</pre></div>
+  <p><code>while</code> দরজাতেই থেমে গেল। <code>do…while</code> একবার কাজ করে ফেলল, তারপর শর্ত দেখে থামল। খেয়াল করুন, শেষের <code>while (b &lt; 3)</code>-এর পরে একটি <code>;</code> লাগে।</p>
+  <h3>Python-এ</h3>
+  <p>Python-এ do…while নেই। একই কাজ হয় <code>while True</code> দিয়ে, আর শর্তটি বসে পাকের শেষে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>answers = ["", "abc", "42"]   # typed by a person
+while True:
+    text = answers.pop(0)     # the work first
+    print("typed:", repr(text))
+    if text.isdigit():        # the check after
+        break
+print("thank you:", text)</code></pre><pre class="out" aria-label="Output">typed: ''
+typed: 'abc'
+typed: '42'
+thank you: 42</pre></div>
 </section>
 
 <section id="guess">
@@ -238,6 +282,7 @@ int main(void) {
     <li><code>&amp;a</code> হলো ঠিকানা, <code>*p</code> সেখানে যা আছে।</li>
     <li>Java: <code>extends</code> একটি class, <code>implements</code> অনেক interface, আর কোন method চলবে ঠিক করে object।</li>
     <li>Code পড়তে কাগজ নিন, নামগুলো পাশাপাশি লিখুন, আর এক লাইন এক লাইন করে হাঁটুন।</li>
+    <li><code>while</code> আগে শর্ত দেখে, <code>do…while</code> পরে। তাই সেটি অন্তত একবার চলে।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> Pointer-এর program-টি <code>swap(int p, int q)</code> দিয়ে লিখুন, তারা চিহ্ন ছাড়া। এবার <code>main</code> কী ছাপে, আর কেন?</p>
   <div class="after">

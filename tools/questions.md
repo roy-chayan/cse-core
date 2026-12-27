@@ -1789,6 +1789,321 @@ Written part. Source: [SlideShare](https://www.slideshare.net/slideshow/assistan
 8. **Web:** What is SOAP?
 9. **OOP:** An overdraft account class in Java that is safe with many threads.
 
+## Assistant Programmer: MCQ
+
+### 2020, Combined 4 Bank
+
+36 of the 41 technical questions, set by Dhaka University; the day is not known. Three need a picture that the source does not show, and two are repeats. The source gives no answer key; the answers are ours. Source: [jobqns](https://it.jobqns.com/combined-4-bank-ap-2020-mcq/).
+
+**1.** **Software engineering:** Which word says how many connections there are between modules, and how complex those connections are?
+
+- A. Coupling
+- B. Cohesion
+- C. Both of them
+- D. Neither of them
+
+**2.** **Software engineering:** Software is tried at the user's own place, in the real environment. What is this testing called?
+
+- A. Alpha testing
+- B. Beta testing
+- C. Gamma testing
+- D. Delta testing
+
+**3.** **Data communication:** During a call, a phone talks to two base stations at the same time. What is this?
+
+- A. Soft roaming
+- B. Hard roaming
+- C. Soft handoff
+- D. Hard handoff
+
+**4.** **Security:** Encrypt `mypassword` with the Vigenère cipher and the key `stream`.
+
+- A. `dqedrdnfgf`
+- B. `ergeseohih`
+- C. `pmgpkpizoz`
+- D. `fshftfpiji`
+
+**5.** **SQL and database:** What is the advantage of using `CASE` in an `UPDATE`?
+
+- A. No order has to be kept between the updates
+- B. `CASE` is much easier to write
+- C. It makes the update much faster
+- D. None of these
+
+**6.** **SQL and database:** The key of this table is (Tournament, Year). Which normal form does it break?
+
+```
+Tournament            Year  Winner          Winner born
+Indiana Invitational  1998  Al Fredrickson  21 July 1975
+Cleveland Open        1999  Bob Albertson   28 September 1968
+Des Moines Masters    1999  Al Fredrickson  21 July 1975
+Indiana Invitational  1999  Chip Masterson  14 March 1977
+```
+
+- A. All of 1NF, 2NF and 3NF
+- B. 3NF
+- C. 2NF
+- D. 1NF
+
+**7.** **Security:** What are the three parts of the security triad?
+
+- A. Confidentiality, reliability, availability
+- B. Confidentiality, reliability, accessibility
+- C. Confidentiality, integrity, availability
+- D. Privacy, integrity, approachability
+
+**8.** **Security:** An attacker has broken into a system and leaves software in it, to come back later from far away. What is this software?
+
+- A. Spyware
+- B. Ransomware
+- C. Cross-site scripting
+- D. Backdoor
+
+**9.** **Software engineering:** Which testing is run often while parts are being joined, and suits projects with little time?
+
+- A. Unit testing
+- B. Function testing
+- C. Regression testing
+- D. Smoke testing
+
+**10.** **Software engineering:** Which are the six quality factors of ISO 9126?
+
+- A. Process-ability, consistency, usefulness, adaptability, rationality, transportability
+- B. Functionality, reliability, effectiveness, usability, maintainability, portability
+- C. Functionality, consistency, effectiveness, adaptability, maintainability, transportability
+- D. None of these
+
+**11.** **Security:** What does a digital signature give?
+
+- A. Confidentiality, integrity, availability
+- B. Integrity, authentication, non-repudiation
+- C. Privacy, integrity, accessibility
+- D. Privacy, integrity, approachability
+
+**12.** **Web:** Who invented the World Wide Web in 1989?
+
+- A. Vint Cerf
+- B. Robert Kahn
+- C. Alan Turing
+- D. Tim Berners-Lee
+
+**13.** **Programming:** What happens when this C program is compiled and run?
+
+```
+#include <stdio.h>
+int main() {
+    return 0;
+}
+```
+
+- A. It prints garbage
+- B. It does not compile
+- C. It prints nothing
+- D. A runtime error
+
+**14.** **Computer basics:** Who is known as the first computer programmer?
+
+- A. Alan Turing
+- B. Ada Lovelace
+- C. Charles Babbage
+- D. None of these
+
+**15.** **Architecture:** What is 1234567 in binary?
+
+- A. `1.00101E+20`
+- B. `110101101111010001010`
+- C. `100101101011010000111`
+- D. `111111111011010000110`
+
+**16.** **Web:** Which of these is a web framework made with PHP?
+
+- A. Laravel
+- B. Django
+- C. MVC
+- D. Spring
+
+**17.** **Subnetting:** The network 192.168.10.0 uses the mask 255.255.255.192. How many hosts can each subnet have?
+
+- A. 62
+- B. 30
+- C. 14
+- D. 6
+
+**18.** **Programming:** What does this C program print?
+
+```
+#include <stdio.h>
+int main() {
+    int i = 1;
+    do {
+        printf("%d-", i++);
+    } while (i <= 0);
+    return 0;
+}
+```
+
+- A. `1-2-`
+- B. `1-`
+- C. Nothing
+- D. It never stops
+
+**19.** **SQL and database:** A transaction is either finished completely or not done at all. Which property is this?
+
+- A. Atomicity
+- B. Consistency
+- C. Isolation
+- D. Durability
+
+**20.** **Programming:** What happens with this Java program?
+
+```
+class Test {
+    int i = 1;
+}
+public class Main {
+    public static void main(String[] args) {
+        Test t;
+        System.out.println(t.i);
+    }
+}
+```
+
+- A. A runtime exception, because `i` has no value
+- B. A compile error, because `t` has no value
+- C. It prints 0
+- D. It prints garbage
+
+**21.** **OOP:** What are interfaces in Java made for?
+
+- A. To be extended
+- B. To be implemented
+- C. To be overridden
+- D. To make objects from
+
+**22.** **Programming:** Which of these is not a C compiler?
+
+- A. Microsoft Visual C/C++
+- B. GNU GCC
+- C. Code::Blocks
+- D. Borland C
+
+**23.** **Web:** Which of these can be used in a Java Server Page (JSP)?
+
+- A. HTML
+- B. AJAX
+- C. JSTL
+- D. All of these
+
+**24.** **Data structures and algorithms:** What is the largest number of nodes in a binary tree with N levels?
+
+- A. 2N
+- B. 2^N − 1
+- C. 2^(N−1) − 1
+- D. N²
+
+**25.** **Programming:** Which of these is not true in Java?
+
+- A. The number 1 can be used in place of `true`
+- B. Putting a fraction in an `int` is a compile error
+- C. A static member can be used without making an object
+- D. An `int` with no value given starts as 0
+
+**26.** **Data structures and algorithms:** Which of these is used to compress data?
+
+- A. Alpha-beta pruning
+- B. Checksum
+- C. Huffman coding
+- D. Red-black tree
+
+**27.** **Data structures and algorithms:** How many calls does this function make?
+
+```
+void function(int N) {
+    if (N == 0) return;
+    function(N + 1);
+}
+```
+
+- A. N
+- B. 2 × N
+- C. Infinite
+- D. It depends on the first value of N
+
+**28.** **Web:** Which HTML attribute makes a box hide the password being typed?
+
+- A. `href`
+- B. `type`
+- C. `style`
+- D. `src`
+
+**29.** **Web:** Which of these is not a real HTML tag?
+
+- A. `<script>`
+- B. `<form>`
+- C. `<html>`
+- D. All of these are real tags
+
+**30.** **Data structures and algorithms:** Which algorithm sorts 1, 2, 3, 8, 15, 10 from small to large the fastest?
+
+- A. Bubble sort
+- B. Merge sort
+- C. Quick sort
+- D. Heap sort
+
+**31.** **Programming:** What does this C program print?
+
+```
+#include <stdio.h>
+int main() {
+    float p = 10.5;
+    int a = 5 * p + 5.0;
+    printf("%d\n", a);
+    return 0;
+}
+```
+
+- A. 57.5
+- B. 57
+- C. 58
+- D. It has an error and will not run
+
+**32.** **Security:** Which of these does not encrypt data?
+
+- A. MD5
+- B. Triple DES
+- C. RSA
+- D. AES
+
+**33.** **OOP:** Which statements about inheritance in Java are true?
+
+i) Private methods are final. ii) Protected methods are final. iii) Private methods cannot be overridden. iv) A child class in another package can use the protected members.
+
+- A. Only iii and iv
+- B. Only i and iii
+- C. ii, iii and iv
+- D. Only ii and iv
+
+**34.** **Programming:** What is the largest value of a 32-bit signed integer in C?
+
+- A. 10^32
+- B. 2^32
+- C. 2^31
+- D. 2^31 − 1
+
+**35.** **Data structures and algorithms:** An undirected graph has edges of different weights, none negative. Which algorithm finds the shortest path between two nodes?
+
+- A. Breadth-first search
+- B. Depth-first search
+- C. Dijkstra's algorithm
+- D. Floyd–Warshall algorithm
+
+**36.** **Programming:** Which of these makes a dictionary in Python?
+
+- A. `A = {'one': 1, 'two': 2}`
+- B. `if (A > 5) {print("Hello")}`
+- C. `A = {range(6)}`
+- D. `B = {A = 5}`
+
 ## Assistant Engineer (IT): written
 
 ### 28 November 2026, Combined Bank

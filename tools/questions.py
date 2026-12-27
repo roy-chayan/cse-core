@@ -14,11 +14,13 @@ P=[("officer-written","Officer (IT): written","Officer (IT)","w",
  ["পুরো IT অংশ। ১ থেকে ১০ নম্বর প্রশ্ন আসল প্রশ্নপত্রের ছবির সঙ্গে মেলানো, ১১ থেকে ১৫ নম্বর typed copy থেকে।","সবার জন্য খোলা copy-র ১৩টি computer-এর প্রশ্নের সবগুলো। Copy-টি নতুন করে type করা, আসল প্রশ্নপত্রের ছবি নয়: সেখানে ১৩ নম্বর প্রশ্ন নেই, আর ১৫ নম্বরে ১৪ নম্বরটিই আবার এসেছে।","পুরো প্রশ্নপত্র। Question bank-এর PDF-এ পদটি Officer (IT), কিন্তু পরীক্ষার official notice (105/2025) অনুযায়ী Senior Officer (IT)।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
 ("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",[None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ। পদ নিয়ে মিল নেই: আরেকটি website এই তারিখের পরীক্ষাকে Officer (IT) বলে, official notice আমরা পাইনি।"]),
 ("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"]),
+("assistant-programmer-mcq","Assistant Programmer: MCQ","Assistant Programmer","m",["Technical অংশের ৪১টি প্রশ্নের ৩৬টি; প্রশ্ন করেছে ঢাকা বিশ্ববিদ্যালয়, দিনটি জানা যায়নি। তিনটি প্রশ্নের ছবি উৎসে নেই, আর দুটি একই প্রশ্ন আবার। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"]),
 ("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।"])]
 # first letter of a question's id in practice.html and writing.html; saved results use these ids, so never change one
 LET={"officer":"o","senior-officer":"s","assistant-programmer":"a","assistant-engineer":"e"}
 assert len(set(LET.values()))==len(LET)
 FLAG={("officer-mcq",1,22):("সবার আগের ৬৪-bit operating system এখানে নেই; এই চারটির মধ্যে যেটি আগে, সেটিই উত্তর ধরা হয়েছে।","The very first 64-bit operating system is not among these; the answer is the earliest of the four."),
+("assistant-programmer-mcq",0,10):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("senior-officer-mcq",0,9):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("senior-officer-mcq",1,42):("উৎসে প্রশ্নটি এলোমেলো ছিল; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was garbled in the source; this is what it seems to mean."),
 ("senior-officer-mcq",1,46):("কোনো option-ই ঠিক মনে হয় না।","No option looks correct."),
@@ -37,7 +39,7 @@ def inl(s):
     return re.sub(r"\*\*([^*]+)\*\*",r"<strong>\1</strong>",s)
 def links(s): return re.findall(r"\[([^\]]+)\]\((http[^)]+)\)",s)
 ANS={}
-for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-officer-mcq",1)):
+for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-officer-mcq",1),("assistant-programmer-mcq",0)):
     for l in open(H+"answers/%s-%d.txt"%k):
         n,key,b,e=l.rstrip("\n").split("|"); ANS[k+(int(n),)]=(key,b,e)
 TEACH={} # MCQ -> its lesson, or "-"
@@ -144,7 +146,7 @@ SC=lambda bn:f'<p class="score" hidden><span></span><b><button type="button" cla
 for L in("bn","en"):
     w=W[L]; bn=L=="bn"; out=R+("" if bn else "en/")+"questions/"; os.makedirs(out,exist_ok=True); num=bnd if bn else str; lis=[]; by=defaultdict(lambda:dict(w=[],m=[])); drill=[]; pen=[]; sheet=defaultdict(list) # sheet: MCQ paper -> its name, once for each question; topic -> its questions; MCQs for practice.html; written questions for writing.html
     for slug,post,kind,papers in data:
-        kindname=w["w"] if kind=="w" else w["m"]; name=f"{post}: {kindname}"; n=sum(len(p["items"]) for p in papers); seen=Counter(); toc=[];secs=[]
+        kindname=w["w"] if kind=="w" else w["m"]; name=f"{post}: {kindname}"; n=sum(len(p["items"]) for p in papers); exams=f"{len(papers)} exam"+"s"*(len(papers)>1); seen=Counter(); toc=[];secs=[]
         for k,p in enumerate(papers):
             i=pid(p["date"],seen); d=bdate(p["date"]) if bn else p["date"]; toc.append(f'  <a href="#{i}">{d}</a>')
             bank=p["bank"] or post; note=p["bn"] if bn else p["en"]; s=", ".join(f'<a href="{html.escape(u)}">{html.escape(t)}</a>' for t,u in p["src"])
@@ -173,11 +175,11 @@ for L in("bn","en"):
                 if opts and len(A[0])==1: drill.append((tgroup(topic),f'    <li{at} data-q="{LET[slug.rsplit("-",1)[0]]}{i[1:]}-{no}" data-topic="{tid(tgroup(topic))}" data-post="{slug.rsplit("-",1)[0]}">{rest}')); sheet[LET[slug.rsplit("-",1)[0]]+i[1:]].append(f"{post}, {d}")
             st=p["items"][0][0]; sc="  "+SC(bn) if kind=="m" or any((slug,k,i[0]) in WR for i in p["items"]) else ""
             secs.append(f'<section id="{i}">\n  <h2>{d}</h2>\n  <p class="paper"><strong>{html.escape(bank)}</strong>{" · " if note else ""}{html.escape(note or "",quote=False)} {w["src"]}: {s}</p>\n{sc}  <ol class="qs"{"" if st==1 else f" start={chr(34)}{st}{chr(34)}"}{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(q)+"\n  </ol>\n</section>\n")
-        if bn: sub=f"{num(len(papers))}টি পরীক্ষার {num(n)}টি প্রশ্ন, নতুনটি আগে। "+("প্রশ্নগুলো ছোট করে, নিজের ভাষায় লেখা।" if kind=="w" else "প্রশ্নগুলো নিজের ভাষায় লেখা।")+(" উত্তরগুলো English-এ: প্রশ্নের নিচে “উত্তর দেখুন” চাপুন, অথবা “সব উত্তর দেখুন”। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।" if kind=="w" else " Option-এ চাপ দিয়ে নিজেকে যাচাই করুন, অথবা “সব উত্তর দেখুন” চাপুন। প্রশ্ন বা উত্তর কোনোটিই official নয়।")
-        else: sub=f"{n} questions from {len(papers)} exams, newest first. "+("They are shortened and reworded." if kind=="w" else "They are in our own words.")+(" Press “Show the answer” under a question, or “Show all answers”. Neither the questions nor the answers are official, so there may be mistakes." if kind=="w" else " Press an option to test yourself, or press “Show all answers”. Neither the questions nor the answers are official.")
+        if bn: sub=f"{num(len(papers))}টি পরীক্ষার {num(n)}টি প্রশ্ন{', নতুনটি আগে' if len(papers)>1 else ''}। "+("প্রশ্নগুলো ছোট করে, নিজের ভাষায় লেখা।" if kind=="w" else "প্রশ্নগুলো নিজের ভাষায় লেখা।")+(" উত্তরগুলো English-এ: প্রশ্নের নিচে “উত্তর দেখুন” চাপুন, অথবা “সব উত্তর দেখুন”। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।" if kind=="w" else " Option-এ চাপ দিয়ে নিজেকে যাচাই করুন, অথবা “সব উত্তর দেখুন” চাপুন। প্রশ্ন বা উত্তর কোনোটিই official নয়।")
+        else: sub=f"{n} questions from {exams}{', newest first' if len(papers)>1 else ''}. "+("They are shortened and reworded." if kind=="w" else "They are in our own words.")+(" Press “Show the answer” under a question, or “Show all answers”. Neither the questions nor the answers are official, so there may be mistakes." if kind=="w" else " Press an option to test yourself, or press “Show all answers”. Neither the questions nor the answers are official.")
         main=f'\n<div class="wrap page">\n<nav class="toc" aria-label="{w["here"]}">\n'+"\n".join(toc)+'\n</nav>\n<main id="main" class="prose">\n\n'+"\n".join(secs)+"\n</main>\n</div>\n"
-        open(out+slug+".html","w").write(page(L,slug,name,(f"{name}, {num(len(papers))}টি পরীক্ষা থেকে।" if bn else f"{name}, from {len(papers)} exams."),name,sub,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["quiz"]))
-        ab=f"{num(len(papers))}টি পরীক্ষা, {num(n)}টি প্রশ্ন" if bn else f"{len(papers)} exams, {n} questions"
+        open(out+slug+".html","w").write(page(L,slug,name,(f"{name}, {num(len(papers))}টি পরীক্ষা থেকে।" if bn else f"{name}, from {exams}."),name,sub,f'    <p class="crumb"><a href="index.html">{w["h"]}</a></p>\n',main,["quiz"]))
+        ab=f"{num(len(papers))}টি পরীক্ষা, {num(n)}টি প্রশ্ন" if bn else f"{exams}, {n} questions"
         lis.append(f'    <li class="ready"><h2><a href="{slug}.html">{name}</a></h2><p>{ab}</p><span>{w["look"]}</span></li>')
     # topics.html: every question again, sorted by topic; topics.js shows one topic at a time
     N=sum(tot.values()); tname="বিষয় ধরে প্রশ্ন" if bn else "Questions by topic"; blk=[]; H3=dict(w="লিখিত প্রশ্ন" if bn else "Written questions",m="MCQ")

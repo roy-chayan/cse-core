@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CPU · CSE Foundations</title>
-<meta name="description" content="How a CPU works, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, von Neumann architecture, and a CPU in Python. With interactive visuals.">
+<meta name="description" content="How a CPU works, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, address bus, data bus, control bus, von Neumann architecture, and a CPU in Python. With interactive visuals.">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/en/architecture/cpu.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/architecture/cpu.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/architecture/cpu.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE Foundations">
 <meta property="og:title" content="CPU">
-<meta property="og:description" content="How a CPU works, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, von Neumann architecture, and a CPU in Python. With interactive visuals.">
+<meta property="og:description" content="How a CPU works, fetch, decode, execute, program counter, register, ALU, control unit, clock, CPI, address bus, data bus, control bus, von Neumann architecture, and a CPU in Python. With interactive visuals.">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/en/architecture/cpu.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/en.png">
@@ -58,6 +58,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#idea">The main idea</a>
   <a href="#run-it">A tiny CPU</a>
   <a href="#parts">Who does what inside a CPU</a>
+  <a href="#buses">The road to memory</a>
   <a href="#time">Which CPU is fast</a>
   <a href="#python">A CPU in Python</a>
   <a href="#mistakes">Common mistakes</a>
@@ -127,6 +128,30 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>There are usually only 16 or 32 registers, each of 64 bits. Because they are so few, things keep being brought from memory and put back. <a href="../operating-system/process.html">When going from one process to another</a>, these registers are what the operating system saves.</p>
+</section>
+
+<section id="buses">
+  <h2>The road from the CPU to memory: three buses</h2>
+  <p>The cook says to the helper in the store room, “shelf number 12”. Then, “bring it” or “put it away”. And the thing itself goes from hand to hand, sometimes this way, sometimes that way. The CPU and memory say exactly these three things to each other, over three bundles of wires. Such a bundle of wires is called a <strong>bus</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Bus</th><th scope="col">What it carries</th><th scope="col">Which way</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Address bus</strong></th><td class="plain" data-in="What it carries:">Which box, its address</td><td class="plain" data-in="Which way:"><strong>One way</strong>: from the CPU to memory</td></tr>
+      <tr><th scope="row"><strong>Data bus</strong></th><td class="plain" data-in="What it carries:">The thing itself</td><td class="plain" data-in="Which way:"><strong>Both ways</strong>: to the CPU when reading, to memory when writing</td></tr>
+      <tr><th scope="row"><strong>Control bus</strong></th><td class="plain" data-in="What it carries:">Read, write, the beat of the clock, interrupts</td><td class="plain" data-in="Which way:">Differs from wire to wire: “read” goes out of the CPU, an interrupt comes in</td></tr>
+    </tbody>
+  </table>
+  <p>Why is the address bus one way? Because it is the CPU that says which box it wants. Memory never asks for a box by itself, it only answers.</p>
+  <h3>How many wires, how many boxes</h3>
+  <p>With n wires in the address bus there are 2<sup>n</sup> different addresses, so that is how many boxes of memory the CPU can know. With one byte in each box:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>for lines in [16, 20, 32]:
+    boxes = 2 ** lines
+    print(lines, "address lines:", boxes, "boxes,", boxes // 1024, "KB")</code></pre><pre class="out" aria-label="Output">16 address lines: 65536 boxes, 64 KB
+20 address lines: 1048576 boxes, 1024 KB
+32 address lines: 4294967296 boxes, 4194304 KB</pre></div>
+  <p>The Intel 8086 has 20 address lines, so its limit is 1 MB. With 32 lines it is 4 GB. The wires of the data bus tell you something else: how many bits go in one trip. In the 8086 it is 16. So more address lines mean <strong>more</strong> memory, and more data lines mean things arrive <strong>faster</strong>.</p>
+  <p>A keyboard or a printer talks over this road too. In <strong>memory-mapped I/O</strong> the registers of a device get addresses just like memory, so LOAD and STORE are enough. In <strong>isolated I/O</strong> devices have separate addresses, and need instructions of their own, such as <code>IN</code> and <code>OUT</code>.</p>
+  <p>In a computer of today not everybody shares one bundle of wires. RAM and the devices have separate fast roads. But the questions are still the same three: where, what, and read or write.</p>
 </section>
 
 <section id="time">
@@ -260,6 +285,7 @@ print(run(again, {8: 3}))</code></pre><pre class="out" aria-label="Output">8</pr
     <li>Program and data are in the same memory.</li>
     <li>Registers are the fastest, and very few.</li>
     <li>Time = instructions × CPI ÷ GHz. GHz alone tells you nothing.</li>
+    <li>The address bus goes one way, the data bus both ways. With n address lines there are 2<sup>n</sup> boxes.</li>
   </ul>
   <p><strong>Practise:</strong> with the instructions of the tiny CPU above, write 5 times 4 using only LOAD, ADD, SUB and JNZ.</p>
   <div class="after">

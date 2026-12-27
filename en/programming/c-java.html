@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Reading C and Java · CSE Foundations</title>
-<meta name="description" content="Reading C and Java when you know Python: types, printf, i++ and ++i, integer division, switch, pointers, extends, @Override and interfaces. With ten small programs to guess and code that was really run.">
+<meta name="description" content="Reading C and Java when you know Python: types, printf, i++ and ++i, integer division, switch, pointers, extends, @Override, interfaces and do…while. With ten small programs to guess and code that was really run.">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/en/programming/c-java.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/programming/c-java.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/programming/c-java.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE Foundations">
 <meta property="og:title" content="Reading C and Java">
-<meta property="og:description" content="Reading C and Java when you know Python: types, printf, i++ and ++i, integer division, switch, pointers, extends, @Override and interfaces. With ten small programs to guess and code that was really run.">
+<meta property="og:description" content="Reading C and Java when you know Python: types, printf, i++ and ++i, integer division, switch, pointers, extends, @Override, interfaces and do…while. With ten small programs to guess and code that was really run.">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/en/programming/c-java.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/en.png">
@@ -57,6 +57,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <nav class="toc" aria-label="In this lesson">
   <a href="#idea">The main idea</a>
   <a href="#same">One program, three languages</a>
+  <a href="#do-while">do…while</a>
   <a href="#guess">What will it print?</a>
   <a href="#pointer">Pointers in C</a>
   <a href="#java">Classes in Java</a>
@@ -106,6 +107,49 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
       <tr><th scope="row"><code>\n</code></th><td class="plain" data-in="What goes in:">Not a hole: go to a new line</td></tr>
     </tbody>
   </table>
+</section>
+
+<section id="do-while">
+  <h2>First the work, then the question: do…while</h2>
+  <p>An ATM first asks for the PIN, and then looks whether it is right. If it is wrong, it asks again. Until it has asked once, there is nothing to look at. For work like this, C and Java have one more loop beside <code>while</code> and <code>for</code>, called <strong>do…while</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">while</th><th scope="col">do…while</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Checks the condition</th><td class="plain" data-in="while:"><strong>Before</strong> the round</td><td class="plain" data-in="do…while:"><strong>After</strong> the round</td></tr>
+      <tr><th scope="row">Fewest times it can run</th><td class="plain" data-in="while:">Not even once</td><td class="plain" data-in="do…while:">Once</td></tr>
+      <tr><th scope="row">When you need it</th><td class="plain" data-in="while:">You do not know if the work is needed at all</td><td class="plain" data-in="do…while:">It must be done at least once: showing a menu, asking for a PIN</td></tr>
+    </tbody>
+  </table>
+  <p>Both loops have the same condition and the same starting value, and the condition is false from the very beginning:</p>
+  <div class="code cpp"><pre class="py" tabindex="0"><code>#include &lt;stdio.h>
+
+int main(void) {
+    int a = 5, b = 5;
+    while (a &lt; 3) {
+        printf("while: %d\n", a);
+        a++;
+    }
+    do {
+        printf("do: %d\n", b);
+        b++;
+    } while (b &lt; 3);
+    printf("a is %d, b is %d\n", a, b);
+    return 0;
+}</code></pre><pre class="out" aria-label="Output">do: 5
+a is 5, b is 6</pre></div>
+  <p><code>while</code> stopped at the door. <code>do…while</code> did the work once, then looked at the condition and stopped. Notice that the <code>while (b &lt; 3)</code> at the end needs a <code>;</code> after it.</p>
+  <h3>In Python</h3>
+  <p>Python has no do…while. The same work is done with <code>while True</code>, and the condition sits at the end of the round:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>answers = ["", "abc", "42"]   # typed by a person
+while True:
+    text = answers.pop(0)     # the work first
+    print("typed:", repr(text))
+    if text.isdigit():        # the check after
+        break
+print("thank you:", text)</code></pre><pre class="out" aria-label="Output">typed: ''
+typed: 'abc'
+typed: '42'
+thank you: 42</pre></div>
 </section>
 
 <section id="guess">
@@ -238,6 +282,7 @@ int main(void) {
     <li><code>&amp;a</code> is the address, <code>*p</code> is what lies there.</li>
     <li>Java: <code>extends</code> one class, <code>implements</code> many interfaces, and the object decides which method runs.</li>
     <li>To read code, take paper, write the names in a row, and walk line by line.</li>
+    <li><code>while</code> checks first, <code>do…while</code> checks afterwards, so it runs at least once.</li>
   </ul>
   <p><strong>Practise:</strong> write the pointer program with <code>swap(int p, int q)</code>, without the stars. What does <code>main</code> print now, and why?</p>
   <div class="after">

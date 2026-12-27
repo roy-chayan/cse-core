@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Data Transmission · CSE Foundations</title>
-<meta name="description" content="Simplex, half and full duplex, copper, fiber and radio, CAT5 and CAT6, bit rate and baud rate, the limits of Nyquist and Shannon, FDM, guard bands, TDM and WDM. With interactive visuals and Python code.">
+<meta name="description" content="Simplex, half and full duplex, copper, fiber and radio, CAT5 and CAT6, bit rate and baud rate, the limits of Nyquist and Shannon, FDM, guard bands, TDM, WDM, and hard and soft handoff. With interactive visuals and Python code.">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/en/networking/transmission.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/networking/transmission.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/networking/transmission.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE Foundations">
 <meta property="og:title" content="Data Transmission">
-<meta property="og:description" content="Simplex, half and full duplex, copper, fiber and radio, CAT5 and CAT6, bit rate and baud rate, the limits of Nyquist and Shannon, FDM, guard bands, TDM and WDM. With interactive visuals and Python code.">
+<meta property="og:description" content="Simplex, half and full duplex, copper, fiber and radio, CAT5 and CAT6, bit rate and baud rate, the limits of Nyquist and Shannon, FDM, guard bands, TDM, WDM, and hard and soft handoff. With interactive visuals and Python code.">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/en/networking/transmission.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/en.png">
@@ -61,6 +61,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#baud">Bit rate and baud</a>
   <a href="#limit">The highest limit</a>
   <a href="#share">Many on one wire</a>
+  <a href="#handoff">Talking on the move</a>
   <a href="#python">In Python</a>
   <a href="#mistakes">Common mistakes</a>
   <a href="#summary">In short</a>
@@ -185,6 +186,24 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <p>There are n − 1 gaps, not n, because a gap comes only <strong>between</strong> two channels. Five fingers have four gaps.</p>
 </section>
 
+<section id="handoff">
+  <h2>Talking on the move: handoff</h2>
+  <p>A mobile network cuts the land into small parts, each called a <strong>cell</strong>. Each cell is looked after by a tower, a <strong>base station</strong>. Sitting in a bus and talking, you move from one cell into another. Passing the phone to the new tower without cutting the call is called <strong>handoff</strong>, or handover.</p>
+  <p>While crossing the road, a child’s hand is passing from the mother to the father. It can happen in two ways. The mother lets go first, and then the father takes it. Or the father takes it first, for a moment both are holding, and then the mother lets go:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Hard handoff</th><th scope="col">Soft handoff</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What comes first</th><td class="plain" data-in="Hard handoff:">Letting go, then joining (break before make)</td><td class="plain" data-in="Soft handoff:">Joining, then letting go (make before break)</td></tr>
+      <tr><th scope="row">Towers at one time</th><td class="plain" data-in="Hard handoff:">One</td><td class="plain" data-in="Soft handoff:">Two or more</td></tr>
+      <tr><th scope="row">Good side</th><td class="plain" data-in="Hard handoff:">Simple, and a call takes room on only one tower</td><td class="plain" data-in="Soft handoff:">The call stays clear at the edge, and is less likely to drop</td></tr>
+      <tr><th scope="row">Bad side</th><td class="plain" data-in="Hard handoff:">A very short gap, and if the new one cannot be reached the call drops</td><td class="plain" data-in="Soft handoff:">One call takes up room on several towers</td></tr>
+      <tr><th scope="row">Where</th><td class="plain" data-in="Hard handoff:">GSM (2G), LTE (4G)</td><td class="plain" data-in="Soft handoff:">CDMA, and WCDMA (3G)</td></tr>
+    </tbody>
+  </table>
+  <p>Why is soft handoff easy in CDMA? There, neighbouring towers all talk on the same frequency, and only a code tells them apart. So a phone can hear two of them with one radio. In GSM the next tower has a different frequency, so the phone must leave one to go to the other.</p>
+  <p>Hard sounds bad, but the gap is so short that the ear usually does not catch it. And so that a phone standing right on the border does not keep jumping back and forth, the change happens only when the new tower’s signal is not just a little but <strong>clearly</strong> stronger.</p>
+</section>
+
 <section id="python">
   <h2>Working it out in Python</h2>
   <div class="code "><pre class="py" tabindex="0"><code>from math import log2
@@ -237,6 +256,7 @@ print(round(snr), "times;", round(3000 * log2(1 + snr)), "bps")</code></pre><pre
     <li>Bit rate = baud rate × bits per wave.</li>
     <li>Shannon: B × log₂(1 + S/N). No clever trick goes beyond this.</li>
     <li>FDM divides frequency, TDM time, WDM the colour of light. In FDM, n channels need n − 1 guard bands.</li>
+    <li>Hard handoff lets go first and then joins. Soft handoff joins first, so for a moment it is on two towers.</li>
   </ul>
   <p><strong>Practise:</strong> a line has a bandwidth of 4000 Hz and S/N = 255. Work out its top speed by hand (remembering log₂ 256 is enough). Then use Nyquist to find how many levels a noiseless line would need for that speed.</p>
   <div class="after">

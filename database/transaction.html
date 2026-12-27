@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Transaction · CSE ভিত্তি</title>
-<meta name="description" content="Database transaction কী, COMMIT, ROLLBACK, ACID, write-ahead log, isolation level, dirty read, phantom, lock, MVCC, lost update, আর Python code। Interactive visual-সহ।">
+<meta name="description" content="Database transaction কী, COMMIT, ROLLBACK, ACID, write-ahead log, isolation level, dirty read, phantom, shared আর exclusive lock, two-phase locking, MVCC, lost update, আর Python code। Interactive visual-সহ।">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/database/transaction.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/database/transaction.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/database/transaction.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE ভিত্তি">
 <meta property="og:title" content="Transaction">
-<meta property="og:description" content="Database transaction কী, COMMIT, ROLLBACK, ACID, write-ahead log, isolation level, dirty read, phantom, lock, MVCC, lost update, আর Python code। Interactive visual-সহ।">
+<meta property="og:description" content="Database transaction কী, COMMIT, ROLLBACK, ACID, write-ahead log, isolation level, dirty read, phantom, shared আর exclusive lock, two-phase locking, MVCC, lost update, আর Python code। Interactive visual-সহ।">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/database/transaction.html">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/bn.png">
@@ -59,6 +59,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#transfer">মাঝপথে বিদ্যুৎ গেলে</a>
   <a href="#acid">চারটি প্রতিশ্রুতি</a>
   <a href="#together">একসঙ্গে দুজন</a>
+  <a href="#locks">দুই রকম তালা</a>
   <a href="#failures">কত রকম বিপদ</a>
   <a href="#python">Python-এ transaction</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -121,6 +122,31 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <figcaption>SQL-এর মান অনুযায়ী। কোনো কোনো database আরও কড়া, যেমন PostgreSQL-এ READ UNCOMMITTED-এও dirty read হয় না।</figcaption>
   </figure>
   <p>কাজটি হয় দুভাবে। <strong>Lock</strong>: যে row বদলাচ্ছি তাতে তালা, অন্যরা অপেক্ষা করে। দুজন দুজনের তালার জন্য বসে থাকলে <a href="../operating-system/deadlock.html">deadlock</a>, তখন database একজনকে ROLLBACK করে। আর <strong>MVCC</strong>: পুরোনো রূপটিও রেখে দেওয়া হয়, তাই যে পড়ছে সে নিজের শুরুর সময়ের ছবিই দেখে। পড়া আর লেখা একে অন্যকে আটকায় না। PostgreSQL, MySQL আর Oracle এই পথে চলে।</p>
+</section>
+
+<section id="locks">
+  <h2>দুই রকম তালা: shared আর exclusive</h2>
+  <p>দেয়ালে একটি notice। দশজন একসঙ্গে পড়লে কারও অসুবিধা নেই। কিন্তু কেউ মুছে নতুন করে লিখতে চাইলে বাকিদের সরতে হবে, নইলে তারা আধা লেখা পড়বে। Database-এর তালাও তাই দুই রকম:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">তালা</th><th scope="col">কী করা যায়</th><th scope="col">একসঙ্গে কতজন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Shared</strong> (S), read lock</th><td class="plain" data-in="কী করা যায়:">শুধু পড়া</td><td class="plain" data-in="একসঙ্গে কতজন:">অনেকে</td></tr>
+      <tr><th scope="row"><strong>Exclusive</strong> (X), write lock</th><td class="plain" data-in="কী করা যায়:">পড়া আর লেখা, দুটিই</td><td class="plain" data-in="একসঙ্গে কতজন:">একজন</td></tr>
+    </tbody>
+  </table>
+  <p>একজনের হাতে তালা আছে, আরেকজন একই row-তে তালা চাইল। তখন:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">যা আছে</th><th scope="col">আরেকজন S চায়</th><th scope="col">আরেকজন X চায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">S</th><td class="plain" data-in="আরেকজন S চায়:">পাবে</td><td class="plain" data-in="আরেকজন X চায়:">অপেক্ষা</td></tr>
+      <tr><th scope="row">X</th><td class="plain" data-in="আরেকজন S চায়:">অপেক্ষা</td><td class="plain" data-in="আরেকজন X চায়:">অপেক্ষা</td></tr>
+    </tbody>
+  </table>
+  <p>মানে শুধু পড়া আর পড়া একসঙ্গে চলে। যেখানে একজনও লিখছে, সেখানে অপেক্ষা। এটি শুধু একই row-এর কথা। দুজন আলাদা row নিয়ে কাজ করলে কেউ কাউকে আটকায় না।</p>
+  <p>Row বদলালে database নিজেই X নেয়। “পড়ছি, এর মধ্যে কেউ বদলাবেন না” বলতে চাইলে PostgreSQL আর MySQL-এ লেখা যায় <code>SELECT … FOR SHARE</code> (S), আর “পড়ে এখনই বদলাব” বলতে <code>SELECT … FOR UPDATE</code> (X)। MVCC-তে সাধারণ <code>SELECT</code> row-তে কোনো তালাই নেয় না।</p>
+  <h3>কখন তালা ছাড়তে হয়</h3>
+  <p>কাজ শেষ হতেই একটি তালা ছেড়ে আবার নতুন তালা নিলে মাঝখানে অন্য কেউ ঢুকে হিসাব ওলটপালট করতে পারে। তাই নিয়ম হলো <strong>two-phase locking</strong> (2PL): প্রথম ভাগে শুধু তালা নেওয়া, দ্বিতীয় ভাগে শুধু ছাড়া। একবার ছাড়া শুরু করলে আর নতুন তালা নয়। তাতে একসঙ্গে চললেও ফল হয় একজনের পর একজন চলার মতো। কাজে সাধারণত আরও কড়া পথ ধরা হয়, লেখার তালা COMMIT বা ROLLBACK পর্যন্ত হাতেই থাকে।</p>
+  <p>2PL কিন্তু deadlock থামায় না। দুজন একই row-তে S নিয়ে বসে আছে, এবার দুজনেই লিখতে চায়, মানে X। প্রত্যেকে অপেক্ষা করছে অন্যজন S ছাড়বে বলে। কেউ ছাড়ে না। পরে লিখবেন জানা থাকলে তাই শুরুতেই <code>FOR UPDATE</code> নিন।</p>
 </section>
 
 <section id="failures">
@@ -293,6 +319,7 @@ except sqlite3.IntegrityError:
     <li>আগে log-এ লেখা হয় বলেই মাঝপথে বন্ধ হলেও ফেরা যায়।</li>
     <li>Isolation যত কড়া, ভুল তত কম, অপেক্ষা তত বেশি।</li>
     <li>হিসাব UPDATE-এর ভেতরে, আর বাইরের কাজ COMMIT-এর পরে।</li>
+    <li>Shared lock-এ অনেকে একসঙ্গে পড়ে। Exclusive lock একজনের, সে পড়ে আর লেখে।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> কয়েকটি বদল একসঙ্গে লিখলে ভাবুন, দুটির মাঝখানে বিদ্যুৎ গেলে কী হবে। উত্তর পছন্দ না হলে সেখানে transaction লাগবে।</p>
   <div class="after">

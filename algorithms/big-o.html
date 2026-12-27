@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Big-O · CSE ভিত্তি</title>
-<meta name="description" content="Big-O কী, কেন ধাপ গুনি, কোন algorithm কত দ্রুত বাড়ে, আর Code দেখে Big-O বের করার নিয়ম। Interactive visual-সহ।">
+<meta name="description" content="Big-O কী, কেন ধাপ গুনি, কোন algorithm কত দ্রুত বাড়ে, code দেখে Big-O বের করার নিয়ম, আর Ω ও Θ notation। Interactive visual-সহ।">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/algorithms/big-o.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/algorithms/big-o.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/algorithms/big-o.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE ভিত্তি">
 <meta property="og:title" content="Big-O">
-<meta property="og:description" content="Big-O কী, কেন ধাপ গুনি, কোন algorithm কত দ্রুত বাড়ে, আর Code দেখে Big-O বের করার নিয়ম। Interactive visual-সহ।">
+<meta property="og:description" content="Big-O কী, কেন ধাপ গুনি, কোন algorithm কত দ্রুত বাড়ে, code দেখে Big-O বের করার নিয়ম, আর Ω ও Θ notation। Interactive visual-সহ।">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/algorithms/big-o.html">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/bn.png">
@@ -59,6 +59,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#grow">কে কত দ্রুত বাড়ে</a>
   <a href="#read">Code দেখে Big-O</a>
   <a href="#rules">হিসাবের নিয়ম</a>
+  <a href="#bounds">O, Ω আর Θ</a>
   <a href="#cost">পরিচিত Big-O</a>
   <a href="#python">Python-এ গুনে দেখি</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -115,7 +116,33 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 
   <h3>Memory-ও মাপা যায়</h3>
   <p>একইভাবে বাড়তি memory-র হিসাবকে বলে <strong>space complexity</strong>। n টি item-এর copy বানালে O(n) memory লাগে, দু-একটি variable-এ কাজ হলে O(1)। অনেক সময় একটু বেশি memory খরচ করে সময় অনেক বাঁচানো যায়।</p>
-  <p>কড়া সংজ্ঞায় Big-O হলো একটি ঊর্ধ্বসীমা: কাজ এর চেয়ে দ্রুত হারে বাড়বে না। দৈনন্দিন কথায় আমরা সবচেয়ে কাছের সীমাটিই বলি।</p>
+</section>
+
+<section id="bounds">
+  <h2>ওপরের সীমা, নিচের সীমা: O, Ω আর Θ</h2>
+  <p>বাজারে যাওয়ার আগে তিনভাবে খরচ বলা যায়। “৫০০ টাকার বেশি লাগবে না।” “৩০০ টাকার কম লাগবে না।” আর “৩০০ থেকে ৫০০-র মধ্যে লাগবে।” তিনটিই সত্যি হতে পারে, কিন্তু শেষেরটি সবচেয়ে বেশি জানায়। ধাপের হিসাবেও এই তিনটি কথা আছে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">চিহ্ন</th><th scope="col">কী বলে</th><th scope="col">3n + 5 ধাপের জন্য</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>O</strong> (big O)</th><td class="plain" data-in="কী বলে:">ওপরের সীমা: এর চেয়ে <strong>দ্রুত</strong> বাড়বে না</td><td class="plain" data-in="3n + 5 ধাপের জন্য:">O(n) ঠিক। O(n²)-ও ঠিক, তবে ঢিলা</td></tr>
+      <tr><th scope="row"><strong>Ω</strong> (omega)</th><td class="plain" data-in="কী বলে:">নিচের সীমা: এর চেয়ে <strong>ধীরে</strong> বাড়বে না</td><td class="plain" data-in="3n + 5 ধাপের জন্য:">Ω(n) ঠিক। Ω(1)-ও ঠিক, তবে ঢিলা</td></tr>
+      <tr><th scope="row"><strong>Θ</strong> (theta)</th><td class="plain" data-in="কী বলে:">দুদিক থেকেই আঁটা: ঠিক এই হারেই বাড়ে</td><td class="plain" data-in="3n + 5 ধাপের জন্য:">শুধু Θ(n)</td></tr>
+    </tbody>
+  </table>
+  <p>কড়া সংজ্ঞায় Big-O তাই শুধু ওপরের সীমা। দৈনন্দিন কথায় আমরা O বলেই সবচেয়ে কাছের সীমাটি বোঝাই, মানে আসলে Θ।</p>
+  <p>“আঁটা” মানে দুই পাশে একই জিনিসের দুটি গুণিতক। 3n + 5 সব সময় 3n-এর বেশি। আর n অন্তত 5 হলে সেটি 4n-এর বেশি নয়। মাঝখানে আটকে গেল, তাই Θ(n):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def steps(n):
+    return 3 * n + 5
+
+for n in [1, 4, 5, 100, 10000]:
+    print(n, 3 * n, steps(n), 4 * n, 3 * n &lt;= steps(n) &lt;= 4 * n)</code></pre><pre class="out" aria-label="Output">1 3 8 4 False
+4 12 17 16 False
+5 15 20 20 True
+100 300 305 400 True
+10000 30000 30005 40000 True</pre></div>
+  <p>ছোট n-এ মেলেনি, তাতে ক্ষতি নেই। এই হিসাব বড় n-এর জন্য, কোনো একটি n থেকে শুরু করে বরাবর সত্য হলেই হলো।</p>
+  <h3>এগুলো best আর worst case-এর নাম নয়</h3>
+  <p>অনেকে ভাবেন O মানে worst case, Ω মানে best case, Θ মানে average। তা নয়। আগে ঠিক করুন <strong>কোন</strong> case-এর কথা বলছেন, তারপর সেটির সীমা বলুন। একে একে খোঁজার best case Θ(1), কারণ প্রথমেই পাওয়া গেল। Worst case Θ(n)। দুটির প্রতিটির নিজের O, Ω আর Θ আছে।</p>
 </section>
 
 <section id="cost">
@@ -239,6 +266,7 @@ print(two_loops(1000))       # 2n, মানে O(n)</code></pre><pre class="out
     <li>ধ্রুবক আর ছোট অংশ বাদ দিন, শুধু সবচেয়ে বড়টি রাখুন।</li>
     <li>পরপর কাজে যোগ, ভেতরে ভেতরে কাজে গুণ।</li>
     <li>ভালো থেকে খারাপ: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ)।</li>
+    <li>O ওপরের সীমা, Ω নিচের সীমা, Θ দুটিই একসঙ্গে।</li>
   </ul>
   <p><strong>Code লেখার সময়</strong> নিজেকে জিজ্ঞেস করুন: n দশ গুণ হলে এটি কত গুণ সময় নেবে?</p>
   <div class="after">

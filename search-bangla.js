@@ -388,5 +388,17 @@ window.CORE_BANGLA = [
 "digital: ডিজিটাল",
 "analog: অ্যানালগ",
 "signal: সিগন্যাল",
-"printer: প্রিন্টার"
+"printer: প্রিন্টার",
+"lock: লক",
+"shared lock: শেয়ার্ড লক",
+"exclusive lock: এক্সক্লুসিভ লক",
+"handoff: হ্যান্ডঅফ, হ্যান্ডওভার",
+"smoke test: স্মোক টেস্ট, স্মোক টেস্টিং",
+"address bus: অ্যাড্রেস বাস",
+"data bus: ডাটা বাস",
+"control bus: কন্ট্রোল বাস",
+"boolean algebra: বুলিয়ান অ্যালজেবরা, বুলিয়ান অ্যালজেব্রা",
+"absorption: অ্যাবজর্পশন",
+"theta: থিটা",
+"omega: ওমেগা"
 ];

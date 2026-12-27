@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>K-map ও Multiplexer · CSE ভিত্তি</title>
-<meta name="description" content="Boolean expression, SOP, K-map দিয়ে সরল করা, don't care, 7-segment display, multiplexer, demultiplexer, decoder ও encoder। Interactive visual ও Python code-সহ।">
+<meta name="description" content="Boolean expression, Boolean algebra-র নিয়ম, absorption, De Morgan, SOP, K-map দিয়ে সরল করা, don't care, 7-segment display, multiplexer, demultiplexer, decoder ও encoder। Interactive visual ও Python code-সহ।">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/architecture/k-map.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/architecture/k-map.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/architecture/k-map.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE ভিত্তি">
 <meta property="og:title" content="K-map ও Multiplexer">
-<meta property="og:description" content="Boolean expression, SOP, K-map দিয়ে সরল করা, don't care, 7-segment display, multiplexer, demultiplexer, decoder ও encoder। Interactive visual ও Python code-সহ।">
+<meta property="og:description" content="Boolean expression, Boolean algebra-র নিয়ম, absorption, De Morgan, SOP, K-map দিয়ে সরল করা, don't care, 7-segment display, multiplexer, demultiplexer, decoder ও encoder। Interactive visual ও Python code-সহ।">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/architecture/k-map.html">
 <meta property="og:locale" content="bn_BD">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/bn.png">
@@ -57,6 +57,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <nav class="toc" aria-label="এই lesson-এ">
   <a href="#idea">মূল ধারণা</a>
   <a href="#write">নিয়ম লেখা</a>
+  <a href="#laws">Boolean-এর নিয়ম</a>
   <a href="#map">K-map</a>
   <a href="#mux">Multiplexer</a>
   <a href="#build">MUX দিয়ে যেকোনো নিয়ম</a>
@@ -89,6 +90,51 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <p>এটি সব সময় ঠিক, কিন্তু প্রায়ই অকারণে লম্বা। ছোট করার মূল সূত্র একটিই:</p>
   <p><strong>XA + XA′ = X</strong></p>
   <p>Σm(1, 5) মানে A′B′C′D + A′BC′D। তফাত শুধু B-তে, তাই B বাদ, থাকে A′C′D। আট অক্ষর থেকে তিন।</p>
+</section>
+
+<section id="laws">
+  <h2>Boolean algebra-র নিয়ম</h2>
+  <p>ওপরের সূত্রটি একা নয়। 0 আর 1-এর এই হিসাবের নিজের কিছু নিয়ম আছে, নাম <strong>Boolean algebra</strong>। প্রতিটি নিয়ম আসে জোড়ায়: + আর · অদলবদল করুন, 0 আর 1-ও, পেয়ে যাবেন অন্যটি। একে বলে <strong>duality</strong>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নিয়ম</th><th scope="col">OR দিয়ে</th><th scope="col">AND দিয়ে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Identity</strong><br>যেমন ছিল তেমনই</th><td class="plain" data-in="OR দিয়ে:">A + 0 = A</td><td class="plain" data-in="AND দিয়ে:">A · 1 = A</td></tr>
+      <tr><th scope="row"><strong>Null</strong><br>একজনই ঠিক করে দেয়</th><td class="plain" data-in="OR দিয়ে:">A + 1 = 1</td><td class="plain" data-in="AND দিয়ে:">A · 0 = 0</td></tr>
+      <tr><th scope="row"><strong>Idempotent</strong><br>একই কথা দুবার</th><td class="plain" data-in="OR দিয়ে:">A + A = A</td><td class="plain" data-in="AND দিয়ে:">A · A = A</td></tr>
+      <tr><th scope="row"><strong>Complement</strong><br>নিজে আর উল্টো</th><td class="plain" data-in="OR দিয়ে:">A + A′ = 1</td><td class="plain" data-in="AND দিয়ে:">A · A′ = 0</td></tr>
+      <tr><th scope="row"><strong>Commutative</strong><br>আগে-পরে সমান</th><td class="plain" data-in="OR দিয়ে:">A + B = B + A</td><td class="plain" data-in="AND দিয়ে:">AB = BA</td></tr>
+      <tr><th scope="row"><strong>Associative</strong><br>বন্ধনী সরালেও সমান</th><td class="plain" data-in="OR দিয়ে:">A + (B + C) = (A + B) + C</td><td class="plain" data-in="AND দিয়ে:">A(BC) = (AB)C</td></tr>
+      <tr><th scope="row"><strong>Distributive</strong><br>ভেঙে দেওয়া</th><td class="plain" data-in="OR দিয়ে:">A + BC = (A + B)(A + C)</td><td class="plain" data-in="AND দিয়ে:">A(B + C) = AB + AC</td></tr>
+      <tr><th scope="row"><strong>Absorption</strong><br>একটি অন্যটিকে গিলে ফেলে</th><td class="plain" data-in="OR দিয়ে:">A + AB = A</td><td class="plain" data-in="AND দিয়ে:">A(A + B) = A</td></tr>
+      <tr><th scope="row"><strong>De Morgan</strong><br>NOT ভেতরে গেলে চিহ্ন বদলায়</th><td class="plain" data-in="OR দিয়ে:">(A + B)′ = A′B′</td><td class="plain" data-in="AND দিয়ে:">(AB)′ = A′ + B′</td></tr>
+    </tbody>
+  </table>
+  <p>বেশির ভাগই স্কুলের বীজগণিতের মতো, তবে দুটি চোখে লাগে। A + A এখানে 2A নয়, A। আর A + BC = (A + B)(A + C) সাধারণ সংখ্যায় খাটে না, এখানে খাটে। আর দুবার NOT করলে আগেরটিই ফেরে: A″ = A।</p>
+  <p>Absorption-এর কারণটি সহজ। “শুক্রবার ছুটি, আর শুক্রবারে বৃষ্টি হলেও ছুটি।” দ্বিতীয় কথাটি নতুন কিছু বলে না: A + AB = A(1 + B) = A · 1 = A।</p>
+  <h3>ধাপে ধাপে ছোট করা</h3>
+  <p>AB + A(B + C) + B(B + C) কত ছোট হয়?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধাপ</th><th scope="col">এখন</th><th scope="col">কোন নিয়মে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1</th><td class="plain" data-in="এখন:">AB + AB + AC + BB + BC</td><td class="plain" data-in="কোন নিয়মে:">Distributive: বন্ধনী ভাঙা</td></tr>
+      <tr><th scope="row">2</th><td class="plain" data-in="এখন:">AB + AC + B + BC</td><td class="plain" data-in="কোন নিয়মে:">Idempotent: AB + AB = AB, BB = B</td></tr>
+      <tr><th scope="row">3</th><td class="plain" data-in="এখন:">B + AC</td><td class="plain" data-in="কোন নিয়মে:">Absorption: B নিজের AB আর BC-কে গিলে ফেলল</td></tr>
+    </tbody>
+  </table>
+  <p>অনেকগুলো gate-এর জায়গায় মাত্র দুটি। ঠিক হলো কি না দেখার সবচেয়ে সোজা পথ সব সারি মিলিয়ে দেখা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import product
+
+def same(left, right):                   # do the two agree in all eight rows?
+    return all(left(a, b, c) == right(a, b, c) for a, b, c in product((0, 1), repeat=3))
+
+print(same(lambda a, b, c: a | (a &amp; b),       lambda a, b, c: a))
+print(same(lambda a, b, c: a | (b &amp; c),       lambda a, b, c: (a | b) &amp; (a | c)))
+print(same(lambda a, b, c: (a &amp; b) | (a &amp; (b | c)) | (b &amp; (b | c)), lambda a, b, c: b | (a &amp; c)))
+print(same(lambda a, b, c: 1 - (a | b),       lambda a, b, c: (1 - a) | (1 - b)))     # a wrong De Morgan</code></pre><pre class="out" aria-label="Output">True
+True
+True
+False</pre></div>
+  <p>শেষেরটি ভুল নিয়ম, তাই False। অক্ষর কম হলে এভাবে হাতে করা যায়, কিন্তু কোন নিয়মটি কখন লাগবে তা চোখে পড়তে হয়। চোখের সেই কাজটিই সহজ করে K-map।</p>
 </section>
 
 <section id="map">
@@ -269,6 +315,7 @@ for x, y in zip(order, order[1:]):
     <li>X সুবিধামতো 1 বা 0।</li>
     <li>MUX: অনেক input, n select, এক output। DEMUX তার উল্টো।</li>
     <li>n bit ঢুকলে decoder-এর তার 2<sup>n</sup>।</li>
+    <li>Boolean-এর নিয়ম: A + AB = A, A + A = A, A + A′ = 1, আর NOT ভেতরে গেলে + আর · অদলবদল।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> 7-segment-এর মাঝের দাগটি জ্বলে 2, 3, 4, 5, 6, 8, 9-এ। খাতায় K-map এঁকে সবচেয়ে ছোট নিয়মটি বের করুন, 10 থেকে 15 হলো X। তারপর ওপরের map-এ বসিয়ে মিলিয়ে নিন।</p>
   <div class="after">

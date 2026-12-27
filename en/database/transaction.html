@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Transaction · CSE Foundations</title>
-<meta name="description" content="What a database transaction is, COMMIT, ROLLBACK, ACID, write-ahead log, isolation levels, dirty read, phantom, lock, MVCC, lost update, and Python code. With interactive visuals.">
+<meta name="description" content="What a database transaction is, COMMIT, ROLLBACK, ACID, write-ahead log, isolation levels, dirty read, phantom, shared and exclusive locks, two-phase locking, MVCC, lost update, and Python code. With interactive visuals.">
 <link rel="canonical" href="https://roy-chayan.github.io/cse-core/en/database/transaction.html">
 <link rel="alternate" hreflang="bn" href="https://roy-chayan.github.io/cse-core/database/transaction.html">
 <link rel="alternate" hreflang="en" href="https://roy-chayan.github.io/cse-core/en/database/transaction.html">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CSE Foundations">
 <meta property="og:title" content="Transaction">
-<meta property="og:description" content="What a database transaction is, COMMIT, ROLLBACK, ACID, write-ahead log, isolation levels, dirty read, phantom, lock, MVCC, lost update, and Python code. With interactive visuals.">
+<meta property="og:description" content="What a database transaction is, COMMIT, ROLLBACK, ACID, write-ahead log, isolation levels, dirty read, phantom, shared and exclusive locks, two-phase locking, MVCC, lost update, and Python code. With interactive visuals.">
 <meta property="og:url" content="https://roy-chayan.github.io/cse-core/en/database/transaction.html">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://roy-chayan.github.io/cse-core/preview/en.png">
@@ -59,6 +59,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#transfer">If the power goes halfway</a>
   <a href="#acid">Four promises</a>
   <a href="#together">Two people at once</a>
+  <a href="#locks">Two kinds of lock</a>
   <a href="#failures">What can go wrong</a>
   <a href="#python">Transactions in Python</a>
   <a href="#mistakes">Common mistakes</a>
@@ -121,6 +122,31 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <figcaption>According to the SQL standard. Some databases are stricter: in PostgreSQL, for example, there is no dirty read even in READ UNCOMMITTED.</figcaption>
   </figure>
   <p>It is done in two ways. <strong>Lock</strong>: the row being changed is locked and others wait. If two wait for each other’s lock it is a <a href="../operating-system/deadlock.html">deadlock</a>, and the database does a ROLLBACK on one of them. And <strong>MVCC</strong>: the old version is kept too, so a reader sees the picture from the time they started. Reading and writing do not block each other. PostgreSQL, MySQL and Oracle work this way.</p>
+</section>
+
+<section id="locks">
+  <h2>Two kinds of lock: shared and exclusive</h2>
+  <p>There is a notice on the wall. Ten people can read it together and nobody minds. But if someone wants to rub it out and write it again, the others must step aside, or they will read half of it. So a database has two kinds of lock too:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Lock</th><th scope="col">What you may do</th><th scope="col">How many at once</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Shared</strong> (S), read lock</th><td class="plain" data-in="What you may do:">Only read</td><td class="plain" data-in="How many at once:">Many</td></tr>
+      <tr><th scope="row"><strong>Exclusive</strong> (X), write lock</th><td class="plain" data-in="What you may do:">Both read and write</td><td class="plain" data-in="How many at once:">One</td></tr>
+    </tbody>
+  </table>
+  <p>One person holds a lock, and another asks for a lock on the same row. Then:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Already held</th><th scope="col">Another wants S</th><th scope="col">Another wants X</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">S</th><td class="plain" data-in="Another wants S:">Gets it</td><td class="plain" data-in="Another wants X:">Waits</td></tr>
+      <tr><th scope="row">X</th><td class="plain" data-in="Another wants S:">Waits</td><td class="plain" data-in="Another wants X:">Waits</td></tr>
+    </tbody>
+  </table>
+  <p>So only reading and reading go together. Where even one person is writing, there is waiting. This is only about the same row. If two people work on different rows, neither blocks the other.</p>
+  <p>When you change a row, the database takes X by itself. To say “I am reading, nobody change it now”, you can write <code>SELECT … FOR SHARE</code> (S) in PostgreSQL and MySQL. To say “I will read it and change it at once”, write <code>SELECT … FOR UPDATE</code> (X). With MVCC a plain <code>SELECT</code> takes no lock on the rows at all.</p>
+  <h3>When to let go of a lock</h3>
+  <p>If you let go of one lock as soon as you are done with it, and then take a new one, somebody can slip in between and upset the sums. So the rule is <strong>two-phase locking</strong> (2PL): in the first phase you only take locks, in the second you only let go. Once you start letting go, no new locks. Then even when they run together, the result is as if they had run one after another. In practice an even stricter way is usual: the locks for writing are held until COMMIT or ROLLBACK.</p>
+  <p>But 2PL does not stop a deadlock. Two people hold S on the same row, and now both want to write, that is, X. Each waits for the other to let go of S. Nobody does. So if you know you will write later, take <code>FOR UPDATE</code> at the start.</p>
 </section>
 
 <section id="failures">
@@ -293,6 +319,7 @@ except sqlite3.IntegrityError:
     <li>It can come back from a stop halfway because it writes in the log first.</li>
     <li>The stricter the isolation, the fewer the mistakes and the longer the waiting.</li>
     <li>Calculate inside the UPDATE, and do outside work after COMMIT.</li>
+    <li>Many can read together with a shared lock. An exclusive lock belongs to one, who reads and writes.</li>
   </ul>
   <p><strong>Make it a habit:</strong> when you write several changes together, think what happens if the power goes between two of them. If you do not like the answer, you need a transaction there.</p>
   <div class="after">

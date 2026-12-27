@@ -138,6 +138,7 @@ data-structures/hash-table: 36
 operating-system/deadlock: 1
 networking/ip-address: 2 16 39 42 43
 operating-system/raid: 3
+operating-system/kernel: 6
 data-structures/heap: 5
 database/join: 7
 architecture/storage: 8
@@ -164,4 +165,4 @@ operating-system/virtualization: 46
 architecture/processor-types: 49
 database/er-diagram: 53
 operating-system/paging: 54 58
--: 4 6 10 12 17 22 23 25 30 32 33 34 35 36 37 47 48 50 51 52 55 56 57 59 60
+-: 4 10 12 17 22 23 25 30 32 33 34 35 36 37 47 48 50 51 52 55 56 57 59 60

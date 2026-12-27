@@ -11,11 +11,11 @@ P=[("officer-written","Officer (IT): written","Officer (IT)","w",
  ["পুরো প্রশ্নপত্র।","১৪টি আলাদা প্রশ্ন; উৎসে দুটি প্রশ্ন দুবার ছাপা।","পুরো প্রশ্নপত্র।","৭টি প্রশ্ন পাওয়া গেছে।","১৫টির মধ্যে ১৪টি ব্যবহার করা যায়।","পুরো প্রশ্নপত্র।"]),
 ("officer-mcq","Officer (IT): MCQ","Officer (IT)","m",["৯৯টির মধ্যে ১ থেকে ৬০ নম্বর, অর্থাৎ technical অংশ।","Technical অংশের ৪০টি প্রশ্নের সবগুলো। উৎসে option আছে, উত্তর নেই; উত্তরগুলো আমাদের।"]),
 ("senior-officer-written","Senior Officer (IT): written","Senior Officer (IT)","w",
- ["পুরো IT অংশ। ১ থেকে ১০ নম্বর প্রশ্ন আসল প্রশ্নপত্রের ছবির সঙ্গে মেলানো, ১১ থেকে ১৫ নম্বর typed copy থেকে।","সবার জন্য খোলা copy-র ১৩টি computer-এর প্রশ্নের সবগুলো। Copy-টি নতুন করে type করা, আসল প্রশ্নপত্রের ছবি নয়: সেখানে ১৩ নম্বর প্রশ্ন নেই, আর ১৫ নম্বরে ১৪ নম্বরটিই আবার এসেছে।","পুরো প্রশ্নপত্র। Question bank-এর PDF-এ পদটি Officer (IT), কিন্তু পরীক্ষার official notice (105/2025) অনুযায়ী Senior Officer (IT)।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
+ ["পুরো IT অংশ। ১১ থেকে ১৫ নম্বর প্রশ্ন typed copy থেকে।","সবার জন্য খোলা copy-র ১৩টি computer-এর প্রশ্নের সবগুলো। সেখানে ১৩ নম্বর প্রশ্ন নেই, আর ১৫ নম্বরে ১৪ নম্বরটিই আবার এসেছে।","পুরো প্রশ্নপত্র। Question bank-এর PDF-এ পদটি Officer (IT), কিন্তু পরীক্ষার official notice (105/2025) অনুযায়ী Senior Officer (IT)।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
 ("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",["Technical অংশের ৬০টি প্রশ্নের প্রথম ১৫টি; বাকি ৪৫টি দেখতে উৎসে login লাগে। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।",None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ। পদ নিয়ে মিল নেই: আরেকটি website এই তারিখের পরীক্ষাকে Officer (IT) বলে, official notice আমরা পাইনি।"]),
-("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"]),
+("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"]),
 ("assistant-programmer-mcq","Assistant Programmer: MCQ","Assistant Programmer","m",["Technical অংশের ৪১টি প্রশ্নের ৩৬টি; প্রশ্ন করেছে ঢাকা বিশ্ববিদ্যালয়, দিনটি জানা যায়নি। তিনটি প্রশ্নের ছবি উৎসে নেই, আর দুটি একই প্রশ্ন আবার। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"]),
-("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","১১টি প্রশ্ন। উৎস বলছে এর বেশি পায়নি, আর একজন পাঠক বলেছেন কিছু প্রশ্ন বাদ আছে।","Technical ১১টি প্রশ্নের ১০টি; প্রশ্ন করেছে BIBM, Assistant Maintenance Engineer পদের জন্যও একই প্রশ্ন ছিল। একটি বাদ: উৎসে লেখা শুধু “নিচের শব্দগুলোর পার্থক্য লিখুন”, শব্দগুলো নেই।","উৎসের ১৪টি প্রশ্নের সবগুলো। একই প্রশ্নপত্র ছিল তিনটি পদের জন্য: Assistant Engineer (IT), Assistant Hardware Maintenance Engineer আর Senior Officer। আরেকটি copy-তে ১৩টি প্রশ্ন, আর কিছু সংখ্যা আলাদা।"]),
+("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো।","১১টি প্রশ্ন। উৎস বলছে এর বেশি পায়নি, আর একজন পাঠক বলেছেন কিছু প্রশ্ন বাদ আছে।","Technical ১১টি প্রশ্নের ১০টি; প্রশ্ন করেছে BIBM, Assistant Maintenance Engineer পদের জন্যও একই প্রশ্ন ছিল। একটি বাদ: উৎসে লেখা শুধু “নিচের শব্দগুলোর পার্থক্য লিখুন”, শব্দগুলো নেই।","উৎসের ১৪টি প্রশ্নের সবগুলো। একই প্রশ্নপত্র ছিল তিনটি পদের জন্য: Assistant Engineer (IT), Assistant Hardware Maintenance Engineer আর Senior Officer। আরেকটি copy-তে ১৩টি প্রশ্ন, আর কিছু সংখ্যা আলাদা।"]),
 ("assistant-engineer-mcq","Assistant Engineer (IT): MCQ","Assistant Engineer (IT)","m",["Technical অংশের ৬০টি প্রশ্নের সবগুলো। একই প্রশ্নপত্র ছিল তিনটি পদের জন্য: Assistant Engineer (IT), Senior Officer (Assistant Hardware Engineer) আর Assistant Hardware Maintenance Engineer। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"])]
 # first letter of a question's id in practice.html and writing.html; saved results use these ids, so never change one
 LET={"officer":"o","senior-officer":"s","assistant-programmer":"a","assistant-engineer":"e"}
@@ -57,13 +57,17 @@ missing=[]
 used=set()
 sys.dont_write_bytecode=True; import written,exam
 WR=written.load(); wused=set()
+def label(c,bn): # how the questions of a paper reached us; index.html#copies explains the three
+    if c=="typed": return "Typed copy"
+    if c=="unknown": return "কীভাবে copy করা, জানা নেই" if bn else "Not known how it was copied"
+    a,b=c[6:].split("-"); return f"ছবির সঙ্গে মেলানো: প্রশ্ন {bnd(a)} থেকে {bnd(b)}" if bn else f"Checked with a photo: questions {a} to {b}"
 data=[];tot=Counter();top=defaultdict(lambda:[0,0,0])
 for slug,head,post,kind,notes in P:
     body=T.split("## "+head+"\n",1)[1]; body=re.split(r"\n## ",body)[0]
     papers=[]
     for k,sec in enumerate(re.split(r"\n### ","\n"+body)[1:]):
         title,rest=sec.split("\n",1); 
-        intro,qs=rest.strip().split("\n\n",1); src=links(intro); en=re.sub(r"\s*Source: .*$","",intro).strip()
+        intro,qs=rest.strip().split("\n\n",1); src=links(intro); cp=re.search(r"Copy: (typed|photo \d+-\d+|unknown)\. Source: ",intro); assert cp,(slug,title,"say how it was copied: Copy: typed. / photo 1-10. / unknown."); en=re.sub(r"\s*Copy: .*$","",intro).strip()
         items=[]
         if kind=="m" and "**1.**" in qs or "**41.**" in qs:
             for b in re.split(r"(?m)^(?=\*\*\d+\.\*\*)",qs):
@@ -81,7 +85,7 @@ for slug,head,post,kind,notes in P:
         if kind=="w":
             for t in {i[1] for i in items}: top[t][1]+=1; top[t][0]+=slug.startswith("officer")
             for i in items: top[i[1]][2]+=1
-        date,_,bank=title.partition(", "); d=date.split(); papers.append(dict(when=(int(d[-1]),MN.index(d[1]) if len(d)>1 else 0,int(d[0]) if len(d)>1 else 0),date=date,bank=bank,en=en,bn=notes[k],src=src,items=items))
+        date,_,bank=title.partition(", "); d=date.split(); papers.append(dict(when=(int(d[-1]),MN.index(d[1]) if len(d)>1 else 0,int(d[0]) if len(d)>1 else 0),date=date,bank=bank,en=en,copy=cp[1],bn=notes[k],src=src,items=items))
     assert len(papers)==len(notes),(slug,len(papers)); data.append((slug,post,kind,papers))
 print(dict(tot),sum(tot.values()))
 PO=len(data[0][3]); PA=sum(len(d[3]) for d in data if d[2]=="w") # written papers: Officer (IT), all posts
@@ -178,7 +182,7 @@ for L in("bn","en"):
                 by[tgroup(topic)][kind].append((p["when"],f'    <li{at} data-post="{slug.rsplit("-",1)[0]}">{rest}'))
                 if opts and len(A[0])==1: drill.append((tgroup(topic),f'    <li{at} data-q="{LET[slug.rsplit("-",1)[0]]}{i[1:]}-{no}" data-topic="{tid(tgroup(topic))}" data-post="{slug.rsplit("-",1)[0]}">{rest}')); sheet[LET[slug.rsplit("-",1)[0]]+i[1:]].append(f"{post}, {d}")
             st=p["items"][0][0]; sc="  "+SC(bn) if kind=="m" or any((slug,k,i[0]) in WR for i in p["items"]) else ""
-            secs.append(f'<section id="{i}">\n  <h2>{d}</h2>\n  <p class="paper"><strong>{html.escape(bank)}</strong>{" · " if note else ""}{html.escape(note or "",quote=False)} {w["src"]}: {s}</p>\n{sc}  <ol class="qs"{"" if st==1 else f" start={chr(34)}{st}{chr(34)}"}{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(q)+"\n  </ol>\n</section>\n")
+            secs.append(f'<section id="{i}">\n  <h2>{d}</h2>\n  <p class="paper"><strong>{html.escape(bank)}</strong> <a class="came-by" href="index.html#copies">{label(p["copy"],bn)}</a> {html.escape(note or "",quote=False)} {w["src"]}: {s}</p>\n{sc}  <ol class="qs"{"" if st==1 else f" start={chr(34)}{st}{chr(34)}"}{" lang="+chr(34)+"en"+chr(34) if bn else ""}>\n'+"\n".join(q)+"\n  </ol>\n</section>\n")
         if bn: sub=f"{num(len(papers))}টি পরীক্ষার {num(n)}টি প্রশ্ন{', নতুনটি আগে' if len(papers)>1 else ''}। "+("প্রশ্নগুলো ছোট করে, নিজের ভাষায় লেখা।" if kind=="w" else "প্রশ্নগুলো নিজের ভাষায় লেখা।")+(" উত্তরগুলো English-এ: প্রশ্নের নিচে “উত্তর দেখুন” চাপুন, অথবা “সব উত্তর দেখুন”। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।" if kind=="w" else " Option-এ চাপ দিয়ে নিজেকে যাচাই করুন, অথবা “সব উত্তর দেখুন” চাপুন। প্রশ্ন বা উত্তর কোনোটিই official নয়।")
         else: sub=f"{n} questions from {exams}{', newest first' if len(papers)>1 else ''}. "+("They are shortened and reworded." if kind=="w" else "They are in our own words.")+(" Press “Show the answer” under a question, or “Show all answers”. Neither the questions nor the answers are official, so there may be mistakes." if kind=="w" else " Press an option to test yourself, or press “Show all answers”. Neither the questions nor the answers are official.")
         main=f'\n<div class="wrap page">\n<nav class="toc" aria-label="{w["here"]}">\n'+"\n".join(toc)+'\n</nav>\n<main id="main" class="prose">\n\n'+"\n".join(secs)+"\n</main>\n</div>\n"
@@ -225,7 +229,13 @@ for L in("bn","en"):
     tr="".join(f'\n      <tr><th scope="row"><a href="topics.html#{tid(t)}">{t}</a></th><td>{num(a)}</td><td>{num(b)}</td></tr>' for t,a,b,c in rows)
     if bn: tb=("কোন বিষয় বেশি আসে","লিখিত পরীক্ষার কয়টিতে বিষয়টি এসেছে। হাতে ভাগ করা, তাই মোটামুটি ধারণা হিসেবে নিন। নামে চাপ দিলে ওই বিষয়ের সব প্রশ্ন দেখা যাবে।","বিষয়",f"Officer (IT), {num(PO)}টিতে",f"সব মিলিয়ে, {num(PA)}টিতে"); sub="Bank-এর IT পদের পরীক্ষায় ২০১৯ থেকে ২০২৬ পর্যন্ত যা এসেছে। সব প্রশ্নের উত্তর আছে; লিখিত প্রশ্নের উত্তরগুলো English-এ।"; pr="প্রশ্নগুলো বিভিন্ন question bank-এর website থেকে নেওয়া, অনেক সময় পরীক্ষার পরে মনে করে লেখা। তাই তারিখ বা শব্দে ভুল থাকতে পারে। অঙ্ক, বাংলা, অনুবাদ আর সাধারণ জ্ঞান বাদ দেওয়া হয়েছে।"
     else: tb=("What comes up most","How many of the written papers asked about each topic. Sorted by hand, so take it as a rough guide. Press a name to see all its questions.","Topic",f"Officer (IT), out of {PO}",f"All, out of {PA}"); sub="What the exams for bank IT posts asked, from 2019 to 2026. Every question has an answer."; pr="The questions come from question-bank websites, often written down from memory after the exam, so a date or a word may be wrong. Maths, Bangla, translation and general knowledge are left out."
-    main=f'<main id="main" class="wrap">\n  <ol class="lessons">\n'+"\n".join(lis)+f'\n  </ol>\n  <section class="prose often">\n  <h2>{tb[0]}</h2>\n  <p>{tb[1]}</p>\n  <table class="counts">\n    <thead><tr><th scope="col">{tb[2]}</th><th scope="col">{tb[3]}</th><th scope="col">{tb[4]}</th></tr></thead>\n    <tbody>{tr}\n    </tbody>\n  </table>\n  <p>{pr}</p>\n  </section>\n</main>\n'
+    CN=Counter(p["copy"].split()[0] for d in data for p in d[3]); cr=lambda name,k,means:f'\n      <tr><th scope="row">{name}</th><td class="plain">{num(CN[k])}</td><td>{means}</td></tr>'
+    copies=(f'  <section class="prose often" id="copies">\n  <h2>{ask("প্রশ্নগুলো কীভাবে পাওয়া","How the questions reached us")}</h2>\n  <p>{ask("প্রতিটি প্রশ্নপত্রের নামের পাশে একটি label আছে। তা দেখে বুঝবেন প্রশ্নের কথা আর সংখ্যায় কতটা ভরসা করা যায়।","Each paper has a label beside its name. It tells you how far to trust the exact words and numbers.")}</p>\n  <table class="versus tall">\n    <thead><tr><th scope="col">Label</th><th scope="col">{ask("কয়টি প্রশ্নপত্র","Papers")}</th><th scope="col">{ask("মানে","What it means")}</th></tr></thead>\n    <tbody>'
+      +cr(ask("ছবির সঙ্গে মেলানো","Checked with a photo"),"photo",ask("Label-এ লেখা প্রশ্নগুলো আমরা আসল প্রশ্নপত্রের ছবির সঙ্গে মিলিয়েছি। বাকিগুলো typed copy থেকে।","We compared the questions named in the label with a photo of the real paper. The others come from a typed copy."))
+      +cr("Typed copy","typed",ask("কেউ প্রশ্নগুলো type করে website বা PDF-এ দিয়েছেন, কখনো পরীক্ষার পরে মনে করে। আসল প্রশ্নপত্রের ছবি আমরা দেখিনি, তাই কোনো শব্দ বা সংখ্যা আলাদা হতে পারে।","Somebody typed the questions out for a website or a PDF, sometimes from memory after the exam. We have not seen a photo of the real paper, so a word or a number may differ."))
+      +cr(ask("কীভাবে copy করা, জানা নেই","Not known how it was copied"),"unknown",ask("উৎসের পাতাটি আমরা খুলে দেখতে পারিনি, তাই বলতে পারছি না।","We could not open the source page to look, so we cannot say."))
+      +f'\n    </tbody>\n  </table>\n  <p>{ask("সব প্রশ্ন আমরা নিজের ভাষায় লিখেছি, তাই label যা-ই হোক, এগুলো হুবহু প্রশ্নপত্রের কথা নয়।","We wrote every question in our own words, so whatever the label, these are not the exact words of the paper.")}</p>\n  </section>\n')
+    main=f'<main id="main" class="wrap">\n  <ol class="lessons">\n'+"\n".join(lis)+f'\n  </ol>\n  <section class="prose often">\n  <h2>{tb[0]}</h2>\n  <p>{tb[1]}</p>\n  <table class="counts">\n    <thead><tr><th scope="col">{tb[2]}</th><th scope="col">{tb[3]}</th><th scope="col">{tb[4]}</th></tr></thead>\n    <tbody>{tr}\n    </tbody>\n  </table>\n  <p>{pr}</p>\n  </section>\n{copies}</main>\n'
     open(out+"index.html","w").write(page(L,"index",w["h"],sub,w["h"],sub,"",main))
 
 assert used==set(ANS),set(ANS)-used

@@ -1978,6 +1978,9 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 /* ---------- previous questions ---------- */
 .prose .paper{color:var(--ink-2)}
 .paper strong{color:var(--ink)}
+.prose .paper .came-by{display:inline-block;margin:0 4px 0 0;padding:0 10px;border:1px solid var(--line);border-radius:12px;color:var(--ink-2);font-size:15px;text-decoration:none}
+.prose .paper .came-by:hover{border-color:var(--draw);color:var(--draw)}
+.often+.often{margin-top:0}
 .prose .paper a,.often a{color:var(--draw);text-underline-offset:4px}
 .qs{margin:20px 0 0;padding-left:44px}
 .prose .qs>li{margin:0;padding:14px 0;border-bottom:1px solid var(--line)}

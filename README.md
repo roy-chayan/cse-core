@@ -167,6 +167,7 @@ Do not edit the question pages by hand. Change the files in `tools/`, then run `
 
 - `tools/exam.py` has the words, marks and official notices of `exam.html`. Its reading order is counted from the questions. When a new notice comes out, check the marks and change the date in `CHECKED`.
 - `tools/questions.md` has the questions. Each one starts with its topic, like `**Networking:**`, and the topic decides where it goes on `topics.html`.
+- Under each paper's date, write how it was copied, just before `Source:`. `Copy: typed.` means someone typed it out, `Copy: photo 1-10.` means those questions were checked with a photo of the real paper, and `Copy: unknown.` means nobody could tell. The build stops if it is missing.
 - If a written question needs a table, code or picture that the source did not have, add it to `NEEDS` in `tools/questions.py`, so that `writing.html` leaves it out.
 - `tools/answers/*-mcq-*.txt` has one line for each question: number, right letters, reason in Bangla, reason in English, with `|` between them.
 - `tools/answers/mcq-lessons.txt` names the lesson that teaches each MCQ, or `-` when no lesson does.

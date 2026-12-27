@@ -1184,7 +1184,7 @@ All 25 technical questions. Source: [jobqns](https://it.jobqns.com/previous2021-
 
 ### 4 October 2024
 
-Technical questions 41 to 100. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
+Technical questions 41 to 100. The sources disagree about the post: another website lists the exam of this date as Officer (IT), and we found no official notice. Source: [jobqns](https://it.jobqns.com/previous2021-2026-combined-bank-senior-officer-it-qns/).
 
 **41.** **Architecture:** Which list goes from the fastest memory to the slowest?
 

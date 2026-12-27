@@ -2008,7 +2008,7 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .prose .by-topic section{padding-top:32px;scroll-margin-top:0}
 .by-topic h3{margin-top:0}
 .one-topic .by-topic:not(.on-show){display:none}
-.qs small a{color:var(--draw);text-underline-offset:4px}
+.qs small a,.why a{color:var(--draw);text-underline-offset:4px}
 main.wrap.prose{padding-bottom:56px}
 @media (max-width:640px){
   .sift{grid-template-columns:1fr 1fr;padding-top:24px}

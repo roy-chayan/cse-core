@@ -12,7 +12,7 @@ P=[("officer-written","Officer (IT): written","Officer (IT)","w",
 ("officer-mcq","Officer (IT): MCQ","Officer (IT)","m",["৯৯টির মধ্যে ১ থেকে ৬০ নম্বর, অর্থাৎ technical অংশ।","Technical অংশের ৪০টি প্রশ্নের সবগুলো। উৎসে option আছে, উত্তর নেই; উত্তরগুলো আমাদের।"]),
 ("senior-officer-written","Senior Officer (IT): written","Senior Officer (IT)","w",
  ["পুরো IT অংশ। ১ থেকে ১০ নম্বর প্রশ্ন আসল প্রশ্নপত্রের ছবির সঙ্গে মেলানো, ১১ থেকে ১৫ নম্বর typed copy থেকে।","সবার জন্য খোলা copy-র ১৩টি computer-এর প্রশ্নের সবগুলো। Copy-টি নতুন করে type করা, আসল প্রশ্নপত্রের ছবি নয়: সেখানে ১৩ নম্বর প্রশ্ন নেই, আর ১৫ নম্বরে ১৪ নম্বরটিই আবার এসেছে।","পুরো প্রশ্নপত্র। Question bank-এর PDF-এ পদটি Officer (IT), কিন্তু পরীক্ষার official notice (105/2025) অনুযায়ী Senior Officer (IT)।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
-("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",[None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ।"]),
+("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",[None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ। পদ নিয়ে মিল নেই: আরেকটি website এই তারিখের পরীক্ষাকে Officer (IT) বলে, official notice আমরা পাইনি।"]),
 ("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"]),
 ("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।"])]
 # first letter of a question's id in practice.html and writing.html; saved results use these ids, so never change one
@@ -40,6 +40,13 @@ ANS={}
 for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-officer-mcq",1)):
     for l in open(H+"answers/%s-%d.txt"%k):
         n,key,b,e=l.rstrip("\n").split("|"); ANS[k+(int(n),)]=(key,b,e)
+TEACH={} # MCQ -> its lesson, or "-"
+for l in open(H+"answers/mcq-lessons.txt"):
+    if l[0]=="=": _,s,k=l.split(); at=(s,int(k))
+    elif l[0]!="#":
+        les,ns=l.split(":"); assert les=="-" or all(os.path.exists(R+x+les+".html") for x in("","en/")),les
+        for n in ns.split(): assert at+(int(n),) not in TEACH,(at,n); TEACH[at+(int(n),)]=les
+assert set(TEACH)==set(ANS),set(TEACH)^set(ANS)
 missing=[]
 used=set()
 sys.dont_write_bytecode=True; import written,exam
@@ -151,7 +158,8 @@ for L in("bn","en"):
                 if (slug,k,no) in FLAG: h+=f'<p class="flag" lang="{L}">{FLAG[slug,k,no][0 if bn else 1]}</p>'
                 if A:
                     why=html.escape(A[1 if bn else 2],quote=False)
-                    if opts: h+=f'<p class="why" lang="{L}" hidden><strong></strong> {why}</p>'
+                    les=TEACH[slug,k,no]; read="" if les=="-" else f' <a href="../{les}.html">{"পড়ুন" if bn else "Read"}: {written.title(les,L)}</a>'
+                    if opts: h+=f'<p class="why" lang="{L}" hidden><strong></strong> {why}{read}</p>'
                     else: h+=f'<details lang="{L}"><summary>{"উত্তর দেখুন" if bn else "Show the answer"}</summary><p>{why}</p></details>'
                 wk=(slug,k,no); where=f'<small lang="{L}"><a href="{slug}.html#{i}">{post}, {d}</a>, {"প্রশ্ন "+num(no) if bn else f"question {no}"}</small>'
                 if wk in WR and no in NEEDS.get((slug,i),()): left.add((slug,i,no))
@@ -217,4 +225,4 @@ for L in("bn","en"):
 assert used==set(ANS),set(ANS)-used
 assert left=={(*k,n) for k,v in NEEDS.items() for n in v}
 assert wused==set(WR),set(WR)-wused
-print('written answers',len(wused),'missing',len(missing),missing[:3])
+print('MCQs without a lesson',sum(v=="-" for v in TEACH.values()),'of',len(TEACH)); print('written answers',len(wused),'missing',len(missing),missing[:3])

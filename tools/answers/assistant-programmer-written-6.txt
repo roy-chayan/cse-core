@@ -36,6 +36,8 @@ P(at least one zero) = 1 - 1/1024
                      = 0.99902
 %e
 This takes each bit as 0 or 1 with equal chance, and the first bit may be 0 too. If a 10-bit number **must** start with 1, there are 2⁹ = 512 numbers and the answer is 511/512.
+
+Another source has this question the other way round, asking for the chance that **every** bit is 1. Then the answer is 1/1024.
 === 3 software-security/security-basics
 %e
 **Malware** is any harmful program: virus, worm, trojan, ransomware, spyware.

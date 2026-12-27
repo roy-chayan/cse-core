@@ -162,6 +162,7 @@ Do not edit the question pages by hand. Change the files in `tools/`, then run `
 - `tools/questions.md` has the questions. Each one starts with its topic, like `**Networking:**`, and the topic decides where it goes on `topics.html`.
 - If a written question needs a table, code or picture that the source did not have, add it to `NEEDS` in `tools/questions.py`, so that `writing.html` leaves it out.
 - `tools/answers/*-mcq-*.txt` has one line for each question: number, right letters, reason in Bangla, reason in English, with `|` between them.
+- `tools/answers/mcq-lessons.txt` names the lesson that teaches each MCQ, or `-` when no lesson does.
 - `tools/answers/*-written-*.txt` has the written answers. `=== 5 networking/http` starts question 5 and names its lesson (or several, with spaces between), `%e` starts text and `%c` starts code. `=== 3 = officer-written:1:1` uses the answer of another question: page, paper (counted from 0), question.
 
 If this is published on the same GitHub Pages address as the other sites, they share

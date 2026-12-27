@@ -1,0 +1,98 @@
+# the lesson that teaches each MCQ: a paper, then "lesson: question numbers"; "-" when no lesson does
+= officer-mcq 0
+software-security/oop: 1 44
+software-security/security-basics: 2 17 19 22
+networking/https: 3 14
+networking/firewall-proxy: 4 30
+software-security/sdlc: 5 21
+operating-system/virtualization: 6 16
+networking/ip-address: 8 48
+networking/network-model: 9
+software-security/git: 10
+architecture/cache: 11
+architecture/cpu: 12
+networking/dns: 15
+networking/routing: 18 43
+architecture/logic-gate: 20 25
+architecture/binary: 23 54
+software-security/password: 29
+data-structures/stack: 31
+data-structures/hash-table: 32
+algorithms/dynamic-programming: 33
+networking/tcp-udp: 34 35 49
+programming/memory: 36
+database/transaction: 37
+programming/recursion: 38
+architecture/storage: 41
+database/sql: 42 50
+operating-system/thread: 47
+database/commands: 51
+operating-system/permission: 55
+operating-system/synchronization: 57
+operating-system/cpu-scheduling: 58
+operating-system/process: 59
+ai/deep-learning: 60
+-: 7 13 24 26 27 28 39 40 45 46 52 53 56
+= officer-mcq 1
+database/er-diagram: 2
+ai/machine-learning: 3
+database/warehouse: 4
+architecture/processor-types: 8
+software-security/security-basics: 9 23
+programming/compiler: 10 11 28 30 35
+networking/ip-address: 12 13
+operating-system/boot: 15
+networking/firewall-proxy: 20
+networking/network-model: 21
+software-security/sdlc: 27
+programming/flowchart: 36
+software-security/quality: 31
+-: 1 5 6 7 14 16 17 18 19 22 24 25 26 29 32 33 34 37 38 39 40
+= senior-officer-mcq 0
+architecture/binary: 1 6 12 13 24
+networking/error-control: 2
+operating-system/raid: 3 9 16
+architecture/cpu: 4
+architecture/cache: 5
+data-structures/infix-postfix: 7
+architecture/storage: 8 11
+architecture/pipeline: 10
+algorithms/fast-sorting: 14
+networking/devices: 15 20
+data-structures/graph: 17
+software-security/oop: 19
+database/transaction: 21
+data-structures/tree: 22
+architecture/multicore: 23
+-: 18 25
+= senior-officer-mcq 1
+architecture/storage: 41
+architecture/logic-gate: 42 67 68 69
+math/automata: 43 93
+programming/compiler: 44 76
+operating-system/paging: 45 48
+operating-system/deadlock: 46
+operating-system/synchronization: 47 50
+architecture/k-map: 49
+ai/machine-learning: 52 56 58
+software-security/security-basics: 53
+networking/tcp-udp: 54
+networking/network-model: 55
+networking/https: 60
+software-security/sdlc: 61
+software-security/design: 62
+software-security/oop: 63 87 99
+software-security/testing: 64 65 66
+architecture/binary: 70
+data-structures/linked-list: 71
+data-structures/queue: 72
+data-structures/tree: 73 77 78 79
+data-structures/hash-table: 74
+algorithms/fast-sorting: 75
+database/normalization: 80 81 82
+database/commands: 83 84
+programming/loop: 85
+database/transaction: 88
+database/sql: 89
+networking/topology: 97
+-: 51 57 59 86 90 91 92 94 95 96 98 100

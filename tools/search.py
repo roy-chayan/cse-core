@@ -2,10 +2,10 @@
 import html,json,os,re,sys,unicodedata
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+"/"
 plain=lambda s:unicodedata.normalize("NFC"," ".join(html.unescape(re.sub(r"<[^>]+>"," ",s)).split()))
-words=lambda s:re.findall(r"[a-z0-9\u0980-\u09ff+#]+",re.sub("['’]","",s.lower()))
+words=lambda s:re.findall(r"[a-z0-9\u0980-\u09ff+#]+",re.sub("['’\u200c\u200d]","",s.lower()))
 SMALL=set("a an and are as at be but by can do does for from has have how if in into is it its not of on one or so that the then there they this to was what when which who will with you your".split())
 def pairs(s):   # "sql injection" is also kept as sqlinjection, so a phrase is found as a phrase
-    for piece in re.split(r"[^a-z0-9+# /-]+",re.sub("['’]","",s.lower())):
+    for piece in re.split(r"[^a-z0-9+# /-]+",re.sub("['’\u200c\u200d]","",s.lower())):
         w=words(piece); yield from (a+b for a,b in zip(w,w[1:]) if not {a,b}&SMALL and len(a+b)>4 and not (a+b).isdigit())
 def one(pattern,text): return plain(re.search(pattern,text,re.S)[1])
 order=re.findall(r'href: "([a-z-]+)/index\.html"',open(R+"subjects.js").read())

@@ -233,7 +233,7 @@ assert left=={(*k,n) for k,v in NEEDS.items() for n in v}
 assert wused==set(WR),set(WR)-wused
 # search-questions.js: the questions for the search box, one file for both languages because the questions are in English on both
 import json,unicodedata
-wordy=lambda s:re.findall(r"[a-z0-9\u0980-\u09ff+#]+",re.sub("['’]","",unicodedata.normalize("NFC",html.unescape(s)).lower()))
+wordy=lambda s:re.findall(r"[a-z0-9\u0980-\u09ff+#]+",re.sub("['’\u200c\u200d]","",unicodedata.normalize("NFC",html.unescape(s)).lower()))
 sp=[];sq=[]
 for slug,post,kind,papers in data:
     seen=Counter()

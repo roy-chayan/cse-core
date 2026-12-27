@@ -144,6 +144,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/assistant-engineer-written.html`, `assistant-engineer-mcq.html` | Assistant Engineer (IT) questions |
 | `search.js` | The search box on every page |
 | `search-bn.js`, `search-en.js` | The lesson words it looks through, made by `tools/search.py` |
+| `search-bangla.js` | Technical words in Bangla letters, so that “ডেডলক” finds deadlock. Edit it by hand |
 | `search-questions.js` | The past questions it looks through, made by `tools/questions.py` |
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |
 | `topics.js` | Shows one topic at a time on the questions-by-topic page |

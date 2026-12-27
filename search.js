@@ -1,10 +1,10 @@
-/* The search box, on every page. theme.js loads this file; the word lists (search-bn.js or search-en.js for the lessons, search-questions.js for the past questions) are loaded the first time the box opens. */
+/* The search box, on every page. theme.js loads this file; the word lists (search-bn.js or search-en.js for the lessons, search-questions.js for the past questions, search-bangla.js for technical words in Bangla letters) are loaded the first time the box opens. */
 (function () {
   var english = document.documentElement.lang === "en", base = document.currentScript.src.replace(/[^\/]*$/, "");
   function say(bn, en) { return english ? en : bn; }
   function number(n) { return n.toLocaleString(say("bn-BD", "en-US")); }
   function safe(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
-  function words(s) { return s.normalize("NFC").toLowerCase().replace(/['’]/g, "").match(/[a-z0-9\u0980-\u09ff+#]+/g) || []; }
+  function words(s) { return s.normalize("NFC").toLowerCase().replace(/['’\u200c\u200d]/g, "").match(/[a-z0-9\u0980-\u09ff+#]+/g) || []; }
 
   /* ---------- the button and the box ---------- */
   var glass = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>';
@@ -19,13 +19,13 @@
   box.className = "find";
   box.setAttribute("aria-label", say("Lesson আর প্রশ্ন খুঁজুন", "Search the lessons and questions"));
   box.innerHTML = '<div class="find-top">' + glass + '<input type="text" role="searchbox" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="' + say("কী খুঁজছেন", "What to look for") +
-    '" placeholder="' + say("যেমন deadlock, subnet", "Such as deadlock, subnet") + '"><button type="button">' + say("বন্ধ", "Close") + '</button></div><div class="find-tabs" role="group" hidden><button type="button"></button><button type="button"></button></div><p class="find-note" role="status"></p><ul class="find-list"></ul>';
+    '" placeholder="' + say("যেমন deadlock, সাবনেট", "Such as deadlock, subnet") + '"><button type="button">' + say("বন্ধ", "Close") + '</button></div><div class="find-tabs" role="group" hidden><button type="button"></button><button type="button"></button></div><p class="find-note" role="status"></p><ul class="find-list"></ul>';
   document.body.appendChild(box);
   var input = box.querySelector("input"), note = box.querySelector(".find-note"), list = box.querySelector(".find-list"), tabs = box.querySelector(".find-tabs");
   var hint = say("Lesson-এর নাম বা যেকোনো technical শব্দ লিখুন।", "Type the name of a lesson or any technical word.");
 
   /* ---------- the word list ---------- */
-  var lessons = null, questions = null, asked = false, known = {}, knownQ = {};
+  var lessons = null, questions = null, asked = false, known = {}, knownQ = {}, sounds = {};
   var view = /\/questions\//.test(location.pathname) ? 1 : 0;   // the tab that opens first: 0 lessons, 1 questions
   // Words of a name, and the same name written as one word: "K-map" gives k, map and kmap.
   function names(s) {
@@ -67,6 +67,49 @@
     q.src = base + "search-questions.js";
     q.onload = function () { readyQ(); show(); };
     document.head.appendChild(q);
+    var b = document.createElement("script");
+    b.src = base + "search-bangla.js";
+    b.onload = function () {
+      window.CORE_BANGLA.forEach(function (line) {
+        var at = line.split(": ");
+        at[1].split(", ").forEach(function (w) { sounds[sound(words(w).join(""))] = words(at[0]); });
+      });
+      show();
+    };
+    document.head.appendChild(b);
+  }
+
+  /* ---------- Bangla letters ---------- */
+  // One form for spellings that sound alike: ডাটাবেজ and ডাটাবেয, লেয়ার and লেআর, অ্যারে and এরে.
+  function sound(w) {
+    return w.normalize("NFC").replace(/\u09af\u09bc|\u09df/g, "").replace(/[ড\u09dcঢ\u09dd]\u09bc|[\u09dc\u09dd]/g, "র").replace(/্যা/g, "ে").replace(/্য/g, "").replace(/[্ঁঃ\u09bcঅ]/g, "")
+      .replace(/[ঈইী]/g, "ি").replace(/[ঊউূ]/g, "ু").replace(/আ/g, "া").replace(/এ/g, "ে").replace(/ও/g, "ো").replace(/[শষ]/g, "স").replace(/য/g, "জ").replace(/ণ/g, "ন").replace(/ৎ/g, "ত")
+      .replace(/ং/g, "ঙ").replace(/ঙগ/g, "ঙ").replace(/(.)\1+/g, "$1");
+  }
+  var ending = "(গুলোর|গুলো|গুলি|টির|টি|টা|ের|ে|কে|তে|র)", ends = new RegExp(ending + "$"), whole = new RegExp("^" + ending + "?$"), small = " কী কি কাকে বলে কেন কিভাবে কীভাবে কখন কোথায় মানে এর ও আর এবং বা কত কয়টি কাজ করে হয় হলে নিয়ে জন্য থেকে পার্থক্য ব্যাখ্যা উদাহরণ সংজ্ঞা লিখুন লেখ প্রকার যেন জেনে রও ".normalize("NFC");
+  function heard(w, loose) {   // w: one word, or two or three written apart, joined
+    if (small.indexOf(" " + w + " ") >= 0) return null;
+    var s = sound(w), t = s, best = null, low;
+    if (sounds[s]) return sounds[s];
+    while (ends.test(t) && t.replace(ends, "").length > 1) { t = t.replace(ends, ""); if (sounds[t]) return sounds[t]; }
+    if (!loose || s.length < 4) return null;
+    low = (s.length > 7 ? 2 : 1) + 1;
+    [s, t].forEach(function (x) { if (x.length > 3) Object.keys(sounds).forEach(function (k) { var d = k.length > 3 ? apart(x, k, low - 1) : 9; if (d < low) { low = d; best = sounds[k]; } }); });
+    return best;
+  }
+  // The query with its Bangla spellings turned into the words the site uses. Small words such as "কী" go when a technical word is found.
+  function latin(query, loose) {
+    var out = [], hit = false, i = 0, k, got;
+    while (i < query.length) {
+      got = null;
+      if (/^[০-৯]+$/.test(query[i])) { got = [query[i].replace(/./g, function (d) { return "০১২৩৪৫৬৭৮৯".indexOf(d); })]; k = 1; }
+      else for (k = Math.min(3, query.length - i); k > 0; k--) {
+        var some = query.slice(i, i + k);
+        if (some.every(function (w) { return /[ঀ-৿]/.test(w); }) && (got = heard(some.join(""), loose && k < 3))) break;
+      }
+      if (got) { hit = true; out = out.concat(got); i += k; } else out.push(query[i++]);
+    }
+    return hit ? out.filter(function (w) { return small.indexOf(" " + w + " ") < 0; }) : out;
   }
 
   /* ---------- finding ---------- */
@@ -150,12 +193,29 @@
     }
     return { found: found, query: query.join(" "), same: query.join(" ") === typed };
   }
+  // Lessons that have the Bangla words as typed stay in the results of the translated query: "দশমিক" finds decimal and also দশমিক.
+  function keep(r, query) {
+    if (r.query === query.join(" ") || !/[ঀ-৿]/.test(query.join(""))) return r;
+    var own = find(query).filter(function (f) {
+      var l = f.lesson, all = l.name.concat(l.side);
+      l.parts.forEach(function (p) { all = all.concat(p.heads, p.terms, p.words); });
+      return query.every(function (w) { return all.some(function (x) { return x.indexOf(w) === 0 && whole.test(x.slice(w.length)); }); });
+    });
+    if (!r.same && own.length) return { found: own, query: query.join(" "), same: true };
+    r.found = r.found.concat(own.filter(function (f) { return !r.found.some(function (g) { return g.lesson === f.lesson; }); }));
+    return r;
+  }
   function show() {
-    var query = words(input.value), both, at, most;
+    var query = words(input.value), typed = query.join(" "), both, at, most;
     list.innerHTML = ""; tabs.hidden = true;
     if (!query.length) { note.textContent = hint; return; }
     if (!lessons) { note.textContent = say("একটু অপেক্ষা করুন…", "One moment…"); return; }
-    both = [look(query, find, known), questions ? look(query, findQ, knownQ) : { found: [] }];
+    function tabsFor(q) { return [keep(look(q, find, known), query), questions ? look(q, findQ, knownQ) : { found: [] }]; }
+    both = tabsFor(latin(query, false));
+    if (/[ঀ-৿]/.test(typed) && !both.some(function (r) { return r.found.length && r.same; })) {   // a slip in a Bangla spelling
+      var guess = latin(query, true);
+      if (guess.join(" ") !== latin(query, false).join(" ")) both = tabsFor(guess);
+    }
     if (!both[0].found.length && !both[1].found.length) { note.textContent = say("কিছু পাওয়া গেল না। English বানানে বা অন্য শব্দে লিখে দেখুন।", "Nothing found. Try another word."); return; }
     // The chosen tab, unless the other one is better: this one is empty, or it had to change the words and the other did not.
     at = view;
@@ -167,7 +227,7 @@
     });
     var r = both[at], found = r.found, n = number(found.length); most = at ? 20 : 12;
     var more = found.length > most, shown = number(most);
-    note.textContent = (r.same ? "" : say("“" + r.query + "” ধরে খোঁজা হলো। ", "Searched for “" + r.query + "”. ")) + (at ?
+    note.textContent = (r.query === typed ? "" : say("“" + r.query + "” ধরে খোঁজা হলো। ", "Searched for “" + r.query + "”. ")) + (at ?
       say(n + "টি প্রশ্নে আছে", "In " + n + (found.length === 1 ? " question" : " questions")) : say(n + "টি lesson-এ আছে", "In " + n + (found.length === 1 ? " lesson" : " lessons"))) +
       (more ? say(", সেরা " + shown + "টি দেখানো হলো।", ", the best " + shown + " are shown.") : say("।", "."));
     list.innerHTML = found.slice(0, most).map(at ? function (f) {

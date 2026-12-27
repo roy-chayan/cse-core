@@ -4,27 +4,27 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 ## What comes up most
 
-| Topic | Officer (IT), 6 papers | All 21 papers | Questions in all |
+| Topic | Officer (IT), 6 papers | All 22 papers | Questions in all |
 |---|---|---|---|
-| SQL and database | 6 | 21 | 32 |
-| Networking | 6 | 16 | 24 |
+| SQL and database | 6 | 22 | 33 |
+| Networking | 6 | 17 | 26 |
 | Programming | 5 | 19 | 24 |
-| Software engineering | 5 | 15 | 21 |
-| Security | 4 | 15 | 23 |
+| Software engineering | 5 | 16 | 22 |
+| Security | 4 | 16 | 25 |
 | Data structures and algorithms | 4 | 14 | 28 |
-| Operating system | 4 | 9 | 12 |
+| Operating system | 4 | 10 | 15 |
 | Architecture | 3 | 13 | 17 |
 | OOP | 3 | 10 | 11 |
 | Data communication | 2 | 8 | 10 |
 | Web | 2 | 8 | 9 |
 | Digital logic | 2 | 7 | 9 |
-| Cloud and virtualization | 2 | 6 | 7 |
+| Cloud and virtualization | 2 | 7 | 9 |
 | Electronics | 2 | 3 | 4 |
-| Subnetting | 1 | 6 | 6 |
+| Subnetting | 1 | 7 | 7 |
 | Discrete maths | 1 | 4 | 6 |
+| System administration | 1 | 4 | 6 |
 | Banking IT | 1 | 3 | 4 |
-| System administration | 1 | 3 | 4 |
-| AI | 0 | 4 | 9 |
+| AI | 0 | 5 | 10 |
 | Theory of computation | 0 | 2 | 2 |
 
 ## Officer (IT): written
@@ -1548,3 +1548,25 @@ Written part. Source: [SlideShare](https://www.slideshare.net/slideshow/assistan
 7. **Security:** What is a firewall? Draw a LAN showing where it sits.
 8. **Web:** What is SOAP?
 9. **OOP:** An overdraft account class in Java that is safe with many threads.
+
+## Assistant Engineer (IT): written
+
+### 28 November 2026, Combined Bank
+
+All 15 computer questions, from a typed copy; we have not seen a photo of the paper. Source: [jobqns](https://it.jobqns.com/combined-bank-assistant-engineer-it-2026-based-year-25/).
+
+1. **Subnetting:** Divide 192.168.10.0/24 into four equal subnets. For each: network address, subnet mask, usable host range and broadcast address.
+2. **Operating system:** Define RAID. RAID 0, 1, 5 and 10: how each works, advantages and disadvantages.
+3. **Cloud and virtualization:** Define cloud computing. Its main service models, and how a bank can use them.
+4. **System administration:** What is Active Directory? Its main components, and how it works in a bank.
+5. **Networking:** Define VPN. How does it work? Site-to-site vs remote access VPN, with examples from a bank's network.
+6. **Security:** Define firewall. Its main functions. Proxy firewall vs next-generation firewall (NGFW).
+7. **Software engineering:** What is software maintenance? Corrective, adaptive, perfective and preventive maintenance, with examples.
+8. **Cloud and virtualization:** Define virtualization. How do Type 1 and Type 2 hypervisors work? Give examples.
+9. **SQL and database:** A bank transaction takes money from one account but does not add it to the other. Which ACID property is broken, and how can the database handle this and stay consistent?
+10. **System administration:** A server gets 2 million requests a day, and each makes 1 KB of data. Metadata and indexes need 20% more, and 3 copies are kept. How much storage is needed for 30 days?
+11. **Networking:** A bank branch can reach the devices on its own network but not the central server. What may be the causes, and how would you find and fix the fault?
+12. **AI:** What is agentic AI? Its main components and how it works. How is it different from an ordinary chatbot?
+13. **Operating system:** What are BIOS and UEFI? Their functions, how they work and the main differences. How would you find the fault when a computer does not start because of BIOS or UEFI?
+14. **Operating system:** Multitasking vs multiprogramming vs multithreading vs multiprocessing, with examples.
+15. **Security:** What is Public Key Infrastructure (PKI)? Explain digital signature and digital certificate, and how a Certificate Authority (CA) works.

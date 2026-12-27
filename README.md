@@ -137,6 +137,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html` | Assistant Programmer questions |
+| `questions/assistant-engineer-written.html` | Assistant Engineer (IT) questions |
 | `search.js` | The search box on every page |
 | `search-bn.js`, `search-en.js` | The words it looks through, made by `tools/search.py` |
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |
@@ -154,7 +155,7 @@ The questions come from question-bank sites, are written here in our own words, 
 
 After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words.
 
-Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 20 pages again. It needs only Python.
+Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 22 pages again. It needs only Python.
 
 - `tools/exam.py` has the words, marks and official notices of `exam.html`. Its reading order is counted from the questions. When a new notice comes out, check the marks and change the date in `CHECKED`.
 - `tools/questions.md` has the questions. Each one starts with its topic, like `**Networking:**`, and the topic decides where it goes on `topics.html`.

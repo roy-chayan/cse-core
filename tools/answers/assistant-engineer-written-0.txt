@@ -1,0 +1,328 @@
+=== 1 networking/ip-address
+%e
+4 = 2², so we borrow **2 bits**: /24 becomes **/26**. The mask is 255.255.255.**192** (128 + 64). Block size = 256 - 192 = **64**, so the networks begin at 0, 64, 128 and 192.
+%c
+Network             Usable hosts    Broadcast
+192.168.10.0/26     .1 to .62       192.168.10.63
+192.168.10.64/26    .65 to .126     192.168.10.127
+192.168.10.128/26   .129 to .190    192.168.10.191
+192.168.10.192/26   .193 to .254    192.168.10.255
+
+Subnet mask of all four: 255.255.255.192
+%e
+Each has 2⁶ = 64 addresses, and 64 - 2 = **62** are usable. The first is the network address and the last is the broadcast address.
+=== 2 operating-system/raid
+%e
+**RAID** (Redundant Array of Independent Disks) joins several disks so that they work as one, for safety, speed or both.
+
+| | How it works | Advantages | Disadvantages |
+| RAID 0 | **Striping:** data is cut into pieces and spread over the disks | Fastest, all space usable | No safety: one disk fails and everything is lost |
+| RAID 1 | **Mirroring:** the same data on two disks | Safe, simple, quick to read | Only half the space usable |
+| RAID 5 | Striping, with **parity** spread over all disks | Survives 1 failure, loses only one disk of space | Slow small writes, slow and risky rebuild |
+| RAID 10 | Mirrored pairs, with striping over the pairs | Fast and safe, quick rebuild | Only half the space, at least 4 disks |
+
+**With four 2 TB disks** (two for RAID 1):
+
+| | Usable | Failures it survives |
+| RAID 0 | 8 TB | 0 |
+| RAID 1 (2 disks) | 2 TB | 1 |
+| RAID 5 | 6 TB | 1 |
+| RAID 10 | 4 TB | 1 always; 2 if they are in different pairs |
+
+A bank usually puts its database on RAID 10, because it writes a lot, and files on RAID 5 or 6. RAID is not a backup.
+=== 3 operating-system/virtualization
+%e
+**Cloud computing** means renting servers, storage and software over the internet and paying for what you use.
+
+| Model | What you get | What you look after | In a bank |
+| IaaS | Virtual machines, storage, network | Everything from the OS up | Test servers, a disaster recovery site, storing backups |
+| PaaS | A ready platform for your code | Your app and its data | Building mobile banking features and APIs |
+| SaaS | Ready software | Your data and who may use it | Email, video meetings, customer service (CRM) |
+
+**Why a bank wants it:**
+
+- More servers on busy days, such as before Eid, and fewer afterwards.
+- New services start quickly, without buying hardware first.
+- A second site for disasters costs less.
+- Fraud detection and reports on large data.
+
+**What a bank must watch:** customer data and core banking need the regulator's rules on where data may be kept. So a **private** or **hybrid** cloud is common: core data inside, the public website outside. Also encryption, strict access, and a plan for leaving the provider.
+=== 4 operating-system/permission
+%e
+**Active Directory (AD)** is Microsoft's directory service. It keeps all users, computers and groups of a network in one place, checks who they are, and decides what they may do.
+
+**Main components:**
+
+| Part | What it is |
+| Domain | One group of users and computers with one database |
+| Domain controller (DC) | The server that keeps that database and checks logins |
+| Organizational unit (OU) | A folder inside a domain, such as a branch or department |
+| Tree and forest | Several domains joined; the forest is the whole |
+| Group Policy (GPO) | Settings sent to many computers at once |
+| Trust | Lets users of one domain use another |
+
+It uses **LDAP** to look things up, **Kerberos** for login and **DNS** to find the domain controllers.
+
+**How it works in a bank:**
+
+1. An officer joins. The administrator makes one account, puts it in the branch's OU and in the group "Cash".
+2. The officer logs in on any branch computer. The computer finds a DC by DNS.
+3. The DC checks the password, and Kerberos gives a **ticket**.
+4. With the ticket the officer opens the shared folder and printer without typing the password again. The group decides what opens.
+5. Group Policy sets the bank's rules: long passwords, a locked screen after 5 minutes, no USB drives.
+6. When the officer leaves or moves, one change in AD is enough everywhere.
+
+Keep at least two domain controllers, one of them at the disaster recovery site.
+=== 5 networking/firewall-proxy
+%e
+A **VPN (Virtual Private Network)** is an encrypted road through the public internet, so that two far places work as if they were on one private network.
+
+**How it works:**
+
+1. The two ends prove who they are, by certificate, key or password with MFA.
+2. They agree on a secret key.
+3. Each packet is **encrypted** and put inside a new packet. This is called **tunnelling**.
+4. On the internet others see only the two outer addresses, not what is inside.
+5. The other end opens it and sends the real packet into its network.
+%c
+Branch -- [Router] == encrypted tunnel == [Router] -- Head office
+                       (internet)
+%e
+| | Site-to-site | Remote access |
+| Joins | A whole network to a whole network | One person's device to a network |
+| Set up on | The router or firewall at both ends | An app on the device, and a VPN gateway |
+| Is it always on? | Usually yes | Only when the person connects |
+| User notices it? | No | Yes, must log in |
+| Protocols | IPsec | SSL/TLS, IPsec, WireGuard |
+| In a bank | Branches and ATM booths joined to the data centre | An IT officer working on a server from home at night |
+
+Remote access should always have MFA, because a stolen password would otherwise open the bank's network.
+=== 6 networking/firewall-proxy
+%e
+A **firewall** stands between two networks. It checks the traffic by rules, and lets it pass or stops it.
+
+**Main functions:**
+
+- Filters packets by address, port and protocol.
+- Remembers open connections (stateful), so that only wanted answers come in.
+- Divides the network into zones, such as inside, DMZ and internet.
+- Hides inner addresses with NAT, and often ends VPN tunnels.
+- Keeps logs, for finding attacks and for audit.
+
+| | Proxy firewall | Next-generation firewall (NGFW) |
+| How it works | Stands in the middle: ends the connection and opens a new one itself | Traffic passes through it, and it looks deep inside |
+| Layer | Application (7) | 3 to 7 |
+| Knows | The protocols it has a proxy for, such as HTTP | Which application and which user, on any port |
+| Extra | Hides the inside fully, can cache and filter pages | Built-in IPS, malware checks, threat lists, opening TLS |
+| Speed | Slower, because there are two connections | Fast, with special hardware |
+| Weak side | Not every application works through it | Costs more, needs skill to set up |
+| Example | Squid as a web proxy | Palo Alto, Fortinet FortiGate |
+
+A bank usually has an NGFW at its edge, and a proxy for the staff's web use.
+=== 7 software-security/sdlc
+%e
+**Software maintenance** means changing software after it has been delivered, to fix it, keep it working and make it better. It is the longest phase of the life cycle and usually costs the most.
+
+| Type | Why | Example in a bank |
+| **Corrective** | A mistake was found | Interest is rounded wrongly, so the code is fixed |
+| **Adaptive** | The world around it changed | A new Windows version, a new tax rate or a new Bangladesh Bank rule |
+| **Perfective** | Users want something new or better | Adding a QR payment, making a report faster |
+| **Preventive** | To avoid trouble later | Cleaning up old code, updating a library before it becomes unsafe |
+
+**How to remember:** corrective is for a fault **now**, preventive for a fault **later**, adaptive for a change **outside**, perfective for a **wish**.
+
+Studies usually find that perfective work takes the largest share, not fixing mistakes. After any change, **regression testing** checks that the old parts still work.
+=== 8 operating-system/virtualization
+%e
+**Virtualization** means running several separate virtual computers on one real computer. The software that divides the CPU, memory and disk among them is the **hypervisor**.
+%c
+Type 1 (bare metal)            Type 2 (hosted)
+
+[VM: OS+app] [VM: OS+app]      [VM: OS+app] [VM: OS+app]
+[      Hypervisor       ]      [ Hypervisor ] [ other apps ]
+[       Hardware        ]      [     Host operating system  ]
+                               [          Hardware          ]
+%e
+**Type 1** runs directly on the hardware. It gives CPU time and memory to each VM itself, with help from the CPU (Intel VT-x, AMD-V).
+
+**Type 2** is a program on an ordinary OS. When a VM needs the disk or network, the request goes through the hypervisor and then through the host OS.
+
+| | Type 1 | Type 2 |
+| Speed | Close to real hardware | Slower |
+| Safety | Better, less code underneath | If the host OS fails, every VM stops |
+| Used in | Data centres, a bank's servers | Learning, testing on a laptop |
+| Example | VMware ESXi, Hyper-V, Xen | VirtualBox, VMware Workstation |
+
+KVM is part of the Linux kernel, so it is usually counted as Type 1.
+=== 9 database/transaction
+%e
+**Atomicity** is broken. It says that all steps of a transaction happen, or none. Here only half happened.
+
+As a result **consistency** is lost as well: the total of the two accounts is no longer the same.
+
+**How the database handles it:** put both steps in one transaction. If anything fails before COMMIT, a **ROLLBACK** undoes the debit too.
+%c
+START TRANSACTION;
+
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+
+COMMIT;       -- both are saved together
+-- on any error before this line:  ROLLBACK;
+%e
+**What works behind it:**
+
+- **Log:** before a change is written to the table, it is written in the write-ahead log, with the old and new values.
+- **Crash recovery:** after a restart, the database reads the log. It undoes transactions that did not commit and redoes those that did.
+- **Constraints:** such as `CHECK (balance >= 0)`, and checking that each UPDATE changed exactly one row. If account 2 does not exist, the UPDATE gives no error, it changes 0 rows. So the program must check and roll back.
+
+**If the two accounts are in different banks**, one database cannot do it alone. Then two-phase commit is used, or a **reversal** entry gives the money back, and the accounts are matched at the end of the day (reconciliation).
+=== 10 software-security/recovery
+%c
+Data per day        = 2,000,000 x 1 KB = 2,000,000 KB = 2 GB
+With 20% overhead   = 2 GB x 1.2       = 2.4 GB
+With 3 copies       = 2.4 GB x 3       = 7.2 GB per day
+For 30 days         = 7.2 GB x 30      = 216 GB
+%e
+**216 GB** is needed, taking 1 GB = 1,000,000 KB.
+
+If 1 GB is taken as 1024 × 1024 KB, the same amount is about **206 GB**. Write in the exam which one you used.
+
+"3 copies" means three in all, not one and three more. In real life keep 20 to 30% extra, because the load grows and a full disk stops the server.
+=== 11 networking/routing networking/devices
+%e
+The local network works, so the computers, cables and switch are probably fine. The fault is **beyond** the branch: the gateway, the link, the VPN, a firewall, or the server itself.
+
+**Possible causes:**
+
+- Wrong or missing default gateway or subnet mask.
+- The branch router is down, or has no route to the server.
+- The line from the ISP is cut, or the VPN tunnel is down.
+- A firewall or ACL blocks the traffic, perhaps after a new rule.
+- DNS does not find the server's name.
+- The server or its service is stopped.
+
+**Finding it, from near to far:**
+
+| Step | Command | If it fails |
+| 1. Own settings | `ipconfig /all` | Correct the IP, mask, gateway or DHCP |
+| 2. The gateway | `ping` the gateway | Router, its cable or its port |
+| 3. The server by IP | `ping` the server's IP | Go to step 4 |
+| 4. Where it stops | `tracert` the server's IP | The last hop that answered shows where: router, ISP, VPN |
+| 5. The name | `nslookup` the server's name | IP works but the name does not: DNS |
+| 6. The service | `Test-NetConnection` with the port | Ping works but the port does not: firewall or stopped service |
+
+Ping may be blocked by a firewall, so a failed ping alone does not prove that the server is down.
+
+**Then:** ask first whether **other branches** have the same trouble. If all do, the fault is at the head office. If only this one, look at its router, link and VPN. Ask what was changed last. Use the backup link meanwhile, fix the cause, test again, and write it down.
+=== 12 ai/deep-learning
+%e
+**Agentic AI** is an AI system that is given a **goal** and works towards it by itself: it plans, uses tools, looks at the result and decides the next step.
+
+**Main components:**
+
+| Component | Job |
+| Model (LLM) | The brain: understands the goal and decides the next step |
+| Planning | Breaks a big goal into small steps |
+| Tools | Its hands: search, database, API, email |
+| Memory | Keeps what was done in this task, and facts for later |
+| Control (guardrails) | Permissions, limits, a person's approval, logs |
+
+**How it works,** round after round:
+
+1. **Perceive:** read the goal and the newest information.
+2. **Think:** decide the next step.
+3. **Act:** call a tool.
+4. **Observe:** look at the result. If the goal is not reached, go back to 2.
+
+**Example in a bank:** "Find out why this customer's transfer failed." The agent looks up the transaction, reads the error in the log, checks the rule paper, and writes a reply. An officer reads and approves it before it is sent.
+
+| | Ordinary chatbot | Agentic AI |
+| Is given | A question | A goal |
+| Does | Answers with text | Takes several steps and acts |
+| Tools | Usually none | Uses many |
+| Who leads | The user, at every turn | The agent, inside its limits |
+| Memory | This conversation | The task, and often earlier ones |
+| If it is wrong | A wrong answer | A wrong **action**, so approval and limits are needed |
+=== 13 operating-system/boot
+%e
+**BIOS** and **UEFI** are the first programs to run when the power comes on. They live in a chip on the motherboard (firmware).
+
+**What both do:** test the hardware (**POST**), start the keyboard, screen and disks, find something to boot from, and hand over to the operating system.
+
+**How each works:**
+
+- **BIOS** reads the first sector of the disk, the **MBR**, and runs the small boot code there. That code loads the rest.
+- **UEFI** reads the **GPT** table, opens the EFI System Partition and runs a boot file (`.efi`) from it.
+
+| | BIOS | UEFI |
+| Age | Since the 1980s | New computers of today |
+| Disk table | MBR: up to 2 TB, 4 primary partitions | GPT: far larger disks, usually 128 partitions |
+| CPU mode | 16-bit | 32 or 64-bit |
+| Screen | Text and keyboard | Can have pictures and mouse |
+| Safety | None | **Secure Boot**: runs only signed boot files |
+| Speed | Slower | Faster |
+
+**When the computer does not start:**
+
+1. **No power or picture?** Check the cable, monitor and RAM. Listen to the beeps or read the code on the board: this is a POST fault.
+2. Take out USB drives. The computer may be trying to boot from them.
+3. Open the setup (Del or F2). Is the disk listed? If not, check its cable or the disk itself.
+4. Check the **boot order**: the system disk should be first.
+5. Check the **mode**: a disk made with GPT needs UEFI, an old MBR one needs Legacy (CSM). A change here often gives "No bootable device".
+6. If only Secure Boot complains, use a signed system. Turn it off only to test.
+7. **Wrong date after each start?** The CMOS battery is dead. Replace it.
+8. Load the default settings, or clear the CMOS.
+9. If the disk is found but Windows does not start, repair the boot files with Startup Repair or `bcdboot`.
+10. Update the firmware last and only from the maker's site, never when the power may go.
+=== 14 operating-system/process operating-system/thread operating-system/cpu-scheduling
+%e
+| | What it means | Goal | Example |
+| **Multiprogramming** | Several programs in memory; when one waits for I/O, the CPU takes another | Never leave the CPU idle | Old batch systems: one job prints, another calculates |
+| **Multitasking** | The CPU changes between tasks every few milliseconds (time sharing) | Quick answers to the user | Music, browser and Word together |
+| **Multithreading** | One process has several threads, which share its memory | Several jobs inside one program | Word: typing, spell check and saving together |
+| **Multiprocessing** | Two or more CPUs or cores work at the same moment | More work done in the same time | A server with 32 cores |
+
+**The main differences:**
+
+- Multiprogramming changes when a program **waits**. Multitasking changes also when its **time is over**.
+- On one core these only **look** simultaneous (concurrency). Only multiprocessing is truly simultaneous (parallelism).
+- Multithreading is inside **one** process, multitasking is between **several**.
+%c
+One core :  A B A C B A ...      in turns
+Two cores:  A A A A A A
+            B B B B B B          really together
+%e
+They are used together: today's computer has several cores, runs many processes in turns, and each process has many threads.
+=== 15 networking/https software-security/encryption
+%e
+**PKI (Public Key Infrastructure)** is the whole arrangement of people, rules, software and certificates that lets us trust that a **public key** really belongs to someone.
+
+**Its parts:** the CA, the Registration Authority (RA, checks identity), certificates, the list of cancelled ones (CRL, OCSP), and safe keeping of keys.
+
+**Digital signature** proves who sent something and that it was not changed:
+%c
+Sender  : hash(message) -> lock with own PRIVATE key -> signature
+
+Receiver: open the signature with the sender's PUBLIC key -> hash 1
+          hash(message)                                   -> hash 2
+          same? -> it is genuine and unchanged
+%e
+It gives **authentication**, **integrity** and **non-repudiation** (the sender cannot deny it). It does not hide the message.
+
+**Digital certificate** is an electronic identity card. It holds the owner's name, the owner's public key, the dates it is valid and the CA's name, all **signed by the CA**. Its usual format is X.509.
+
+**How a CA works:**
+
+1. The bank makes a pair of keys. The private key never leaves the bank.
+2. It sends a **CSR** (certificate signing request) with its public key and name.
+3. The CA or RA checks that the bank is real and owns the domain.
+4. The CA signs the certificate with its own private key and gives it.
+5. A customer's browser gets the certificate from the bank's site. It checks the signature with the CA's public key, which is already in the browser or OS. It also checks the name, the dates and whether it was cancelled.
+6. If the private key is stolen, the CA **revokes** the certificate.
+
+Usually a **root CA** signs an intermediate CA, and that one signs the site's. This is the **chain of trust**. In Bangladesh the CCA (Controller of Certifying Authorities) licenses the CAs.
+
+| | Digital signature | Digital certificate |
+| Proves | This message is from this key | This key belongs to this person or site |
+| Made by | The sender | A CA |

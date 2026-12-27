@@ -46,6 +46,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#inside">Compiler-এর ধাপ</a>
   <a href="#grammar">এক লাইন, দুই গাছ</a>
   <a href="#errors">কোন ভুল কখন</a>
+  <a href="#open">Source-ও দিয়ে দিলে</a>
   <a href="#python">Python-এ</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -149,6 +150,25 @@ F → number</pre>
     <p class="verdict" id="answer" aria-live="polite"></p>
     <button class="step" type="button" id="more">পরেরটি</button>
   </figure>
+</section>
+
+<section id="open">
+  <h2>Source-ও দিয়ে দিলে</h2>
+  <p>Compile করা program চালানো যায়, কিন্তু পড়া খুব কঠিন। তাই source code যার হাতে, লাগামও তার হাতে। কেউ তা গোপন রাখে, কেউ সবাইকে দিয়ে দেয়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কী করতে পারবেন</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Open source</strong></th><td class="plain" data-in="কী করতে পারবেন:">Licence মেনে source পড়া, বদলানো, অন্যকে দেওয়া</td><td class="plain" data-in="উদাহরণ:">Linux, Python, PostgreSQL, Firefox</td></tr>
+      <tr><th scope="row"><strong>Closed source</strong></th><td class="plain" data-in="কী করতে পারবেন:">শুধু চালানো। Source থাকে যে বানিয়েছে তার কাছে</td><td class="plain" data-in="উদাহরণ:">Windows, Microsoft Office</td></tr>
+      <tr><th scope="row"><strong>Freeware</strong></th><td class="plain" data-in="কী করতে পারবেন:">টাকা ছাড়া চালানো, তবে source নেই</td><td class="plain" data-in="উদাহরণ:">Adobe Acrobat Reader</td></tr>
+    </tbody>
+  </table>
+  <p>তাই বিনা পয়সার আর open এক কথা নয়। Open source-এরও licence থাকে, আর তার বড় দুটি দল:</p>
+  <ul>
+    <li><strong>Permissive</strong> (MIT, BSD, Apache): প্রায় যা খুশি করুন, শুধু যারা বানিয়েছে তাদের নাম রাখুন। নিজের বদলানো version বন্ধও রাখতে পারেন।</li>
+    <li><strong>Copyleft</strong> (GPL): বদলানো version অন্যকে দিলে তার source-ও দিতে হবে, একই licence-এ।</li>
+  </ul>
+  <p>লাভ: licence-এর খরচ নেই, যে কেউ ভুল খুঁজতে পারে, আর একটি কোম্পানিতে আটকে থাকতে হয় না। দাম: আপনার ফোন ধরার কথা কেউ দেয়নি। Update আর support আপনার কাজ, নয়তো টাকা দিয়ে কাউকে রাখতে হবে।</p>
 </section>
 
 <section id="python">

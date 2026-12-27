@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#run">Try to break the rules</a>
   <a href="#pick">Which one can be a key</a>
   <a href="#relations">How tables are related</a>
+  <a href="#delete">If the department is deleted</a>
   <a href="#python">Tables in Python</a>
   <a href="#mistakes">Common mistakes</a>
   <a href="#summary">In short</a>
@@ -111,6 +112,50 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 
   <h3>NULL means not known</h3>
   <p>A database calls an empty place <strong>NULL</strong>. It is not 0, and not empty text either. If someone’s phone is NULL, we do not know whether they have a phone. Calculating with it is a little strange, as we will see in <a href="sql.html">SQL</a>.</p>
+</section>
+
+<section id="delete">
+  <h2>If the department is deleted</h2>
+  <p>The student’s row says “department 1”. Someone deletes department 1. What happens to the students? You decide, when you make the foreign key:</p>
+  <figure class="mem">
+    <div class="picks words" id="ondelete" role="group" aria-label="Which rule"></div>
+    <pre class="plain-code" id="ondelete-out" tabindex="0"></pre>
+    <p class="verdict" id="ondelete-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Rule</th><th scope="col">What it does</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RESTRICT, NO ACTION</th><td class="plain" data-in="What it does:">Does not let you delete while anyone still points to it. NO ACTION is the default</td><td class="plain" data-in="When:">A customer and their transactions. History must not disappear</td></tr>
+      <tr><th scope="row">CASCADE</th><td class="plain" data-in="What it does:">Deletes the rows that point to it as well</td><td class="plain" data-in="When:">An order and the lines inside it. The lines mean nothing alone</td></tr>
+      <tr><th scope="row">SET NULL</th><td class="plain" data-in="What it does:">Keeps the rows, empties the foreign key</td><td class="plain" data-in="When:">A manager leaves, the staff remain. The column must allow NULL</td></tr>
+      <tr><th scope="row">SET DEFAULT</th><td class="plain" data-in="What it does:">Puts the column’s default value there</td><td class="plain" data-in="When:">Everything goes to a “general” department. MySQL’s InnoDB does not take it</td></tr>
+    </tbody>
+  </table>
+  <p>There is also <code>ON UPDATE CASCADE</code>: if the parent’s key changes, the new value goes into the children too. Be careful with CASCADE on delete. One wrong line can empty five tables, and the database will not ask twice.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+def try_it(rule):
+    db = sqlite3.connect(":memory:")
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript(f"""
+        CREATE TABLE department (id INTEGER PRIMARY KEY, name TEXT);
+        CREATE TABLE student (
+            id INTEGER PRIMARY KEY, name TEXT,
+            dept_id INTEGER REFERENCES department(id) ON DELETE {rule});
+        INSERT INTO department VALUES (1, 'CSE'), (2, 'EEE');
+        INSERT INTO student VALUES (1, 'Rina', 1), (2, 'Karim', 1), (3, 'Mita', 2);
+    """)
+    try:
+        db.execute("DELETE FROM department WHERE id = 1")
+    except sqlite3.IntegrityError as error:
+        print(rule, "->", error)
+    return db.execute("SELECT name, dept_id FROM student").fetchall()
+
+for rule in ("RESTRICT", "CASCADE", "SET NULL"):
+    print(rule, try_it(rule))</code></pre><pre class="out" aria-label="Output">RESTRICT -> FOREIGN KEY constraint failed
+RESTRICT [('Rina', 1), ('Karim', 1), ('Mita', 2)]
+CASCADE [('Mita', 2)]
+SET NULL [('Rina', None), ('Karim', None), ('Mita', 2)]</pre></div>
 </section>
 
 <section id="python">

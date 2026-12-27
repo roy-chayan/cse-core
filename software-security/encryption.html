@@ -88,6 +88,15 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </figure>
   <p>চোর আটকায় কোথায়? 7 থেকে 23 বের করতে জানা চাই 55 = 5 × 11। এখানে মুখে মুখেই হয়। আসল RSA-তে সংখ্যাটি ছয়শোর বেশি অঙ্কের, আর তাকে ভাঙার দ্রুত উপায় কেউ জানে না।</p>
   <p>চাবি উল্টো ব্যবহার করলে হয় <strong>digital signature</strong>। এটি লুকায় না, প্রমাণ করে কে লিখেছে আর পথে বদলেছে কি না। App-এর update, website-এর <a href="../networking/https.html">certificate</a>, এমনকি <a href="git.html">Git commit</a>-ও এভাবে সই করা যায়।</p>
+  <h3>সই করার ধাপ</h3>
+  <ol>
+    <li>করিম কাগজটির একটি <a href="password.html">hash</a> বানাল। কাগজ যত লম্বাই হোক, hash ছোট।</li>
+    <li>Hash-টিতে সই করল নিজের <strong>private key</strong> দিয়ে। এটিই signature, কাগজের সঙ্গে পাঠাল।</li>
+    <li>রিনা যে কাগজ পেল, নিজে তার hash বানাল।</li>
+    <li>করিমের <strong>public key</strong> দিয়ে দেখল, সইটি এই hash-এর সঙ্গে মেলে কি না।</li>
+    <li>মিললে কাগজ করিমেরই, একটি অক্ষরও বদলায়নি। না মিললে দুটির একটি মিথ্যা।</li>
+  </ol>
+  <p>Encryption-এ লাগে <strong>যে পাবে</strong> তার public key, সইয়ে লাগে <strong>যে পাঠায়</strong> তার private key। আর public key-টি যে সত্যিই করিমের, রিনা জানবে কীভাবে? একটি CA তা বলে দেয়, <a href="../networking/https.html#cert">certificate</a> দিয়ে।</p>
 </section>
 
 <section id="compare">

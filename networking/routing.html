@@ -45,6 +45,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#match">কোন নিয়মটি খাটবে</a>
   <a href="#learn">Table কীভাবে তৈরি হয়</a>
   <a href="#ttl">Packet যেন চিরকাল না ঘোরে</a>
+  <a href="#fault">Internet নেই। দোষ কোথায়?</a>
   <a href="#python">Python-এ routing</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -107,6 +108,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <p>রাস্তা বদলানোর সময় কিছুক্ষণের জন্য table-গুলো না-ও মিলতে পারে। A বলছে B-তে যাও, B বলছে A-তে। Packet তখন দুজনের মধ্যে ঘুরতেই থাকবে।</p>
   <p>এ জন্য প্রতিটি packet-এ একটি সংখ্যা থাকে, <strong>TTL</strong>, শুরুতে সাধারণত 64। প্রতিটি router এক কমায়। শূন্য হলে packet ফেলে দেয়, আর যে পাঠিয়েছে তাকে খবর দেয়।</p>
   <p><code>traceroute</code> এই খবরটিই কাজে লাগায়। প্রথমে TTL 1 দিয়ে পাঠায়, প্রথম router জানায় “এখানে শেষ”। তারপর 2, তারপর 3। এভাবে পথের router-গুলোর নাম বেরিয়ে আসে।</p>
+</section>
+
+<section id="fault">
+  <h2>Internet নেই। দোষ কোথায়?</h2>
+  <p>আন্দাজ করবেন না। নিজের কাছ থেকে শুরু করে এক ধাপ এক ধাপ করে বাইরে যান। <strong>যে ধাপ প্রথম আটকায়, দোষ সেখানেই।</strong> একটি দোষ বেছে দেখুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="faults" role="group" aria-label="কোন দোষ"></div>
+    <div class="plots" id="fault-steps"></div>
+    <p class="verdict" id="fault-say" aria-live="polite"></p>
+  </figure>
+  <p>কিছু machine-কে <code>ping</code>-এর উত্তর দিতে মানা করা থাকে। তাই একটি ping না পৌঁছানো ইঙ্গিত, প্রমাণ নয়। আরেকটি ঠিকানাও দেখুন। আর আগে জিজ্ঞেস করুন: শুধু আমার, না সবার? সবার হলে নিজের তার দিয়ে শুরু করবেন না। সারানোর পর কী হয়েছিল লিখে রাখুন।</p>
 </section>
 
 <section id="python">

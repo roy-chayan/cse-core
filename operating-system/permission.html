@@ -128,6 +128,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>তিন বিভাগের একটি অফিস, computer ভাগাভাগি করে ব্যবহার হয়। AD লাগবে? প্রায় সব সময় <strong>হ্যাঁ</strong>: যে কেউ যেকোনো computer-এ নিজের নামে ঢুকবে, নিজের বিভাগের folder পাবে, অন্যেরটি নয়। দুই-তিনজনের দোকানে লাগবে না। AD না কিনেও একই কাজ হয় cloud-এর সেবা বা Linux-এর Samba দিয়ে।</p>
+  <h3>অফিস বড় হলে</h3>
+  <p>যে domain-গুলোর নাম একই সুতোয় বাঁধা, যেমন <code>office.com</code> আর <code>dhaka.office.com</code>, তারা মিলে একটি <strong>tree</strong>। এক বা একাধিক tree মিলে <strong>forest</strong>, সবচেয়ে বাইরের দেয়াল। Domain-গুলোর মাঝে থাকে <strong>trust</strong>, যাতে একটির user আরেকটিতে ঢুকতে পারে। Domain controller অন্তত দুটি রাখুন। তারা তালিকাটি একে অন্যকে কপি করে (<strong>replication</strong>), তাই একটি বন্ধ হলেও login চলে।</p>
+  <h3>Login-এর সময় কী হয়</h3>
+  <ol>
+    <li>রিনা domain-এর যেকোনো computer-এ নাম আর password লিখল।</li>
+    <li>Computer <a href="../networking/dns.html">DNS</a>-কে জিজ্ঞেস করে, domain controller কোথায়।</li>
+    <li>Domain controller যাচাই করে একটি <strong>ticket</strong> দেয়। Password নিজে network দিয়ে যায় না।</li>
+    <li>Group Policy নেমে আসে: তার জন্য আর এই computer-এর জন্য যা নিয়ম।</li>
+    <li>সে হিসাব বিভাগের folder খুলল। প্রথম ticket দেখিয়ে computer আরেকটি চায়, শুধু ওই file server-এর জন্য।</li>
+    <li>File server ticket-এ তার group দেখে folder-এর permission-এর সঙ্গে মেলায়।</li>
+  </ol>
 </section>
 
 <section id="python">

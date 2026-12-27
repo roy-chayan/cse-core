@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#phases">Six steps</a>
   <a href="#run">The same work, three orders</a>
   <a href="#change">A change halfway</a>
+  <a href="#maintenance">After it is released</a>
   <a href="#models">The models</a>
   <a href="#choose">Which one to take</a>
   <a href="#scrum">Agile and Scrum</a>
@@ -117,6 +118,21 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
   <p>Now choose “Search books”. With a change in week eight even agile wastes the whole work, more than waterfall. Then where is the gain? The gain is that the complaint should not come so late. The users had already tried that part in week four.</p>
+</section>
+
+<section id="maintenance">
+  <h2>After it is released</h2>
+  <p>The library software is running. The work is not over. What comes now is called <strong>maintenance</strong>, and there are four kinds:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">Why the code is touched</th><th scope="col">In the library</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Corrective</strong></th><td class="plain" data-in="Why the code is touched:">Something is wrong</td><td class="plain" data-in="In the library:">The fine is one day too many. Repair it</td></tr>
+      <tr><th scope="row"><strong>Adaptive</strong></th><td class="plain" data-in="Why the code is touched:">The world around it has changed</td><td class="plain" data-in="In the library:">A new version of the database, a new tax rule</td></tr>
+      <tr><th scope="row"><strong>Perfective</strong></th><td class="plain" data-in="Why the code is touched:">The users want it better</td><td class="plain" data-in="In the library:">Search by the writer’s name too, make it faster</td></tr>
+      <tr><th scope="row"><strong>Preventive</strong></th><td class="plain" data-in="Why the code is touched:">Nothing is wrong yet, but it soon may be</td><td class="plain" data-in="In the library:">Clean up tangled code, change an old library in time</td></tr>
+    </tbody>
+  </table>
+  <p>People think maintenance means repairing. In fact most of it is usually adding and adapting. That is why code should be written so that someone else can understand it five years later.</p>
 </section>
 
 <section id="models">

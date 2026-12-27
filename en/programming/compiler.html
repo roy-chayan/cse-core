@@ -46,6 +46,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#inside">Phases of a compiler</a>
   <a href="#grammar">One line, two trees</a>
   <a href="#errors">Which mistake when</a>
+  <a href="#open">Giving the source away too</a>
   <a href="#python">In Python</a>
   <a href="#mistakes">Common mistakes</a>
   <a href="#summary">In short</a>
@@ -149,6 +150,25 @@ F → number</pre>
     <p class="verdict" id="answer" aria-live="polite"></p>
     <button class="step" type="button" id="more">Next one</button>
   </figure>
+</section>
+
+<section id="open">
+  <h2>Giving the source away too</h2>
+  <p>A compiled program can be run, but it is very hard to read. So whoever keeps the source code keeps the control. Some keep it secret, some give it to everybody:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Kind</th><th scope="col">What you may do</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Open source</strong></th><td class="plain" data-in="What you may do:">Read, change and share the source, by the rules of its licence</td><td class="plain" data-in="Example:">Linux, Python, PostgreSQL, Firefox</td></tr>
+      <tr><th scope="row"><strong>Closed source</strong></th><td class="plain" data-in="What you may do:">Only run it. The source stays with the maker</td><td class="plain" data-in="Example:">Windows, Microsoft Office</td></tr>
+      <tr><th scope="row"><strong>Freeware</strong></th><td class="plain" data-in="What you may do:">Run it without paying, but no source</td><td class="plain" data-in="Example:">Adobe Acrobat Reader</td></tr>
+    </tbody>
+  </table>
+  <p>So free of cost and open are two different things. Open source has a licence too, and there are two big families:</p>
+  <ul>
+    <li><strong>Permissive</strong> (MIT, BSD, Apache): do almost anything, just keep the names of the makers. You may even close your own changed version.</li>
+    <li><strong>Copyleft</strong> (GPL): if you give your changed version to others, you must give its source as well, under the same licence.</li>
+  </ul>
+  <p>The gain: no licence fee, anyone can look for bugs, and you are not tied to one company. The price: nobody has promised to answer your phone. Updating and support are your work, or you pay someone for them.</p>
 </section>
 
 <section id="python">

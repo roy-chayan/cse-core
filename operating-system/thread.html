@@ -45,6 +45,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#gil">Python আর GIL</a>
   <a href="#memory">কোনটি সবার, কোনটি নিজের</a>
   <a href="#cost">Process নাকি thread</a>
+  <a href="#multi">শুনতে একই রকম চারটি শব্দ</a>
   <a href="#python">Python-এ thread</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -131,6 +132,26 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>Browser দুটিই ব্যবহার করে: tab-গুলো সাধারণত আলাদা process-এ, যাতে একটি মরলে অন্যগুলো বাঁচে। আবার প্রতিটি process-এর ভেতরে অনেক thread, যাতে page নামার সময়ও scroll চলে।</p>
+</section>
+
+<section id="multi">
+  <h2>শুনতে একই রকম চারটি শব্দ</h2>
+  <p>চারটিরই মানে “একসঙ্গে অনেক”। কিন্তু অনেক কী, আর সত্যিই কি একসঙ্গে? নিচে প্রতিটি অক্ষর একটু করে সময়:</p>
+  <figure class="mem">
+    <div class="picks words" id="multis" role="group" aria-label="কোন শব্দ"></div>
+    <pre class="plain-code" id="multi-out" tabindex="0"></pre>
+    <p class="verdict" id="multi-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">শব্দ</th><th scope="col">অনেক কী</th><th scope="col">কীসের জন্য</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Multiprogramming</strong></th><td class="plain" data-in="অনেক কী:">Memory-তে program</td><td class="plain" data-in="কীসের জন্য:">CPU যেন বসে না থাকে</td></tr>
+      <tr><th scope="row"><strong>Multitasking</strong></th><td class="plain" data-in="অনেক কী:">ছোট ছোট পালায় program</td><td class="plain" data-in="কীসের জন্য:">ব্যবহারকারীকে যেন বসে থাকতে না হয়</td></tr>
+      <tr><th scope="row"><strong>Multithreading</strong></th><td class="plain" data-in="অনেক কী:">এক program-এ thread</td><td class="plain" data-in="কীসের জন্য:">একটি program কয়েকটি কাজ করে</td></tr>
+      <tr><th scope="row"><strong>Multiprocessing</strong></th><td class="plain" data-in="অনেক কী:">CPU বা core</td><td class="plain" data-in="কীসের জন্য:">একই সময়ে সত্যিই বেশি কাজ শেষ</td></tr>
+    </tbody>
+  </table>
+  <p>একটি থাকলে আরেকটি থাকবে না, এমন নয়। আপনার phone এই মুহূর্তে চারটিই করছে। প্রথম দুটিতে একটি CPU-ই যথেষ্ট, এর নাম <strong>concurrency</strong>। শুধু শেষেরটি <strong>parallel</strong>: ঠিক একই মুহূর্তে দুটি কাজ।</p>
 </section>
 
 <section id="python">

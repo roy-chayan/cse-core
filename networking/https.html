@@ -92,6 +92,16 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
   <p>এরপর server প্রমাণ দেয় যে certificate-এর public key-র জোড়া <strong>private key</strong>-টি তার কাছেই আছে। Certificate তো যে কেউ copy করতে পারে, private key পারে না। Certificate এখন বিনা পয়সায় পাওয়া যায়, যেমন Let's Encrypt থেকে।</p>
+  <h3>একটি site certificate পায় কীভাবে</h3>
+  <ol>
+    <li>Site একজোড়া key বানায়। Private key-টি কখনো server ছাড়ে না।</li>
+    <li>CA-কে একটি আবেদন (<strong>CSR</strong>) পাঠায়: নিজের নাম আর public key।</li>
+    <li>CA যাচাই করে নামটি সত্যিই তার কি না। যেমন, ওই site-এ বিশেষ একটি file রাখতে বলে।</li>
+    <li>CA <strong>নিজের private key</strong> দিয়ে নাম আর public key-তে সই করে। এটিই certificate, শেষ তারিখসহ।</li>
+    <li>Browser সইটি মেলায় CA-র public key দিয়ে, যা তার কাছে আগে থেকেই আছে।</li>
+  </ol>
+  <p>সাধারণত বড় CA, অর্থাৎ <strong>root</strong>, নিজে site-এ সই করে না। সে সই করে ছোট একটি <strong>intermediate</strong> CA-কে, আর সেটি সই করে site-কে। Browser এই <strong>chain of trust</strong> ধরে চেনা root পর্যন্ত ওঠে। Private key চুরি গেলে শেষ তারিখের আগেই CA certificate বাতিল করতে পারে, একটি তালিকা দিয়ে (<strong>CRL</strong>) বা জিজ্ঞেস করলে উত্তর দিয়ে (<strong>OCSP</strong>)।</p>
+  <p>এই সব মিলিয়ে, অর্থাৎ key, CA, certificate, আর দেওয়া ও বাতিলের নিয়ম, এর নাম <strong>PKI</strong> (Public Key Infrastructure)।</p>
 </section>
 
 <section id="two">

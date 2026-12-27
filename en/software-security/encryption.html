@@ -88,6 +88,15 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </figure>
   <p>Where does the thief get stuck? To get 23 from 7 you must know that 55 = 5 × 11. Here you can do it in your head. In real RSA the number has more than six hundred digits, and nobody knows a fast way to split it.</p>
   <p>Use the keys the other way round, and you get a <strong>digital signature</strong>. It does not hide anything, it proves who wrote it and whether it was changed on the way. App updates, a website’s <a href="../networking/https.html">certificate</a>, even a <a href="git.html">Git commit</a> can be signed like this.</p>
+  <h3>The steps of a signature</h3>
+  <ol>
+    <li>Karim makes a <a href="password.html">hash</a> of the paper. However long the paper is, the hash is short.</li>
+    <li>He signs the hash with his <strong>private key</strong>. That is the signature, and he sends it with the paper.</li>
+    <li>Rina makes a hash of the paper she received.</li>
+    <li>With Karim’s <strong>public key</strong> she checks whether the signature fits this hash.</li>
+    <li>If it fits, the paper is Karim’s and not one letter has changed. If it does not, one of the two is false.</li>
+  </ol>
+  <p>Encryption uses the <strong>receiver’s</strong> public key, a signature uses the <strong>sender’s</strong> private key. And how does Rina know that the public key is really Karim’s? A CA says so, with a <a href="../networking/https.html#cert">certificate</a>.</p>
 </section>
 
 <section id="compare">

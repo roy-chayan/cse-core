@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#run">নিয়ম ভাঙার চেষ্টা করুন</a>
   <a href="#pick">কোনটি key হতে পারে</a>
   <a href="#relations">Table-দের সম্পর্ক</a>
+  <a href="#delete">বিভাগটিই মুছে ফেললে</a>
   <a href="#python">Python-এ table</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -111,6 +112,50 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 
   <h3>NULL মানে জানা নেই</h3>
   <p>ফাঁকা ঘরকে database বলে <strong>NULL</strong>। এটি 0 নয়, ফাঁকা লেখাও নয়। কারও ফোন NULL মানে, ফোন আছে কি না আমরা জানি না। এটি নিয়ে হিসাব একটু অদ্ভুত, দেখব <a href="sql.html">SQL</a>-এ।</p>
+</section>
+
+<section id="delete">
+  <h2>বিভাগটিই মুছে ফেললে</h2>
+  <p>ছাত্রের সারিতে লেখা “বিভাগ 1”। কেউ বিভাগ 1 মুছে দিল। ছাত্রদের কী হবে? Foreign key বানানোর সময় সেটি আপনিই ঠিক করেন:</p>
+  <figure class="mem">
+    <div class="picks words" id="ondelete" role="group" aria-label="কোন নিয়ম"></div>
+    <pre class="plain-code" id="ondelete-out" tabindex="0"></pre>
+    <p class="verdict" id="ondelete-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নিয়ম</th><th scope="col">কী করে</th><th scope="col">কখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RESTRICT, NO ACTION</th><td class="plain" data-in="কী করে:">কেউ তাকে দেখিয়ে থাকলে মুছতে দেয় না। না লিখলে NO ACTION ধরা হয়</td><td class="plain" data-in="কখন:">গ্রাহক আর তার লেনদেন। ইতিহাস হারানো চলবে না</td></tr>
+      <tr><th scope="row">CASCADE</th><td class="plain" data-in="কী করে:">যে সারিগুলো তাকে দেখাচ্ছে, সেগুলোও মোছে</td><td class="plain" data-in="কখন:">একটি order আর তার ভেতরের লাইনগুলো। একা লাইনের কোনো মানে নেই</td></tr>
+      <tr><th scope="row">SET NULL</th><td class="plain" data-in="কী করে:">সারি থাকে, foreign key-টি খালি হয়</td><td class="plain" data-in="কখন:">ম্যানেজার চলে গেলেন, কর্মীরা রইলেন। Column-এ NULL চলতে হবে</td></tr>
+      <tr><th scope="row">SET DEFAULT</th><td class="plain" data-in="কী করে:">Column-এর default মানটি বসায়</td><td class="plain" data-in="কখন:">সবাই যাবে “সাধারণ” বিভাগে। MySQL-এর InnoDB এটি নেয় না</td></tr>
+    </tbody>
+  </table>
+  <p><code>ON UPDATE CASCADE</code>-ও আছে: মূল সারির key বদলালে নতুন মানটি অন্য table-গুলোতেও বসে যায়। Delete-এ CASCADE দিলে সাবধান। একটি ভুল লাইনে পাঁচটি table খালি হতে পারে, database দ্বিতীয়বার জিজ্ঞেস করবে না।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+def try_it(rule):
+    db = sqlite3.connect(":memory:")
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript(f"""
+        CREATE TABLE department (id INTEGER PRIMARY KEY, name TEXT);
+        CREATE TABLE student (
+            id INTEGER PRIMARY KEY, name TEXT,
+            dept_id INTEGER REFERENCES department(id) ON DELETE {rule});
+        INSERT INTO department VALUES (1, 'CSE'), (2, 'EEE');
+        INSERT INTO student VALUES (1, 'Rina', 1), (2, 'Karim', 1), (3, 'Mita', 2);
+    """)
+    try:
+        db.execute("DELETE FROM department WHERE id = 1")
+    except sqlite3.IntegrityError as error:
+        print(rule, "->", error)
+    return db.execute("SELECT name, dept_id FROM student").fetchall()
+
+for rule in ("RESTRICT", "CASCADE", "SET NULL"):
+    print(rule, try_it(rule))</code></pre><pre class="out" aria-label="Output">RESTRICT -> FOREIGN KEY constraint failed
+RESTRICT [('Rina', 1), ('Karim', 1), ('Mita', 2)]
+CASCADE [('Mita', 2)]
+SET NULL [('Rina', None), ('Karim', None), ('Mita', 2)]</pre></div>
 </section>
 
 <section id="python">

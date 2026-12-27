@@ -124,3 +124,22 @@
   });
   draw(TARGETS[0]);
 })();
+
+/* ---------- finding a fault, one step at a time ---------- */
+(function () {
+  var STEPS = [["আমার ঠিকানা আছে?", "ipconfig"], ["Router সাড়া দেয়?", "ping 192.168.0.1"], ["বাইরের দুনিয়া?", "ping 8.8.8.8"], ["নাম খুঁজে পায়?", "nslookup"], ["Site কথা বলে?", "curl -I"]];
+  // Name, the step that fails, what to do.
+  var FAULTS = [
+    ["ঠিকানা নেই", 0, "তার, port-এর বাতি আর Wi-Fi দেখুন। 169.254 দিয়ে শুরু ঠিকানা মানে কোনো DHCP server উত্তর দেয়নি।"],
+    ["ভুল gateway", 1, "ঠিকানা আছে, কিন্তু router পর্যন্ত পথ বন্ধ। Mask, gateway আর VLAN মেলান, router চালু কি না দেখুন।"],
+    ["লাইন বন্ধ", 2, "ভেতরে সব ঠিক। traceroute চালিয়ে দেখুন শেষ কোন router সাড়া দেয়, তারপর internet provider-কে ফোন করুন।"],
+    ["DNS চুপ", 3, "পথ খোলা, কিন্তু নাম কেউ চেনে না। আরেকটি DNS server দিয়ে দেখুন, যেমন 1.1.1.1।"],
+    ["শুধু একটি site", 4, "আপনার network ঠিক আছে। ওই server বন্ধ, নয়তো কোনো firewall port 443 আটকাচ্ছে।"]
+  ];
+  Lesson.tabs("faults", FAULTS.map(function (f) { return f[0]; }), function (i) {
+    document.getElementById("fault-steps").innerHTML = STEPS.map(function (s, k) {
+      return "<p><b>" + (k + 1) + "</b><span>" + s[0] + "</span><i>" + s[1] + "</i><i>" + (k < FAULTS[i][1] ? "ঠিক" : k === FAULTS[i][1] ? "✗ না" : "–") + "</i></p>";
+    }).join("");
+    document.getElementById("fault-say").textContent = FAULTS[i][2];
+  });
+})();

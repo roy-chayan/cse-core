@@ -85,3 +85,18 @@
   });
   draw(1);
 })();
+
+/* ---------- deleting a parent row ---------- */
+(function () {
+  var ALL = "department        student\n1  CSE            1  Rina   1\n2  EEE            2  Karim  1\n                  3  Mita   2", CUT = "DELETE FROM department\nWHERE id = 1;\n\n";
+  var RULES = [
+    ["আগে", ALL, "রিনা আর করিম CSE-তে, মিতা EEE-তে। শেষ column-টিই foreign key।"],
+    ["RESTRICT", CUT + "Error: FOREIGN KEY\nconstraint failed\n\n" + ALL, "মোছা হলো না। আগে রিনা আর করিমকে অন্য কোথাও সরান, তারপর আবার চেষ্টা করুন।"],
+    ["CASCADE", CUT + "department        student\n2  EEE            3  Mita   2", "CSE গেল, সঙ্গে গেল রিনা আর করিমও। একটি DELETE, তিনটি সারি।"],
+    ["SET NULL", CUT + "department        student\n2  EEE            1  Rina   NULL\n                  2  Karim  NULL\n                  3  Mita   2", "CSE গেল। রিনা আর করিম আছে, তবে এখন তাদের কোনো বিভাগ নেই।"]
+  ];
+  Lesson.tabs("ondelete", RULES.map(function (r) { return r[0]; }), function (i) {
+    document.getElementById("ondelete-out").textContent = RULES[i][1];
+    document.getElementById("ondelete-say").textContent = RULES[i][2];
+  });
+})();

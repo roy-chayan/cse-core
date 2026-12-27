@@ -161,6 +161,18 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>বাড়ি থেকে অফিসের network-এ ঢুকতে তাই VPN লাগে। আর proxy বা VPN নিলে বিশ্বাসটি শুধু জায়গা বদলায়: আগে ISP দেখত কোথায় যাচ্ছেন, এখন দেখে proxy বা VPN-এর মালিক।</p>
+  <h3>দুই রকম VPN</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Remote access</th><th scope="col">Site-to-site</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কাকে জোড়ে</th><td class="plain" data-in="Remote access:">একজনের computer-কে অফিসের সঙ্গে</td><td class="plain" data-in="Site-to-site:">পুরো একটি অফিসকে আরেক অফিসের সঙ্গে</td></tr>
+      <tr><th scope="row">Pipe-এর দুই মাথা</th><td class="plain" data-in="Remote access:">Laptop-এর একটি app, আর VPN server</td><td class="plain" data-in="Site-to-site:">দুই অফিসের router বা firewall</td></tr>
+      <tr><th scope="row">কে চালু করে</th><td class="plain" data-in="Remote access:">মানুষটি, login করে</td><td class="plain" data-in="Site-to-site:">কেউ না, সবসময় চালু</td></tr>
+      <tr><th scope="row">ব্যবহারকারী কী টের পান</th><td class="plain" data-in="Remote access:">চালু করতে হয়</td><td class="plain" data-in="Site-to-site:">কিছুই না</td></tr>
+      <tr><th scope="row">প্রায়ই লাগে</th><td class="plain" data-in="Remote access:">TLS, WireGuard বা IPsec</td><td class="plain" data-in="Site-to-site:">IPsec</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="Remote access:">বাসা থেকে কাজ</td><td class="plain" data-in="Site-to-site:">শাখা আর প্রধান কার্যালয়</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="python">

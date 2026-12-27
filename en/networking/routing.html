@@ -45,6 +45,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#match">Which rule applies</a>
   <a href="#learn">How the table is made</a>
   <a href="#ttl">So that no packet goes round forever</a>
+  <a href="#fault">The internet is gone. Where is the fault?</a>
   <a href="#python">Routing in Python</a>
   <a href="#mistakes">Common mistakes</a>
   <a href="#summary">In short</a>
@@ -107,6 +108,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <p>While roads are changing, the tables may not agree for a while. A says go to B, B says go to A. The packet would then go back and forth between them.</p>
   <p>So every packet carries a number, the <strong>TTL</strong>, usually 64 at first. Each router lowers it by one. At zero the packet is thrown away, and the sender is told.</p>
   <p><code>traceroute</code> uses exactly this message. First it sends with TTL 1, and the first router says “it ended here”. Then 2, then 3. In this way the routers along the path show themselves.</p>
+</section>
+
+<section id="fault">
+  <h2>The internet is gone. Where is the fault?</h2>
+  <p>Do not guess. Start from yourself and go outward one step at a time. <strong>The first step that fails is where the fault is.</strong> Choose a fault and see:</p>
+  <figure class="mem">
+    <div class="picks words" id="faults" role="group" aria-label="Which fault"></div>
+    <div class="plots" id="fault-steps"></div>
+    <p class="verdict" id="fault-say" aria-live="polite"></p>
+  </figure>
+  <p>Some machines are told not to answer <code>ping</code>. So one failed ping is a hint, not proof. Try a second address too. And ask first: is it only me, or everybody? If it is everybody, do not begin with your own cable. After repairing, write down what it was.</p>
 </section>
 
 <section id="python">

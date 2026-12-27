@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#phases">ছয়টি ধাপ</a>
   <a href="#run">একই কাজ, তিন ক্রম</a>
   <a href="#change">মাঝপথে বদল</a>
+  <a href="#maintenance">হাতে দেওয়ার পরে</a>
   <a href="#models">Model-গুলো</a>
   <a href="#choose">কোনটি নেবেন</a>
   <a href="#scrum">Agile আর Scrum</a>
@@ -117,6 +118,21 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
   <p>এবার “বই খোঁজা” বেছে নিন। অষ্টম সপ্তাহে বদলালে agile-এও পুরো কাজ নষ্ট, waterfall-এর চেয়ে বেশি। তাহলে লাভ কোথায়? লাভ হলো, এত দেরিতে আপত্তিটি আসার কথা নয়। ভাগটি user চতুর্থ সপ্তাহেই চালিয়ে দেখেছেন।</p>
+</section>
+
+<section id="maintenance">
+  <h2>হাতে দেওয়ার পরে</h2>
+  <p>Library-র software চলছে। কাজ কিন্তু শেষ নয়। এখন যা আসে তার নাম <strong>maintenance</strong>, আর তা চার রকম:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">Code-এ হাত কেন</th><th scope="col">Library-তে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Corrective</strong></th><td class="plain" data-in="Code-এ হাত কেন:">কিছু একটা ভুল</td><td class="plain" data-in="Library-তে:">জরিমানা এক দিন বেশি ধরছে। সারান</td></tr>
+      <tr><th scope="row"><strong>Adaptive</strong></th><td class="plain" data-in="Code-এ হাত কেন:">চারপাশ বদলে গেছে</td><td class="plain" data-in="Library-তে:">Database-এর নতুন version, করের নতুন নিয়ম</td></tr>
+      <tr><th scope="row"><strong>Perfective</strong></th><td class="plain" data-in="Code-এ হাত কেন:">ব্যবহারকারীরা আরও ভালো চান</td><td class="plain" data-in="Library-তে:">লেখকের নামেও খোঁজা, আরও দ্রুত করা</td></tr>
+      <tr><th scope="row"><strong>Preventive</strong></th><td class="plain" data-in="Code-এ হাত কেন:">এখনো ভুল নেই, তবে শিগগির হতে পারে</td><td class="plain" data-in="Library-তে:">জট পাকানো code গোছানো, পুরোনো library সময় থাকতে বদলানো</td></tr>
+    </tbody>
+  </table>
+  <p>অনেকে ভাবেন maintenance মানে সারানো। আসলে তার বড় অংশ সাধারণত নতুন কিছু যোগ করা আর মানিয়ে নেওয়া। তাই code এমন হওয়া দরকার, যাতে পাঁচ বছর পরে অন্য কেউ পড়ে বোঝে।</p>
 </section>
 
 <section id="models">

@@ -92,6 +92,16 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
   <p>Then the server proves that it holds the <strong>private key</strong> that goes with the public key in the certificate. Anyone can copy a certificate, but not the private key. Certificates are free now, for example from Let’s Encrypt.</p>
+  <h3>How a site gets its certificate</h3>
+  <ol>
+    <li>The site makes a pair of keys. The private one never leaves the server.</li>
+    <li>It sends the CA a request (<strong>CSR</strong>): its name and its public key.</li>
+    <li>The CA checks that the name is really theirs, for example by asking for a special file on that site.</li>
+    <li>The CA signs the name and the public key with <strong>its own private key</strong>. That is the certificate, with a last date on it.</li>
+    <li>A browser checks the signature with the CA’s public key, which it already has.</li>
+  </ol>
+  <p>Usually a big CA, the <strong>root</strong>, does not sign sites itself. It signs a smaller <strong>intermediate</strong> CA, and that one signs the site. The browser follows this <strong>chain of trust</strong> up to a root it knows. If a private key is stolen, the CA can cancel the certificate before its last date, through a list (<strong>CRL</strong>) or by answering when asked (<strong>OCSP</strong>).</p>
+  <p>All of this together, the keys, the CAs, the certificates and the rules for giving and cancelling them, is called <strong>PKI</strong> (Public Key Infrastructure).</p>
 </section>
 
 <section id="two">

@@ -161,6 +161,18 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>That is why you need a VPN to enter the office network from home. And with a proxy or a VPN, your trust only moves to another place: before, the ISP saw where you go, now the owner of the proxy or VPN does.</p>
+  <h3>Two kinds of VPN</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Remote access</th><th scope="col">Site-to-site</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Joins</th><td class="plain" data-in="Remote access:">One person’s computer to the office</td><td class="plain" data-in="Site-to-site:">A whole office to another office</td></tr>
+      <tr><th scope="row">The ends of the pipe</th><td class="plain" data-in="Remote access:">An app on the laptop, and the VPN server</td><td class="plain" data-in="Site-to-site:">The router or firewall of each office</td></tr>
+      <tr><th scope="row">Who starts it</th><td class="plain" data-in="Remote access:">The person, by logging in</td><td class="plain" data-in="Site-to-site:">Nobody, it stays on</td></tr>
+      <tr><th scope="row">What users notice</th><td class="plain" data-in="Remote access:">They must turn it on</td><td class="plain" data-in="Site-to-site:">Nothing at all</td></tr>
+      <tr><th scope="row">Often used</th><td class="plain" data-in="Remote access:">TLS, WireGuard or IPsec</td><td class="plain" data-in="Site-to-site:">IPsec</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="Remote access:">Working from home</td><td class="plain" data-in="Site-to-site:">A branch and the head office</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="python">

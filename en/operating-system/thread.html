@@ -45,6 +45,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#gil">Python and the GIL</a>
   <a href="#memory">What is shared, what is your own</a>
   <a href="#cost">Process or thread</a>
+  <a href="#multi">Four words that sound alike</a>
   <a href="#python">Threads in Python</a>
   <a href="#mistakes">Common mistakes</a>
   <a href="#summary">In short</a>
@@ -131,6 +132,26 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>A browser uses both. Its tabs are usually separate processes, so that when one dies the others live. And inside each process there are many threads, so you can scroll while the page is still loading.</p>
+</section>
+
+<section id="multi">
+  <h2>Four words that sound alike</h2>
+  <p>All four mean “many things together”. But what is many, and is it really together? Each letter below is a small piece of time:</p>
+  <figure class="mem">
+    <div class="picks words" id="multis" role="group" aria-label="Which word"></div>
+    <pre class="plain-code" id="multi-out" tabindex="0"></pre>
+    <p class="verdict" id="multi-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Word</th><th scope="col">What there are many of</th><th scope="col">What it is for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Multiprogramming</strong></th><td class="plain" data-in="What there are many of:">Programs in memory</td><td class="plain" data-in="What it is for:">The CPU must not sit idle</td></tr>
+      <tr><th scope="row"><strong>Multitasking</strong></th><td class="plain" data-in="What there are many of:">Programs taking short turns</td><td class="plain" data-in="What it is for:">The user must not wait</td></tr>
+      <tr><th scope="row"><strong>Multithreading</strong></th><td class="plain" data-in="What there are many of:">Threads in one program</td><td class="plain" data-in="What it is for:">One program does several things</td></tr>
+      <tr><th scope="row"><strong>Multiprocessing</strong></th><td class="plain" data-in="What there are many of:">CPUs or cores</td><td class="plain" data-in="What it is for:">More work really finished in the same time</td></tr>
+    </tbody>
+  </table>
+  <p>They do not shut each other out. Your phone does all four at this moment. The first two need only one CPU, and that is <strong>concurrency</strong>. Only the last one is <strong>parallel</strong>: two things at the very same instant.</p>
 </section>
 
 <section id="python">

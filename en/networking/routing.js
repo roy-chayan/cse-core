@@ -124,3 +124,22 @@
   });
   draw(TARGETS[0]);
 })();
+
+/* ---------- finding a fault, one step at a time ---------- */
+(function () {
+  var STEPS = [["Have I an address?", "ipconfig"], ["Does the router answer?", "ping 192.168.0.1"], ["Does the world outside?", "ping 8.8.8.8"], ["Is the name found?", "nslookup"], ["Does the site speak?", "curl -I"]];
+  // Name, the step that fails, what to do.
+  var FAULTS = [
+    ["No address", 0, "Look at the cable, the light on the port and the Wi-Fi. An address starting with 169.254 means that no DHCP server answered."],
+    ["Wrong gateway", 1, "There is an address, but the road to the router is closed. Compare the mask, the gateway and the VLAN, and see whether the router is on."],
+    ["The line is down", 2, "Inside all is well. Run traceroute to see the last router that answers, then call the internet provider."],
+    ["DNS is silent", 3, "The road is open but nobody knows the names. Try another DNS server, such as 1.1.1.1."],
+    ["Only one site", 4, "Your network is fine. That server is down, or a firewall is closing port 443."]
+  ];
+  Lesson.tabs("faults", FAULTS.map(function (f) { return f[0]; }), function (i) {
+    document.getElementById("fault-steps").innerHTML = STEPS.map(function (s, k) {
+      return "<p><b>" + (k + 1) + "</b><span>" + s[0] + "</span><i>" + s[1] + "</i><i>" + (k < FAULTS[i][1] ? "ok" : k === FAULTS[i][1] ? "✗ no" : "–") + "</i></p>";
+    }).join("");
+    document.getElementById("fault-say").textContent = FAULTS[i][2];
+  });
+})();

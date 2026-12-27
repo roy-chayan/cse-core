@@ -128,6 +128,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>An office with three departments, where people share computers. Does it need AD? Almost always <strong>yes</strong>: anyone can log in with their own name on any computer and get their own department’s folder, not another’s. A shop of two or three people does not need it. You can get the same without buying AD, from a cloud service or with Samba on Linux.</p>
+  <h3>When the office grows</h3>
+  <p>Domains that share a name, such as <code>office.com</code> and <code>dhaka.office.com</code>, make a <strong>tree</strong>. One or more trees together make a <strong>forest</strong>, the outermost wall. Between domains there is a <strong>trust</strong>, so that a user of one can enter the other. Keep at least two domain controllers. They copy the list to each other (<strong>replication</strong>), so if one stops, people can still log in.</p>
+  <h3>What happens at login</h3>
+  <ol>
+    <li>Rina types her name and password on any computer of the domain.</li>
+    <li>The computer asks <a href="../networking/dns.html">DNS</a> where the domain controller is.</li>
+    <li>The domain controller checks her and gives a <strong>ticket</strong>. The password itself does not travel over the network.</li>
+    <li>Group Policy comes down: the rules for her and for this computer.</li>
+    <li>She opens the accounts folder. With the first ticket the computer asks for a second one, just for that file server.</li>
+    <li>The file server sees her groups in the ticket and compares them with the folder’s permissions.</li>
+  </ol>
 </section>
 
 <section id="python">

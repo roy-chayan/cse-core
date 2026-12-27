@@ -85,3 +85,18 @@
   });
   draw(1);
 })();
+
+/* ---------- deleting a parent row ---------- */
+(function () {
+  var ALL = "department        student\n1  CSE            1  Rina   1\n2  EEE            2  Karim  1\n                  3  Mita   2", CUT = "DELETE FROM department\nWHERE id = 1;\n\n";
+  var RULES = [
+    ["Before", ALL, "Rina and Karim are in CSE, Mita is in EEE. The last column is the foreign key."],
+    ["RESTRICT", CUT + "Error: FOREIGN KEY\nconstraint failed\n\n" + ALL, "It was not deleted. First move Rina and Karim somewhere else, then try again."],
+    ["CASCADE", CUT + "department        student\n2  EEE            3  Mita   2", "CSE went, and Rina and Karim went with it. One DELETE, three rows."],
+    ["SET NULL", CUT + "department        student\n2  EEE            1  Rina   NULL\n                  2  Karim  NULL\n                  3  Mita   2", "CSE went. Rina and Karim are still there, but now they have no department."]
+  ];
+  Lesson.tabs("ondelete", RULES.map(function (r) { return r[0]; }), function (i) {
+    document.getElementById("ondelete-out").textContent = RULES[i][1];
+    document.getElementById("ondelete-say").textContent = RULES[i][2];
+  });
+})();

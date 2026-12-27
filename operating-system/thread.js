@@ -123,3 +123,17 @@
   $("clear").addEventListener("click", start);
   start();
 })();
+
+/* ---------- four words that sound alike ---------- */
+(function () {
+  var WORDS = [
+    ["Multiprogramming", "CPU  A A A A B B B A A A C C\nA    . . . . disk  . . .", "Disk-এর জন্য থামতে না হওয়া পর্যন্ত CPU A-র কাছেই থাকে। তখনই কেবল B পায়। কাউকে ঠেলে সরানো হয় না।"],
+    ["Multitasking", "CPU  A B C A B C A B C A B C", "সবাই ছোট একটি পালা পায়, তারপর ঘড়ি CPU কেড়ে নেয়। পালাগুলো এত ছোট যে মনে হয় সব একসঙ্গে চলছে।"],
+    ["Multithreading", "CPU  A1 A2 A1 A3 A2 A1 A3 A2", "A1, A2, A3 একই program-এর thread, memory-ও এক। একটি core-এ পালা করে চলে, কয়েকটি core থাকলে সত্যিই একসঙ্গে।"],
+    ["Multiprocessing", "CPU 1  A A A A A A A A\nCPU 2  B B B B C C C C", "CPU দুটি, তাই A আর B ঠিক একই মুহূর্তে চলছে।"]
+  ];
+  Lesson.tabs("multis", WORDS.map(function (w) { return w[0]; }), function (i) {
+    document.getElementById("multi-out").textContent = WORDS[i][1];
+    document.getElementById("multi-say").textContent = WORDS[i][2];
+  });
+})();

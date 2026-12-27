@@ -123,3 +123,17 @@
   $("clear").addEventListener("click", start);
   start();
 })();
+
+/* ---------- four words that sound alike ---------- */
+(function () {
+  var WORDS = [
+    ["Multiprogramming", "CPU  A A A A B B B A A A C C\nA    . . . . disk  . . .", "A keeps the CPU until it has to wait for the disk. Only then does B get it. Nobody is pushed out."],
+    ["Multitasking", "CPU  A B C A B C A B C A B C", "Everyone gets a short turn, then the clock takes the CPU away. The turns are so short that all seem to move together."],
+    ["Multithreading", "CPU  A1 A2 A1 A3 A2 A1 A3 A2", "A1, A2 and A3 are threads of one program and share its memory. On one core they take turns, on several cores they can really run together."],
+    ["Multiprocessing", "CPU 1  A A A A A A A A\nCPU 2  B B B B C C C C", "There are two CPUs, so A and B run at the very same instant."]
+  ];
+  Lesson.tabs("multis", WORDS.map(function (w) { return w[0]; }), function (i) {
+    document.getElementById("multi-out").textContent = WORDS[i][1];
+    document.getElementById("multi-say").textContent = WORDS[i][2];
+  });
+})();

@@ -85,4 +85,15 @@
     score();
     document.addEventListener("csecore-sift", score);
   });
+
+  /* A link to one question, such as a search result. The text gets shorter when its font arrives, and the question would slide away,
+     so aim again then, unless the reader has already begun to scroll. */
+  var aim = /-q\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1)), moved = false;
+  function land() { if (aim && !moved) aim.scrollIntoView({ behavior: "instant", block: "start" }); }
+  if (aim) {
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (e) { addEventListener(e, function () { moved = true; }, { once: true, passive: true }); });
+    land();
+    if (document.fonts) document.fonts.ready.then(land);
+    addEventListener("load", land);
+  }
 })();

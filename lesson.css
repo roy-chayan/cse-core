@@ -1983,6 +1983,10 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .prose .qs>li{margin:0;padding:14px 0;border-bottom:1px solid var(--line)}
 .prose .qs>li::marker{font-weight:600}
 .prose .qs>li>p{overflow-wrap:break-word}
+/* The question a search result opened. */
+.qs>li[id]{scroll-margin-top:84px}
+.qs>li:target{position:relative}
+.qs>li:target::before{content:"";position:absolute;inset:-8px -8px 4px -43px;border:3px solid var(--amber);border-radius:10px;pointer-events:none}
 .qs small{display:block;color:var(--ink-2);font-size:15.5px;line-height:1.7}
 .qs pre{max-width:66ch;margin:12px 0;padding:16px 18px;border-radius:10px;font-size:14.5px;line-height:1.7}
 .prose .qs pre code{display:block;font-variant-ligatures:none!important;padding:0;border-radius:0;background:none;font:inherit;white-space:pre;overflow-wrap:normal}

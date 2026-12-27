@@ -63,12 +63,21 @@ nav a:hover,nav button:hover{background:var(--blue-deep)}
 .find-top button{padding:6px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px}
 .find-top button:hover{border-color:var(--draw)}
 .find-note{padding:12px 18px;color:var(--ink-2);font-size:16px}
+.find-tabs{display:flex;gap:8px;padding:12px 18px 0}
+.find-tabs[hidden]{display:none}
+.find-tabs button{padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.find-tabs button:hover{border-color:var(--draw)}
+.find-tabs [aria-pressed=true]{background:var(--draw);border-color:var(--draw);color:var(--page)}
+.find-tabs :disabled{opacity:.55;cursor:default}
 .find-list{list-style:none;margin:0;padding:0 8px 10px;overflow-y:auto;overscroll-behavior:contain}
 .find-list:empty{display:none}
 .find-list li{padding:6px 0;border-top:1px solid var(--line)}
 .find-list a{display:block;padding:7px 10px 7px 26px;border-radius:8px;color:var(--ink-2);font-size:17px;line-height:1.5;text-decoration:none;overflow-wrap:anywhere}
 .find-list .find-lesson{padding-left:10px;color:var(--ink);font-size:19px}
 .find-list small{margin-left:6px;color:var(--ink-2);font-size:15px}
+.find-list .find-q{padding-left:10px;color:var(--ink)}
+.find-q span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.find-q small{display:block;margin-left:0}
 .find-list a:hover,.find-list a:focus-visible{background:var(--band);color:var(--draw)}
 .find-list a:focus-visible{outline-offset:-3px}
 @media (max-width:900px){.find-open span{display:none}}

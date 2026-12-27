@@ -1,7 +1,7 @@
 # CSE ভিত্তি (cse-core)
 
 The core concepts of Computer Science and Engineering, for CSE students.
-The lessons are for understanding, so they never mention exams. Past exam questions live apart, in `questions/`.
+The lessons are for understanding, so they never mention exams. Past exam questions live apart, in `questions/`. The search box is on every page and finds both, in two tabs.
 
 - **Languages:** Bangla (with English technical terms), and the same site in simple English in `en/`
 - **Code examples:** Python, and C or Java where the lesson is about them
@@ -143,7 +143,8 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/assistant-programmer-written.html`, `assistant-programmer-mcq.html` | Assistant Programmer questions |
 | `questions/assistant-engineer-written.html`, `assistant-engineer-mcq.html` | Assistant Engineer (IT) questions |
 | `search.js` | The search box on every page |
-| `search-bn.js`, `search-en.js` | The words it looks through, made by `tools/search.py` |
+| `search-bn.js`, `search-en.js` | The lesson words it looks through, made by `tools/search.py` |
+| `search-questions.js` | The past questions it looks through, made by `tools/questions.py` |
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |
 | `topics.js` | Shows one topic at a time on the questions-by-topic page |
 | `practice.js` | Picks the questions, runs the clock and shows the result on the practice page |

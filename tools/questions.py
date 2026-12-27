@@ -15,7 +15,7 @@ P=[("officer-written","Officer (IT): written","Officer (IT)","w",
 ("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",["Technical অংশের ৬০টি প্রশ্নের প্রথম ১৫টি; বাকি ৪৫টি দেখতে উৎসে login লাগে। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।",None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ। পদ নিয়ে মিল নেই: আরেকটি website এই তারিখের পরীক্ষাকে Officer (IT) বলে, official notice আমরা পাইনি।"]),
 ("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"]),
 ("assistant-programmer-mcq","Assistant Programmer: MCQ","Assistant Programmer","m",["Technical অংশের ৪১টি প্রশ্নের ৩৬টি; প্রশ্ন করেছে ঢাকা বিশ্ববিদ্যালয়, দিনটি জানা যায়নি। তিনটি প্রশ্নের ছবি উৎসে নেই, আর দুটি একই প্রশ্ন আবার। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"]),
-("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।"]),
+("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","১১টি প্রশ্ন। উৎস বলছে এর বেশি পায়নি, আর একজন পাঠক বলেছেন কিছু প্রশ্ন বাদ আছে।","উৎসের ১৪টি প্রশ্নের সবগুলো। একই প্রশ্নপত্র ছিল তিনটি পদের জন্য: Assistant Engineer (IT), Assistant Hardware Maintenance Engineer আর Senior Officer। আরেকটি copy-তে ১৩টি প্রশ্ন, আর কিছু সংখ্যা আলাদা।"]),
 ("assistant-engineer-mcq","Assistant Engineer (IT): MCQ","Assistant Engineer (IT)","m",["Technical অংশের ৬০টি প্রশ্নের সবগুলো। একই প্রশ্নপত্র ছিল তিনটি পদের জন্য: Assistant Engineer (IT), Senior Officer (Assistant Hardware Engineer) আর Assistant Hardware Maintenance Engineer। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"])]
 # first letter of a question's id in practice.html and writing.html; saved results use these ids, so never change one
 LET={"officer":"o","senior-officer":"s","assistant-programmer":"a","assistant-engineer":"e"}
@@ -35,7 +35,8 @@ FLAG={("officer-mcq",1,22):("সবার আগের ৬৪-bit operating syst
 # written questions that need a table, code or picture the source did not have: nobody can answer them on paper, so writing.html leaves them out
 NEEDS={("officer-written","p-2024-10-04"):[15],("officer-written","p-2023-10-14"):[1,6],("officer-written","p-2021-12-11"):[7,11,13,14],
 ("senior-officer-written","p-2025-10-17"):[1],("senior-officer-written","p-2024-05-17"):[11],("senior-officer-written","p-2022-01-31"):[1,5,7,9,12],("senior-officer-written","p-2020-11-16"):[1,4,5],
-("assistant-programmer-written","p-2026-06-27"):[2],("assistant-programmer-written","p-2024-02-09"):[4,5],("assistant-programmer-written","p-2023-02-03"):[1,4,6],("assistant-programmer-written","p-2023-02-03-2"):[1,2]}
+("assistant-programmer-written","p-2026-06-27"):[2],("assistant-programmer-written","p-2024-02-09"):[4,5],("assistant-programmer-written","p-2023-02-03"):[1,4,6],("assistant-programmer-written","p-2023-02-03-2"):[1,2],
+("assistant-engineer-written","p-2021-12-24"):[12]}
 left=set()
 def inl(s):
     s=html.escape(s,quote=False); s=re.sub(r"`([^`]+)`",r"<code>\1</code>",s)

@@ -1,0 +1,235 @@
+=== 1 networking/ip-address
+%e
+/20 means 20 bits for the network and 12 for the host. The border is inside the third part, so look at 89 in binary.
+%c
+89  = 0101 1001
+mask  1111 0000   (240)
+      ---------
+      0101 0000 = 80      network part
+%e
+| Asked | Answer |
+| Net ID | The first 20 bits: **105.38.80.0/20** |
+| Host ID | The last 12 bits: **0.0.9.230**, which is host number 2534 |
+| Network address | **105.38.80.0** |
+| Broadcast address | **105.38.95.255** (all 12 host bits are 1) |
+| Network size | 2¹² = **4096** addresses, of which 4094 can be given to hosts |
+| Class, if classful | **Class A**, because 105 is between 1 and 126. The network would then be 105.0.0.0 |
+=== 2 operating-system/cpu-scheduling
+%e
+A job that arrives while another is running joins the queue **before** the running one goes back to it.
+%c
+| job1 | job2 | job1 | job4 | job2 | job3 | job1 | job2 |
+0      3      6      9      12     15     17     20     21
+%e
+Waiting time = finish - arrival - burst.
+
+| Job | Arrival | Burst | Finish | Waiting |
+| job1 | 0 | 9 | 20 | 11 |
+| job2 | 2 | 7 | 21 | 12 |
+| job3 | 8 | 2 | 17 | 7 |
+| job4 | 5 | 3 | 12 | 4 |
+
+Average = (11 + 12 + 7 + 4) / 4 = 34 / 4 = **8.5**.
+=== 3 -
+%e
+| | Impact printer | Non-impact printer |
+| How it prints | Pins or letters strike the paper through an inked ribbon | Ink drops, or toner and heat; nothing strikes |
+| Noise | Loud | Quiet |
+| Quality | Low, mostly text | High, pictures as well |
+| Speed | Slow | Fast |
+| Carbon copies | Yes, several sheets at once | No |
+| Examples | Dot matrix, daisy wheel, line printer | Inkjet, laser, thermal |
+
+Banks still use dot matrix printers for passbooks and for forms with carbon copies. Receipts from an ATM come from a thermal printer.
+=== 4 architecture/cache
+%e
+75 times out of 100 the data is in RAM. The other 25 times it comes from the SSD. First put both in the same unit: 10 ms = 10,000,000 ns.
+%c
+average = 0.75 x 10 ns + 0.25 x 10,000,000 ns
+        = 7.5 ns + 2,500,000 ns
+        = 2,500,007.5 ns
+        = about 2.5 ms
+%e
+If the RAM is looked at first every time, a miss costs 10 ms **and** 10 ns, and the average becomes 2,500,010 ns. The answer is still **about 2.5 ms**.
+
+The slow side decides everything here. Even with 75% hits, the average is 250,000 times slower than RAM, so a memory system needs a hit ratio very near 100%.
+=== 5 software-security/oop
+%e
+| | Procedural | Object-oriented |
+| Built from | Functions, one step after another | Objects, which hold data and functions together |
+| Data | Often shared, and any function may change it | Hidden inside the object (encapsulation) |
+| Using old code again | By calling functions | Also by inheritance and polymorphism |
+| Adding something new | Often many functions must change | Often a new class is enough |
+| Suits | Small programs, and work close to the machine | Large programs with many people |
+| Languages | C, Pascal | Java, C++, C#, Python |
+
+The same thing in both ways:
+%c
+Procedural:       deposit(account, 500)
+Object-oriented:  account.deposit(500)
+%e
+In the first, anybody can also write `account.balance = -100`. In the second, the balance is private and changes only through `deposit` and `withdraw`, which check it.
+=== 6 software-security/oop
+%e
+**Overloading:** one class has several methods of the same name with **different parameters**. **Overriding:** a child class writes again a method of its parent, with the **same** name and parameters.
+%c
+class Account {
+    void show() { System.out.println("Account"); }
+    int add(int a, int b) { return a + b; }
+    int add(int a, int b, int c) { return a + b + c; }   // overloading
+}
+class Savings extends Account {
+    @Override
+    void show() { System.out.println("Savings"); }       // overriding
+}
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Savings();
+        a.show();                                        // Savings
+        System.out.println(a.add(2, 3) + " " + a.add(2, 3, 4));   // 5 9
+    }
+}
+%e
+| | Overloading | Overriding |
+| Where | Usually in one class | In a parent and its child |
+| Parameters | Must differ | Must be the same |
+| Chosen | When compiling | When running, by the real object |
+| Also called | Compile-time polymorphism | Run-time polymorphism |
+=== 7 networking/ip-address
+%e
+**NAT (Network Address Translation)** changes the IP address in a packet as it passes the router.
+
+**Why:** IPv4 has too few addresses. With NAT a whole office uses private addresses (such as 192.168.x.x) inside and shares **one public address** outside. As a side effect, the machines inside cannot be seen directly from outside.
+
+**How:** the router keeps a table. In the usual kind, PAT, it changes the port as well, so that it knows whose answer came back.
+%c
+going out   192.168.1.10:5000  ->  203.0.113.5:40001
+going out   192.168.1.11:5000  ->  203.0.113.5:40002
+
+coming back to 203.0.113.5:40002  ->  the table  ->  192.168.1.11:5000
+%e
+| Kind | What it does |
+| Static NAT | One private address always gets the same public one, for a server |
+| Dynamic NAT | A free public address is taken from a pool |
+| PAT (NAT overload) | Many private addresses share one public address, told apart by port |
+
+NAT is not a firewall, and it makes it harder for two machines behind NAT to reach each other.
+=== 8 operating-system/paging
+%e
+**Virtual memory** lets a program use more memory than the RAM has. The parts not needed now stay on the disk, in the **swap space**. **Swapping** is moving things between the RAM and that place.
+
+- **Swap out:** the RAM is full, so something not used lately is written to the disk.
+- **Swap in:** it is needed again, so it is brought back to the RAM.
+
+In the old way a **whole process** was moved. Today's systems move single **pages**, which is called paging or demand paging:
+
+1. The program touches a page that is not in RAM. This is a **page fault**.
+2. The OS looks for a free frame. If there is none, it chooses a page to send away, for example by LRU.
+3. If that page has been changed, it is first written to the disk.
+4. The wanted page is read into the frame, and the page table is changed.
+5. The program goes on from the same instruction.
+
+A disk is thousands of times slower than RAM. If pages go in and out all the time, the computer does little else. That is **thrashing**, and the cure is more RAM or fewer programs.
+=== 9 software-security/security-basics software-security/encryption
+%e
+**Confidentiality:** only those who are allowed can see the data. Encryption and permissions give it. **Integrity:** the data has not been changed, by mistake or on purpose. Hashes, MACs and digital signatures give it.
+
+**Yes, there can be integrity without confidentiality.** The two are separate.
+
+- A bank puts a notice on its website with a **digital signature**. Everybody can read it, so nothing is confidential. But if one letter is changed, the signature no longer matches.
+- A program to download comes with its SHA-256 hash. The file is open to all, and still you can check that it is unchanged.
+
+The other way round also happens: encryption alone hides the text but may not show that somebody has changed it. So real systems, such as TLS, use both together (for example AES-GCM).
+=== 10 architecture/k-map
+%e
+Four variables, with A as the highest bit.
+%c
+          CD
+AB        00  01  11  10
+00         0   0   1   0
+01         0   1   1   0
+11         0   1   1   1
+10         0   1   1   0
+%e
+| Group | Cells | Term |
+| 1 | 3, 7, 11, 15 | CD |
+| 2 | 5, 7, 13, 15 | BD |
+| 3 | 9, 11, 13, 15 | AD |
+| 4 | 14, 15 | ABC |
+
+**F = AD + BD + CD + ABC = D(A + B + C) + ABC**
+
+Each of the cells 3, 5, 9 and 14 is in only one group, so all four groups are needed.
+=== 11 networking/transmission
+%e
+In a circuit-switched network the link is shared by time (TDM). Each caller gets one of the 24 slots, so only 1/24 of the speed.
+%c
+speed of one circuit = 1.536 Mbps / 24 = 64 kbps
+time to send         = 640,000 bits / 64,000 bps = 10 s
+setting up           = 500 ms = 0.5 s
+
+total = 10 + 0.5 = 10.5 s
+%e
+The answer does not depend on how many links there are, because in a circuit the bits do not wait at the switches. (The time to travel along the wire is left out.)
+=== 12 database/er-diagram database/table-and-key
+%e
+The diagram of the question is not in our source. These are the rules for turning any E-R diagram into tables:
+
+| In the diagram | In the schema |
+| Entity | A table; its key becomes the **primary key** |
+| Weak entity | A table whose key is the owner's key together with its own partial key |
+| One to one | The key of one side goes into the other as a unique foreign key |
+| One to many | The key of the **one** side goes into the table of the **many** side as a foreign key |
+| Many to many | A **new table** holding both keys; the two together are its primary key |
+| Attribute with many values | A new table |
+
+For example, customers and accounts, where one account may have several owners:
+%c
+Customer (customer_id PK, name, phone)
+Branch   (branch_id PK, name)
+Account  (account_no PK, balance, branch_id FK -> Branch)
+Owns     (customer_id FK, account_no FK, PK (customer_id, account_no))
+
+Branch 1 ---- N Account        Customer M ---- N Account
+=== 13 algorithms/fast-sorting
+%e
+Merge sort cuts the array in half, sorts each half in the same way, and then **merges** the two sorted halves.
+%c
+#include <stdio.h>
+
+void merge(int a[], int p, int q, int r) {
+    int t[r - p + 1], i = p, j = q + 1, k = 0;
+    while (i <= q && j <= r)
+        t[k++] = a[i] <= a[j] ? a[i++] : a[j++];
+    while (i <= q) t[k++] = a[i++];
+    while (j <= r) t[k++] = a[j++];
+    for (k = 0; k < r - p + 1; k++) a[p + k] = t[k];
+}
+
+void mergeSort(int a[], int p, int r) {
+    if (p >= r) return;              /* one thing is already sorted */
+    int q = p + (r - p) / 2;
+    mergeSort(a, p, q);
+    mergeSort(a, q + 1, r);
+    merge(a, p, q, r);
+}
+
+int main() {
+    int a[] = {38, 27, 43, 3, 9, 82, 10};
+    mergeSort(a, 0, 6);
+    for (int i = 0; i < 7; i++) printf("%d ", a[i]);   /* 3 9 10 27 38 43 82 */
+    return 0;
+}
+%e
+`merge` looks at the first of each half and takes the smaller one. With `<=` equal things keep their order, so the sort is **stable**. Time is **O(n log n)** in every case, and it needs O(n) more memory.
+=== 14 operating-system/paging
+%e
+The page table has one entry for each **virtual** page.
+%c
+pages    = 2^32 / 2^12 = 2^20 = 1,048,576 entries      (4 KB = 2^12)
+frames   = 64 MB / 4 KB = 2^26 / 2^12 = 2^14
+one entry holds a frame number of 14 bits and a few marks -> 2 bytes
+
+page table = 2^20 x 2 bytes = 2 MB
+%e
+So **about 2 MB** for each process. If an entry takes 4 bytes, as in a real 32-bit computer, it is 4 MB. Write down which size you took.

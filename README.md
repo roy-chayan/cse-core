@@ -159,7 +159,7 @@ The questions come from question-bank sites, are written here in our own words, 
 
 After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words.
 
-Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 22 pages again. It needs only Python.
+Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 26 pages again. It needs only Python.
 
 - `tools/exam.py` has the words, marks and official notices of `exam.html`. Its reading order is counted from the questions. When a new notice comes out, check the marks and change the date in `CHECKED`.
 - `tools/questions.md` has the questions. Each one starts with its topic, like `**Networking:**`, and the topic decides where it goes on `topics.html`.

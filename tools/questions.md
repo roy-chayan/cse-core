@@ -4,25 +4,25 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 ## What comes up most
 
-| Topic | Officer (IT), 6 papers | All 22 papers | Questions in all |
+| Topic | Officer (IT), 6 papers | All 24 papers | Questions in all |
 |---|---|---|---|
-| SQL and database | 6 | 22 | 33 |
-| Networking | 6 | 17 | 26 |
+| SQL and database | 6 | 24 | 37 |
+| Networking | 6 | 19 | 28 |
 | Programming | 5 | 19 | 24 |
 | Software engineering | 5 | 16 | 22 |
-| Security | 4 | 16 | 25 |
-| Data structures and algorithms | 4 | 14 | 28 |
-| Operating system | 4 | 10 | 15 |
-| Architecture | 3 | 13 | 17 |
-| OOP | 3 | 10 | 11 |
-| Data communication | 2 | 8 | 10 |
-| Web | 2 | 8 | 9 |
-| Digital logic | 2 | 7 | 9 |
+| Security | 4 | 18 | 28 |
+| Data structures and algorithms | 4 | 15 | 29 |
+| Operating system | 4 | 12 | 20 |
+| Architecture | 3 | 14 | 18 |
+| OOP | 3 | 11 | 13 |
+| Data communication | 2 | 9 | 11 |
+| Web | 2 | 9 | 10 |
+| Digital logic | 2 | 9 | 11 |
 | Cloud and virtualization | 2 | 7 | 9 |
 | Electronics | 2 | 3 | 4 |
-| Subnetting | 1 | 7 | 7 |
+| Subnetting | 1 | 8 | 8 |
+| System administration | 1 | 5 | 7 |
 | Discrete maths | 1 | 4 | 6 |
-| System administration | 1 | 4 | 6 |
 | Banking IT | 1 | 3 | 4 |
 | AI | 0 | 5 | 10 |
 | Theory of computation | 0 | 2 | 2 |
@@ -2234,6 +2234,41 @@ All 15 computer questions, from a typed copy; we have not seen a photo of the pa
 13. **Operating system:** What are BIOS and UEFI? Their functions, how they work and the main differences. How would you find the fault when a computer does not start because of BIOS or UEFI?
 14. **Operating system:** Multitasking vs multiprogramming vs multithreading vs multiprocessing, with examples.
 15. **Security:** What is Public Key Infrastructure (PKI)? Explain digital signature and digital certificate, and how a Certificate Authority (CA) works.
+
+### 8 May 2026, Combined Bank
+
+11 questions. The source says these are all it could find, and a reader says some are missing. Source: [jobqns](https://it.jobqns.com/combined-bank-ame-ae-2026/).
+
+1. **Operating system:** Five disks of 4 TB each are set up as RAID 5. What is the usable capacity, and why is it not 20 TB?
+2. **System administration:** Preventive vs corrective maintenance, with an example of each from a data centre. A system has a power supply, a motherboard and storage in series, each with reliability 0.95: what is the reliability of the whole?
+3. **Networking:** At which OSI layer does a router work, and what is the PDU there called? Give one summary route for 10.1.0.0/24, 10.1.1.0/24, 10.1.2.0/24 and 10.1.3.0/24.
+4. **SQL and database:** What does Consistency in ACID promise during a bank transfer? Write the SQL constraint that keeps `current_balance` of `Savings_Accounts` from going below zero.
+5. **Operating system:** What is circular wait? Does a cycle in a resource allocation graph always mean a deadlock?
+6. **Security:** A server suddenly sends strange traffic to outside systems. What may be the causes, and what should be done at once?
+7. **SQL and database:** A financial company has streaming and old log data, for finding fraud and for foretelling when machines need repair. Name five Hadoop technologies for it and the role of each.
+8. **Web:** Choose from 204, 301, 400, 403 and 503. A: a POST has broken JSON. B: a logged-in ordinary user opens /admin/settings. C: a DELETE works and there is nothing to send back.
+9. **SQL and database:** Design a big data pipeline for an online shop: live logs, petabytes of storage, batch and stream processing, quick recommendations and machine learning. Choose five of MapReduce, HDFS, YARN, HBase, ZooKeeper, Pig, Hive, Mahout, Chukwa, Cassandra, Avro, Oozie, Flume and Sqoop, and give the role of each.
+10. **Digital logic:** Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map.
+11. **Security:** How does protecting data in transit differ from protecting data at rest in a bank? What is a zero-day vulnerability, and why does a signature-based antivirus not stop it?
+
+### 24 December 2021, Combined 3 Bank
+
+All 14 questions in the source. It was for three posts: Assistant Engineer (IT), Assistant Hardware Maintenance Engineer and Senior Officer. Another copy has 13 questions, and some of its numbers differ. Source: [jobqns](https://it.jobqns.com/combined-3-bank-ae-it-2021/), [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Subnetting:** For the classless address 105.38.89.230/20: net ID, host ID, network address, broadcast address and network size. Which class would it be as a classful address?
+2. **Operating system:** Round Robin with quantum 3. Jobs 1 to 4 arrive at 0, 2, 8 and 5, with burst times 9, 7, 2 and 3. What is the average waiting time?
+3. **Computer basics:** Impact vs non-impact printers, with examples.
+4. **Architecture:** The hit ratio is 75%, RAM takes 10 ns and the SSD takes 10 ms. What is the average access time?
+5. **OOP:** Object-oriented vs procedural programming.
+6. **OOP:** Method overloading vs method overriding.
+7. **Networking:** What is NAT, why is it used, and how does it translate addresses?
+8. **Operating system:** What is swapping between virtual memory and main memory?
+9. **Security:** Explain confidentiality and integrity. Can there be integrity without confidentiality? Give reasons.
+10. **Digital logic:** Simplify Σm(3,5,7,9,11,13,14,15) with a K-map.
+11. **Data communication:** Send a file of 640,000 bits from host A to host B over a circuit-switched network. All links are 1.536 Mbps and use TDM with 24 slots, and setting up the circuit takes 500 ms. How long does it take?
+12. **SQL and database:** From an E-R diagram, draw the schema diagram with the primary keys and the mapping constraints.
+13. **Data structures and algorithms:** Write the merge sort function.
+14. **Operating system:** A computer has 64 MB of physical memory, 32-bit virtual addresses and pages of 4 KB. About how big is the page table?
 
 ## Assistant Engineer (IT): MCQ
 

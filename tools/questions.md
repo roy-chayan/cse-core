@@ -4,27 +4,27 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 ## What comes up most
 
-| Topic | Officer (IT), 6 papers | All 20 papers | Questions in all |
+| Topic | Officer (IT), 6 papers | All 21 papers | Questions in all |
 |---|---|---|---|
-| SQL and database | 6 | 20 | 31 |
-| Networking | 6 | 15 | 23 |
-| Programming | 5 | 18 | 23 |
-| Software engineering | 5 | 14 | 20 |
-| Security | 4 | 14 | 22 |
-| Data structures and algorithms | 4 | 13 | 27 |
-| Operating system | 4 | 8 | 11 |
-| Architecture | 3 | 12 | 16 |
-| OOP | 3 | 9 | 10 |
+| SQL and database | 6 | 21 | 32 |
+| Networking | 6 | 16 | 24 |
+| Programming | 5 | 19 | 24 |
+| Software engineering | 5 | 15 | 21 |
+| Security | 4 | 15 | 23 |
+| Data structures and algorithms | 4 | 14 | 28 |
+| Operating system | 4 | 9 | 12 |
+| Architecture | 3 | 13 | 17 |
+| OOP | 3 | 10 | 11 |
 | Data communication | 2 | 8 | 10 |
-| Web | 2 | 7 | 8 |
+| Web | 2 | 8 | 9 |
 | Digital logic | 2 | 7 | 9 |
 | Cloud and virtualization | 2 | 6 | 7 |
 | Electronics | 2 | 3 | 4 |
 | Subnetting | 1 | 6 | 6 |
 | Discrete maths | 1 | 4 | 6 |
 | Banking IT | 1 | 3 | 4 |
-| System administration | 1 | 2 | 3 |
-| AI | 0 | 3 | 5 |
+| System administration | 1 | 3 | 4 |
+| AI | 0 | 4 | 9 |
 | Theory of computation | 0 | 2 | 2 |
 
 ## Officer (IT): written
@@ -1438,6 +1438,26 @@ int main() {
 - D. 11
 
 ## Assistant Programmer: written
+
+### 31 October 2026, Combined Bank, Job ID 25106
+
+All 15 computer questions, from a typed copy; we have not seen a photo of the paper. Source: [jobqns](https://it.jobqns.com/combined-bank-assistant-programmer-2026-3/).
+
+1. **Networking:** The OSI reference model and the functions of its seven layers.
+2. **Operating system:** What is deadlock? Its necessary conditions, and the methods of handling it.
+3. **SQL and database:** Explain the ACID properties of a transaction.
+4. **AI:** What is Natural Language Processing (NLP)? Its major techniques and applications.
+5. **AI:** What is generative AI? How do Large Language Models (LLMs) work? Their applications and challenges.
+6. **Programming:** Compiler, interpreter and assembler: functions and differences.
+7. **Web:** HTTP vs HTTPS. The HTTP request-response cycle and the common methods.
+8. **Security:** A login page builds its SQL by joining the typed username and password into the query. Name the weakness, show with an example how someone gets in without a password, and say how to prevent it and how to store passwords safely.
+9. **AI:** What is an agentic AI system, and how does it work with outside tools and data? The roles of the Model Context Protocol (MCP) and an agent harness. Two common risks, and how to reduce each.
+10. **AI:** What is Retrieval-Augmented Generation (RAG)? The main steps of a RAG pipeline, the role of a vector database, and how RAG makes answers more accurate and relevant.
+11. **Software engineering:** A web application has 120,000 users, 20% of them active at peak. Each active user sends 5 requests a minute, and each request makes 2 database queries. An application server handles 800 requests a second and a database server 1,000 queries a second. How many of each are needed at least?
+12. **OOP:** A ride-sharing app has cars, motorbikes and CNG auto-rickshaws, each with its own way of working out the fare. Design it with OOP principles and draw the UML class diagram.
+13. **System administration:** Full vs incremental vs differential backup. Recommend a strategy for a bank that must lose little data and recover quickly.
+14. **Data structures and algorithms:** Build a BST by inserting 50, 30, 70, 20, 40, 60, 80, 35 in this order. Draw it and give the inorder, preorder and postorder traversals.
+15. **Architecture:** Cache hit ratio 90%, cache access time 5 ns, main memory access time 80 ns. On a miss, main memory is read after the cache lookup. What is the average memory access time?
 
 ### 27 June 2026, ICB
 

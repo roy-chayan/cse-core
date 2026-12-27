@@ -1,194 +1,189 @@
-=== 1 data-structures/hash-table
-%e
-**Linear probing:** if the place is taken, try the next one, and the next, going round to 0 after 12.
+=== 1 programming/number-programs
 %c
-Key | k mod 13 | Tried        | Placed at
-10  |   10     | 10           | 10
-3   |    3     | 3            | 3
-5   |    5     | 5            | 5
-6   |    6     | 6            | 6
-16  |    3     | 3, 4         | 4
-17  |    4     | 4, 5, 6, 7   | 7
-19  |    6     | 6, 7, 8      | 8
+#include <stdio.h>
 
-Index : 0  1  2  3  4   5  6  7   8   9  10  11  12
-Key   : -  -  -  3  16  5  6  17  19  -  10  -   -
+int main() {
+    int n;
+    printf("n: ");
+    scanf("%d", &n);
+
+    for (int i = 2; i <= n; i++) {
+        int prime = 1;
+        for (int j = 2; j * j <= i; j++) {
+            if (i % j == 0) {
+                prime = 0;
+                break;
+            }
+        }
+        if (prime)
+            printf("%d ", i);
+    }
+    return 0;
+}
+
+n = 30 : 2 3 5 7 11 13 17 19 23 29
 %e
-Places 3 to 8 are now one long block. This is **primary clustering**, the weakness of linear probing: any new key that falls in the block must walk to its end. The load factor is 7/13 = 0.54.
-=== 2 data-structures/graph
+1 is not prime, so it starts from 2. Checking up to √i is enough, because a larger divisor would have a smaller partner that is found first. For a very large n the Sieve of Eratosthenes is faster.
+=== 2 programming/number-programs
 %e
-In a binary heap the children of node i are 2i and 2i + 1. Here each edge goes from parent to child.
+The differences are 1, 2, 3, 4 and so on, so adding i to a term gives the next.
 %c
-          1
-        /   \
-       2     3
-      / \   / \
-     4   5 6   7
+#include <stdio.h>
 
-Adjacency list          Adjacency matrix
-1 -> 2 -> 3                  1 2 3 4 5 6 7
-2 -> 4 -> 5               1  0 1 1 0 0 0 0
-3 -> 6 -> 7               2  0 0 0 1 1 0 0
-4 -> (none)               3  0 0 0 0 0 1 1
-5 -> (none)               4  0 0 0 0 0 0 0
-6 -> (none)               5  0 0 0 0 0 0 0
-7 -> (none)               6  0 0 0 0 0 0 0
-                          7  0 0 0 0 0 0 0
+int main() {
+    int n;
+    long long term = 1, sum = 0;
+    scanf("%d", &n);
+
+    for (int i = 1; i <= n; i++) {
+        sum += term;
+        term += i;
+    }
+    printf("Sum = %lld\n", sum);
+    return 0;
+}
+
+n = 5 : 1 + 2 + 4 + 7 + 11 = 25
+
+Formula: term k = 1 + k(k-1)/2
+         sum    = n + (n-1) n (n+1) / 6  = 5 + 4x5x6/6 = 25
 %e
-If the edges are taken as **undirected**, each child also lists its parent (2 → 1, 4, 5) and the matrix becomes symmetric, with 12 ones instead of 6. Write in the exam which one you chose.
-
-The list needs O(V + E) space, the matrix O(V²).
+The loop is O(n); the formula is O(1).
 === 3 programming/number-programs
 %c
 #include <stdio.h>
 
-int gcd(int a, int b) {
-    while (b != 0) {
-        int r = a % b;
-        a = b;
-        b = r;
-    }
-    return a;
-}
-
 int main() {
-    int a, b;
-    scanf("%d %d", &a, &b);
-    if (a <= 0 || b <= 0) {
-        printf("Enter positive numbers\n");
-        return 1;
+    int n;
+    scanf("%d", &n);
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= i; j++)
+            printf("%d", (i + j) % 2 == 0 ? 1 : 0);
+        printf("\n");
     }
-    long long lcm = (long long) a / gcd(a, b) * b;
-    printf("LCM = %lld\n", lcm);
     return 0;
 }
 
-12 18 : gcd = 6, LCM = 12 / 6 x 18 = 36
+n = 5
+1
+01
+101
+0101
+10101
 %e
-The formula is **LCM × GCD = a × b**. The GCD comes from Euclid's method in O(log n) steps. Dividing before multiplying keeps the numbers small, so there is no overflow.
-=== 4 database/join
-%e
-A romantic comedy is a movie that has **both** genres, romance and comedy. So we keep the movies that match two genres.
+**The key:** if (row + column) is even print 1, otherwise 0. So the last digit of each row is always 1. The usual Floyd's triangle has the numbers 1, 2, 3 and so on; this is its 0-1 form.
+=== 4 programming/recursion
 %c
-SELECT COUNT(*) AS romantic_comedies
-FROM (
-    SELECT hg.mid
-    FROM HasGenre hg
-    JOIN Genres g ON g.gid = hg.gid
-    WHERE g.genre IN ('Romance', 'Comedy')
-    GROUP BY hg.mid
-    HAVING COUNT(DISTINCT g.genre) = 2
-) AS both_genres;
+void fun(int i) {
+    if (i <= 0) return;
+    printf("%d, ", i--);     // print, then i goes down by 1
+    fun(--i);                // i goes down by 1 again, then call
+    printf("%d, ", i);
+}
+
+fun(5): prints 5, i = 3
+  fun(3): prints 3, i = 1
+    fun(1): prints 1, i = -1
+      fun(-1): returns
+    fun(1) prints -1
+  fun(3) prints 1
+fun(5) prints 3
+
+Output: 5, 3, 1, -1, 1, 3,
 %e
-- `WHERE genre = 'Romance' AND genre = 'Comedy'` always gives 0, because one row holds only one genre.
-- The Movies table is not needed, as HasGenre already has `mid`.
-- If the Genres table has one genre called "romantic comedy", this is enough:
+- `i--` uses the value and then lowers it; `--i` lowers it and then uses it. So i drops by 2 in each call.
+- Each call has its own i, so on the way back it prints −1, 1, 3.
+=== 5 database/join
 %c
-SELECT COUNT(*)
-FROM HasGenre hg
-JOIN Genres g ON g.gid = hg.gid
-WHERE g.genre = 'romantic comedy';
-=== 5 software-security/class-diagram
+-- Department(DeptCode, DeptName, Location)
+-- Employee(EmpCode, EmpFname, Salary, Commission, DeptCode)
+
+-- a) total salary = salary + commission
+SELECT EmpFname, Salary + COALESCE(Commission, 0) AS total_salary
+FROM Employee;
+
+-- b) above the average salary, with location
+SELECT e.EmpFname, d.Location
+FROM Employee e
+JOIN Department d ON d.DeptCode = e.DeptCode
+WHERE e.Salary > (SELECT AVG(Salary) FROM Employee)
+ORDER BY e.EmpFname;
+
+-- c) number of employees for each name, smallest first
+SELECT EmpFname, COUNT(*) AS employees
+FROM Employee
+GROUP BY EmpFname
+ORDER BY employees ASC;
+%e
+- `COALESCE` is needed because if the commission is NULL the sum becomes NULL too.
+- `WHERE Salary > AVG(Salary)` cannot be written directly, so a subquery.
+- Part (c) is unclear; the literal meaning was used. To count by department, GROUP BY `DeptName`.
+- Notice the mistake: DeptCode is varchar in Employee but int in Department. For a foreign key both must be the same type.
+=== 6 data-structures/stack
+%e
+| | Stack | Queue |
+| Rule | LIFO: last in, first out | FIFO: first in, first out |
+| Goes in | On top (push) | At the back (enqueue) |
+| Comes out | From the top too (pop) | From the front (dequeue) |
+| Pointers | One: top | Two: front, rear |
+| Like | A pile of plates | A line at a bank |
+| Time | Push and pop O(1) | Enqueue and dequeue O(1) |
+
+**Uses of a stack:** function calls and recursion; undo; working out expressions.
+
+**Uses of a queue:** CPU scheduling; the printer's waiting line; BFS.
+=== 7 software-security/oop
+%e
+**Polymorphism** means one name with many forms: the same method name does different work depending on the case.
+
+1. **Compile-time (static):** **method overloading**. The same name with different parameters. The compiler decides. C++ also has operator overloading.
+2. **Runtime (dynamic):** **method overriding**. A subclass writes the parent's method in its own way. Which one runs is decided while running, by the real object.
 %c
-+--------+ 1        2..* +------------------+
-|  LAN   |<>-------------|  Node (abstract) |<---+
-+--------+               +------------------+    | next
-                         | - name (unique)  |    | 1
-                         +------------------+----+
-                         | + send(p)        |
-                         +------------------+
-                                  ^
-                  +---------------+---------------+
-                  |               |               |
-          +-------------+  +------------+  +------------+
-          | Workstation |  |   Server   |  |  Printer   |
-          +-------------+  +------------+  +------------+
-          | originate() |  | receive()  |  | receive()  |
-          +-------------+  +------------+  +------------+
+class Account {
+    double interest() { return 0; }
+    void deposit(int taka) { }               // overloading:
+    void deposit(int taka, String note) { }  // same name, other parameters
+}
+class Savings extends Account {
+    @Override
+    double interest() { return 0.06; }       // overriding
+}
 
-+-------------------+
-|      Packet       |  originator  * ---- 1  Workstation
-+-------------------+
-| - content         |  destination * ---- 1  Node (Server or Printer)
-+-------------------+
+Account a = new Savings();
+a.interest();     // 0.06: the object is Savings
 %e
-- **Inheritance:** Workstation, Server and Printer are kinds of Node.
-- **Self association `next`:** each node points to exactly one next node. This makes the circle.
-- **Aggregation:** a LAN is made of nodes.
-- **Packet** has two associations: one originator and one destination.
-- That the nodes form one single ring cannot be shown by lines alone, so write it as a note: `{ following next from any node returns to it }`.
-=== 6 software-security/oop
+| | Overloading | Overriding |
+| Where | Usually the same class | Parent and child class |
+| Parameters | Must differ | The same |
+| Decided | When compiling | While running |
+
+**The gain:** a new kind of account can be added without changing the old code.
+=== 8 database/er-diagram
+%e
+| Kind | Meaning | Example | In tables |
+| One-to-one (1:1) | One goes with only one | Person and passport | A foreign key on either side, with UNIQUE |
+| One-to-many (1:N) | One goes with many | Department and employees | A foreign key on the "many" side |
+| Many-to-many (M:N) | Many go with many | Students and courses | A separate table in between |
+
+Many-to-one is just 1:N seen from the other side.
 %c
-Class A                      Class B extends A
-void m1()                    static void m1()
-void m2()                    void m2()
-void m3(int i)               void m3(int i)
-void m4(String i)            static void m4(String i)
+Enrollment(student_id FK, course_id FK, grade)
+PRIMARY KEY (student_id, course_id)
 %e
-| Method | What it is | Why |
-| m1 | Compile error | A static method cannot hide an instance method |
-| m2 | Override | Same name and parameters, both instance methods |
-| m3 | Override | Same name and parameters, both instance methods |
-| m4 | Compile error | Same as m1 |
-
-**Overloading:** none here. It needs the same name with **different** parameters, such as `m3(int)` and `m3(String)`.
-
-**Hiding** happens only when the method is `static` in **both** classes. If m1 and m4 were static in A as well, B's would hide them. The question was probably meant that way, or some `static` words were lost in copying; the code as printed does not compile.
-%c
-Same parameters:
-  A instance, B instance  -> override
-  A static,   B static    -> hide
-  A instance, B static    -> compile error
-  A static,   B instance  -> compile error
-=== 7 software-security/security-basics
+**Two more words:** a **recursive** relationship is a table with itself (an employee and their manager). And **participation**: total means it must exist (every loan needs a customer), partial means it may not.
+=== 9 software-security/sdlc
 %e
-**CIA** is the three goals of security: only the right people can see the data (confidentiality), nobody changes it without permission (integrity), and it is there when needed (availability).
+Write this answer about your own project; if it is true, the viva is easy too. Below is the shape and a **sample**, which you should not learn by heart.
 
-| Attack | What happens | Goal it breaks | Defence |
-| Interception | Someone listens or copies | Confidentiality | Encryption (TLS) |
-| Falsification | Data is changed on the way | Integrity | HMAC, digital signature |
-| Masquerade | Someone pretends to be another | Authenticity, and through it C and I | MFA, certificates |
-| Denial of service | The system is flooded or stopped | Availability | Rate limits, DDoS protection, spare servers |
+**The shape:** what we built and for whom → my part → 2 or 3 problems with their solutions → the result → what I learned.
 
-**Bank examples:** reading a card number on open Wi-Fi is interception; changing 5,000 to 50,000 is falsification; a false bank website is masquerade; a mobile app that is flooded on salary day is denial of service.
+**Sample: a website for booking a clinic's serials.** A team of three; I wrote the backend and database.
 
-Interception is **passive** and hard to notice, so we prevent it. The other three are **active**: easier to notice, harder to prevent.
-=== 8 networking/https
-%e
-**The Transport layer, using TLS**, is the best fit for these three points.
+| Problem | Solution |
+| The needs kept changing | Two-week sprints, with a demo and feedback at the end |
+| Two people got the same time | A UNIQUE rule on (doctor, date, slot) and a transaction |
+| A report took 8 seconds | Looked at `EXPLAIN` and added an index |
+| One person's code broke another's | Git branches, code review, automatic tests |
 
-| Point | Why TLS suits it |
-| Development time | Ready libraries (OpenSSL) and servers; the app changes little |
-| Maintainability | All encryption is in one place; security updates come with the library |
-| Cost | Free certificates (Let's Encrypt); no new hardware |
-
-**Why not the others?**
-
-- **Application layer:** every app must do its own encryption and key handling, which takes longer and invites mistakes.
-- **Network layer (IPsec):** needs settings in the OS and network of both sides. Good for joining two offices.
-- **Data Link layer:** protects one link only; every router opens the data, so it is not end-to-end.
-
-**But be careful:** TLS ends at the server. If even the server must not read the data, as in WhatsApp chats, the encryption must be in the **Application layer**. Some answer books choose Application for this question for that reason. Either answer is good if you give the reason.
-=== 9 software-security/hijack
-%e
-Diffie-Hellman lets two people make a shared secret over an open line. Its weakness is that it **does not check who the other person is**. Mallory, in the middle, makes two key pairs, one for each side.
-%c
-Public: p = 23, g = 5
-
-Alice  a = 6  : A  = 5^6  mod 23 = 8
-Bob    b = 15 : B  = 5^15 mod 23 = 19
-Mallory m1 = 3: M1 = 5^3  mod 23 = 10    (for Alice)
-        m2 = 7: M2 = 5^7  mod 23 = 17    (for Bob)
-
-Alice ---- 8 ----> Mallory ---- 17 ----> Bob
-Alice <--- 10 ---- Mallory <--- 19 ----- Bob
-
-Key Alice-Mallory : 10^6 mod 23 = 8^3  mod 23 = 6
-Key Bob-Mallory   : 17^15 mod 23 = 19^7 mod 23 = 15
-%e
-1. Alice sends 8. Mallory keeps it and sends her own 17 to Bob.
-2. Bob sends 19. Mallory keeps it and sends her own 10 to Alice.
-3. Alice and Bob each think they share a key with the other, but both share one with Mallory.
-4. Mallory opens each message, reads or changes it, locks it with the other key and passes it on. Nobody notices.
-
-**The solution is authentication:** sign the public values with a digital signature or certificate, as TLS does (signed ephemeral Diffie-Hellman). Then Mallory cannot put in her own value.
+**Result and lesson:** two people no longer get the same slot. I learned to measure before changing, and to show the users from the start.

@@ -155,12 +155,13 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `tools/preview.py`, `preview/` | The tags and pictures a link shows when it is shared, the language tags for search engines, and `sitemap.xml`. The two tools above run it |
 | `tools/questions.md`, `answers/` | The questions and answers those pages are built from |
 | `hero.js` | The moving data structures at the top |
+| `404.html` | Shown at any wrong address, in Bangla or English, with a search for the words in that address |
 | `icon.svg` | Browser tab icon |
 | `style.css` | Styles for every page |
 
 The questions come from question-bank sites, are written here in our own words, and are not official papers. The answers and reasons are our own, not official. The written answers are in English on both versions of the site; the Bangla pages translate the MCQ reasons only.
 
-After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words. It also gives the page its link preview and language tags, and adds it to the sitemap. If the site moves to another address, change `SITE` in `tools/preview.py`.
+After changing a lesson, run `python3 tools/search.py`, or the search box will not know the new words. It also gives the page its link preview and language tags, and adds it to the sitemap. If the site moves to another address, change `SITE` in `tools/preview.py` and the `/cse-core/` paths in `404.html`.
 
 Do not edit the question pages by hand. Change the files in `tools/`, then run `python3 tools/questions.py` to build all 26 pages again. It needs only Python.
 

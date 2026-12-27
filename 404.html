@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>পাতাটি পাওয়া গেল না · Page not found</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2142C7">
+<!-- GitHub Pages shows this page at every wrong address, in any folder, so all links here are full paths. -->
+<link rel="icon" type="image/svg+xml" href="/cse-core/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="/cse-core/style.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+// English for a wrong address under en/, Bangla for the rest. Without JavaScript both show.
+if (/^\/cse-core\/en(\/|$)/.test(location.pathname)) { document.documentElement.lang = "en"; document.title = "Page not found · CSE Foundations"; }
+else document.title = "পাতাটি পাওয়া গেল না · CSE ভিত্তি";
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-in="bn">মূল অংশে যান</a>
+<a class="skip" href="#main" data-in="en">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="/cse-core/index.html" data-in="bn">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <a class="brand" href="/cse-core/en/index.html" data-in="en">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav>
+      <a href="/cse-core/index.html#subjects-h" data-in="bn">বিষয়</a>
+      <a href="/cse-core/en/index.html#subjects-h" data-in="en">Subjects</a>
+      <a class="lang" href="/cse-core/en/index.html" hreflang="en" lang="en" data-in="bn">English</a>
+      <a class="lang" href="/cse-core/index.html" hreflang="bn" lang="bn" data-in="en">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap hero lost">
+    <div class="pitch" data-in="bn">
+      <h1>পাতাটি পাওয়া গেল না</h1>
+      <p>ঠিকানায় ভুল থাকতে পারে, অথবা পাতাটি এখন অন্য জায়গায়। খুঁজে দেখুন, অথবা প্রথম পাতা থেকে শুরু করুন।</p>
+      <div class="ways">
+        <button type="button" class="cta" hidden>Lesson আর প্রশ্ন খুঁজুন</button>
+        <a class="cta second" href="/cse-core/index.html">প্রথম পাতা</a>
+        <a class="cta second" href="/cse-core/questions/index.html">আগের বছরের প্রশ্ন</a>
+      </div>
+    </div>
+    <div class="pitch" lang="en" data-in="en">
+      <h1>Page not found</h1>
+      <p>The address may have a mistake in it, or the page may have moved. Search for it, or start from the home page.</p>
+      <div class="ways">
+        <button type="button" class="cta" hidden>Search the lessons and questions</button>
+        <a class="cta second" href="/cse-core/en/index.html">Home page</a>
+        <a class="cta second" href="/cse-core/en/questions/index.html">Past questions</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="wrap"><span data-in="bn">CSE ভিত্তি · বোঝার জন্য পড়া</span> <span data-in="en">CSE Foundations · Learn by understanding</span></footer>
+
+<script>
+(function () {
+  var english = document.documentElement.lang === "en";
+  document.querySelectorAll('[data-in="' + (english ? "bn" : "en") + '"]').forEach(function (e) { e.remove(); });
+  document.querySelector("nav").setAttribute("aria-label", english ? "Main menu" : "প্রধান মেনু");
+  // The end of the wrong address is the best guess at what was wanted: networking/dead-lock gives "dead lock".
+  var guess = "", button = document.querySelector("button.cta");
+  try {
+    guess = decodeURIComponent(location.pathname).replace(/^\/cse-core(\/en)?(?=\/|$)/, "").replace(/(index)?\.html?\/*$/i, "")
+      .split("/").filter(Boolean).pop() || "";
+    guess = guess.replace(/[^a-z0-9\u0980-\u09ff+#]+/gi, " ").trim();
+    if (guess.length > 40 || guess === "404") guess = "";
+  } catch (e) {}
+  if (guess) button.textContent = english ? "Search for “" + guess + "”" : "“" + guess + "” খুঁজুন";
+  button.hidden = false;
+  button.addEventListener("click", function () {
+    var open = document.querySelector(".find-open"), input = document.querySelector(".find input");
+    if (!open) return;   // search.js has not loaded
+    open.click();
+    if (guess) { input.value = guess; input.dispatchEvent(new Event("input")); input.select(); }
+  });
+})();
+</script>
+<script src="/cse-core/theme.js"></script>
+</body>
+</html>

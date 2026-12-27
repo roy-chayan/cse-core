@@ -19,7 +19,11 @@ def tags(page,t):
 def run():
     n=0; urls=[]
     for f in sorted(glob.glob(R+"**/*.html",recursive=True)):
-        page=f[len(R):]; old=open(f).read(); urls.append(page)
+        page=f[len(R):]; old=open(f).read()
+        if page=="404.html": # shown at wrong addresses: not in the sitemap, and its links are full paths
+            assert f'href="{re.sub("https://[^/]+","",SITE)}style.css"' in old,"SITE has moved: change the paths in 404.html"
+            continue
+        urls.append(page)
         t=re.sub(r'(?m)^<(?:meta (?:property="og:|name="twitter:)|link rel="(?:canonical|alternate)")[^\n]*\n',"",old)
         t,k=re.subn(r'(?m)^<meta name="description" content="[^"]*">\n',lambda m:m[0]+tags(page,t),t,count=1); assert k==1,page
         if t!=old: open(f,"w").write(t); n+=1

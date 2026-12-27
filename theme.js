@@ -2,7 +2,7 @@
    It also loads search.js, the search box.
    Everything it remembers stays in this browser. */
 (function () {
-  var root = document.documentElement, english = root.lang === "en";
+  var root = document.documentElement, english = root.lang === "en", base = document.currentScript.src.replace(/[^\/]*$/, "");
   function say(bn, en) { return english ? en : bn; }
   function load(name, none) { try { return JSON.parse(localStorage.getItem("csecore-" + name)) || none; } catch (e) { return none; } }
   function save(name, value) { try { localStorage.setItem("csecore-" + name, JSON.stringify(value)); } catch (e) {} }
@@ -92,13 +92,13 @@
     var line = document.createElement("p"), go = document.createElement("a");
     line.className = "last-read";
     line.textContent = say("শেষ যেটি পড়ছিলেন: ", "Last time you were reading: ");
-    go.href = stop.at + ".html";
+    go.href = base + (english ? "en/" : "") + stop.at + ".html";
     go.textContent = stop[root.lang] || stop.bn || stop.en;
     line.appendChild(go); pitch.appendChild(line);
   }
 
   /* ---------- the search box ---------- */
   var search = document.createElement("script");
-  search.src = document.currentScript.src.replace(/[^\/]*$/, "search.js");
+  search.src = base + "search.js";
   document.body.appendChild(search);
 })();

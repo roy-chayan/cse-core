@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>বিষয় ধরে প্রশ্ন · CSE ভিত্তি</title>
-<meta name="description" content="সব ৫৯৯টি প্রশ্ন, বিষয় ধরে সাজানো, নতুনটি আগে। বিষয়গুলো হাতে ভাগ করা। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।">
+<meta name="description" content="সব ৬০৯টি প্রশ্ন, বিষয় ধরে সাজানো, নতুনটি আগে। বিষয়গুলো হাতে ভাগ করা। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,13 +34,13 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <div class="wrap title">
     <p class="crumb"><a href="index.html">আগের বছরের প্রশ্ন</a></p>
     <h1>বিষয় ধরে প্রশ্ন</h1>
-    <p>সব ৫৯৯টি প্রশ্ন, বিষয় ধরে সাজানো, নতুনটি আগে। বিষয়গুলো হাতে ভাগ করা। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।</p>
+    <p>সব ৬০৯টি প্রশ্ন, বিষয় ধরে সাজানো, নতুনটি আগে। বিষয়গুলো হাতে ভাগ করা। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।</p>
   </div>
 </div>
 <main id="main" class="wrap prose">
 <form class="sift" autocomplete="off" hidden>
   <label>বিষয়
-    <select name="topic"><option value="sql">SQL and database</option><option value="networking">Networking</option><option value="programming">Programming</option><option value="software-engineering">Software engineering</option><option value="security">Security</option><option value="dsa">Data structures and algorithms</option><option value="operating-system">Operating system</option><option value="architecture">Architecture</option><option value="oop">OOP</option><option value="data-communication">Data communication</option><option value="web">Web</option><option value="digital-logic">Digital logic</option><option value="cloud">Cloud and virtualization</option><option value="electronics">Electronics</option><option value="subnetting">Subnetting</option><option value="system-administration">System administration</option><option value="discrete-maths">Discrete maths</option><option value="banking-it">Banking IT</option><option value="ai">AI</option><option value="theory-of-computation">Theory of computation</option><option value="other">Computer basics and other</option></select>
+    <select name="topic"><option value="sql">SQL and database</option><option value="networking">Networking</option><option value="programming">Programming</option><option value="software-engineering">Software engineering</option><option value="security">Security</option><option value="dsa">Data structures and algorithms</option><option value="operating-system">Operating system</option><option value="architecture">Architecture</option><option value="oop">OOP</option><option value="digital-logic">Digital logic</option><option value="data-communication">Data communication</option><option value="web">Web</option><option value="cloud">Cloud and virtualization</option><option value="electronics">Electronics</option><option value="subnetting">Subnetting</option><option value="system-administration">System administration</option><option value="discrete-maths">Discrete maths</option><option value="banking-it">Banking IT</option><option value="ai">AI</option><option value="theory-of-computation">Theory of computation</option><option value="other">Computer basics and other</option></select>
   </label>
   <label>পদ
     <select name="post"><option value="">সব পদ</option><option value="officer">Officer (IT)</option><option value="senior-officer">Senior Officer (IT)</option><option value="assistant-programmer">Assistant Programmer</option><option value="assistant-engineer">Assistant Engineer (IT)</option></select>
@@ -523,6 +523,8 @@ For a real file:
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Device</th><th scope="col">OSI layer</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">Repeater</th><td>1</td><td>Makes a weak signal strong again, so cables can be longer</td></tr><tr><th scope="row">Hub</th><td>1</td><td>Sends whatever it gets to every port. Two senders at once make a collision</td></tr><tr><th scope="row">Bridge</th><td>2</td><td>Joins two parts of a LAN and passes frames only when needed, by MAC address</td></tr><tr><th scope="row">Switch</th><td>2</td><td>A bridge with many ports; sends a frame only to the right device</td></tr><tr><th scope="row">Router</th><td>3</td><td>Joins different networks, chooses the path by IP, stops broadcasts</td></tr></tbody></table></div><p>To remember: a hub shouts to everyone, a switch speaks to the right person, a router sends letters to another area.</p><p class="more">Lesson: <a href="../networking/devices.html" lang="bn">Hub, Switch ও Router</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), ১৭ মে ২০২৪</a>, প্রশ্ন ১৩</small><p>Data transfer modes. TCP vs UDP.</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>There are three modes:</strong></p><ul><li><strong>Simplex:</strong> one way only. A keyboard to a computer, or TV.</li><li><strong>Half-duplex:</strong> both ways, but not at once. A walkie-talkie.</li><li><strong>Full-duplex:</strong> both ways at once. A phone, or Ethernet on today's switches.</li></ul><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">TCP</th><th scope="col">UDP</th></tr></thead><tbody><tr><th scope="row">Connection</th><td>Handshake first</td><td>None</td></tr><tr><th scope="row">Guarantee and order</th><td>Yes</td><td>No</td></tr><tr><th scope="row">Header</th><td>From 20 bytes</td><td>8 bytes</td></tr><tr><th scope="row">Speed</th><td>Slower</td><td>Fast</td></tr><tr><th scope="row">Used for</th><td>Web, email, files</td><td>DNS, video calls, games</td></tr></tbody></table></div><p class="more">Lesson: <a href="../networking/transmission.html" lang="bn">Data Transmission</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ২</small><p>A table of the TCP/IP model: the work of each layer, its protocols, devices and software. Types of network firewall, and what a next-generation firewall (NGFW) does better than a traditional one.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>The TCP/IP model</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Its work</th><th scope="col">Protocols</th><th scope="col">Devices and software</th></tr></thead><tbody><tr><th scope="row">Application</th><td>Serves the user's programs</td><td>HTTP, HTTPS, DNS, SMTP, FTP, SSH, DHCP</td><td>Browser, mail program, proxy, application firewall</td></tr><tr><th scope="row">Transport</th><td>Carries data from program to program, by port</td><td>TCP, UDP</td><td>Stateful firewall, the operating system</td></tr><tr><th scope="row">Internet</th><td>Finds the way between networks, by IP address</td><td>IP, ICMP, IPsec</td><td>Router, layer 3 switch</td></tr><tr><th scope="row">Network access</th><td>Carries bits over one link, by MAC address</td><td>Ethernet, Wi-Fi, ARP</td><td>Switch, bridge, network card, hub, cable</td></tr></tbody></table></div><p><strong>Types of network firewall</strong></p><ul><li><strong>Packet filter:</strong> looks at each packet alone, only its address, port and protocol.</li><li><strong>Stateful:</strong> also remembers the open connections, so it can tell a true answer from a false one.</li><li><strong>Proxy (application gateway):</strong> stands in between and reads the message itself.</li><li><strong>Next-generation (NGFW):</strong> all of these together, with more checks.</li></ul><p><strong>What an NGFW does better</strong></p><ul><li>It knows the <strong>application</strong>, not only the port. It can allow web pages and block a file-sharing program, though both use port 443.</li><li>It has an <strong>intrusion prevention system (IPS)</strong> that stops known attacks.</li><li>It can open TLS traffic and look inside, where this is allowed.</li><li>Its rules can name a <strong>user or group</strong>, not only an IP address.</li><li>It gets fresh news of threats, and one screen shows everything.</li></ul><p class="more">Lessons: <a href="../networking/network-model.html" lang="bn">Network Model</a>, <a href="../networking/firewall-proxy.html" lang="bn">Firewall ও Proxy</a></p></details></li>
     <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2023-10-14">Officer (IT), ১৪ অক্টোবর ২০২৩</a>, প্রশ্ন ৫</small><p>Differences: TCP and UDP; CAT5 and CAT6; FAT32 and NTFS.</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">TCP</th><th scope="col">UDP</th></tr></thead><tbody><tr><th scope="row">Connection</th><td>Needed</td><td>Not needed</td></tr><tr><th scope="row">Guarantee</th><td>Lost data is sent again, order is kept</td><td>None</td></tr><tr><th scope="row">Speed, header</th><td>Slower, from 20 bytes</td><td>Fast, 8 bytes</td></tr><tr><th scope="row">Used for</th><td>Web, email</td><td>DNS, video calls</td></tr></tbody></table></div><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">CAT5</th><th scope="col">CAT6</th></tr></thead><tbody><tr><th scope="row">Bandwidth</th><td>100 MHz</td><td>250 MHz</td></tr><tr><th scope="row">Speed</th><td>100 Mbps (1 Gbps for CAT5e)</td><td>1 Gbps, and 10 Gbps up to about 55 m</td></tr><tr><th scope="row">Crosstalk</th><td>More</td><td>Less; tighter twists and often a divider inside</td></tr><tr><th scope="row">Price</th><td>Lower</td><td>A little higher</td></tr></tbody></table></div><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">FAT32</th><th scope="col">NTFS</th></tr></thead><tbody><tr><th scope="row">Largest file</th><td>4 GB (less one byte)</td><td>Practically no limit, over 16 TB</td></tr><tr><th scope="row">Permissions and encryption</th><td>No</td><td>Yes</td></tr><tr><th scope="row">Journaling</th><td>No</td><td>Yes, recovers after a power cut</td></tr><tr><th scope="row">Works on</th><td>Almost every device</td><td>Mainly Windows</td></tr><tr><th scope="row">Used for</th><td>Pen drives, memory cards</td><td>Windows disks</td></tr></tbody></table></div><p class="more">Lessons: <a href="../networking/tcp-udp.html" lang="bn">TCP ও UDP</a>, <a href="../networking/transmission.html" lang="bn">Data Transmission</a>, <a href="../operating-system/file-system.html" lang="bn">File System</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2023-10-13">Senior Officer (IT), ১৩ অক্টোবর ২০২৩</a>, প্রশ্ন ৪</small><p>Bus, ring, tree and star topology. How does IEEE 802 work?</p>
@@ -1379,6 +1381,16 @@ decrypt("7Qx1...", key)  -&gt; bank123</code></pre><p>A password should be hashe
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>Confidentiality:</strong> only people with permission can see it.</li><li><strong>Integrity:</strong> the data stays correct and whole.</li><li><strong>Availability:</strong> it can be used when needed.</li></ul><p><strong>Why together:</strong> without one, the other two mean little. Data that is secret but wrong is useless. Correct but open to all is dangerous. Secret and correct, but on a server that is down, and customers cannot take out money. Pushing one too far also hurts another: a login that is too strict stops work. So they need balance.</p><p><strong>A real case: Bangladesh Bank, February 2016.</strong> Attackers got into the bank's network, obtained its SWIFT logins, and sent false payment orders to the Federal Reserve Bank of New York. About 81 million dollars went to the Philippines.</p><ul><li>Confidentiality was broken: the logins were stolen.</li><li>Integrity was broken: false orders were sent, and malware altered records to hide them.</li><li>The lessons: MFA, separate networks, and instant alerts for unusual payments.</li></ul><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), ১৭ মে ২০২৪</a>, প্রশ্ন ৯</small><p>You host a microfinance application. Which threats, and what steps against them?</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Threat</th><th scope="col">What may happen</th><th scope="col">What to do</th></tr></thead><tbody><tr><th scope="row">Phishing</th><td>Staff logins stolen</td><td>Training, MFA</td></tr><tr><th scope="row">SQL injection, XSS</th><td>Customer data leaked</td><td>Parameterized queries, WAF, code review</td></tr><tr><th scope="row">Ransomware</th><td>All accounts locked</td><td>Offline backups, patches, antivirus</td></tr><tr><th scope="row">DDoS</th><td>Field staff cannot work</td><td>Rate limiting, ISP or CDN</td></tr><tr><th scope="row">Insiders</th><td>Fake loans, changed accounts</td><td>Few rights, approval by two people, audit log</td></tr><tr><th scope="row">Eavesdropping</th><td>Data stolen on the way</td><td>TLS, VPN</td></tr><tr><th scope="row">Entry to the data center</th><td>Machines stolen or damaged</td><td>Locks, CCTV, a visitor book</td></tr></tbody></table></div><p><strong>The order of work:</strong> assess the risks → harden the server (close unneeded ports and services) → firewall and DMZ, with the database on the inner network → regular patches → backups and practice restoring them → watch the logs (SIEM) → a penetration test at least once a year → a written plan for incidents.</p><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ৬</small><p>A bank confirms online transfers with an OTP by mobile or mail. How else could you make online banking safer, without biometrics? Explain your strategy.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>An OTP by SMS or mail can be stolen: by a fake website, by a call from a false "bank officer", by copying the SIM, or by malware that reads messages. Without using biometrics, I would add these layers.</p><p><strong>Prove who it is</strong></p><ul><li>An <strong>authenticator app or a hardware key</strong> in place of SMS. A hardware key (FIDO2) does not work on a fake website at all.</li><li><strong>Device binding:</strong> the app works only on a registered phone. A new phone needs a fresh check and a waiting time.</li><li>A separate <strong>transaction PIN</strong>, different from the login password.</li></ul><p><strong>Protect the transaction</strong></p><ul><li>The message shows <strong>the amount and the receiver</strong>, and the code is good for that transfer only.</li><li>A new receiver can be paid only after some hours, and only a small amount at first.</li><li>Limits for each transfer and each day, which the customer can lower.</li></ul><p><strong>Watch</strong></p><ul><li>Give every transfer a <strong>risk score</strong>: a new device, a strange place, an odd hour or an unusual amount means one more check or a stop.</li><li>An alert for every transaction, and a button to freeze the account at once.</li></ul><p><strong>Build it safely</strong></p><ul><li>TLS with certificate pinning, short sessions, and locking after several wrong tries.</li><li>Regular penetration tests, and staff who may see only what their work needs.</li><li>Teach customers: <strong>the bank never asks for an OTP or a PIN.</strong></li></ul><p>The idea is <strong>defence in depth</strong>: if one layer breaks, the next one still stands. The customer should feel the extra steps only when the risk is high.</p><p class="more">Lessons: <a href="../software-security/password.html" lang="bn">Password ও Hashing</a>, <a href="../software-security/web-security.html" lang="bn">Web Security</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ৯</small><p>Your bank wants a secure e-banking system with a web server in its own data center. Which tools and technologies would you use?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The rule is to put several walls between the internet and the money.</p><pre tabindex="0" lang="en"><code>Internet -&gt; [DDoS protection] -&gt; [NGFW + IPS] -&gt; DMZ: [WAF / load balancer] -&gt; [web servers]
+                                                                                 |
+                                                                        [inner firewall]
+                                                                                 |
+                                                             [application servers] -&gt; [database]</code></pre><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Need</th><th scope="col">Tools and technology</th></tr></thead><tbody><tr><th scope="row">Web server</th><td>Nginx or Apache on Linux, with only the needed services running and all patches in</td></tr><tr><th scope="row">Secret on the way</th><td>TLS 1.2 or 1.3 with a certificate from a known CA, and HSTS</td></tr><tr><th scope="row">Network</th><td>NGFW, a <strong>DMZ</strong> for the web servers, an inner firewall, separate VLANs</td></tr><tr><th scope="row">Attacks on the site</th><td>A <strong>WAF</strong> against SQL injection and XSS, with parameterized queries in the code itself</td></tr><tr><th scope="row">Many visitors</th><td>A load balancer and at least two web servers</td></tr><tr><th scope="row">Users</th><td>Multi-factor login, short sessions, locking after wrong tries</td></tr><tr><th scope="row">Staff</th><td>VPN, and a jump server with every action recorded</td></tr><tr><th scope="row">Stored data</th><td>An encrypted database, with the keys in an HSM</td></tr><tr><th scope="row">Watching</th><td>IDS/IPS and a SIEM that gathers all the logs, with people looking day and night</td></tr><tr><th scope="row">Finding holes</th><td>Scanners such as Nessus or OWASP ZAP, and a penetration test every year</td></tr><tr><th scope="row">If it fails</th><td>Backups that have been tested, and a second site</td></tr></tbody></table></div><p><strong>Setting up the web server:</strong> install only what is needed, close every port but 443 (80 only sends people on to 443), run it as a user without power, hide the version number, put in the certificate, set the security headers, send the logs to the SIEM, and test it before opening.</p><p>Payment cards also bring the rules of <strong>PCI DSS</strong>.</p><p class="more">Lessons: <a href="../networking/firewall-proxy.html" lang="bn">Firewall ও Proxy</a>, <a href="../networking/https.html" lang="bn">HTTPS</a>, <a href="../software-security/web-security.html" lang="bn">Web Security</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ১০</small><p>What are policy, guideline and procedure? Why should an auditor hold to controls as the policy says? Explain the types of audit risk.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Policy</th><th scope="col">Guideline</th><th scope="col">Procedure</th></tr></thead><tbody><tr><th scope="row">Answers</th><td><strong>What</strong> and why</td><td>What is advised</td><td><strong>How</strong>, step by step</td></tr><tr><th scope="row">Must it be followed?</th><td>Yes</td><td>No, it is good advice</td><td>Yes</td></tr><tr><th scope="row">Written by</th><td>Top management</td><td>Experts of the department</td><td>Those who do the work</td></tr><tr><th scope="row">Changes</th><td>Seldom</td><td>Sometimes</td><td>Often</td></tr><tr><th scope="row">Example</th><td>"Every user must have a strong password"</td><td>"A long sentence is easier to remember"</td><td>"1. Open Settings. 2. Press Change password…"</td></tr></tbody></table></div><p><strong>Why should an auditor hold to controls as the policy says?</strong> The policy is the measure. Without it, one auditor calls a thing good and the next calls it bad. With it, the auditor can compare what <strong>is</strong> done with what <strong>should</strong> be done, treat every branch alike, give proof for each finding, and show which law or rule is broken. Controls also stop mistakes and fraud before the audit comes.</p><p><strong>Audit risk</strong> is the danger that the auditor says all is well when it is not.</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Kind</th><th scope="col">What it is</th><th scope="col">Example in a bank</th></tr></thead><tbody><tr><th scope="row"><strong>Inherent risk</strong></th><td>The danger in the work itself, before any control</td><td>Online transfers attract thieves</td></tr><tr><th scope="row"><strong>Control risk</strong></th><td>The bank's own controls may not stop or find the mistake</td><td>One person both enters and approves a payment</td></tr><tr><th scope="row"><strong>Detection risk</strong></th><td>The auditor's tests may miss it</td><td>Only 20 of 10,000 payments were looked at</td></tr></tbody></table></div><pre tabindex="0" lang="en"><code>audit risk = inherent risk x control risk x detection risk</code></pre><p>The auditor cannot change the first two, only measure them. Where they are high, the auditor must bring <strong>detection risk</strong> down: more samples, more tests and more experienced people.</p><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
     <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2023-10-14">Officer (IT), ১৪ অক্টোবর ২০২৩</a>, প্রশ্ন ৭</small><p>Write down 10 common cyber attacks.</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ol><li><strong>Phishing:</strong> getting passwords with fake emails or pages.</li><li><strong>Malware:</strong> harmful software such as viruses, worms and Trojans.</li><li><strong>Ransomware:</strong> encrypting files and asking for money.</li><li><strong>DoS and DDoS:</strong> sending so many requests that the service stops.</li><li><strong>Man-in-the-middle:</strong> sitting between two people, reading or changing what they send.</li><li><strong>SQL injection:</strong> putting SQL into an input to reach the database.</li><li><strong>XSS:</strong> putting a script into a web page so that it runs in other users' browsers.</li><li><strong>Password attacks:</strong> brute force, dictionary, or trying leaked passwords.</li><li><strong>Zero-day:</strong> using a weakness that has no patch yet.</li><li><strong>Social engineering:</strong> fooling people by phone or face to face to get information.</li></ol><p><strong>General protection:</strong> MFA, regular patches, backups, a firewall, parameterized queries and staff training.</p><p class="more">Lessons: <a href="../software-security/hijack.html" lang="bn">মাঝখানের লোক ও Session চুরি</a>, <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2023-10-13">Senior Officer (IT), ১৩ অক্টোবর ২০২৩</a>, প্রশ্ন ৮</small><p>10 most common cyber attacks.</p>
@@ -1956,6 +1968,9 @@ Physical address = 7 + 11 = 18 bits   (256 KB)</code></pre><p><strong>(a) 20 bit
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Thrashing</strong> means the OS spends more time moving pages in and out than doing real work.</p><p><strong>How it happens:</strong></p><ol><li>Many processes are running, so each gets few frames, fewer than it needs.</li><li>Page faults come again and again, and pages must be read from disk.</li><li>Bringing one page in pushes another out, and that one is needed soon too.</li><li>Everyone waits for the disk, so the CPU is used less.</li><li>The OS thinks the CPU is free and brings in more processes. Things get worse.</li></ol><p><strong>The effect:</strong> CPU utilization drops suddenly, the disk is busy all the time, and the computer almost stops.</p><p><strong>The cure:</strong> fewer processes, more RAM, giving frames by the working set, and watching the page-fault rate to give or take frames.</p><p class="more">Lesson: <a href="../operating-system/paging.html" lang="bn">Paging</a></p></details></li>
     <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2024-10-04">Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৭</small><p>Necessary conditions for deadlock. Can deadlock involve only one process?</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A deadlock can happen only when four conditions hold <strong>together</strong>:</p><ol><li><strong>Mutual exclusion:</strong> only one can use the resource at a time.</li><li><strong>Hold and wait:</strong> it holds one and waits for another.</li><li><strong>No preemption:</strong> it cannot be taken away by force.</li><li><strong>Circular wait:</strong> P1 waits for P2 and P2 waits for P1, in a circle.</li></ol><p><strong>A deadlock with one process?</strong> By the usual definition, <strong>no</strong>. In a circular wait one process wants what another holds. Alone, there is nobody else to wait for.</p><p>But if a thread tries to take a lock it already holds, and the lock is not recursive, it waits for itself for ever. That is called self-deadlock.</p><p class="more">Lesson: <a href="../operating-system/deadlock.html" lang="bn">Deadlock</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ৩</small><p>Define socket, kernel, process, program, multiprogramming and context switching. Discuss LRU and NRU page replacement. Show preemptive priority scheduling.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row">Socket</th><td>One end of a connection between two programs: an IP address, a port and a protocol</td></tr><tr><th scope="row">Kernel</th><td>The heart of the operating system. It is always in memory and controls the CPU, memory and devices</td></tr><tr><th scope="row">Program</th><td>A file of instructions on the disk. It does nothing by itself</td></tr><tr><th scope="row">Process</th><td>A program that is running, with its own memory and state</td></tr><tr><th scope="row">Multiprogramming</th><td>Several programs are kept in memory. When one waits for a device, the CPU takes another</td></tr><tr><th scope="row">Context switching</th><td>Saving the state of one process and loading that of the next. No useful work is done meanwhile</td></tr></tbody></table></div><p><strong>LRU (Least Recently Used)</strong> sends away the page that has not been touched for the <strong>longest time</strong>. It works well, because what was used a moment ago is often used again. But the time of every touch must be recorded, which is costly.</p><p><strong>NRU (Not Recently Used)</strong> is a cheap way that is close to it. Each page has two bits: <strong>R</strong> (it was read or written lately) and <strong>M</strong> (it was modified). The OS clears R now and then. It sends away any page from the lowest class that has one:</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Class</th><th scope="col">R</th><th scope="col">M</th><td></td></tr></thead><tbody><tr><th scope="row">0</th><td>0</td><td>0</td><td>Not used, not changed: the best to send away</td></tr><tr><th scope="row">1</th><td>0</td><td>1</td><td>Not used, but it must first be written to the disk</td></tr><tr><th scope="row">2</th><td>1</td><td>0</td><td>Used lately</td></tr><tr><th scope="row">3</th><td>1</td><td>1</td><td>Used lately and changed: the worst to send away</td></tr></tbody></table></div><p><strong>Preemptive priority scheduling:</strong> the most urgent process runs. If a more urgent one arrives, the running one is stopped. Here a smaller number is more urgent:</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Process</th><th scope="col">Arrival</th><th scope="col">Burst</th><th scope="col">Priority</th><th scope="col">Finish</th><th scope="col">Waiting</th></tr></thead><tbody><tr><th scope="row">P1</th><td>0</td><td>5</td><td>3</td><td>10</td><td>5</td></tr><tr><th scope="row">P2</th><td>1</td><td>3</td><td>1</td><td>4</td><td>0</td></tr><tr><th scope="row">P3</th><td>2</td><td>2</td><td>2</td><td>6</td><td>2</td></tr></tbody></table></div><pre tabindex="0" lang="en"><code>| P1 |    P2     |  P3   |       P1       |
+0    1           4       6                10</code></pre><p>Average waiting time = (5 + 0 + 2) / 3 = <strong>2.33</strong>. A process of low priority may starve. The cure is <strong>aging</strong>: the longer it waits, the more urgent it becomes.</p><p class="more">Lessons: <a href="../operating-system/process.html" lang="bn">Process</a>, <a href="../operating-system/kernel.html" lang="bn">Kernel</a>, <a href="../operating-system/paging.html" lang="bn">Paging</a>, <a href="../operating-system/cpu-scheduling.html" lang="bn">CPU Scheduling</a></p></details></li>
     <li data-post="assistant-programmer"><small lang="bn"><a href="assistant-programmer-written.html#p-2023-02-03-2">Assistant Programmer, ৩ ফেব্রুয়ারি ২০২৩</a>, প্রশ্ন ১০</small><p>Page faults for 12342341211314 with LRU and three frames.</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>LRU</strong> removes the page that was not used for the longest time.</p><pre tabindex="0" lang="en"><code>Page  | Frames (oldest use -&gt; newest) | Result
 1     | 1                             | fault 1
@@ -2095,6 +2110,11 @@ Byte-addressable (the usual textbook case)
   Total = 1024 x (128 + 18 + 1) = 150528 bits = 147 Kbit</code></pre><p>The original paper says the address is <strong>word addressable</strong>, so the answer is <strong>149 Kbit</strong>. If that is not stated, take byte addresses and the answer is <strong>147 Kbit</strong> (about 18.4 KB). Write down which one you assumed.</p><p>The data is only 128 Kbit; the rest is the extra cost of tags and valid bits.</p><p class="more">Lesson: <a href="../architecture/cache.html" lang="bn">Cache</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), ১৭ মে ২০২৪</a>, প্রশ্ন ১</small><p>Microcontroller vs microprocessor; RISC vs CISC (the source prints "RISC and RISC").</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>microcontroller</strong> is a whole small computer in one chip: CPU, RAM, ROM and I/O together.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Microprocessor</th><th scope="col">Microcontroller</th></tr></thead><tbody><tr><th scope="row">On the chip</th><td>Only the CPU</td><td>CPU, RAM, ROM, timers, I/O ports</td></tr><tr><th scope="row">Job</th><td>Many kinds, whatever is needed</td><td>One fixed job</td></tr><tr><th scope="row">Price and power</th><td>High</td><td>Low</td></tr><tr><th scope="row">Speed</th><td>GHz</td><td>Usually MHz</td></tr><tr><th scope="row">Example</th><td>Intel Core i5</td><td>8051, ATmega328 (Arduino)</td></tr><tr><th scope="row">Used in</th><td>Laptops, servers</td><td>Washing machines, ATM keypads</td></tr></tbody></table></div><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">RISC</th><th scope="col">CISC</th></tr></thead><tbody><tr><th scope="row">Instructions</th><td>Few and simple</td><td>Many and complex</td></tr><tr><th scope="row">Size</th><td>All the same</td><td>Different sizes</td></tr><tr><th scope="row">Goes to memory</th><td>Only load and store</td><td>Many instructions</td></tr><tr><th scope="row">Registers</th><td>More</td><td>Fewer</td></tr><tr><th scope="row">Pipeline</th><td>Easy</td><td>Hard</td></tr><tr><th scope="row">Example</th><td>ARM, RISC-V</td><td>Intel x86</td></tr></tbody></table></div><p class="more">Lesson: <a href="../architecture/processor-types.html" lang="bn">Processor-এর ধরন ও Addressing Mode</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ১</small><p>Multiprocessor vs multicomputer. What is pipelining? Explain a pipeline of 4 stages. Describe PPI.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Multiprocessor and multicomputer</strong></p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Multiprocessor</th><th scope="col">Multicomputer</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>One computer with several CPUs</td><td>Several whole computers joined by a network</td></tr><tr><th scope="row">Memory</th><td>Shared by all the CPUs</td><td>Each has its own</td></tr><tr><th scope="row">How they talk</th><td>Through the shared memory</td><td>By sending messages</td></tr><tr><th scope="row">Operating system</th><td>One</td><td>One on each computer</td></tr><tr><th scope="row">If one fails</th><td>The whole computer may stop</td><td>The others go on</td></tr><tr><th scope="row">Growing</th><td>Limited, because the memory becomes the narrow place</td><td>Easy: add another computer</td></tr><tr><th scope="row">Example</th><td>A server with two processors</td><td>A cluster in a data centre</td></tr></tbody></table></div><p><strong>Pipelining</strong> starts the next instruction before the last one is finished, as in a laundry where the second load goes into the washer while the first is in the dryer. The four stages:</p><ol><li><strong>Fetch (IF):</strong> bring the instruction from memory.</li><li><strong>Decode (ID):</strong> find out what it says, and read the registers.</li><li><strong>Execute (EX):</strong> do the work in the ALU.</li><li><strong>Write back (WB):</strong> put the result in its register.</li></ol><pre tabindex="0" lang="en"><code>Clock      1    2    3    4    5    6
+I1         IF   ID   EX   WB
+I2              IF   ID   EX   WB
+I3                   IF   ID   EX   WB</code></pre><p>Three instructions take 4 + 3 - 1 = <strong>6</strong> clocks. One by one they would take 12.</p><p><strong>PPI (Programmable Peripheral Interface)</strong> is a chip, the Intel 8255, that joins a processor to devices such as a keyboard, a display or a motor. It has <strong>24 I/O lines in three ports</strong> of 8 bits: A, B and C. The program writes a control word to say which port is input and which is output. It has three modes: mode 0 is simple input and output, mode 1 uses handshake signals, and mode 2 makes port A work both ways.</p><p class="more">Lessons: <a href="../architecture/multicore.html" lang="bn">Multicore</a>, <a href="../architecture/pipeline.html" lang="bn">Pipeline</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2023-10-13">Senior Officer (IT), ১৩ অক্টোবর ২০২৩</a>, প্রশ্ন ১</small><p>32-bit vs 64-bit; core i3, i5, i7; why SSD is better than HDD. What is platform-independent software?</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">32-bit</th><th scope="col">64-bit</th></tr></thead><tbody><tr><th scope="row">Registers</th><td>32 bits</td><td>64 bits</td></tr><tr><th scope="row">RAM</th><td>4 GB at most</td><td>16 EB in theory, hundreds of GB or TB in practice</td></tr><tr><th scope="row">Runs</th><td>Only a 32-bit OS</td><td>A 64-bit OS, and usually 32-bit programs too</td></tr><tr><th scope="row">Large numbers</th><td>In several steps</td><td>In one step</td></tr></tbody></table></div><p><strong>Core i3, i5, i7:</strong> in the same generation, i3 is for ordinary work, i5 for medium, i7 for heavy work. Going up, there are more cores, more cache and more speed, and a higher price. But a new i5 can beat an old i7, so look at the generation too.</p><p><strong>Why an SSD is better:</strong> nothing spins, so it is much faster, silent, safe from shaking, and uses less power. An HDD is better only for a lot of space at a low price.</p><p><strong>Platform-independent software</strong> runs in the same form on different operating systems. Java is an example: once it is bytecode, the JVM runs it on Windows, Linux and macOS.</p><p class="more">Lesson: <a href="../architecture/processor-types.html" lang="bn">Processor-এর ধরন ও Addressing Mode</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2023-10-13">Senior Officer (IT), ১৩ অক্টোবর ২০২৩</a>, প্রশ্ন ৫</small><p>CPU register, cache, main and secondary memory. What does 2.4 GHz mean?</p>
@@ -2496,6 +2516,197 @@ i) Private methods are final. ii) Protected methods are final. iii) Private meth
 </section>
 </div>
 
+<div class="by-topic" id="digital-logic">
+<h2>Digital logic</h2>
+<p class="paper">পড়ার পাতা: <a href="../architecture/logic-gate.html">Logic Gate</a></p>
+<section id="digital-logic-w" data-kind="w">
+  <h3>লিখিত প্রশ্ন</h3>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2026-07-31">Officer (IT), ৩১ জুলাই ২০২৬</a>, প্রশ্ন ১০</small><p>Draw XOR using only NAND gates.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>It takes 4 NAND gates.</p><pre tabindex="0" lang="en"><code>A --+--------------[2]--N2--+
+    |               |       |
+    +--\            |      [4]-- Y
+        [1]---N1----+       |
+    +--/            |       |
+    |               |       |
+B --+--------------[3]--N3--+
+
+[1] to [4] are NAND gates.
+
+N1 = NAND(A, B)     N2 = NAND(A, N1)
+N3 = NAND(B, N1)    Y  = NAND(N2, N3)
+
+A B | N1 N2 N3 | Y
+0 0 |  1  1  1 | 0
+0 1 |  1  1  0 | 1
+1 0 |  1  0  1 | 1
+1 1 |  0  1  1 | 0</code></pre><p>The two inputs of NAND 1 are A and B. Y is 1 only when A and B differ.</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
+    <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2026-07-31">Officer (IT), ৩১ জুলাই ২০২৬</a>, প্রশ্ন ১১</small><p>Multiplexer vs demultiplexer, with one practical use of each.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Multiplexer (MUX)</th><th scope="col">Demultiplexer (DEMUX)</th></tr></thead><tbody><tr><th scope="row">Job</th><td>Picks one of many inputs for the output</td><td>Sends one input to one of many outputs</td></tr><tr><th scope="row">Inputs and outputs</th><td>2ⁿ inputs, 1 output</td><td>1 input, 2ⁿ outputs</td></tr><tr><th scope="row">Select lines</th><td>n</td><td>n</td></tr><tr><th scope="row">In short</th><td>Data selector</td><td>Data distributor</td></tr><tr><th scope="row">Use</th><td>Sending many phone calls over one wire</td><td>Separating them again at the other end</td></tr></tbody></table></div><p>A 4-to-1 MUX: Y = S1′S0′D0 + S1′S0D1 + S1S0′D2 + S1S0D3.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), ২৫ জুলাই ২০২৬</a>, প্রশ্ন ৮</small><p>Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map. Draw the map, show the groups and give the SOP expression.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>            CD
+          00   01   11   10
+AB   00 |  1    0    1    0 |
+     01 |  0    1    1    0 |
+     11 |  1    1    1    1 |
+     10 |  1    0    1    1 |
+
+Loop 1 : 3, 7, 11, 15     the whole column 11             -&gt; CD
+Loop 2 : 5, 7, 13, 15     middle square                   -&gt; BD
+Loop 3 : 8, 10, 12, 14    left and right edge, rows 11,10 -&gt; AD'
+Loop 4 : 0, 8             top and bottom of column 00     -&gt; B'C'D'</code></pre><p><strong>F = CD + BD + AD′ + B′C′D′</strong></p><p>Every loop is needed: 3 is only in loop 1, 5 only in loop 2, and 0 only in loop 4. Then 10, 12 and 14 are left, and loop 3 takes all of them at once.</p><p>AB (12 to 15) and AC (10, 11, 14, 15) are also loops of four, but every box in them is already covered, so writing them would only make the answer longer. Remember that the edges of the map touch each other.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2026-05-08">Assistant Engineer (IT), ৮ মে ২০২৬</a>, প্রশ্ন ১০</small><p>Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>            CD
+          00   01   11   10
+AB   00 |  1    0    1    0 |
+     01 |  0    1    1    0 |
+     11 |  1    1    1    1 |
+     10 |  1    0    1    1 |
+
+Loop 1 : 3, 7, 11, 15     the whole column 11             -&gt; CD
+Loop 2 : 5, 7, 13, 15     middle square                   -&gt; BD
+Loop 3 : 8, 10, 12, 14    left and right edge, rows 11,10 -&gt; AD'
+Loop 4 : 0, 8             top and bottom of column 00     -&gt; B'C'D'</code></pre><p><strong>F = CD + BD + AD′ + B′C′D′</strong></p><p>Every loop is needed: 3 is only in loop 1, 5 only in loop 2, and 0 only in loop 4. Then 10, 12 and 14 are left, and loop 3 takes all of them at once.</p><p>AB (12 to 15) and AC (10, 11, 14, 15) are also loops of four, but every box in them is already covered, so writing them would only make the answer longer. Remember that the edges of the map touch each other.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li data-post="assistant-programmer"><small lang="bn"><a href="assistant-programmer-written.html#p-2026-01-17">Assistant Programmer, ১৭ জানুয়ারি ২০২৬</a>, প্রশ্ন ৪</small><p>What is a universal gate? Prove NAND is one.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>universal gate</strong> is one that can build any circuit by itself. There are two: <strong>NAND and NOR</strong>.</p><p><strong>Proof:</strong> every circuit can be made from AND, OR and NOT. So it is enough to make these three from NAND.</p><pre tabindex="0" lang="en"><code>NOT :  A --+--[NAND]-- (A.A)'  = A'
+           +--
+
+AND :  A --[NAND]--+--[NAND]--  ((A.B)')' = A.B
+       B --        +--
+
+OR  :  A,A --[NAND]-- A' --[NAND]--  (A'.B')' = A + B
+       B,B --[NAND]-- B' --
+
+A B | NAND | NOT A | AND | OR
+0 0 |  1   |   1   |  0  |  0
+0 1 |  1   |   1   |  0  |  1
+1 0 |  1   |   0   |  0  |  1
+1 1 |  0   |   0   |  1  |  1</code></pre><p>NOT needs 1 NAND, AND needs 2 and OR needs 3. OR comes from De Morgan's rule. All three can be made, so <strong>NAND is universal</strong>. (Proved)</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
+    <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2026-01-03">Officer (IT), ৩ জানুয়ারি ২০২৬</a>, প্রশ্ন ১১</small><p>Truth table for an alarm that sounds if (motion is detected AND it is night) OR the panic button is pressed.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>M = motion, N = night, P = panic button. Alarm = (M AND N) OR P.</p><pre tabindex="0" lang="en"><code>M  N  P | M AND N | Alarm
+0  0  0 |    0    |   0
+0  0  1 |    0    |   1
+0  1  0 |    0    |   0
+0  1  1 |    0    |   1
+1  0  0 |    0    |   0
+1  0  1 |    0    |   1
+1  1  0 |    1    |   1
+1  1  1 |    1    |   1</code></pre><p>The alarm sounds in 5 of the 8 rows. The panic button always sets it off; motion alone in the daytime does not.</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ৭</small><p>Draw the circuit for Q = (A′B + BC(B + C)′)′ and find Q when (A, B, C) = (1, 0, 1).</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>First the value.</strong> Put A = 1, B = 0, C = 1 into Q = (A'B + BC(B + C)')'.</p><pre tabindex="0" lang="en"><code>A'B        = 0 . 0            = 0
+B + C      = 0 + 1 = 1,  so (B + C)' = 0
+BC(B + C)' = 0 . 1 . 0        = 0
+
+Q = (0 + 0)' = 1</code></pre><p>So <strong>Q = 1</strong>.</p><p><strong>The circuit</strong></p><pre tabindex="0" lang="en"><code>A --[NOT]--+
+           [AND]-- A'B -----------+
+B ---------+                      |
+                                  [NOR]-- Q
+B --+                             |
+    [AND]-- BC -----+             |
+C --+               [AND]---------+
+B --+               |
+    [NOR]-- (B+C)' -+
+C --+</code></pre><p>It needs one NOT, three AND and two NOR gates.</p><p><strong>It can be made much smaller.</strong> (B + C)' = B'C', so BC(B + C)' = BC·B'C' = 0. What is left is Q = (A'B)' = <strong>A + B'</strong>: one NOT and one OR gate. For (1, 0, 1) this gives 1 + 1 = 1, the same answer.</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
+    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2022-01-31">Senior Officer (IT), ৩১ জানুয়ারি ২০২২</a>, প্রশ্ন ১২</small><p>Minimize a function with a K-map.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The expression of version 1 is printed broken in the source, so here is version 2: <strong>F(w, x, y, z) = Σ(0, 4, 5, 6, 12, 14, 15)</strong>.</p><pre tabindex="0" lang="en"><code>         yz
+         00  01  11  10
+wx  00    1   0   0   0
+    01    1   1   0   1
+    11    1   0   1   1
+    10    0   0   0   0
+
+Group of 4 : 4, 6, 12, 14   -&gt; x z'
+Pair       : 0, 4           -&gt; w' y' z'
+Pair       : 4, 5           -&gt; w' x y'
+Pair       : 14, 15         -&gt; w x y
+
+F = x z' + w' y' z' + w' x y' + w x y</code></pre><p>The group of 4 joins the first and last columns, because the edges of a K-map are neighbours. 0, 5 and 15 fit in no larger group, so their pairs are needed.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2021-12-24">Assistant Engineer (IT), ২৪ ডিসেম্বর ২০২১</a>, প্রশ্ন ১০</small><p>Simplify Σm(3,5,7,9,11,13,14,15) with a K-map.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Four variables, with A as the highest bit.</p><pre tabindex="0" lang="en"><code>          CD
+AB        00  01  11  10
+00         0   0   1   0
+01         0   1   1   0
+11         0   1   1   1
+10         0   1   1   0</code></pre><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Group</th><th scope="col">Cells</th><th scope="col">Term</th></tr></thead><tbody><tr><th scope="row">1</th><td>3, 7, 11, 15</td><td>CD</td></tr><tr><th scope="row">2</th><td>5, 7, 13, 15</td><td>BD</td></tr><tr><th scope="row">3</th><td>9, 11, 13, 15</td><td>AD</td></tr><tr><th scope="row">4</th><td>14, 15</td><td>ABC</td></tr></tbody></table></div><p><strong>F = AD + BD + CD + ABC = D(A + B + C) + ABC</strong></p><p>Each of the cells 3, 5, 9 and 14 is in only one group, so all four groups are needed.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2020-11-16">Senior Officer (IT), ১৬ নভেম্বর ২০২০</a>, প্রশ্ন ৬</small><p>Output equation of an 8-to-1 multiplexer.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Choosing one of 8 inputs needs 3 select lines (2³ = 8). When E = 0 the output is always 0.</p><pre tabindex="0" lang="en"><code>        +--------+
+ D0 ----|        |
+ D1 ----|        |
+  ...   |  8:1   |---- Y
+ D7 ----|  MUX   |
+ E  ----|        |
+        +--------+
+          |  |  |
+          S2 S1 S0
+
+Y = E ( S2'S1'S0' D0 + S2'S1'S0 D1 + S2'S1 S0' D2 + S2'S1 S0 D3
+      + S2 S1'S0' D4 + S2 S1'S0 D5 + S2 S1 S0' D6 + S2 S1 S0 D7 )</code></pre><p>Inside are 8 AND gates (one for each data line), 3 NOT gates and one OR gate at the end. Only one AND is open at a time. For example, with S2S1S0 = 101, Y = D5.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2020-11-16">Senior Officer (IT), ১৬ নভেম্বর ২০২০</a>, প্রশ্ন ৭</small><p>Expression for one segment of a 7-segment display, simplified with a K-map.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The segment is on for 2, 3, 5, 6, 7, 8, 9. The values 10 to 15 never happen in BCD, so they are <strong>don't care (X)</strong>.</p><pre tabindex="0" lang="en"><code>SOP: F = A'B'CD' + A'B'CD + A'BC'D + A'BCD' + A'BCD
+       + AB'C'D' + AB'C'D
+
+         CD
+         00  01  11  10
+AB  00    0   0   1   1
+    01    0   1   1   1
+    11    X   X   X   X
+    10    1   1   X   X
+
+Bottom two rows (8)      -&gt; A
+Right two columns (8)    -&gt; C
+Middle: 5, 7, 13, 15 (4) -&gt; B D
+
+F = A + C + B D</code></pre><p>The groups are this large because we took the don't cares as 1.</p><p>Note: the real segment "a" is on for 0 as well. If the question included 0, the answer would be F = A + C + BD + B′D′.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
+    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2020-11-03">Senior Officer (IT), ৩ নভেম্বর ২০২০</a>, প্রশ্ন ১৬</small><p>Full adder from two half adders.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>A ---+------+
+     | HA 1 |--- S1 = A XOR B ---+------+
+B ---+------+                    | HA 2 |--- Sum = S1 XOR Cin
+         |                Cin ---+------+
+         |                           |
+     C1 = A.B                    C2 = S1.Cin
+         |                           |
+         +----------[ OR ]-----------+
+                      |
+              Cout = C1 + C2
+
+A B Cin | Sum Cout
+0 0  0  |  0   0
+0 0  1  |  1   0
+0 1  0  |  1   0
+0 1  1  |  0   1
+1 0  0  |  1   0
+1 0  1  |  0   1
+1 1  0  |  0   1
+1 1  1  |  1   1</code></pre><ul><li>Half adder 1 adds A and B; half adder 2 adds Cin to that.</li><li><strong>Sum = A ⊕ B ⊕ Cin</strong></li><li><strong>Cout = AB + Cin(A ⊕ B)</strong></li><li>In all: 2 XOR, 2 AND and 1 OR. C1 and C2 are never both 1.</li></ul><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
+  </ol>
+</section>
+<section id="digital-logic-m" data-kind="m">
+  <h3>MCQ</h3>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li data-a="C" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2026-07-25">Senior Officer (IT), ২৫ জুলাই ২০২৬</a>, প্রশ্ন ৭</small><p>Which law is X + XY = X?</p>
+      <ol class="opts"><li><button type="button">Commutative</button></li><li><button type="button">Associative</button></li><li><button type="button">Absorption</button></li><li><button type="button">Distributive</button></li></ol><p class="why" lang="bn" hidden><strong></strong> X + XY = X(1 + Y) = X। XY-কে X নিজের ভেতরে টেনে নেয়, তাই নাম absorption।</p></li>
+    <li data-a="B" data-post="officer"><small lang="bn"><a href="officer-mcq.html#p-2026-01-03">Officer (IT), ৩ জানুয়ারি ২০২৬</a>, প্রশ্ন ২০</small><p>Work out (1 AND 0) OR (1 AND 1).</p>
+      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">1</button></li><li><button type="button">Null</button></li><li><button type="button">-1</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ১ AND ০ = ০, ১ AND ১ = ১। শেষে ০ OR ১ = ১। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
+    <li data-a="C" data-post="officer"><small lang="bn"><a href="officer-mcq.html#p-2026-01-03">Officer (IT), ৩ জানুয়ারি ২০২৬</a>, প্রশ্ন ২৫</small><p>Which gate gives 1 only when its two inputs are not the same?</p>
+      <ol class="opts"><li><button type="button">AND</button></li><li><button type="button">OR</button></li><li><button type="button">XOR</button></li><li><button type="button">NAND</button></li></ol><p class="why" lang="bn" hidden><strong></strong> XOR দুটি input আলাদা হলে ১, একই হলে ০। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
+    <li data-a="C" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৪২</small><p>In which flip-flop is the next output simply the same as the input?</p>
+      <ol class="opts"><li><button type="button">S-R</button></li><li><button type="button">J-K</button></li><li><button type="button">D</button></li><li><button type="button">T</button></li></ol><p class="flag" lang="bn">উৎসে প্রশ্নটি এলোমেলো ছিল; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।</p><p class="why" lang="bn" hidden><strong></strong> D flip-flop-এর পরের output ঠিক তার input-এর সমান। তাই এটি এক bit ধরে রাখতে ব্যবহার হয়। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
+    <li data-a="B" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৬৭</small><p>A multiplexer has 8 inputs. How many select lines does it need?</p>
+      <ol class="opts"><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li><li><button type="button">5</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ৮ = ২³, তাই ৩টি select line। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
+    <li data-a="C" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৬৮</small><p>How many outputs does a decoder with 4 inputs have?</p>
+      <ol class="opts"><li><button type="button">4</button></li><li><button type="button">8</button></li><li><button type="button">16</button></li><li><button type="button">32</button></li></ol><p class="why" lang="bn" hidden><strong></strong> n input-এ ২ⁿ output: ২⁴ = ১৬। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
+    <li data-a="A" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৬৯</small><p>At least how many NAND gates do you need to build a NOT gate?</p>
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li></ol><p class="why" lang="bn" hidden><strong></strong> একটি NAND-এর দুই input জুড়ে দিলেই NOT। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
+    <li data-a="C" data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-mcq.html#p-2021-10-25">Assistant Engineer (IT), ২৫ অক্টোবর ২০২১</a>, প্রশ্ন ৫১</small><p>Simplify (A + B + AB)(A + C).</p>
+      <ol class="opts"><li><button type="button">A + B + C</button></li><li><button type="button">AB + BC</button></li><li><button type="button">A + BC</button></li><li><button type="button">ABC</button></li></ol><p class="why" lang="bn" hidden><strong></strong> A + B + AB = A + B। তারপর (A + B)(A + C) = A + BC।</p></li>
+    <li data-a="C" data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-mcq.html#p-2021-10-25">Assistant Engineer (IT), ২৫ অক্টোবর ২০২১</a>, প্রশ্ন ৫২</small><p>N has 8 bits. Which operation with 0F (hexadecimal) leaves the lower 4 bits of N as they were?</p>
+      <ol class="opts"><li><button type="button">XOR</button></li><li><button type="button">NAND</button></li><li><button type="button">AND</button></li><li><button type="button">OR</button></li></ol><p class="why" lang="bn" hidden><strong></strong> 0F = 0000 1111। AND-এ ১ থাকলে bit একই থাকে, ০ থাকলে মুছে যায়। XOR নিচের চারটি উল্টে দেয়, OR সব ১ করে।</p></li>
+  </ol>
+</section>
+</div>
+
 <div class="by-topic" id="data-communication">
 <h2>Data communication</h2>
 <p class="paper">পড়ার পাতা: <a href="../networking/transmission.html">Data Transmission</a></p>
@@ -2652,182 +2863,6 @@ SOAP:  POST /AccountService
 </section>
 </div>
 
-<div class="by-topic" id="digital-logic">
-<h2>Digital logic</h2>
-<p class="paper">পড়ার পাতা: <a href="../architecture/logic-gate.html">Logic Gate</a></p>
-<section id="digital-logic-w" data-kind="w">
-  <h3>লিখিত প্রশ্ন</h3>
-  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
-  <ol class="qs" lang="en">
-    <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2026-07-31">Officer (IT), ৩১ জুলাই ২০২৬</a>, প্রশ্ন ১০</small><p>Draw XOR using only NAND gates.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>It takes 4 NAND gates.</p><pre tabindex="0" lang="en"><code>A --+--------------[2]--N2--+
-    |               |       |
-    +--\            |      [4]-- Y
-        [1]---N1----+       |
-    +--/            |       |
-    |               |       |
-B --+--------------[3]--N3--+
-
-[1] to [4] are NAND gates.
-
-N1 = NAND(A, B)     N2 = NAND(A, N1)
-N3 = NAND(B, N1)    Y  = NAND(N2, N3)
-
-A B | N1 N2 N3 | Y
-0 0 |  1  1  1 | 0
-0 1 |  1  1  0 | 1
-1 0 |  1  0  1 | 1
-1 1 |  0  1  1 | 0</code></pre><p>The two inputs of NAND 1 are A and B. Y is 1 only when A and B differ.</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
-    <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2026-07-31">Officer (IT), ৩১ জুলাই ২০২৬</a>, প্রশ্ন ১১</small><p>Multiplexer vs demultiplexer, with one practical use of each.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Multiplexer (MUX)</th><th scope="col">Demultiplexer (DEMUX)</th></tr></thead><tbody><tr><th scope="row">Job</th><td>Picks one of many inputs for the output</td><td>Sends one input to one of many outputs</td></tr><tr><th scope="row">Inputs and outputs</th><td>2ⁿ inputs, 1 output</td><td>1 input, 2ⁿ outputs</td></tr><tr><th scope="row">Select lines</th><td>n</td><td>n</td></tr><tr><th scope="row">In short</th><td>Data selector</td><td>Data distributor</td></tr><tr><th scope="row">Use</th><td>Sending many phone calls over one wire</td><td>Separating them again at the other end</td></tr></tbody></table></div><p>A 4-to-1 MUX: Y = S1′S0′D0 + S1′S0D1 + S1S0′D2 + S1S0D3.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
-    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2026-07-25">Senior Officer (IT), ২৫ জুলাই ২০২৬</a>, প্রশ্ন ৮</small><p>Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map. Draw the map, show the groups and give the SOP expression.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>            CD
-          00   01   11   10
-AB   00 |  1    0    1    0 |
-     01 |  0    1    1    0 |
-     11 |  1    1    1    1 |
-     10 |  1    0    1    1 |
-
-Loop 1 : 3, 7, 11, 15     the whole column 11             -&gt; CD
-Loop 2 : 5, 7, 13, 15     middle square                   -&gt; BD
-Loop 3 : 8, 10, 12, 14    left and right edge, rows 11,10 -&gt; AD'
-Loop 4 : 0, 8             top and bottom of column 00     -&gt; B'C'D'</code></pre><p><strong>F = CD + BD + AD′ + B′C′D′</strong></p><p>Every loop is needed: 3 is only in loop 1, 5 only in loop 2, and 0 only in loop 4. Then 10, 12 and 14 are left, and loop 3 takes all of them at once.</p><p>AB (12 to 15) and AC (10, 11, 14, 15) are also loops of four, but every box in them is already covered, so writing them would only make the answer longer. Remember that the edges of the map touch each other.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
-    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2026-05-08">Assistant Engineer (IT), ৮ মে ২০২৬</a>, প্রশ্ন ১০</small><p>Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>            CD
-          00   01   11   10
-AB   00 |  1    0    1    0 |
-     01 |  0    1    1    0 |
-     11 |  1    1    1    1 |
-     10 |  1    0    1    1 |
-
-Loop 1 : 3, 7, 11, 15     the whole column 11             -&gt; CD
-Loop 2 : 5, 7, 13, 15     middle square                   -&gt; BD
-Loop 3 : 8, 10, 12, 14    left and right edge, rows 11,10 -&gt; AD'
-Loop 4 : 0, 8             top and bottom of column 00     -&gt; B'C'D'</code></pre><p><strong>F = CD + BD + AD′ + B′C′D′</strong></p><p>Every loop is needed: 3 is only in loop 1, 5 only in loop 2, and 0 only in loop 4. Then 10, 12 and 14 are left, and loop 3 takes all of them at once.</p><p>AB (12 to 15) and AC (10, 11, 14, 15) are also loops of four, but every box in them is already covered, so writing them would only make the answer longer. Remember that the edges of the map touch each other.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
-    <li data-post="assistant-programmer"><small lang="bn"><a href="assistant-programmer-written.html#p-2026-01-17">Assistant Programmer, ১৭ জানুয়ারি ২০২৬</a>, প্রশ্ন ৪</small><p>What is a universal gate? Prove NAND is one.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>universal gate</strong> is one that can build any circuit by itself. There are two: <strong>NAND and NOR</strong>.</p><p><strong>Proof:</strong> every circuit can be made from AND, OR and NOT. So it is enough to make these three from NAND.</p><pre tabindex="0" lang="en"><code>NOT :  A --+--[NAND]-- (A.A)'  = A'
-           +--
-
-AND :  A --[NAND]--+--[NAND]--  ((A.B)')' = A.B
-       B --        +--
-
-OR  :  A,A --[NAND]-- A' --[NAND]--  (A'.B')' = A + B
-       B,B --[NAND]-- B' --
-
-A B | NAND | NOT A | AND | OR
-0 0 |  1   |   1   |  0  |  0
-0 1 |  1   |   1   |  0  |  1
-1 0 |  1   |   0   |  0  |  1
-1 1 |  0   |   0   |  1  |  1</code></pre><p>NOT needs 1 NAND, AND needs 2 and OR needs 3. OR comes from De Morgan's rule. All three can be made, so <strong>NAND is universal</strong>. (Proved)</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
-    <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2026-01-03">Officer (IT), ৩ জানুয়ারি ২০২৬</a>, প্রশ্ন ১১</small><p>Truth table for an alarm that sounds if (motion is detected AND it is night) OR the panic button is pressed.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>M = motion, N = night, P = panic button. Alarm = (M AND N) OR P.</p><pre tabindex="0" lang="en"><code>M  N  P | M AND N | Alarm
-0  0  0 |    0    |   0
-0  0  1 |    0    |   1
-0  1  0 |    0    |   0
-0  1  1 |    0    |   1
-1  0  0 |    0    |   0
-1  0  1 |    0    |   1
-1  1  0 |    1    |   1
-1  1  1 |    1    |   1</code></pre><p>The alarm sounds in 5 of the 8 rows. The panic button always sets it off; motion alone in the daytime does not.</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
-    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2022-01-31">Senior Officer (IT), ৩১ জানুয়ারি ২০২২</a>, প্রশ্ন ১২</small><p>Minimize a function with a K-map.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The expression of version 1 is printed broken in the source, so here is version 2: <strong>F(w, x, y, z) = Σ(0, 4, 5, 6, 12, 14, 15)</strong>.</p><pre tabindex="0" lang="en"><code>         yz
-         00  01  11  10
-wx  00    1   0   0   0
-    01    1   1   0   1
-    11    1   0   1   1
-    10    0   0   0   0
-
-Group of 4 : 4, 6, 12, 14   -&gt; x z'
-Pair       : 0, 4           -&gt; w' y' z'
-Pair       : 4, 5           -&gt; w' x y'
-Pair       : 14, 15         -&gt; w x y
-
-F = x z' + w' y' z' + w' x y' + w x y</code></pre><p>The group of 4 joins the first and last columns, because the edges of a K-map are neighbours. 0, 5 and 15 fit in no larger group, so their pairs are needed.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
-    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2021-12-24">Assistant Engineer (IT), ২৪ ডিসেম্বর ২০২১</a>, প্রশ্ন ১০</small><p>Simplify Σm(3,5,7,9,11,13,14,15) with a K-map.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Four variables, with A as the highest bit.</p><pre tabindex="0" lang="en"><code>          CD
-AB        00  01  11  10
-00         0   0   1   0
-01         0   1   1   0
-11         0   1   1   1
-10         0   1   1   0</code></pre><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Group</th><th scope="col">Cells</th><th scope="col">Term</th></tr></thead><tbody><tr><th scope="row">1</th><td>3, 7, 11, 15</td><td>CD</td></tr><tr><th scope="row">2</th><td>5, 7, 13, 15</td><td>BD</td></tr><tr><th scope="row">3</th><td>9, 11, 13, 15</td><td>AD</td></tr><tr><th scope="row">4</th><td>14, 15</td><td>ABC</td></tr></tbody></table></div><p><strong>F = AD + BD + CD + ABC = D(A + B + C) + ABC</strong></p><p>Each of the cells 3, 5, 9 and 14 is in only one group, so all four groups are needed.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
-    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2020-11-16">Senior Officer (IT), ১৬ নভেম্বর ২০২০</a>, প্রশ্ন ৬</small><p>Output equation of an 8-to-1 multiplexer.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Choosing one of 8 inputs needs 3 select lines (2³ = 8). When E = 0 the output is always 0.</p><pre tabindex="0" lang="en"><code>        +--------+
- D0 ----|        |
- D1 ----|        |
-  ...   |  8:1   |---- Y
- D7 ----|  MUX   |
- E  ----|        |
-        +--------+
-          |  |  |
-          S2 S1 S0
-
-Y = E ( S2'S1'S0' D0 + S2'S1'S0 D1 + S2'S1 S0' D2 + S2'S1 S0 D3
-      + S2 S1'S0' D4 + S2 S1'S0 D5 + S2 S1 S0' D6 + S2 S1 S0 D7 )</code></pre><p>Inside are 8 AND gates (one for each data line), 3 NOT gates and one OR gate at the end. Only one AND is open at a time. For example, with S2S1S0 = 101, Y = D5.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
-    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2020-11-16">Senior Officer (IT), ১৬ নভেম্বর ২০২০</a>, প্রশ্ন ৭</small><p>Expression for one segment of a 7-segment display, simplified with a K-map.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The segment is on for 2, 3, 5, 6, 7, 8, 9. The values 10 to 15 never happen in BCD, so they are <strong>don't care (X)</strong>.</p><pre tabindex="0" lang="en"><code>SOP: F = A'B'CD' + A'B'CD + A'BC'D + A'BCD' + A'BCD
-       + AB'C'D' + AB'C'D
-
-         CD
-         00  01  11  10
-AB  00    0   0   1   1
-    01    0   1   1   1
-    11    X   X   X   X
-    10    1   1   X   X
-
-Bottom two rows (8)      -&gt; A
-Right two columns (8)    -&gt; C
-Middle: 5, 7, 13, 15 (4) -&gt; B D
-
-F = A + C + B D</code></pre><p>The groups are this large because we took the don't cares as 1.</p><p>Note: the real segment "a" is on for 0 as well. If the question included 0, the answer would be F = A + C + BD + B′D′.</p><p class="more">Lesson: <a href="../architecture/k-map.html" lang="bn">K-map ও Multiplexer</a></p></details></li>
-    <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2020-11-03">Senior Officer (IT), ৩ নভেম্বর ২০২০</a>, প্রশ্ন ১৬</small><p>Full adder from two half adders.</p>
-      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>A ---+------+
-     | HA 1 |--- S1 = A XOR B ---+------+
-B ---+------+                    | HA 2 |--- Sum = S1 XOR Cin
-         |                Cin ---+------+
-         |                           |
-     C1 = A.B                    C2 = S1.Cin
-         |                           |
-         +----------[ OR ]-----------+
-                      |
-              Cout = C1 + C2
-
-A B Cin | Sum Cout
-0 0  0  |  0   0
-0 0  1  |  1   0
-0 1  0  |  1   0
-0 1  1  |  0   1
-1 0  0  |  1   0
-1 0  1  |  0   1
-1 1  0  |  0   1
-1 1  1  |  1   1</code></pre><ul><li>Half adder 1 adds A and B; half adder 2 adds Cin to that.</li><li><strong>Sum = A ⊕ B ⊕ Cin</strong></li><li><strong>Cout = AB + Cin(A ⊕ B)</strong></li><li>In all: 2 XOR, 2 AND and 1 OR. C1 and C2 are never both 1.</li></ul><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
-  </ol>
-</section>
-<section id="digital-logic-m" data-kind="m">
-  <h3>MCQ</h3>
-  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
-  <ol class="qs" lang="en">
-    <li data-a="C" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2026-07-25">Senior Officer (IT), ২৫ জুলাই ২০২৬</a>, প্রশ্ন ৭</small><p>Which law is X + XY = X?</p>
-      <ol class="opts"><li><button type="button">Commutative</button></li><li><button type="button">Associative</button></li><li><button type="button">Absorption</button></li><li><button type="button">Distributive</button></li></ol><p class="why" lang="bn" hidden><strong></strong> X + XY = X(1 + Y) = X। XY-কে X নিজের ভেতরে টেনে নেয়, তাই নাম absorption।</p></li>
-    <li data-a="B" data-post="officer"><small lang="bn"><a href="officer-mcq.html#p-2026-01-03">Officer (IT), ৩ জানুয়ারি ২০২৬</a>, প্রশ্ন ২০</small><p>Work out (1 AND 0) OR (1 AND 1).</p>
-      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">1</button></li><li><button type="button">Null</button></li><li><button type="button">-1</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ১ AND ০ = ০, ১ AND ১ = ১। শেষে ০ OR ১ = ১। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
-    <li data-a="C" data-post="officer"><small lang="bn"><a href="officer-mcq.html#p-2026-01-03">Officer (IT), ৩ জানুয়ারি ২০২৬</a>, প্রশ্ন ২৫</small><p>Which gate gives 1 only when its two inputs are not the same?</p>
-      <ol class="opts"><li><button type="button">AND</button></li><li><button type="button">OR</button></li><li><button type="button">XOR</button></li><li><button type="button">NAND</button></li></ol><p class="why" lang="bn" hidden><strong></strong> XOR দুটি input আলাদা হলে ১, একই হলে ০। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
-    <li data-a="C" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৪২</small><p>In which flip-flop is the next output simply the same as the input?</p>
-      <ol class="opts"><li><button type="button">S-R</button></li><li><button type="button">J-K</button></li><li><button type="button">D</button></li><li><button type="button">T</button></li></ol><p class="flag" lang="bn">উৎসে প্রশ্নটি এলোমেলো ছিল; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।</p><p class="why" lang="bn" hidden><strong></strong> D flip-flop-এর পরের output ঠিক তার input-এর সমান। তাই এটি এক bit ধরে রাখতে ব্যবহার হয়। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
-    <li data-a="B" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৬৭</small><p>A multiplexer has 8 inputs. How many select lines does it need?</p>
-      <ol class="opts"><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li><li><button type="button">5</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ৮ = ২³, তাই ৩টি select line। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
-    <li data-a="C" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৬৮</small><p>How many outputs does a decoder with 4 inputs have?</p>
-      <ol class="opts"><li><button type="button">4</button></li><li><button type="button">8</button></li><li><button type="button">16</button></li><li><button type="button">32</button></li></ol><p class="why" lang="bn" hidden><strong></strong> n input-এ ২ⁿ output: ২⁴ = ১৬। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
-    <li data-a="A" data-post="senior-officer"><small lang="bn"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), ৪ অক্টোবর ২০২৪</a>, প্রশ্ন ৬৯</small><p>At least how many NAND gates do you need to build a NOT gate?</p>
-      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">2</button></li><li><button type="button">3</button></li><li><button type="button">4</button></li></ol><p class="why" lang="bn" hidden><strong></strong> একটি NAND-এর দুই input জুড়ে দিলেই NOT। <a href="../architecture/logic-gate.html">পড়ুন: Logic Gate</a></p></li>
-    <li data-a="C" data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-mcq.html#p-2021-10-25">Assistant Engineer (IT), ২৫ অক্টোবর ২০২১</a>, প্রশ্ন ৫১</small><p>Simplify (A + B + AB)(A + C).</p>
-      <ol class="opts"><li><button type="button">A + B + C</button></li><li><button type="button">AB + BC</button></li><li><button type="button">A + BC</button></li><li><button type="button">ABC</button></li></ol><p class="why" lang="bn" hidden><strong></strong> A + B + AB = A + B। তারপর (A + B)(A + C) = A + BC।</p></li>
-    <li data-a="C" data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-mcq.html#p-2021-10-25">Assistant Engineer (IT), ২৫ অক্টোবর ২০২১</a>, প্রশ্ন ৫২</small><p>N has 8 bits. Which operation with 0F (hexadecimal) leaves the lower 4 bits of N as they were?</p>
-      <ol class="opts"><li><button type="button">XOR</button></li><li><button type="button">NAND</button></li><li><button type="button">AND</button></li><li><button type="button">OR</button></li></ol><p class="why" lang="bn" hidden><strong></strong> 0F = 0000 1111। AND-এ ১ থাকলে bit একই থাকে, ০ থাকলে মুছে যায়। XOR নিচের চারটি উল্টে দেয়, OR সব ১ করে।</p></li>
-  </ol>
-</section>
-</div>
-
 <div class="by-topic" id="cloud">
 <h2>Cloud and virtualization</h2>
 <p class="paper">পড়ার পাতা: <a href="../operating-system/virtualization.html">Virtualization ও Cloud</a></p>
@@ -2860,6 +2895,8 @@ Storage : 4000 / 500      = 8 VMs</code></pre><p><strong>At most 6 VMs</strong>,
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Virtualization</strong> means dividing one real computer into several separate virtual computers.</p><p>The <strong>hypervisor</strong> does the dividing: it creates VMs, shares out CPU and RAM, and keeps each VM apart from the others. Type 1 sits directly on the hardware (VMware ESXi); Type 2 sits on an ordinary OS (VirtualBox).</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">VM</th><th scope="col">Container</th></tr></thead><tbody><tr><th scope="row">OS</th><td>A whole guest OS in each</td><td>Shares the host's kernel</td></tr><tr><th scope="row">Size</th><td>Several GB</td><td>From a few MB</td></tr><tr><th scope="row">Start-up</th><td>Minutes</td><td>Seconds</td></tr><tr><th scope="row">Isolation</th><td>Stronger</td><td>A little weaker</td></tr><tr><th scope="row">Example</th><td>VMware, KVM</td><td>Docker</td></tr></tbody></table></div><p class="more">Lesson: <a href="../operating-system/virtualization.html" lang="bn">Virtualization ও Cloud</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), ১৭ মে ২০২৪</a>, প্রশ্ন ৬</small><p>SaaS and multi-tenant architecture. One shared database or one per vendor?</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>SaaS:</strong> using ready software over the internet without installing it. Gmail is one.</li><li><strong>Multi-tenant:</strong> many customers (tenants) share the same running software and servers but cannot see each other's data.</li></ul><p><strong>How they are related:</strong> SaaS is cheap because it is multi-tenant; one update reaches everyone.</p><p><strong>Advantages:</strong> low cost, easy updates, new customers added at once. <strong>Disadvantages:</strong> a mistake may leak data, one busy tenant slows others, special needs are hard to meet.</p><p><strong>Which for a multi-vendor e-commerce site?</strong></p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">One database, separated by vendor_id</th><th scope="col">One database per vendor</th></tr></thead><tbody><tr><th scope="row">Cost</th><td>Low</td><td>High</td></tr><tr><th scope="row">Searching all vendors</th><td>Easy</td><td>Hard</td></tr><tr><th scope="row">Isolation</th><td>Less</td><td>More</td></tr><tr><th scope="row">Backups, changes</th><td>Once</td><td>In each one</td></tr></tbody></table></div><p><strong>I would choose one database.</strong> Buyers search all the shops together and buy in one basket. Nobody can look after a thousand databases for a thousand vendors. Every table gets a vendor_id, with row-level security. A very large vendor, or strict rules, may get a separate database.</p><p class="more">Lesson: <a href="../operating-system/virtualization.html" lang="bn">Virtualization ও Cloud</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ৮</small><p>Your bank wants to move its whole data center to the cloud. Sketch your strategy and plan.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>I would not move everything in one night. The plan has six steps.</p><ol><li><strong>Look and list.</strong> Write down every application, its data, what depends on what, and how long it may stop. Ask the regulator's rules first: which customer data may leave the bank or the country?</li><li><strong>Choose the kind of cloud.</strong> For a bank a <strong>hybrid cloud</strong> fits best: core banking and customer data stay in a private cloud, while the website, testing, mail and reports go to a public one.</li><li><strong>Choose a way for each application.</strong></li></ol><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Way</th><th scope="col">Meaning</th><th scope="col">For example</th></tr></thead><tbody><tr><th scope="row">Rehost</th><td>Move it as it is</td><td>Internal tools</td></tr><tr><th scope="row">Replatform</th><td>Move it with small changes</td><td>A database to a managed one</td></tr><tr><th scope="row">Refactor</th><td>Write it again for the cloud</td><td>The mobile banking backend</td></tr><tr><th scope="row">Replace</th><td>Buy it as SaaS</td><td>Mail, HR</td></tr><tr><th scope="row">Retain</th><td>Leave it where it is</td><td>Core banking, for now</td></tr><tr><th scope="row">Retire</th><td>Switch it off</td><td>What nobody uses</td></tr></tbody></table></div><ol><li><strong>Prepare the ground.</strong> Two separate lines to the cloud, VPN, user permissions, encryption with keys that the <strong>bank</strong> holds, logs and backups.</li><li><strong>Move in waves.</strong> Begin with something small and harmless. Copy the data, run old and new side by side, compare, and then change over at a weekend. Keep a <strong>way back</strong> at every step.</li><li><strong>After the move.</strong> Watch cost, speed and security, train the staff, practise disaster recovery, and only then close the old data centre.</li></ol><p><strong>The dangers:</strong> a leak, being tied to one company, costs that grow unseen, and loss of the internet. The contract must say who is responsible for what, how much time it may be down, where the data lies, and how the bank gets it back if it leaves.</p><p class="more">Lessons: <a href="../operating-system/virtualization.html" lang="bn">Virtualization ও Cloud</a>, <a href="../software-security/recovery.html" lang="bn">Backup ও Disaster Recovery</a></p></details></li>
   </ol>
 </section>
 <section id="cloud-m" data-kind="m">
@@ -3000,6 +3037,8 @@ For 30 days         = 7.2 GB x 30      = 216 GB</code></pre><p><strong>216 GB</s
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Active Directory (AD)</strong> is a Windows Server service that keeps all users, computers and groups of a network in one place. A domain controller checks the logins.</p><p><strong>Yes, this office needs it.</strong> Three departments have 150 to 210 people, and anyone may use any computer in their department. Without AD, every person would need an account on every computer.</p><p><strong>How it helps:</strong></p><ul><li><strong>One account, all computers:</strong> make the account once and log in anywhere.</li><li><strong>Three OUs and groups:</strong> one per department. Who may use which computers is set by department.</li><li><strong>Files follow the person:</strong> with folder redirection or a home folder, files on the server appear on any computer.</li><li><strong>Group Policy:</strong> password rules, blocked USB, printers, set once for everyone.</li><li><strong>Security:</strong> when someone leaves, closing one account closes everything.</li></ul><p>Keep at least two domain controllers, or nobody can log in when one breaks.</p><p class="more">Lesson: <a href="../operating-system/permission.html" lang="bn">User ও Permission</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2024-05-17">Senior Officer (IT), ১৭ মে ২০২৪</a>, প্রশ্ন ১০</small><p>IT disaster recovery plan and business continuity for a data center.</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ul><li><strong>Disaster recovery (DR) plan:</strong> a written plan for bringing IT systems back after a disaster.</li><li><strong>Business continuity (BC):</strong> how the business keeps going even before IT is back. DR is one part of it.</li></ul><p>Two numbers are set first: <strong>RTO</strong>, how soon it must be running, and <strong>RPO</strong>, the most data we can afford to lose.</p><p><strong>My approach:</strong></p><ol><li><strong>Risk and impact:</strong> fire, flood, earthquake, cyber attack; which services matter most.</li><li><strong>Backup:</strong> the 3-2-1 rule: 3 copies, 2 kinds of media, 1 somewhere else.</li><li><strong>DR site:</strong> hot (all running, minutes), warm (some hours), cold (some days). For a bank's core accounts, a hot site in a different earthquake zone.</li><li><strong>A strong data center:</strong> UPS, generator, two ISPs, fire suppression, RAID, clusters.</li><li><strong>Roles:</strong> who declares it, who starts what, with phone numbers.</li><li><strong>Drills:</strong> run from the DR site at least twice a year.</li><li><strong>Keep it current:</strong> when systems change, the plan changes.</li></ol><p class="more">Lesson: <a href="../software-security/recovery.html" lang="bn">Backup ও Disaster Recovery</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ৫</small><p>The cooling of a data center sometimes needs a generator. Which type would you choose, by fuel, cost, energy and budget?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>I would choose a <strong>diesel generator</strong>, with a UPS in front of it.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Diesel</th><th scope="col">Natural gas</th><th scope="col">Petrol</th></tr></thead><tbody><tr><th scope="row">Fuel</th><td>Can be stored on the site for a day or more</td><td>Comes by pipe; if the pipe fails, so does the generator</td><td>Can be stored, but catches fire easily and goes bad soon</td></tr><tr><th scope="row">Starting</th><td>About 10 seconds</td><td>Usually slower</td><td>Fast, but only small sizes</td></tr><tr><th scope="row">Power for its size</th><td>High</td><td>Lower</td><td>Low</td></tr><tr><th scope="row">Cost to buy</th><td>Medium</td><td>Higher</td><td>Low</td></tr><tr><th scope="row">Cost to run</th><td>Higher</td><td>Lower</td><td>Highest</td></tr><tr><th scope="row">Smoke and noise</th><td>More</td><td>Less</td><td>Medium</td></tr><tr><th scope="row">Suits</th><td>Data centres</td><td>Places with sure gas and long running hours</td><td>Homes and small shops</td></tr></tbody></table></div><p><strong>Why diesel:</strong> it does not depend on anybody outside, it starts quickly, and it can carry the heavy load when the cooling motors start.</p><p><strong>How I would plan it</strong></p><ul><li>Add up the load: servers + cooling + lights, and take some 25% more for growth and for motors starting.</li><li>Take <strong>N+1</strong>: one generator more than needed, so one can fail or be under repair.</li><li>The <strong>UPS</strong> carries the servers until the generator has started. An automatic transfer switch changes over by itself.</li><li>Keep fuel for at least 24 hours, and have an agreement for more.</li><li>Run it with a real load every month.</li></ul><p>If the budget allows and the gas supply is sure, a gas generator is cheaper to run and cleaner. A generator that takes both fuels is a middle way.</p><p class="more">Lesson: <a href="../software-security/recovery.html" lang="bn">Backup ও Disaster Recovery</a></p></details></li>
     <li data-post="officer"><small lang="bn"><a href="officer-written.html#p-2023-10-14">Officer (IT), ১৪ অক্টোবর ২০২৩</a>, প্রশ্ন ৬</small><p>A scenario on server problems: how would you handle them?</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The source does not have the actual scenario. For any server problem, write your answer in this order:</p><ol><li><strong>Notice:</strong> an alert from monitoring or a user's complaint. Write down what is down and how many are stuck.</li><li><strong>Tell people:</strong> inform the manager and users, and say how long it may take.</li><li><strong>Service first:</strong> start the standby server or send traffic to another one.</li><li><strong>Find the cause:</strong> go from bottom to top: power, cable, network (<code>ping</code>), is the disk full, CPU and RAM, is the service running, what do the last log lines say.</li><li><strong>Fix it:</strong> take a backup first, then change one thing at a time. If a new update caused it, go back to the old version.</li><li><strong>Test:</strong> check with a user, then close the case.</li><li><strong>Write it down:</strong> the root cause, and how to stop it happening again.</li></ol><p><strong>Example:</strong> the CBS is very slow in the morning. The disk is 99% full because log files have grown. Moving the old logs brings the service back. The lasting fix: log rotation and an alert at 80%.</p><p class="more">Lessons: <a href="../operating-system/boot.html" lang="bn">Boot: চালু হওয়ার গল্প</a>, <a href="../software-security/recovery.html" lang="bn">Backup ও Disaster Recovery</a></p></details></li>
   </ol>
@@ -3067,6 +3106,8 @@ P(at least one zero) = 1 - 1/1024
   <ol class="qs" lang="en">
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2026-05-22">Senior Officer (IT), ২২ মে ২০২৬</a>, প্রশ্ন ১০</small><p>What is cryptocurrency? What is Bitcoin? Advantages of blockchain technology.</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Cryptocurrency</strong> is digital money protected by cryptography. No central bank issues it, and its transactions are usually kept on a blockchain.</p><p><strong>Bitcoin</strong> is the first cryptocurrency, started in 2009 by someone using the name Satoshi Nakamoto. New coins are given to miners for adding blocks by Proof of Work, and there will never be more than 21 million. Other examples: Ethereum's Ether, Litecoin.</p><p><strong>Blockchain</strong> is the ledger underneath: blocks of transactions, each holding the hash of the block before it, copied on many computers.</p><p><strong>Advantages of blockchain:</strong></p><ul><li><strong>Hard to change:</strong> changing an old block breaks every block after it.</li><li><strong>No single owner:</strong> no need to trust one party in the middle.</li><li><strong>Open to check:</strong> everyone in it sees the same record.</li><li><strong>No single point of failure:</strong> if one computer fails, the others still have the whole ledger.</li><li><strong>Fewer middlemen:</strong> sending money abroad or trade finance can be quicker and cheaper.</li></ul><p>Bitcoin is not legal tender in Bangladesh, and Bangladesh Bank has warned against dealing in it. But a bank can use blockchain without any cryptocurrency, for example for letters of credit.</p><p class="more">Lesson: <a href="../software-security/blockchain.html" lang="bn">Blockchain ও ডিজিটাল ব্যাংকিং</a></p></details></li>
+    <li data-post="assistant-engineer"><small lang="bn"><a href="assistant-engineer-written.html#p-2024-02-24">Assistant Engineer (IT), ২৪ ফেব্রুয়ারি ২০২৪</a>, প্রশ্ন ৪</small><p>How has ICT changed online banking? Describe ten innovations.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>ICT has turned the bank from a building with opening hours into a service that is open day and night. Ten innovations for online banking:</p><ol><li><strong>Core banking (CBS):</strong> the accounts of all branches in one place, so any branch can serve any customer.</li><li><strong>Internet banking and mobile apps:</strong> seeing the balance, sending money and paying bills from home.</li><li><strong>Mobile financial services:</strong> accounts on a phone for people who live far from a branch.</li><li><strong>ATM and cash recycling machines:</strong> taking out and putting in cash at any hour.</li><li><strong>Electronic transfer between banks:</strong> NPSB and BD-RTGS at once, BEFTN in batches.</li><li><strong>QR payment:</strong> a small shop can take payments with a printed code.</li><li><strong>e-KYC:</strong> opening an account with the national ID card and a photo of the face, in minutes.</li><li><strong>AI against fraud:</strong> it notices a payment that does not look like this customer.</li><li><strong>Chatbots:</strong> simple questions are answered at midnight too.</li><li><strong>Open APIs and cloud:</strong> other companies can build services on the bank's system, with the customer's consent.</li></ol><p><strong>The gain:</strong> less cost for each transaction, less travelling and queueing, banking for people who had none, and records that can be checked. <strong>The price:</strong> the danger of cyber attack, the need for power and internet all the time, and customers who must learn new ways. So security and training must grow with the technology.</p><p class="more">Lesson: <a href="../software-security/blockchain.html" lang="bn">Blockchain ও ডিজিটাল ব্যাংকিং</a></p></details></li>
     <li data-post="senior-officer"><small lang="bn"><a href="senior-officer-written.html#p-2023-10-13">Senior Officer (IT), ১৩ অক্টোবর ২০২৩</a>, প্রশ্ন ৩</small><p>What is blockchain? How it works, benefits and uses.</p>
       <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>blockchain</strong> is a ledger kept on many computers at once. New entries can be added, but old ones cannot be changed secretly.</p><p><strong>How it works:</strong></p><ol><li>Someone sends a transaction with their digital signature.</li><li>Computers on the network check it.</li><li>Several transactions make a block.</li><li>All agree on it (consensus: Proof of Work or Proof of Stake).</li><li>The block joins the chain; it holds the <strong>hash</strong> of the block before it.</li></ol><pre tabindex="0" lang="en"><code>[Block 1]      [Block 2]        [Block 3]
 prev: 0        prev: hash(1)    prev: hash(2)

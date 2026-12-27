@@ -4,26 +4,26 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 ## What comes up most
 
-| Topic | Officer (IT), 6 papers | All 24 papers | Questions in all |
+| Topic | Officer (IT), 6 papers | All 25 papers | Questions in all |
 |---|---|---|---|
 | SQL and database | 6 | 24 | 37 |
-| Networking | 6 | 19 | 28 |
+| Networking | 6 | 20 | 29 |
 | Programming | 5 | 19 | 24 |
 | Software engineering | 5 | 16 | 22 |
-| Security | 4 | 18 | 28 |
+| Security | 4 | 19 | 31 |
 | Data structures and algorithms | 4 | 15 | 29 |
-| Operating system | 4 | 12 | 20 |
-| Architecture | 3 | 14 | 18 |
+| Operating system | 4 | 13 | 21 |
+| Architecture | 3 | 15 | 19 |
 | OOP | 3 | 11 | 13 |
+| Digital logic | 2 | 10 | 12 |
 | Data communication | 2 | 9 | 11 |
 | Web | 2 | 9 | 10 |
-| Digital logic | 2 | 9 | 11 |
-| Cloud and virtualization | 2 | 7 | 9 |
+| Cloud and virtualization | 2 | 8 | 10 |
 | Electronics | 2 | 3 | 4 |
 | Subnetting | 1 | 8 | 8 |
-| System administration | 1 | 5 | 7 |
+| System administration | 1 | 6 | 8 |
 | Discrete maths | 1 | 4 | 6 |
-| Banking IT | 1 | 3 | 4 |
+| Banking IT | 1 | 4 | 5 |
 | AI | 0 | 5 | 10 |
 | Theory of computation | 0 | 2 | 2 |
 
@@ -2250,6 +2250,21 @@ All 15 computer questions, from a typed copy; we have not seen a photo of the pa
 9. **SQL and database:** Design a big data pipeline for an online shop: live logs, petabytes of storage, batch and stream processing, quick recommendations and machine learning. Choose five of MapReduce, HDFS, YARN, HBase, ZooKeeper, Pig, Hive, Mahout, Chukwa, Cassandra, Avro, Oozie, Flume and Sqoop, and give the role of each.
 10. **Digital logic:** Simplify F(A,B,C,D) = Σm(0,3,5,7,8,10,11,12,13,14,15) with a K-map.
 11. **Security:** How does protecting data in transit differ from protecting data at rest in a bank? What is a zero-day vulnerability, and why does a signature-based antivirus not stop it?
+
+### 24 February 2024, Combined 3 Bank, Job ID 10199
+
+10 of the 11 technical questions, set by BIBM; it was also for Assistant Maintenance Engineer. One is left out, because the source says only “differentiate the following terms” and the terms are lost. Source: [question bank PDF](https://duranta.app/storage/questionbank/1770185804.pdf).
+
+1. **Architecture:** Multiprocessor vs multicomputer. What is pipelining? Explain a pipeline of 4 stages. Describe PPI.
+2. **Networking:** A table of the TCP/IP model: the work of each layer, its protocols, devices and software. Types of network firewall, and what a next-generation firewall (NGFW) does better than a traditional one.
+3. **Operating system:** Define socket, kernel, process, program, multiprogramming and context switching. Discuss LRU and NRU page replacement. Show preemptive priority scheduling.
+4. **Banking IT:** How has ICT changed online banking? Describe ten innovations.
+5. **System administration:** The cooling of a data center sometimes needs a generator. Which type would you choose, by fuel, cost, energy and budget?
+6. **Security:** A bank confirms online transfers with an OTP by mobile or mail. How else could you make online banking safer, without biometrics? Explain your strategy.
+7. **Digital logic:** Draw the circuit for Q = (A′B + BC(B + C)′)′ and find Q when (A, B, C) = (1, 0, 1).
+8. **Cloud and virtualization:** Your bank wants to move its whole data center to the cloud. Sketch your strategy and plan.
+9. **Security:** Your bank wants a secure e-banking system with a web server in its own data center. Which tools and technologies would you use?
+10. **Security:** What are policy, guideline and procedure? Why should an auditor hold to controls as the policy says? Explain the types of audit risk.
 
 ### 24 December 2021, Combined 3 Bank
 

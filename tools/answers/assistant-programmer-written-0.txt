@@ -18,7 +18,7 @@ A **deadlock** is a state where two or more processes wait for each other for ev
 | Detection and recovery | Let it happen, find the circle in the wait-for graph, then stop a process or take back a resource | Work is lost |
 | Ignoring | Do nothing and restart if it happens (ostrich algorithm) | Fine only when it is rare; most desktop systems do this |
 === 3 = senior-officer-written:2:10
-=== 4 ai/deep-learning ai/machine-learning
+=== 4 ai/agents ai/deep-learning
 %e
 **NLP (Natural Language Processing)** is the part of AI that lets a computer read, understand and write human language, such as Bangla or English.
 
@@ -140,7 +140,7 @@ cur.execute("SELECT pass_hash FROM users WHERE username = ?",
             (u,))
 %e
 **Storing passwords:** never as plain text, and not with plain MD5 or SHA-256, which are too fast. Use a slow password hash such as **Argon2id** or **bcrypt**, with a different random **salt** for each user. At login, hash the typed password in the same way and compare. Then a stolen table does not give the passwords directly.
-=== 9 ai/deep-learning
+=== 9 ai/agents
 %e
 An **agentic AI system** is given a goal, not just a question. It plans the steps, uses tools, looks at the result, and goes on until the goal is reached. A chatbot only answers; an agent acts.
 
@@ -175,7 +175,7 @@ In short, the model thinks, MCP connects, and the harness runs and controls.
 | Wrong or too powerful actions | It misunderstands or hallucinates, and deletes data or sends money | Least privilege, read-only by default, a person approves risky steps, a sandbox, limits and an audit log |
 
 No single step stops prompt injection fully, so several are used together.
-=== 10 ai/deep-learning
+=== 10 ai/agents ai/deep-learning
 %e
 **RAG (Retrieval-Augmented Generation)** means first finding the right pieces in your own documents, then giving them to the LLM together with the question. The model answers from them, not only from memory.
 

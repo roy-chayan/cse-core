@@ -23,6 +23,6 @@ window.CORE_SUBJECTS = [
     art: '<path class="f" d="M2 32h92v15H2z"/><path d="M2 2h92v60H2zM2 17h92M2 32h92M2 47h92M30 2v60M62 2v60"/>' },
   { id: "software-security", name: ["Software Engineering ও Security", "Software Engineering and Security"], about: ["OOP, design, testing ও encryption", "OOP, design, testing and encryption"], href: "software-security/index.html",
     art: '<g transform="translate(-22 0)"><path d="M34 28V18a14 14 0 0 1 28 0v10M24 28h48v34H24z"/><path class="f" d="M44 38h8v14h-8z"/></g>' },
-  { id: "ai", name: "Artificial Intelligence", about: ["Machine learning, neural network, generative AI ও explainable AI", "Machine learning, neural networks, generative AI and explainable AI"], href: "ai/index.html",
+  { id: "ai", name: "Artificial Intelligence", about: ["Machine learning, neural network, generative AI ও AI agent", "Machine learning, neural networks, generative AI and AI agents"], href: "ai/index.html",
     art: '<path d="M14 14l34-6M14 14l34 24M14 50l34-12M14 50l34 8M14 14l34 44M14 50 48 8M48 8l34 24M48 38l34-6M48 58l34-26"/><g class="n"><circle cx="14" cy="14" r="7"/><circle cx="14" cy="50" r="7"/><circle cx="48" cy="8" r="7"/><circle cx="48" cy="34" r="7"/><circle cx="48" cy="57" r="7"/></g><circle class="f" cx="82" cy="32" r="9"/>' }
 ];

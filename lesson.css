@@ -622,6 +622,13 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .plots i{white-space:nowrap;font:500 16.5px/1.75 var(--mono),var(--sans)}
 .plots .no{color:var(--no)}
 .plots .no b{color:inherit}
+.diary{min-height:430px;margin-bottom:20px}
+.diary p{display:grid;grid-template-columns:96px 1fr;gap:12px;max-width:none;padding:9px 12px;border-bottom:1px solid var(--blue-line)}
+.diary b{color:var(--on-blue-2);font-weight:600}
+.diary span{font:500 16px/1.6 var(--mono),var(--sans);overflow-wrap:anywhere}
+.diary .now{border-radius:8px;background:var(--amber);color:var(--amber-ink)}
+.diary .now b{color:inherit}
+@media (max-width:640px){.diary{min-height:560px}.diary p{grid-template-columns:1fr;gap:0;padding:7px 10px}}
 .tally{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:680px;margin-top:16px}
 .tally p{padding:7px 2px;border:2px solid var(--line);border-radius:8px;text-align:center;line-height:1.35}
 .tally b{display:block;font:600 19px/1.4 var(--mono)}

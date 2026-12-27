@@ -5,7 +5,7 @@ The lessons are for understanding, so they never mention exams. Past exam questi
 
 - **Languages:** Bangla (with English technical terms), and the same site in simple English in `en/`
 - **Code examples:** Python
-- **Subjects (10, 97 lessons):** Programming Basics (10), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (2)
+- **Subjects (10, 98 lessons):** Programming Basics (10), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (3)
 
 A static site: nothing to build before opening it. Open `index.html` in a browser to see it.
 
@@ -129,6 +129,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `ai/index.html` | List of Artificial Intelligence lessons |
 | `ai/machine-learning.html`, `machine-learning.js` | The Machine Learning lesson and its visuals |
 | `ai/deep-learning.html`, `deep-learning.js` | The Deep Learning and Generative AI lesson and its visuals |
+| `ai/agents.html`, `agents.js` | The NLP, RAG and AI Agents lesson and its visuals |
 | `questions/index.html` | List of the previous-question pages, and which topics come up most |
 | `questions/exam.html` | How the exam works: marks, time, what is not known, and what to read first |
 | `questions/topics.html` | All the questions sorted by topic, with a choice of topic, post and type |

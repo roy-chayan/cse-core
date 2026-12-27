@@ -215,7 +215,7 @@ The local network works, so the computers, cables and switch are probably fine. 
 Ping may be blocked by a firewall, so a failed ping alone does not prove that the server is down.
 
 **Then:** ask first whether **other branches** have the same trouble. If all do, the fault is at the head office. If only this one, look at its router, link and VPN. Ask what was changed last. Use the backup link meanwhile, fix the cause, test again, and write it down.
-=== 12 ai/deep-learning
+=== 12 ai/agents
 %e
 **Agentic AI** is an AI system that is given a **goal** and works towards it by itself: it plans, uses tools, looks at the result and decides the next step.
 

@@ -32,8 +32,12 @@ operating-system/synchronization: 57
 operating-system/cpu-scheduling: 58
 operating-system/process: 59
 ai/deep-learning: 60
--: 7 13 24 26 27 28 39 40 45 46 52 53 56
+networking/email-ssh: 7 27 28 53
+networking/web-page: 39 40 45
+-: 13 24 26 46 52 56
 = officer-mcq 1
+networking/email-ssh: 24
+networking/web-page: 26
 database/er-diagram: 2
 ai/machine-learning: 3
 database/warehouse: 4
@@ -48,7 +52,7 @@ networking/network-model: 21
 software-security/sdlc: 27
 programming/flowchart: 36
 software-security/quality: 31
--: 1 5 7 14 16 17 18 19 22 24 25 26 29 32 33 34 37 38 39 40
+-: 1 5 7 14 16 17 18 19 22 25 29 32 33 34 37 38 39 40
 = senior-officer-mcq 0
 architecture/binary: 1 6 12 13 24
 networking/error-control: 2

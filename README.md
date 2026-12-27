@@ -5,7 +5,7 @@ The lessons are for understanding, so they never mention exams. Past exam questi
 
 - **Languages:** Bangla (with English technical terms), and the same site in simple English in `en/`
 - **Code examples:** Python, and C or Java where the lesson is about them
-- **Subjects (10, 99 lessons):** Programming Basics (11), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (3)
+- **Subjects (10, 101 lessons):** Programming Basics (11), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (15), Database (10), Software Engineering and Security (15), Artificial Intelligence (3)
 
 A static site: nothing to build before opening it. Open `index.html` in a browser to see it.
 
@@ -69,8 +69,10 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `networking/tcp-udp.html`, `tcp-udp.js` | The TCP and UDP lesson and its visuals |
 | `networking/dns.html`, `dns.js` | The DNS lesson and its visuals |
 | `networking/http.html`, `http.js` | The HTTP lesson and its visuals |
+| `networking/web-page.html`, `web-page.js` | The How a Web Page Is Built lesson and its visuals |
 | `networking/cookie-cache.html`, `cookie-cache.js` | The Cookie and Web Cache lesson and its visuals |
 | `networking/https.html`, `https.js` | The HTTPS lesson and its visuals |
+| `networking/email-ssh.html`, `email-ssh.js` | The Email, Files and Remote Login lesson and its visuals |
 | `networking/firewall-proxy.html`, `firewall-proxy.js` | The Firewall and Proxy lesson and its visuals |
 | `database/index.html` | List of Database lessons |
 | `database/table-and-key.html`, `table-and-key.js` | The Table and Key lesson and its visuals |

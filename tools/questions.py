@@ -9,7 +9,7 @@ for i,m in enumerate("January February March April May June July August Septembe
 # slug, md heading, post, kind, extra papers' Bangla notes in order
 P=[("officer-written","Officer (IT): written","Officer (IT)","w",
  ["পুরো প্রশ্নপত্র।","১৪টি আলাদা প্রশ্ন; উৎসে দুটি প্রশ্ন দুবার ছাপা।","পুরো প্রশ্নপত্র।","৭টি প্রশ্ন পাওয়া গেছে।","১৫টির মধ্যে ১৪টি ব্যবহার করা যায়।","পুরো প্রশ্নপত্র।"]),
-("officer-mcq","Officer (IT): MCQ","Officer (IT)","m",["৯৯টির মধ্যে ১ থেকে ৬০ নম্বর, অর্থাৎ technical অংশ।","৪০টি technical প্রশ্নের ৩৯টি। উৎসে option দেওয়া নেই, তাই নিজে মনে করে উত্তর দিন।"]),
+("officer-mcq","Officer (IT): MCQ","Officer (IT)","m",["৯৯টির মধ্যে ১ থেকে ৬০ নম্বর, অর্থাৎ technical অংশ।","Technical অংশের ৪০টি প্রশ্নের সবগুলো। উৎসে option আছে, উত্তর নেই; উত্তরগুলো আমাদের।"]),
 ("senior-officer-written","Senior Officer (IT): written","Senior Officer (IT)","w",
  ["পুরো IT অংশ। ১ থেকে ১০ নম্বর প্রশ্ন আসল প্রশ্নপত্রের ছবির সঙ্গে মেলানো, ১১ থেকে ১৫ নম্বর typed copy থেকে।","সবার জন্য খোলা copy-র ১৩টি computer-এর প্রশ্নের সবগুলো। Copy-টি নতুন করে type করা, আসল প্রশ্নপত্রের ছবি নয়: সেখানে ১৩ নম্বর প্রশ্ন নেই, আর ১৫ নম্বরে ১৪ নম্বরটিই আবার এসেছে।","পুরো প্রশ্নপত্র। Question bank-এর PDF-এ পদটি Officer (IT), কিন্তু পরীক্ষার official notice (105/2025) অনুযায়ী Senior Officer (IT)।","পুরো প্রশ্নপত্র।","১১টি পরিষ্কার প্রশ্ন; আরও ৪টির শুধু বিষয়ের নাম পাওয়া গেছে।","দুটি উৎসে প্রশ্ন বেশ আলাদা, তাই এখানে দুটি version-ই আছে।","৭টি প্রশ্ন।",None]),
 ("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",[None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ।"]),
@@ -18,7 +18,8 @@ P=[("officer-written","Officer (IT): written","Officer (IT)","w",
 # first letter of a question's id in practice.html and writing.html; saved results use these ids, so never change one
 LET={"officer":"o","senior-officer":"s","assistant-programmer":"a","assistant-engineer":"e"}
 assert len(set(LET.values()))==len(LET)
-FLAG={("senior-officer-mcq",0,9):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
+FLAG={("officer-mcq",1,22):("সবার আগের ৬৪-bit operating system এখানে নেই; এই চারটির মধ্যে যেটি আগে, সেটিই উত্তর ধরা হয়েছে।","The very first 64-bit operating system is not among these; the answer is the earliest of the four."),
+("senior-officer-mcq",0,9):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("senior-officer-mcq",1,42):("উৎসে প্রশ্নটি এলোমেলো ছিল; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was garbled in the source; this is what it seems to mean."),
 ("senior-officer-mcq",1,46):("কোনো option-ই ঠিক মনে হয় না।","No option looks correct."),
 ("senior-officer-mcq",1,93):("উৎসে প্রশ্নটি পরিষ্কার ছিল না; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was unclear in the source; this is what it seems to mean."),
@@ -146,7 +147,7 @@ for L in("bn","en"):
                 at=f' data-a="{A[0]}"' if A and opts else ""; h=f"<p>{inl(text)}</p>"
                 for c in code: h+=f'<pre tabindex="0"><code>{html.escape(c.rstrip(),quote=False)}</code></pre>'
                 if opts: h+='\n      <ol class="opts">'+"".join(f'<li><button type="button">{inl(o)}</button></li>' for _,o in opts)+"</ol>"
-                if opts: assert [o[0] for o in opts]==list("ABCDE")[:len(opts)] or no==39,(slug,no,opts)
+                if opts: assert [o[0] for o in opts]==list("ABCDE")[:len(opts)],(slug,no,opts)
                 if (slug,k,no) in FLAG: h+=f'<p class="flag" lang="{L}">{FLAG[slug,k,no][0 if bn else 1]}</p>'
                 if A:
                     why=html.escape(A[1 if bn else 2],quote=False)

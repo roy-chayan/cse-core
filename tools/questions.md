@@ -569,47 +569,287 @@ Technical questions 1 to 60 of 99. Source: [jobqns](https://it.jobqns.com/previo
 
 ### 2 October 2020, Officer (IT)
 
-39 of the 40 technical questions. The source gives no options, so use these for recall practice. Source: [Jobs Test BD](https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/).
+All 40 technical questions. The source gives the options but no answers; the answers are ours. Source: [jobqns](https://it.jobqns.com/sonali-n-janata-bank-oit-20-mcq/), [Jobs Test BD](https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/).
 
-1. **SQL and database:** Relational algebra has unary and binary operations. Name one that is not unary.
-2. **SQL and database:** In a database, what counts as an entity?
-3. **AI:** Machine learning has a learning phase. Which step does not belong to it?
-4. **AI:** To which field does market basket analysis belong?
-5. **Architecture:** Name an Intel processor family of the 7th generation.
-6. **Banking IT:** A cheque has a MICR line. What is not written in it?
-7. **Data communication:** What is special about RFID?
-8. **Architecture:** What has no effect on how fast a computer works?
-9. **Security:** What is a vulnerability in software? Give an example.
-10. **Programming:** Which language can a computer run without any translation?
-11. **Programming:** What kind of code is made while a program is running?
-12. **Networking:** How long is an IPv6 address, in bits?
-13. **Subnetting:** In a Class C address, how many bits show the network?
-14. **Computer basics:** Name the modifier keys on a keyboard.
-15. **Operating system:** Where does a computer keep its bootstrap program?
-16. **Computer basics:** What does the F1 key do in most programs?
-17. **Programming:** Name the first high-level programming language.
-18. **Computer basics:** Name the first search engine on the internet.
-19. **AI:** Which language do people use most for AI?
-20. **Security:** Why do we use a firewall?
-21. **Networking:** The OSI model is made of how many layers?
-22. **Operating system:** Which operating system was the first to be 64-bit?
-23. **Security:** What does a Trojan horse do?
-24. **Networking:** Which protocol brings email from the server to you?
-25. **Operating system:** Windows does not allow some folder names. Give one.
-26. **Web:** Which version of HTML is the latest?
-27. **Software engineering:** In which stage of the SDLC is the logic of a program first sketched?
-28. **Programming:** Which program turns source code into machine language?
-29. **Security:** Some viruses hide in memory so that they are hard to find. What are they called?
-30. **Programming:** Every programming language has rules for how it must be written. What are these rules called?
-31. **Software engineering:** A program made for one system is changed so that it runs on another. What is this work called?
-32. **Computer basics:** Which software turns a picture of text, made of dots, into real text?
-33. **Computer basics:** What does a barcode reader send out to read the code?
-34. **Computer basics:** A plasma display has a grid that puts electricity through a gas. What is the grid made of?
-35. **Programming:** In which language is object code written?
-36. **Programming:** What do we call program steps written in plain language that looks like code?
-37. **Operating system:** Where does Windows keep its settings?
-38. **SQL and database:** For what kind of data is a flat-file database good enough?
-39. **Computer basics:** In a spreadsheet, what tells the reader the meaning of the numbers?
+**1.** **SQL and database:** Which relational algebra operation needs two tables?
+
+- A. Select
+- B. Project
+- C. Union
+- D. Rename
+
+**2.** **SQL and database:** Which of these is an entity?
+
+- A. Roll number
+- B. Student
+- C. Passport number
+- D. Department ID
+
+**3.** **AI:** In supervised machine learning, which step comes before the training itself?
+
+- A. Collecting data
+- B. Training data
+- C. Algorithm
+- D. Model
+
+**4.** **AI:** Market basket analysis finds what people buy together. Which kind of data mining is it?
+
+- A. Classification
+- B. Regression
+- C. Clustering
+- D. Association
+
+**5.** **Architecture:** Which of these is a 7th generation Intel processor?
+
+- A. Intel Core i7-9850HL
+- B. Intel Core i5-7200U
+- C. Intel Core i5-9400H
+- D. Intel Core i9-10900K
+
+**6.** **Banking IT:** What is not written in the MICR line of a cheque?
+
+- A. Account number
+- B. Bank number
+- C. Cheque number
+- D. Country code
+
+**7.** **Data communication:** What does RFID use to read a tag?
+
+- A. Radio waves
+- B. A laser beam
+- C. An optical signal
+- D. Infrared
+
+**8.** **Architecture:** Which of these has no effect on how fast a computer works?
+
+- A. Cache memory
+- B. Clock speed
+- C. Monitor
+- D. RAM
+
+**9.** **Security:** Which of these is a vulnerability in the software itself?
+
+- A. Users who know too little
+- B. Hidden bugs
+- C. Radiation from a transmission line
+- D. Employees passing out inside information
+
+**10.** **Programming:** Which language can a computer run without any translation?
+
+- A. Machine language
+- B. 4GL
+- C. 3GL
+- D. Assembly language
+
+**11.** **Programming:** Which kind of error appears while a program is running?
+
+- A. Syntax error
+- B. Semantic error
+- C. Run-time error
+- D. Linker error
+
+**12.** **Networking:** How long is an IPv6 address, in bits?
+
+- A. 24
+- B. 32
+- C. 64
+- D. 128
+
+**13.** **Subnetting:** In a Class C address, how many bits show the network?
+
+- A. 24
+- B. 32
+- C. 64
+- D. 128
+
+**14.** **Computer basics:** Which of these is a modifier key on a keyboard?
+
+- A. Shift
+- B. Backspace
+- C. Esc
+- D. F4
+
+**15.** **Operating system:** Where does a computer keep its bootstrap program?
+
+- A. ROM
+- B. Hard disk
+- C. CD
+- D. RAM
+
+**16.** **Computer basics:** What does the F1 key do in most programs?
+
+- A. Shuts down Windows
+- B. Opens a file
+- C. Opens Help
+- D. Saves
+
+**17.** **Programming:** Which was the first high-level programming language?
+
+- A. C
+- B. COBOL
+- C. FORTRAN
+- D. C++
+
+**18.** **Computer basics:** Which was the first search engine on the internet?
+
+- A. Google
+- B. Archie
+- C. AltaVista
+- D. WAIS
+
+**19.** **AI:** Which of these languages is known for its use in AI?
+
+- A. C
+- B. Java
+- C. J2EE
+- D. Prolog
+
+**20.** **Security:** Why do we use a firewall?
+
+- A. To secure the computer
+- B. To send data
+- C. To authenticate users
+- D. To monitor
+
+**21.** **Networking:** The OSI model is made of how many layers?
+
+- A. 6
+- B. 5
+- C. 9
+- D. 7
+
+**22.** **Operating system:** Which of these operating systems was the first to be 64-bit?
+
+- A. Windows Vista
+- B. Mac
+- C. Linux
+- D. Windows XP
+
+**23.** **Security:** What is a Trojan horse?
+
+- A. A virus
+- B. Malware
+- C. A worm
+- D. Spyware
+
+**24.** **Networking:** Which protocol brings email from the server to you?
+
+- A. SMTP
+- B. POP3
+- C. HTTP
+- D. FTP
+
+**25.** **Operating system:** Windows refuses to make a folder with which of these names?
+
+- A. con
+- B. com
+- C. mak
+- D. make
+
+**26.** **Web:** Which of these is the newest version of HTML?
+
+- A. WML
+- B. HTML5
+- C. XSL
+- D. HTML3
+
+**27.** **Software engineering:** In which stage of the SDLC is the logic of a program first sketched?
+
+- A. Design
+- B. Development
+- C. Implementation
+- D. Testing
+
+**28.** **Programming:** Which program turns source code into machine language?
+
+- A. Cluster
+- B. Datagram
+- C. Decoding
+- D. Compiler
+
+**29.** **Security:** Which virus stays in memory and infects files as they are opened?
+
+- A. Cluster virus
+- B. Self-encrypting virus
+- C. Resident virus
+- D. Macro virus
+
+**30.** **Programming:** Every programming language has rules for how it must be written. What are these rules called?
+
+- A. Style
+- B. Syntax
+- C. Grammar
+- D. Procedures
+
+**31.** **Software engineering:** A program made for one system is changed so that it runs on another. What is this work called?
+
+- A. Porting
+- B. Designing
+- C. Developing
+- D. Coding
+
+**32.** **Computer basics:** Which software turns a picture of text, made of dots, into real text?
+
+- A. MICR
+- B. VGA
+- C. OMR
+- D. OCR
+
+**33.** **Computer basics:** What does a barcode reader send out to read the code?
+
+- A. Sound
+- B. Light
+- C. Beeps
+- D. Smell
+
+**34.** **Computer basics:** A plasma display has a grid that puts electricity through a gas. What is the grid made of?
+
+- A. Electronics
+- B. Phosphors
+- C. Electrons
+- D. Electrodes
+
+**35.** **Programming:** Object code is a file in which language, telling the CPU what to do?
+
+- A. Programming
+- B. Binary
+- C. Machine
+- D. Natural
+
+**36.** **Programming:** What do we call program steps written in plain language that looks like code?
+
+- A. Source code
+- B. Object code
+- C. Pseudocode
+- D. IPO chart
+
+**37.** **Operating system:** Which type of file holds settings in Windows?
+
+- A. .exe
+- B. .ini
+- C. .dll
+- D. .chm
+
+**38.** **SQL and database:** For whom is a flat-file database good enough?
+
+- A. A very large number of users
+- B. A bank
+- C. A small group
+- D. A chain of shops
+
+**39.** **Computer basics:** In a spreadsheet, what tells the reader the meaning of the numbers?
+
+- A. Values
+- B. Labels
+- C. Formulas
+- D. Macros
+
+**40.** **Computer basics:** What is the study of how people work with their tools called?
+
+- A. Debugging
+- B. Programming
+- C. Ergonomics
+- D. Kinetics
 
 ## Senior Officer (IT): written
 

@@ -34,7 +34,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <div class="wrap title">
     <p class="crumb"><a href="index.html">আগের বছরের প্রশ্ন</a></p>
     <h1>Officer (IT): MCQ</h1>
-    <p>২টি পরীক্ষার ৯৯টি প্রশ্ন, নতুনটি আগে। প্রশ্নগুলো নিজের ভাষায় লেখা। Option-এ চাপ দিয়ে নিজেকে যাচাই করুন, অথবা “সব উত্তর দেখুন” চাপুন। প্রশ্ন বা উত্তর কোনোটিই official নয়।</p>
+    <p>২টি পরীক্ষার ১০০টি প্রশ্ন, নতুনটি আগে। প্রশ্নগুলো নিজের ভাষায় লেখা। Option-এ চাপ দিয়ে নিজেকে যাচাই করুন, অথবা “সব উত্তর দেখুন” চাপুন। প্রশ্ন বা উত্তর কোনোটিই official নয়।</p>
   </div>
 </div>
 
@@ -175,48 +175,89 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 
 <section id="p-2020-10-02">
   <h2>২ অক্টোবর ২০২০</h2>
-  <p class="paper"><strong>Officer (IT)</strong> · ৪০টি technical প্রশ্নের ৩৯টি। উৎসে option দেওয়া নেই, তাই নিজে মনে করে উত্তর দিন। উৎস: <a href="https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/">Jobs Test BD</a></p>
+  <p class="paper"><strong>Officer (IT)</strong> · Technical অংশের ৪০টি প্রশ্নের সবগুলো। উৎসে option আছে, উত্তর নেই; উত্তরগুলো আমাদের। উৎস: <a href="https://it.jobqns.com/sonali-n-janata-bank-oit-20-mcq/">jobqns</a>, <a href="https://jobstestbd.com/sonali-and-janata-bank-it-question-solution/">Jobs Test BD</a></p>
   <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
   <ol class="qs" lang="en">
-    <li><p>Relational algebra has unary and binary operations. Name one that is not unary.</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Join, union, set difference বা Cartesian product। এগুলোতে দুটি table লাগে। Select, project আর rename unary: একটি table-ই যথেষ্ট।</p></details></li>
-    <li><p>In a database, what counts as an entity?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>যার সম্পর্কে তথ্য রাখি, যেমন Student বা Account। নাম, বয়স বা balance হলো attribute।</p></details></li>
-    <li><p>Machine learning has a learning phase. Which step does not belong to it?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>সম্ভবত prediction। শেখার সময় লাগে training data, feature আর algorithm; prediction আসে শেখা শেষে। Option ছাড়া নিশ্চিত বলা যায় না।</p></details></li>
-    <li><p>To which field does market basket analysis belong?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Data mining। কোন জিনিস একসঙ্গে কেনা হয়, তা খোঁজে (association rule)।</p></details></li>
-    <li><p>Name an Intel processor family of the 7th generation.</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Kaby Lake। Model নম্বর ৭ দিয়ে শুরু, যেমন Core i7-7700।</p></details></li>
-    <li><p>A cheque has a MICR line. What is not written in it?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>সম্ভবত হিসাবধারীর নাম। MICR লাইনে থাকে cheque নম্বর, bank ও branch-এর code, account নম্বর আর transaction code।</p></details></li>
-    <li><p>What is special about RFID?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>RFID radio তরঙ্গে কাজ করে, তাই barcode-এর মতো সামনে ধরতে হয় না। Passive tag-এর battery-ও লাগে না।</p></details></li>
-    <li><p>What has no effect on how fast a computer works?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>যেটি গতির সঙ্গে জড়িত নয়, যেমন monitor-এর মাপ। গতি ঠিক করে clock speed, core, cache, RAM আর bus-এর চওড়া।</p></details></li>
-    <li><p>What is a vulnerability in software? Give an example.</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Code-এর এমন দুর্বলতা যা attacker কাজে লাগাতে পারে, যেমন buffer overflow, SQL injection বা patch না করা bug।</p></details></li>
-    <li><p>Which language can a computer run without any translation?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Machine language। CPU সরাসরি ০ আর ১ বোঝে।</p></details></li>
-    <li><p>What kind of code is made while a program is running?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Machine code, যা JIT compiler চলার সময় বানায়। উৎসে প্রশ্নটি পরিষ্কার ছিল না; code নয়, ভুল বোঝালে উত্তর runtime error।</p></details></li>
-    <li><p>How long is an IPv6 address, in bits?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>১২৮ bit। IPv4 হলো ৩২ bit।</p></details></li>
-    <li><p>In a Class C address, how many bits show the network?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>২৪ bit। বাকি ৮ bit host-এর জন্য, তাই এক network-এ ২৫৪টি host।</p></details></li>
-    <li><p>Name the modifier keys on a keyboard.</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Ctrl, Alt আর Shift। একা চাপলে কিছু হয় না, অন্য key-র কাজ বদলায়।</p></details></li>
-    <li><p>Where does a computer keep its bootstrap program?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>ROM-এ। এখনকার computer-এ তা flash chip, যেখানে BIOS বা UEFI থাকে।</p></details></li>
-    <li><p>What does the F1 key do in most programs?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Help খোলে।</p></details></li>
-    <li><p>Name the first high-level programming language.</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>FORTRAN, ১৯৫৭ সালে IBM বের করে।</p></details></li>
-    <li><p>Name the first search engine on the internet.</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Archie, ১৯৯০ সালে। এটি FTP server-এর file-এর নাম খুঁজত।</p></details></li>
-    <li><p>Which language do people use most for AI?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Python। Option-এ না থাকলে LISP বা Prolog, আগে AI-তে এগুলোই চলত।</p></details></li>
-    <li><p>Why do we use a firewall?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>অনুমতি ছাড়া ঢোকা আটকাতে। নিয়ম মেনে traffic ছাড়ে বা আটকায়।</p></details></li>
-    <li><p>The OSI model is made of how many layers?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>৭টি।</p></details></li>
-    <li><p>Which operating system was the first to be 64-bit?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>সাধারণত বলা হয় Cray-র UNICOS, ১৯৮৫। Windows-এর মধ্যে প্রথম Windows XP 64-Bit Edition, ২০০১। Option না দেখে নিশ্চিত বলা যায় না।</p></details></li>
-    <li><p>What does a Trojan horse do?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>কাজের software সেজে থাকা malware। চালালে ভেতরে ভেতরে ক্ষতি করে, তবে virus-এর মতো নিজে ছড়ায় না।</p></details></li>
-    <li><p>Which protocol brings email from the server to you?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>POP3 বা IMAP। SMTP email পাঠায়।</p></details></li>
-    <li><p>Windows does not allow some folder names. Give one.</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>CON। PRN, AUX, NUL, COM1 আর LPT1-ও চলে না, Windows এগুলো যন্ত্রের নাম হিসেবে রেখে দিয়েছে।</p></details></li>
-    <li><p>Which version of HTML is the latest?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>HTML5। এখন আলাদা নম্বর দেওয়া হয় না, একে HTML Living Standard বলে।</p></details></li>
-    <li><p>In which stage of the SDLC is the logic of a program first sketched?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Design ধাপে। Code লেখার আগে flowchart বা pseudocode দিয়ে logic আঁকা হয়।</p></details></li>
-    <li><p>Which program turns source code into machine language?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Compiler। পুরো source code একবারে machine language-এ বদলায়।</p></details></li>
-    <li><p>Some viruses hide in memory so that they are hard to find. What are they called?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Stealth virus।</p></details></li>
-    <li><p>Every programming language has rules for how it must be written. What are these rules called?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Syntax, অর্থাৎ লেখার নিয়ম।</p></details></li>
-    <li><p>A program made for one system is changed so that it runs on another. What is this work called?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Porting।</p></details></li>
-    <li><p>Which software turns a picture of text, made of dots, into real text?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>OCR software (Optical Character Recognition)।</p></details></li>
-    <li><p>What does a barcode reader send out to read the code?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>আলো। কালো দাগ আলো শুষে নেয়, সাদা জায়গা ফেরত পাঠায়, তা থেকেই code পড়া হয়।</p></details></li>
-    <li><p>A plasma display has a grid that puts electricity through a gas. What is the grid made of?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Electrode।</p></details></li>
-    <li><p>In which language is object code written?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Machine language।</p></details></li>
-    <li><p>What do we call program steps written in plain language that looks like code?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Pseudocode।</p></details></li>
-    <li><p>Where does Windows keep its settings?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Registry।</p></details></li>
-    <li><p>For what kind of data is a flat-file database good enough?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>একটি table-এ ধরে এমন সহজ তালিকা, যেমন ঠিকানার তালিকা।</p></details></li>
-    <li><p>In a spreadsheet, what tells the reader the meaning of the numbers?</p><details lang="bn"><summary>উত্তর দেখুন</summary><p>Label, অর্থাৎ row আর column-এর নাম।</p></details></li>
+    <li data-a="C"><p>Which relational algebra operation needs two tables?</p>
+      <ol class="opts"><li><button type="button">Select</button></li><li><button type="button">Project</button></li><li><button type="button">Union</button></li><li><button type="button">Rename</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Union-এ দুটি table লাগে। Select, project আর rename unary: একটি table-ই যথেষ্ট।</p></li>
+    <li data-a="B"><p>Which of these is an entity?</p>
+      <ol class="opts"><li><button type="button">Roll number</button></li><li><button type="button">Student</button></li><li><button type="button">Passport number</button></li><li><button type="button">Department ID</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Entity হলো যার সম্পর্কে তথ্য রাখি। Roll, passport নম্বর আর ID তার attribute।</p></li>
+    <li data-a="A"><p>In supervised machine learning, which step comes before the training itself?</p>
+      <ol class="opts"><li><button type="button">Collecting data</button></li><li><button type="button">Training data</button></li><li><button type="button">Algorithm</button></li><li><button type="button">Model</button></li></ol><p class="why" lang="bn" hidden><strong></strong> আগে তথ্য জোগাড়, তারপর algorithm সেই training data থেকে শেখে। শেখা শেষে যা পাওয়া যায়, সেটি model।</p></li>
+    <li data-a="D"><p>Market basket analysis finds what people buy together. Which kind of data mining is it?</p>
+      <ol class="opts"><li><button type="button">Classification</button></li><li><button type="button">Regression</button></li><li><button type="button">Clustering</button></li><li><button type="button">Association</button></li></ol><p class="why" lang="bn" hidden><strong></strong> কোন জিনিস একসঙ্গে কেনা হয়, association rule তা খুঁজে বের করে।</p></li>
+    <li data-a="B"><p>Which of these is a 7th generation Intel processor?</p>
+      <ol class="opts"><li><button type="button">Intel Core i7-9850HL</button></li><li><button type="button">Intel Core i5-7200U</button></li><li><button type="button">Intel Core i5-9400H</button></li><li><button type="button">Intel Core i9-10900K</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Core i-এর পরের সংখ্যার শুরুটা generation বলে: i5-7200U মানে ৭ম। ৯ মানে ৯ম, ১০ মানে ১০ম।</p></li>
+    <li data-a="D"><p>What is not written in the MICR line of a cheque?</p>
+      <ol class="opts"><li><button type="button">Account number</button></li><li><button type="button">Bank number</button></li><li><button type="button">Cheque number</button></li><li><button type="button">Country code</button></li></ol><p class="why" lang="bn" hidden><strong></strong> MICR লাইনে থাকে cheque নম্বর, bank ও branch-এর code, account নম্বর আর transaction code। দেশের code থাকে না।</p></li>
+    <li data-a="A"><p>What does RFID use to read a tag?</p>
+      <ol class="opts"><li><button type="button">Radio waves</button></li><li><button type="button">A laser beam</button></li><li><button type="button">An optical signal</button></li><li><button type="button">Infrared</button></li></ol><p class="why" lang="bn" hidden><strong></strong> RFID radio তরঙ্গে কাজ করে, তাই barcode-এর মতো সামনে ধরতে হয় না। Passive tag-এর battery-ও লাগে না।</p></li>
+    <li data-a="C"><p>Which of these has no effect on how fast a computer works?</p>
+      <ol class="opts"><li><button type="button">Cache memory</button></li><li><button type="button">Clock speed</button></li><li><button type="button">Monitor</button></li><li><button type="button">RAM</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Monitor শুধু দেখায়। গতি ঠিক করে clock speed, core, cache, RAM আর bus-এর চওড়া।</p></li>
+    <li data-a="B"><p>Which of these is a vulnerability in the software itself?</p>
+      <ol class="opts"><li><button type="button">Users who know too little</button></li><li><button type="button">Hidden bugs</button></li><li><button type="button">Radiation from a transmission line</button></li><li><button type="button">Employees passing out inside information</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Vulnerability মানে code-এর এমন দুর্বলতা যা attacker কাজে লাগাতে পারে। অন্যগুলো মানুষের বা যন্ত্রের দিকের দুর্বলতা।</p></li>
+    <li data-a="A"><p>Which language can a computer run without any translation?</p>
+      <ol class="opts"><li><button type="button">Machine language</button></li><li><button type="button">4GL</button></li><li><button type="button">3GL</button></li><li><button type="button">Assembly language</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Machine language। CPU সরাসরি ০ আর ১ বোঝে।</p></li>
+    <li data-a="C"><p>Which kind of error appears while a program is running?</p>
+      <ol class="opts"><li><button type="button">Syntax error</button></li><li><button type="button">Semantic error</button></li><li><button type="button">Run-time error</button></li><li><button type="button">Linker error</button></li></ol><p class="why" lang="bn" hidden><strong></strong> চলার সময় ধরা পড়ে, যেমন শূন্য দিয়ে ভাগ। Syntax error ধরে compiler, linker error ধরে linker।</p></li>
+    <li data-a="D"><p>How long is an IPv6 address, in bits?</p>
+      <ol class="opts"><li><button type="button">24</button></li><li><button type="button">32</button></li><li><button type="button">64</button></li><li><button type="button">128</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ১২৮ bit। IPv4 হলো ৩২ bit।</p></li>
+    <li data-a="A"><p>In a Class C address, how many bits show the network?</p>
+      <ol class="opts"><li><button type="button">24</button></li><li><button type="button">32</button></li><li><button type="button">64</button></li><li><button type="button">128</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ২৪ bit। বাকি ৮ bit host-এর জন্য, তাই এক network-এ ২৫৪টি host।</p></li>
+    <li data-a="A"><p>Which of these is a modifier key on a keyboard?</p>
+      <ol class="opts"><li><button type="button">Shift</button></li><li><button type="button">Backspace</button></li><li><button type="button">Esc</button></li><li><button type="button">F4</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Shift, Ctrl আর Alt একা চাপলে সাধারণত কিছু হয় না, অন্য key-র কাজ বদলায়।</p></li>
+    <li data-a="A"><p>Where does a computer keep its bootstrap program?</p>
+      <ol class="opts"><li><button type="button">ROM</button></li><li><button type="button">Hard disk</button></li><li><button type="button">CD</button></li><li><button type="button">RAM</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ROM-এ। এখনকার computer-এ তা flash chip, যেখানে BIOS বা UEFI থাকে।</p></li>
+    <li data-a="C"><p>What does the F1 key do in most programs?</p>
+      <ol class="opts"><li><button type="button">Shuts down Windows</button></li><li><button type="button">Opens a file</button></li><li><button type="button">Opens Help</button></li><li><button type="button">Saves</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Help খোলে।</p></li>
+    <li data-a="C"><p>Which was the first high-level programming language?</p>
+      <ol class="opts"><li><button type="button">C</button></li><li><button type="button">COBOL</button></li><li><button type="button">FORTRAN</button></li><li><button type="button">C++</button></li></ol><p class="why" lang="bn" hidden><strong></strong> FORTRAN, ১৯৫৭ সালে IBM বের করে।</p></li>
+    <li data-a="B"><p>Which was the first search engine on the internet?</p>
+      <ol class="opts"><li><button type="button">Google</button></li><li><button type="button">Archie</button></li><li><button type="button">AltaVista</button></li><li><button type="button">WAIS</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Archie, ১৯৯০ সালে। এটি FTP server-এর file-এর নাম খুঁজত।</p></li>
+    <li data-a="D"><p>Which of these languages is known for its use in AI?</p>
+      <ol class="opts"><li><button type="button">C</button></li><li><button type="button">Java</button></li><li><button type="button">J2EE</button></li><li><button type="button">Prolog</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Prolog যুক্তি আর নিয়ম দিয়ে লেখা হয়, আগে AI-তে খুব চলত। এখন সবচেয়ে বেশি চলে Python, কিন্তু সেটি option-এ নেই।</p></li>
+    <li data-a="A"><p>Why do we use a firewall?</p>
+      <ol class="opts"><li><button type="button">To secure the computer</button></li><li><button type="button">To send data</button></li><li><button type="button">To authenticate users</button></li><li><button type="button">To monitor</button></li></ol><p class="why" lang="bn" hidden><strong></strong> অনুমতি ছাড়া ঢোকা আটকাতে। নিয়ম মেনে traffic ছাড়ে বা আটকায়।</p></li>
+    <li data-a="D"><p>The OSI model is made of how many layers?</p>
+      <ol class="opts"><li><button type="button">6</button></li><li><button type="button">5</button></li><li><button type="button">9</button></li><li><button type="button">7</button></li></ol><p class="why" lang="bn" hidden><strong></strong> ৭টি।</p></li>
+    <li data-a="C"><p>Which of these operating systems was the first to be 64-bit?</p>
+      <ol class="opts"><li><button type="button">Windows Vista</button></li><li><button type="button">Mac</button></li><li><button type="button">Linux</button></li><li><button type="button">Windows XP</button></li></ol><p class="flag" lang="bn">সবার আগের ৬৪-bit operating system এখানে নেই; এই চারটির মধ্যে যেটি আগে, সেটিই উত্তর ধরা হয়েছে।</p><p class="why" lang="bn" hidden><strong></strong> Option-এর মধ্যে Linux সবার আগে: ১৯৯০-এর দশকেই এটি ৬৪-bit Alpha CPU-তে চলত। Windows XP-র ৬৪-bit version আসে ২০০১ সালে।</p></li>
+    <li data-a="B"><p>What is a Trojan horse?</p>
+      <ol class="opts"><li><button type="button">A virus</button></li><li><button type="button">Malware</button></li><li><button type="button">A worm</button></li><li><button type="button">Spyware</button></li></ol><p class="why" lang="bn" hidden><strong></strong> কাজের software সেজে থাকা malware। Virus বা worm-এর মতো নিজে ছড়ায় না, তাই “malware”-ই ঠিক।</p></li>
+    <li data-a="B"><p>Which protocol brings email from the server to you?</p>
+      <ol class="opts"><li><button type="button">SMTP</button></li><li><button type="button">POP3</button></li><li><button type="button">HTTP</button></li><li><button type="button">FTP</button></li></ol><p class="why" lang="bn" hidden><strong></strong> POP3 server থেকে email নামায়, IMAP-ও তা-ই করে। SMTP email পাঠায়।</p></li>
+    <li data-a="A"><p>Windows refuses to make a folder with which of these names?</p>
+      <ol class="opts"><li><button type="button">con</button></li><li><button type="button">com</button></li><li><button type="button">mak</button></li><li><button type="button">make</button></li></ol><p class="why" lang="bn" hidden><strong></strong> CON। PRN, AUX, NUL, COM1 আর LPT1-ও চলে না, Windows এগুলো যন্ত্রের নাম হিসেবে রেখে দিয়েছে।</p></li>
+    <li data-a="B"><p>Which of these is the newest version of HTML?</p>
+      <ol class="opts"><li><button type="button">WML</button></li><li><button type="button">HTML5</button></li><li><button type="button">XSL</button></li><li><button type="button">HTML3</button></li></ol><p class="why" lang="bn" hidden><strong></strong> HTML5। এখন আলাদা নম্বর দেওয়া হয় না, একে HTML Living Standard বলে।</p></li>
+    <li data-a="A"><p>In which stage of the SDLC is the logic of a program first sketched?</p>
+      <ol class="opts"><li><button type="button">Design</button></li><li><button type="button">Development</button></li><li><button type="button">Implementation</button></li><li><button type="button">Testing</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Design ধাপে। Code লেখার আগে flowchart বা pseudocode দিয়ে logic আঁকা হয়।</p></li>
+    <li data-a="D"><p>Which program turns source code into machine language?</p>
+      <ol class="opts"><li><button type="button">Cluster</button></li><li><button type="button">Datagram</button></li><li><button type="button">Decoding</button></li><li><button type="button">Compiler</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Compiler। পুরো source code একবারে machine language-এ বদলায়।</p></li>
+    <li data-a="C"><p>Which virus stays in memory and infects files as they are opened?</p>
+      <ol class="opts"><li><button type="button">Cluster virus</button></li><li><button type="button">Self-encrypting virus</button></li><li><button type="button">Resident virus</button></li><li><button type="button">Macro virus</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Resident virus RAM-এ বসে থাকে, আর file খুললেই তাতে ঢোকে।</p></li>
+    <li data-a="B"><p>Every programming language has rules for how it must be written. What are these rules called?</p>
+      <ol class="opts"><li><button type="button">Style</button></li><li><button type="button">Syntax</button></li><li><button type="button">Grammar</button></li><li><button type="button">Procedures</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Syntax, অর্থাৎ লেখার নিয়ম।</p></li>
+    <li data-a="A"><p>A program made for one system is changed so that it runs on another. What is this work called?</p>
+      <ol class="opts"><li><button type="button">Porting</button></li><li><button type="button">Designing</button></li><li><button type="button">Developing</button></li><li><button type="button">Coding</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Porting।</p></li>
+    <li data-a="D"><p>Which software turns a picture of text, made of dots, into real text?</p>
+      <ol class="opts"><li><button type="button">MICR</button></li><li><button type="button">VGA</button></li><li><button type="button">OMR</button></li><li><button type="button">OCR</button></li></ol><p class="why" lang="bn" hidden><strong></strong> OCR software (Optical Character Recognition)।</p></li>
+    <li data-a="B"><p>What does a barcode reader send out to read the code?</p>
+      <ol class="opts"><li><button type="button">Sound</button></li><li><button type="button">Light</button></li><li><button type="button">Beeps</button></li><li><button type="button">Smell</button></li></ol><p class="why" lang="bn" hidden><strong></strong> আলো। কালো দাগ আলো শুষে নেয়, সাদা জায়গা ফেরত পাঠায়, তা থেকেই code পড়া হয়।</p></li>
+    <li data-a="D"><p>A plasma display has a grid that puts electricity through a gas. What is the grid made of?</p>
+      <ol class="opts"><li><button type="button">Electronics</button></li><li><button type="button">Phosphors</button></li><li><button type="button">Electrons</button></li><li><button type="button">Electrodes</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Electrode।</p></li>
+    <li data-a="C"><p>Object code is a file in which language, telling the CPU what to do?</p>
+      <ol class="opts"><li><button type="button">Programming</button></li><li><button type="button">Binary</button></li><li><button type="button">Machine</button></li><li><button type="button">Natural</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Compiler যা বানায় তা machine language-এর file। ০ আর ১ দিয়ে লেখা, তাই binary-ও বলা হয়, তবে ভাষার নাম machine language।</p></li>
+    <li data-a="C"><p>What do we call program steps written in plain language that looks like code?</p>
+      <ol class="opts"><li><button type="button">Source code</button></li><li><button type="button">Object code</button></li><li><button type="button">Pseudocode</button></li><li><button type="button">IPO chart</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Pseudocode।</p></li>
+    <li data-a="B"><p>Which type of file holds settings in Windows?</p>
+      <ol class="opts"><li><button type="button">.exe</button></li><li><button type="button">.ini</button></li><li><button type="button">.dll</button></li><li><button type="button">.chm</button></li></ol><p class="why" lang="bn" hidden><strong></strong> .ini মানে initialization, সাধারণ লেখায় setting থাকে। নতুন Windows-এ বেশির ভাগ setting থাকে Registry-তে।</p></li>
+    <li data-a="C"><p>For whom is a flat-file database good enough?</p>
+      <ol class="opts"><li><button type="button">A very large number of users</button></li><li><button type="button">A bank</button></li><li><button type="button">A small group</button></li><li><button type="button">A chain of shops</button></li></ol><p class="why" lang="bn" hidden><strong></strong> সব তথ্য একটি table-এ, একসঙ্গে অনেকে লিখতে পারে না। তাই ছোট দলের ছোট তালিকায় চলে, bank-এ নয়।</p></li>
+    <li data-a="B"><p>In a spreadsheet, what tells the reader the meaning of the numbers?</p>
+      <ol class="opts"><li><button type="button">Values</button></li><li><button type="button">Labels</button></li><li><button type="button">Formulas</button></li><li><button type="button">Macros</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Label, অর্থাৎ row আর column-এর নাম।</p></li>
+    <li data-a="C"><p>What is the study of how people work with their tools called?</p>
+      <ol class="opts"><li><button type="button">Debugging</button></li><li><button type="button">Programming</button></li><li><button type="button">Ergonomics</button></li><li><button type="button">Kinetics</button></li></ol><p class="why" lang="bn" hidden><strong></strong> Ergonomics দেখে চেয়ার, keyboard বা যন্ত্র কীভাবে বানালে মানুষের শরীরে কষ্ট কম হয়।</p></li>
   </ol>
 </section>
 

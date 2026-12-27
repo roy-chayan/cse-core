@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Data Transmission · CSE ভিত্তি</title>
-<meta name="description" content="Simplex, half ও full duplex, তার, fiber ও radio, CAT5 ও CAT6, bit rate ও baud rate, Nyquist ও Shannon-এর সীমা, FDM, TDM ও WDM। Interactive visual ও Python code-সহ।">
+<meta name="description" content="Simplex, half ও full duplex, তার, fiber ও radio, CAT5 ও CAT6, bit rate ও baud rate, Nyquist ও Shannon-এর সীমা, FDM, guard band, TDM ও WDM। Interactive visual ও Python code-সহ।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,6 +158,16 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p><strong>Synchronous TDM</strong>-এ প্রত্যেকের slot আগে থেকে বাঁধা। কথা না থাকলেও slot ফাঁকা যায়, তবে কোন slot কার, আলাদা করে লিখতে হয় না। <strong>Statistical TDM</strong> ফাঁকা slot অন্যকে দেয়, বদলে প্রতিটি slot-এ মালিকের নাম লিখতে হয়।</p>
+  <h3>পাশাপাশি দুজনের মাঝের ফাঁক</h3>
+  <p>FDM-এ কোনো channel-ই ঠিক কিনারায় এসে থামে না, একটু পাশে ছড়ায়। তাই পাশাপাশি দুটির মাঝে একফালি জায়গা খালি রাখা হয়। এর নাম <strong>guard band</strong>। এখানে প্রতিটি channel নেয় 200 kHz, প্রতিটি guard band 20 kHz:</p>
+  <figure class="mem">
+    <div class="picks" id="channels" role="group" aria-label="কতটি channel"></div>
+    <div class="street" id="street" aria-hidden="true"></div>
+    <div class="ends" aria-hidden="true"><span>0</span><span id="far"></span></div>
+    <p class="verdict" id="width" aria-live="polite"></p>
+  </figure>
+  <p class="formula">মোট = n × channel + (n − 1) × guard band</p>
+  <p>ফাঁক n − 1টি, nটি নয়, কারণ ফাঁক থাকে শুধু দুটি channel-এর <strong>মাঝখানে</strong>। পাঁচ আঙুলে ফাঁক চারটি।</p>
 </section>
 
 <section id="python">
@@ -211,7 +221,7 @@ print(round(snr), "times;", round(3000 * log2(1 + snr)), "bps")</code></pre><pre
     <li>Fiber সবচেয়ে দ্রুত আর দূরগামী, twisted pair সস্তা, radio-তে তার লাগে না।</li>
     <li>Bit rate = baud rate × এক ঢেউয়ের bit।</li>
     <li>Shannon: B × log₂(1 + S/N)। এর বেশি কোনো চালাকিতেই নয়।</li>
-    <li>FDM ভাগ করে frequency, TDM সময়, WDM আলোর রঙ।</li>
+    <li>FDM ভাগ করে frequency, TDM সময়, WDM আলোর রঙ। FDM-এ nটি channel-এ guard band n − 1টি।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> একটি লাইনের bandwidth 4000 Hz, S/N = 255। সর্বোচ্চ গতি হাতে বের করুন (log₂ 256 মনে রাখলেই হবে)। সেই গতি পেতে গোলমালহীন লাইনে কয়টি ধাপ লাগত, Nyquist দিয়ে বের করুন।</p>
   <div class="after">

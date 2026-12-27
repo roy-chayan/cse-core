@@ -1,4 +1,4 @@
-/* The visuals of the Compiler and Interpreter lesson: one program on three roads, the phases, and when an error shows. */
+/* The visuals of the Compiler and Interpreter lesson: one program on three roads, the phases, two trees for one line, and when an error shows. */
 
 /* ---------- one program on three roads ---------- */
 (function () {
@@ -35,6 +35,18 @@
   Lesson.tabs("phases", PHASES.map(function (p) { return p[0]; }), function (i) {
     document.getElementById("phase-out").textContent = PHASES[i][1];
     document.getElementById("verdict").textContent = PHASES[i][2];
+  });
+})();
+
+/* ---------- one line, two trees ---------- */
+(function () {
+  var TREES = [
+    ["+ at the top", "     E\n   / | \\\n  E  +  E\n  |   / | \\\n  2  E  *  E\n     |     |\n     3     4\n\nE\nE + E\n2 + E\n2 + E * E\n2 + 3 * E\n2 + 3 * 4", "What is lower is worked out first: 3 × 4 = 12, then 2 + 12 = 14. This is what we want."],
+    ["* at the top", "        E\n      / | \\\n     E  *  E\n   / | \\   |\n  E  +  E  4\n  |     |\n  2     3\n\nE\nE * E\nE + E * E\n2 + E * E\n2 + 3 * E\n2 + 3 * 4", "Here 2 + 3 = 5 comes first, then 5 × 4 = 20. The same line, another answer."]
+  ];
+  Lesson.tabs("trees", TREES.map(function (t) { return t[0]; }), function (i) {
+    document.getElementById("tree-out").textContent = TREES[i][1];
+    document.getElementById("tree-says").textContent = TREES[i][2];
   });
 })();
 

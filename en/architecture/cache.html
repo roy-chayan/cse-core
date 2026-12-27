@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cache · CSE Foundations</title>
-<meta name="description" content="What a CPU cache is, L1, L2, L3, locality, cache line, block, tag, direct-mapped and set-associative, hit and miss, AMAT, write-back, and Python code. With interactive visuals.">
+<meta name="description" content="What a CPU cache is, L1, L2, L3, locality, cache line, block, tag, direct-mapped and set-associative, hit and miss, compulsory, capacity and conflict misses, AMAT, write-back, and Python code. With interactive visuals.">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#idea">The main idea</a>
   <a href="#far">How far each one is</a>
   <a href="#inside">A small cache</a>
+  <a href="#kinds">Three kinds of miss</a>
   <a href="#walk-table">By rows or by columns</a>
   <a href="#real-size">The real size</a>
   <a href="#average">How long on average</a>
@@ -104,6 +105,25 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </div>
   <p>The address itself tells which block goes where, there is no searching. In an address written in <a href="binary.html">binary</a>, the last two bits say which box of the block, the middle two say which line. The rest is the <strong>tag</strong>, which shows who is really sitting there now.</p>
   <p>If a block has only one place, it is <strong>direct-mapped</strong>. Then “0 and 16” fight. So in a real cache a block can usually sit in any of eight or more places, called <strong>set-associative</strong>. When there is no room, usually the one not touched for the longest time goes, much like LRU in <a href="../operating-system/paging.html">paging</a>. And a real block is 64 bytes.</p>
+</section>
+
+<section id="kinds">
+  <h2>Three kinds of miss</h2>
+  <p>A miss always costs the same, but there are three reasons for it, and each has its own cure. Below is the same cache of four lines. A number is a block of RAM, and block 4 has the same line as block 0:</p>
+  <figure class="mem">
+    <div class="picks words" id="orders" role="group" aria-label="Which blocks are asked for"></div>
+    <div class="tally" id="asked"></div>
+    <p class="verdict" id="why" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Kind</th><th scope="col">Why it happens</th><th scope="col">What helps</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Compulsory (cold)</th><td class="plain" data-in="Why it happens:">The block is asked for the first time, so it cannot be there yet</td><td class="plain" data-in="What helps:">Larger blocks, or bringing the next one early (prefetch)</td></tr>
+      <tr><th scope="row">Capacity</th><td class="plain" data-in="Why it happens:">The program is using more blocks than the whole cache can hold</td><td class="plain" data-in="What helps:">A larger cache, or doing the work in smaller parts</td></tr>
+      <tr><th scope="row">Conflict</th><td class="plain" data-in="Why it happens:">There was room, but another block wanted the same line</td><td class="plain" data-in="What helps:">More places for each block (set-associative), or padding</td></tr>
+    </tbody>
+  </table>
+  <p>How do you tell the last two apart? Imagine a cache of the same size where a block can sit anywhere, and the one not touched for the longest time leaves. If it would miss there too, it is a capacity miss. If it would hit there, it is a conflict miss.</p>
 </section>
 
 <section id="walk-table">
@@ -185,6 +205,32 @@ for name, path in paths.items():
     print(name, "hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">in a row hit 12 miss 4
 jumping hit 0 miss 8
 by turns hit 0 miss 8</pre></div>
+
+  <h3>Which kind of miss</h3>
+  <p>The three buttons above, counted by a program:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def kinds(blocks, lines=4):
+    place, recent, seen = {}, [], set()
+    count = {"hit": 0, "cold": 0, "capacity": 0, "conflict": 0}
+    for b in blocks:
+        if place.get(b % lines) == b:
+            kind = "hit"
+        elif b not in seen:
+            kind = "cold"
+        elif b in recent:  # it would be here if it could sit anywhere
+            kind = "conflict"
+        else:
+            kind = "capacity"
+        count[kind] += 1
+        place[b % lines] = b
+        seen.add(b)
+        recent = ([x for x in recent if x != b] + [b])[-lines:]
+    return count
+
+print(kinds([0, 4] * 4))
+print(kinds(list(range(8)) * 2))
+print(kinds([0, 1, 2, 3] * 2))</code></pre><pre class="out" aria-label="Output">{'hit': 0, 'cold': 2, 'capacity': 0, 'conflict': 6}
+{'hit': 0, 'cold': 8, 'capacity': 8, 'conflict': 0}
+{'hit': 4, 'cold': 4, 'capacity': 0, 'conflict': 0}</pre></div>
 
   <h3>The average time</h3>
   <div class="code "><pre class="py" tabindex="0"><code>def average_time(hit_time, miss_rate, penalty):
@@ -296,6 +342,7 @@ print("hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria
     <li>It works because we touch the same things, and the things beside them, again and again.</li>
     <li>A whole block comes from RAM, usually 64 bytes.</li>
     <li>The bits of the address tell which line and which box, and the tag is compared to see who is there.</li>
+    <li>Three kinds of miss: compulsory (the first time), capacity (too little room) and conflict (two want one line).</li>
     <li>The miss rate decides the average time, not the hit rate.</li>
   </ul>
   <p><strong>Practise:</strong> when you write a loop inside a loop, check whether the inner one walks along neighbouring boxes.</p>

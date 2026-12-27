@@ -216,6 +216,25 @@ print(first_digit(4729))</code></pre><pre class="out" aria-label="Output">None</
     return first_digit(n // 10)
 
 print(first_digit(4729))</code></pre><pre class="out" aria-label="Output">4</pre></div>
+
+  <h3>সব ডাকে একই নাম</h3>
+  <p>Global নাম, বা C আর Java-র <a href="function.html#static">static</a> নাম, প্রতি ডাকে নতুন হয় না। চেয়েছিলাম 3 + 2 + 1 = 6। কিন্তু <code>total(n - 1)</code> আগে চলে, আর সে ফিরতে ফিরতে সবচেয়ে ভেতরের ডাকটি x-কে 1 করে দিয়েছে। তাই তিনবারই যোগ হয় 1।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>x = 0
+
+def total(n):
+    global x
+    if n == 0:
+        return 0
+    x = n
+    return total(n - 1) + x
+
+print(total(3))</code></pre><pre class="out" aria-label="Output">3</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def total(n):
+    if n == 0:
+        return 0
+    return total(n - 1) + n
+
+print(total(3))</code></pre><pre class="out" aria-label="Output">6</pre></div>
 </section>
 
 <section id="summary">

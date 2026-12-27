@@ -1,4 +1,4 @@
-/* The visuals of the Transmission lesson: bits in one wave, the Shannon limit, and three senders on one wire. */
+/* The visuals of the Transmission lesson: bits in one wave, the Shannon limit, three senders on one wire, and guard bands. */
 
 /* ---------- bits in one wave ---------- */
 (function () {
@@ -52,4 +52,20 @@
     $("opcost").textContent = Lesson.bn(blank) + "টি";
   });
   Lesson.tabs("shares", WAYS.map(function (w) { return w[0]; }), function (i) { at = i; load([0, 1, 2, 3, 4]); });
+})();
+
+/* ---------- guard bands ---------- */
+(function () {
+  var CHANNEL = 200, GUARD = 20;
+  Lesson.tabs("channels", [2, 3, 4, 5], function (i) {
+    var n = i + 2, total = n * CHANNEL + (n - 1) * GUARD, bar = "";
+    function box(name, from, size, kind) { return '<span class="' + kind + '" style="left:' + from / total * 100 + "%;width:" + size / total * 100 + '%">' + name + "</span>"; }
+    for (var k = 0; k < n; k++) {
+      bar += box(k + 1, k * (CHANNEL + GUARD), CHANNEL, "");
+      if (k) bar += box("", k * (CHANNEL + GUARD) - GUARD, GUARD, "hole");
+    }
+    document.getElementById("street").innerHTML = bar;
+    document.getElementById("far").textContent = total + " kHz";
+    document.getElementById("width").textContent = n + "টি channel: " + n + " × 200 = " + n * CHANNEL + "। মাঝে ফাঁক " + (n - 1) + "টি: " + (n - 1) + " × 20 = " + (n - 1) * GUARD + "। মোট " + total + " kHz।";
+  });
 })();

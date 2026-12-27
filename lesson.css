@@ -622,6 +622,15 @@ td.plain{font:inherit;color:var(--ink);white-space:normal}
 .plots i{white-space:nowrap;font:500 16.5px/1.75 var(--mono),var(--sans)}
 .plots .no{color:var(--no)}
 .plots .no b{color:inherit}
+.tally{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:680px;margin-top:16px}
+.tally p{padding:7px 2px;border:2px solid var(--line);border-radius:8px;text-align:center;line-height:1.35}
+.tally b{display:block;font:600 19px/1.4 var(--mono)}
+.tally small{color:var(--ink-2);font-size:14.5px}
+.tally .new{border-color:var(--draw)}
+.tally .now{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+.tally .now small{color:inherit}
+.step:disabled{opacity:.5;cursor:default}
+@media (max-width:640px){.tally{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:640px){.plots p{grid-template-columns:18px 1fr 92px;gap:0 8px}.plots span{grid-column:2/-1}.plots i:first-of-type{grid-column:2}}
 @media (max-width:640px){
   .octets{grid-template-columns:1fr;gap:8px}

@@ -1,4 +1,4 @@
-/* The two visuals of the Function lesson: calls and their own variables, and which parameter gets what. */
+/* The three visuals of the Function lesson: calls and their own variables, a static variable, and which parameter gets what. */
 
 /* ---------- calling and coming back ---------- */
 (function () {
@@ -101,4 +101,23 @@
     if (b) draw(Number(b.dataset.c));
   });
   draw(2);
+})();
+
+/* ---------- a static variable ---------- */
+(function () {
+  var LINES = ["int n = 0;", "static int n = 0;"], kept = 0, given = [];
+  function $(id) { return document.getElementById(id); }
+  function draw() {
+    $("visits").innerHTML = given.map(function (n, i) { return '<p class="' + (i === given.length - 1 ? "now" : "") + '"><b>' + n + "</b><small>" + "ডাক " + (i + 1) + "</small></p>"; }).join("");
+    $("visit-says").textContent = !given.length ? "এখনো ডাকা হয়নি। তৃতীয় ডাকে কী ফিরবে, আন্দাজ করুন।" : kept
+      ? "n তৈরি হয়েছে একবারই। আগের ডাক যেখানে থেমেছিল, পরেরটি শুরু করে সেখান থেকে।"
+      : "প্রতি ডাকে n নতুন করে তৈরি হয়, শুরু 0 থেকে। তাই উত্তর সবসময় 1।";
+    $("visit").disabled = given.length === 8;
+  }
+  Lesson.tabs("keeps", LINES, function (i) {
+    kept = i; given = [];
+    $("visit-code").textContent = "int visit() {\n    " + LINES[i] + "\n    n = n + 1;\n    return n;\n}";
+    draw();
+  });
+  $("visit").addEventListener("click", function () { given.push(kept ? given.length + 1 : 1); draw(); });
 })();

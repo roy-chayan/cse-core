@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cache · CSE ভিত্তি</title>
-<meta name="description" content="CPU cache কী, L1, L2, L3, locality, cache line, block, tag, direct-mapped আর set-associative, hit আর miss, AMAT, write-back, আর Python code। Interactive visual-সহ।">
+<meta name="description" content="CPU cache কী, L1, L2, L3, locality, cache line, block, tag, direct-mapped আর set-associative, hit আর miss, compulsory, capacity আর conflict miss, AMAT, write-back, আর Python code। Interactive visual-সহ।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#idea">মূল ধারণা</a>
   <a href="#far">কে কত দূরে</a>
   <a href="#inside">একটি ছোট cache</a>
+  <a href="#kinds">তিন রকম miss</a>
   <a href="#walk-table">সারি ধরে, না কলাম ধরে</a>
   <a href="#real-size">আসল মাপ</a>
   <a href="#average">গড়ে কত সময়</a>
@@ -104,6 +105,25 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </div>
   <p>কোন block কোথায় বসবে, তা ঠিকানা থেকেই জানা যায়, খুঁজতে হয় না। <a href="binary.html">Binary</a>-তে লেখা ঠিকানার শেষ দুই bit বলে block-এর কোন ঘর, মাঝের দুই bit বলে কোন line। বাকিটুকু <strong>tag</strong>, যা দেখে বোঝা যায় এখন সেখানে আসলে কে বসে আছে।</p>
   <p>এক block-এর জায়গা একটিই হলে নাম <strong>direct-mapped</strong>। “0 আর 16” তখন মারামারি করে। তাই সত্যিকারের cache-এ সাধারণত আট বা তার বেশি জায়গার যেকোনোটিতে বসা যায়, নাম <strong>set-associative</strong>। জায়গা না থাকলে সাধারণত সবচেয়ে বেশি দিন না ছোঁয়াটি সরে, অনেকটা <a href="../operating-system/paging.html">paging</a>-এর LRU-র মতো। আর সত্যিকারের এক block 64 byte।</p>
+</section>
+
+<section id="kinds">
+  <h2>তিন রকম miss</h2>
+  <p>প্রতিটি miss-এর খরচ একই, কিন্তু কারণ তিন রকম, আর একেকটির ওষুধ একেক। নিচে সেই চার line-এর cache-টিই। সংখ্যা মানে RAM-এর কত নম্বর block। Block 4 আর block 0-র line একই:</p>
+  <figure class="mem">
+    <div class="picks words" id="orders" role="group" aria-label="কোন কোন block চাওয়া হলো"></div>
+    <div class="tally" id="asked"></div>
+    <p class="verdict" id="why" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কেন হয়</th><th scope="col">কীসে কমে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Compulsory (cold)</th><td class="plain" data-in="কেন হয়:">Block-টি এই প্রথম চাওয়া হলো, আগে থেকে থাকার উপায়ই নেই</td><td class="plain" data-in="কীসে কমে:">বড় block, বা পরেরটি আগেভাগে এনে রাখা (prefetch)</td></tr>
+      <tr><th scope="row">Capacity</th><td class="plain" data-in="কেন হয়:">যতগুলো block নিয়ে কাজ চলছে, পুরো cache-এও ততগুলো ধরে না</td><td class="plain" data-in="কীসে কমে:">বড় cache, বা কাজটি ছোট ছোট ভাগে করা</td></tr>
+      <tr><th scope="row">Conflict</th><td class="plain" data-in="কেন হয়:">জায়গা ছিল, কিন্তু আরেকটি block একই line চাইল</td><td class="plain" data-in="কীসে কমে:">প্রতিটি block-এর জন্য বেশি জায়গা (set-associative), বা padding</td></tr>
+    </tbody>
+  </table>
+  <p>শেষ দুটি আলাদা করবেন কীভাবে? একই মাপের এমন একটি cache ভাবুন, যেখানে block যেকোনো জায়গায় বসতে পারে, আর সবচেয়ে বেশি সময় না ছোঁয়াটি বেরিয়ে যায়। সেখানেও miss হলে সেটি capacity miss। সেখানে hit হলে conflict miss।</p>
 </section>
 
 <section id="walk-table">
@@ -185,6 +205,32 @@ for name, path in paths.items():
     print(name, "hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria-label="Output">পরপর hit 12 miss 4
 লাফিয়ে hit 0 miss 8
 পালা করে hit 0 miss 8</pre></div>
+
+  <h3>কোন রকম miss</h3>
+  <p>ওপরের তিনটি button-ই, এবার program দিয়ে গোনা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def kinds(blocks, lines=4):
+    place, recent, seen = {}, [], set()
+    count = {"hit": 0, "cold": 0, "capacity": 0, "conflict": 0}
+    for b in blocks:
+        if place.get(b % lines) == b:
+            kind = "hit"
+        elif b not in seen:
+            kind = "cold"
+        elif b in recent:  # যেকোনো জায়গায় বসতে পারলে থাকত
+            kind = "conflict"
+        else:
+            kind = "capacity"
+        count[kind] += 1
+        place[b % lines] = b
+        seen.add(b)
+        recent = ([x for x in recent if x != b] + [b])[-lines:]
+    return count
+
+print(kinds([0, 4] * 4))
+print(kinds(list(range(8)) * 2))
+print(kinds([0, 1, 2, 3] * 2))</code></pre><pre class="out" aria-label="Output">{'hit': 0, 'cold': 2, 'capacity': 0, 'conflict': 6}
+{'hit': 0, 'cold': 8, 'capacity': 8, 'conflict': 0}
+{'hit': 4, 'cold': 4, 'capacity': 0, 'conflict': 0}</pre></div>
 
   <h3>গড় সময়</h3>
   <div class="code "><pre class="py" tabindex="0"><code>def average_time(hit_time, miss_rate, penalty):
@@ -296,6 +342,7 @@ print("hit", cache.hits, "miss", cache.misses)</code></pre><pre class="out" aria
     <li>কাজ করে কারণ আমরা একই জিনিস, আর তার পাশের জিনিস, বারবার ছুঁই।</li>
     <li>RAM থেকে আসে পুরো block, সাধারণত 64 byte।</li>
     <li>ঠিকানার bit-ই বলে দেয় কোন line, কোন ঘর, আর tag মিলিয়ে দেখা হয় কে আছে।</li>
+    <li>Miss তিন রকম: compulsory (প্রথমবার), capacity (জায়গা কম), conflict (এক line দুজনে চায়)।</li>
     <li>গড় সময় ঠিক করে miss-এর হার, hit-এর নয়।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> দুই স্তরের loop লিখলে দেখুন ভেতরেরটি পাশাপাশি ঘরে হাঁটছে কি না।</p>

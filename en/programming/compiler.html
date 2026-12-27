@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Compiler and Interpreter · CSE Foundations</title>
-<meta name="description" content="Compiler, interpreter, bytecode and JIT compared, the phases of a compiler, linker and loader, compile-time and run-time errors, platform independence. With interactive visuals and Python code.">
+<meta name="description" content="Compiler, interpreter, bytecode and JIT compared, the phases of a compiler, ambiguous grammar, linker and loader, compile-time and run-time errors, platform independence. With interactive visuals and Python code.">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#race">The same program</a>
   <a href="#between">A middle way</a>
   <a href="#inside">Phases of a compiler</a>
+  <a href="#grammar">One line, two trees</a>
   <a href="#errors">Which mistake when</a>
   <a href="#python">In Python</a>
   <a href="#mistakes">Common mistakes</a>
@@ -119,6 +120,27 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </ol>
 </section>
 
+<section id="grammar">
+  <h2>One line, two trees</h2>
+  <p>“I saw the man with the telescope.” Who has the telescope? One sentence, two meanings. A programming language cannot allow this.</p>
+  <p>Its rules are written in a <strong>grammar</strong>. This one says that an expression E is two expressions with + or * between them, or just a number:</p>
+  <pre class="plain-code" tabindex="0">E → E + E | E * E | number</pre>
+  <p>Now read <code>2 + 3 * 4</code> with it. Both trees below follow the rule. Under each tree are its steps, where the leftmost E is always opened first:</p>
+  <figure class="mem">
+    <div class="picks words" id="trees" role="group" aria-label="Which tree"></div>
+    <pre class="plain-code" id="tree-out" tabindex="0"></pre>
+    <p class="verdict" id="tree-says" aria-live="polite"></p>
+  </figure>
+  <p>If even one line has two different parse trees, the grammar is <strong>ambiguous</strong>. Saying “two different leftmost derivations” means the same thing. To show that a grammar is ambiguous, one such line is enough.</p>
+  <h3>The cure</h3>
+  <p>Write the grammar in layers, one for each strength of sign:</p>
+  <pre class="plain-code" tabindex="0">E → E + T | T
+T → T * F | F
+F → number</pre>
+  <p>Now * can be made only inside a T, so it always sits lower in the tree and is worked out first. <code>2 + 3 * 4</code> has only one tree left. And since E stands on the left of +, a row of + signs is worked out from the left.</p>
+  <p>Another famous case is the <strong>dangling else</strong>. In <code>if (a) if (b) x(); else y();</code>, whose else is it? C and Java settle it with a rule: it belongs to the nearest <code>if</code>.</p>
+</section>
+
 <section id="errors">
   <h2>When each mistake is caught</h2>
   <figure class="mem">
@@ -170,6 +192,22 @@ print("compiled:", program)
 print("then run:", machine(program))</code></pre><pre class="out" aria-label="Output">interpreted: 14
 compiled: [('PUSH', 2), ('PUSH', 3), ('PUSH', 4), ('MUL',), ('ADD',)]
 then run: 14</pre></div>
+  <h3>All the trees of one line</h3>
+  <p>Let each sign in turn be the top of the tree, and collect every answer. This is the ambiguous grammar at work:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def values(parts):
+    if len(parts) == 1:
+        return parts
+    found = []
+    for i in range(1, len(parts), 2):         # this sign is at the top
+        for a in values(parts[:i]):
+            for b in values(parts[i + 1:]):
+                found.append(a + b if parts[i] == "+" else a * b)
+    return found
+
+print(values([2, "+", 3, "*", 4]))
+print(values([2, "+", 3, "+", 4]))</code></pre><pre class="out" aria-label="Output">[14, 20]
+[9, 9]</pre></div>
+  <p>The second line gives 9 both times, but there are still two trees. The grammar is ambiguous even when the answers agree.</p>
 </section>
 
 <section id="mistakes">
@@ -211,6 +249,7 @@ for age in (8, 12, 40):              # run every path once
     <li>Java’s bytecode is the same everywhere, the JVM differs from place to place.</li>
     <li>JIT turns the hot parts into machine code while the program runs.</li>
     <li>The phases: tokens, tree, checking the meaning, middle code, tidying, machine code.</li>
+    <li>A grammar is ambiguous if one line has two parse trees. Writing it in layers cures it.</li>
   </ul>
   <p><strong>Practise:</strong> add subtraction to the compiler above (<code>ast.Sub</code>). Which three places did you have to touch? Run <code>10 - 2 * 3</code> and see whether you get 4.</p>
   <div class="after">

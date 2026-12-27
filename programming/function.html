@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Function · CSE ভিত্তি</title>
-<meta name="description" content="Python function, parameter, argument, return, default argument, keyword argument, scope, call stack আর সাধারণ ভুল। Interactive visual-সহ।">
+<meta name="description" content="Python function, parameter, argument, return, default argument, keyword argument, scope, call stack, static variable আর সাধারণ ভুল। Interactive visual-সহ।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <nav class="toc" aria-label="এই lesson-এ">
   <a href="#idea">মূল ধারণা</a>
   <a href="#steps">ডাকলে কী হয়</a>
+  <a href="#static">যে নাম মনে রাখে</a>
   <a href="#parameters">কোন মান কার কাছে</a>
   <a href="#python">Python-এ function</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -95,6 +96,28 @@ print(tea(1, 0))</code></pre><pre class="out" aria-label="Output">2 কাপ �
   <p>ঘরগুলো জমে একটির ওপর একটি, শেষেরটি আগে সরে। এটি একটি <a href="../data-structures/stack.html">Stack</a>, নাম <strong>call stack</strong>।</p>
 </section>
 
+<section id="static">
+  <h2>যে নাম মনে রাখে</h2>
+  <p>ঘর মুছে গেলে তার নামগুলোও যায়। C আর C++-এ চাইলে একটিকে রেখে দেওয়া যায়। সামনে <strong><code>static</code></strong> লিখলে নামটি আর ঘরে থাকে না। তৈরি হয় একবারই, থাকে program শেষ হওয়া পর্যন্ত। একটি লাইন বেছে <code>visit()</code> কয়েকবার ডাকুন:</p>
+  <figure class="mem">
+    <div class="picks" id="keeps" role="group" aria-label="static সহ, নাকি ছাড়া"></div>
+    <pre class="plain-code" id="visit-code" tabindex="0"></pre>
+    <button class="step" type="button" id="visit">visit() ডাকুন</button>
+    <div class="tally" id="visits"></div>
+    <p class="verdict" id="visit-says" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">কোথা থেকে দেখা যায়</th><th scope="col">কখন তৈরি</th><th scope="col">কখন যায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Local</th><td class="plain" data-in="কোথা থেকে দেখা যায়:">শুধু function-এর ভেতর</td><td class="plain" data-in="কখন তৈরি:">প্রতি ডাকে</td><td class="plain" data-in="কখন যায়:">ডাক শেষ হলে</td></tr>
+      <tr><th scope="row">Static</th><td class="plain" data-in="কোথা থেকে দেখা যায়:">শুধু function-এর ভেতর</td><td class="plain" data-in="কখন তৈরি:">একবার</td><td class="plain" data-in="কখন যায়:">Program শেষ হলে</td></tr>
+      <tr><th scope="row">Global</th><td class="plain" data-in="কোথা থেকে দেখা যায়:">সব function থেকে</td><td class="plain" data-in="কখন তৈরি:">একবার</td><td class="plain" data-in="কখন যায়:">Program শেষ হলে</td></tr>
+    </tbody>
+  </table>
+  <p>অর্থাৎ static নামের <strong>scope</strong> local-এর মতো, আর <strong>lifetime</strong> global-এর মতো। কোনো মান না দিলে C একে 0 থেকে শুরু করে। C-র সাধারণ local নামে মান না দিলে থাকে ওই জায়গায় আগে যা পড়ে ছিল, তা-ই।</p>
+  <p>Java-তে function-এর ভেতরে static নাম হয় না। সেখানে <code>static</code> লেখা হয় <a href="../software-security/oop.html">class</a>-এর কোনো নামে, আর ওই class-এর সব object মিলে সেই একটি নামই ব্যবহার করে।</p>
+</section>
+
 <section id="parameters">
   <h2>কোন মান কার কাছে</h2>
   <p>কিছু parameter-এর মান আগে থেকেই ঠিক করে রাখা যায়, না দিলে সেটিই চলবে। আবার ডাকার সময় নাম ধরেও মান দেওয়া যায়। ধরুন লেখা আছে:</p>
@@ -143,6 +166,15 @@ words = ["banana", "kiwi", "mango"]
 print(sorted(words, key=len))
 print(sorted(words, key=last_letter))</code></pre><pre class="out" aria-label="Output">['kiwi', 'mango', 'banana']
 ['banana', 'kiwi', 'mango']</pre></div>
+
+  <h3>এক ডাক থেকে আরেক ডাকে মনে রাখা</h3>
+  <p>Python-এ <code>static</code> নেই। তবে function-ও একটি মান, তাই তার গায়েই একটি নাম ঝুলিয়ে দেওয়া যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def visit():
+    visit.count += 1
+    return visit.count
+
+visit.count = 0
+print(visit(), visit(), visit())</code></pre><pre class="out" aria-label="Output">1 2 3</pre></div>
 </section>
 
 <section id="mistakes">
@@ -201,6 +233,7 @@ else:
   <ul>
     <li>Function মানে একটি কাজের নাম, একবার লেখা, বারবার ডাকা।</li>
     <li>প্রতি ডাকে নতুন ঘর, কাজ শেষে ঘর মুছে যায়।</li>
+    <li>C-র static নাম একবারই তৈরি হয়, এক ডাকের মান পরের ডাকেও থাকে।</li>
     <li>return মান ফেরত দেয় আর সঙ্গে সঙ্গে শেষ করে। না লিখলে ফেরে None।</li>
     <li>Default মান থাকলে argument না দিলেও চলে।</li>
     <li>একটি function, একটি কাজ, একটি পরিষ্কার নাম।</li>

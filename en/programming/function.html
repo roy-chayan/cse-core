@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Function · CSE Foundations</title>
-<meta name="description" content="Python functions: parameters, arguments, return, default and keyword arguments, scope, the call stack and common mistakes. With interactive visuals.">
+<meta name="description" content="Python functions: parameters, arguments, return, default and keyword arguments, scope, the call stack, static variables and common mistakes. With interactive visuals.">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
 <nav class="toc" aria-label="In this lesson">
   <a href="#idea">The main idea</a>
   <a href="#steps">What happens on a call</a>
+  <a href="#static">A name that remembers</a>
   <a href="#parameters">Which value goes where</a>
   <a href="#python">Functions in Python</a>
   <a href="#mistakes">Common mistakes</a>
@@ -95,6 +96,28 @@ print(tea(1, 0))</code></pre><pre class="out" aria-label="Output">2 cups of tea,
   <p>The rooms pile up one on another, and the last one leaves first. It is a <a href="../data-structures/stack.html">Stack</a>, called the <strong>call stack</strong>.</p>
 </section>
 
+<section id="static">
+  <h2>A name that remembers</h2>
+  <p>When the room is wiped, its names go too. C and C++ let you keep one back. Write <strong><code>static</code></strong> in front, and the name no longer lives in the room. It is made only once, and it stays until the program ends. Choose a line and call <code>visit()</code> a few times:</p>
+  <figure class="mem">
+    <div class="picks" id="keeps" role="group" aria-label="With static or without"></div>
+    <pre class="plain-code" id="visit-code" tabindex="0"></pre>
+    <button class="step" type="button" id="visit">Call visit()</button>
+    <div class="tally" id="visits"></div>
+    <p class="verdict" id="visit-says" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Seen from where</th><th scope="col">Made when</th><th scope="col">Gone when</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Local</th><td class="plain" data-in="Seen from where:">Only inside the function</td><td class="plain" data-in="Made when:">On every call</td><td class="plain" data-in="Gone when:">When the call ends</td></tr>
+      <tr><th scope="row">Static</th><td class="plain" data-in="Seen from where:">Only inside the function</td><td class="plain" data-in="Made when:">Once</td><td class="plain" data-in="Gone when:">When the program ends</td></tr>
+      <tr><th scope="row">Global</th><td class="plain" data-in="Seen from where:">From every function</td><td class="plain" data-in="Made when:">Once</td><td class="plain" data-in="Gone when:">When the program ends</td></tr>
+    </tbody>
+  </table>
+  <p>So a static name has the <strong>scope</strong> of a local one and the <strong>lifetime</strong> of a global one. If you give it no value, C starts it at 0. An ordinary local name in C starts with whatever rubbish was in that place.</p>
+  <p>Java has no static name inside a function. There you write <code>static</code> on a name in a <a href="../software-security/oop.html">class</a>, and all objects of that class share the one name.</p>
+</section>
+
 <section id="parameters">
   <h2>Which value goes where</h2>
   <p>You can fix a value for some parameters in advance, and that value is used if you give nothing. You can also give a value by name when calling. Say this is written:</p>
@@ -143,6 +166,15 @@ words = ["banana", "kiwi", "mango"]
 print(sorted(words, key=len))
 print(sorted(words, key=last_letter))</code></pre><pre class="out" aria-label="Output">['kiwi', 'mango', 'banana']
 ['banana', 'kiwi', 'mango']</pre></div>
+
+  <h3>Remembering between calls</h3>
+  <p>Python has no <code>static</code>. But a function is a value, so you can hang a name on it:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def visit():
+    visit.count += 1
+    return visit.count
+
+visit.count = 0
+print(visit(), visit(), visit())</code></pre><pre class="out" aria-label="Output">1 2 3</pre></div>
 </section>
 
 <section id="mistakes">
@@ -201,6 +233,7 @@ else:
   <ul>
     <li>A function is a name for a job: written once, called many times.</li>
     <li>Every call gets a new room, and the room is wiped when the work ends.</li>
+    <li>A static name in C is made once and keeps its value from call to call.</li>
     <li>return gives a value back and ends the function at once. Without it, None comes back.</li>
     <li>With a default value, the argument can be left out.</li>
     <li>One function, one job, one clear name.</li>

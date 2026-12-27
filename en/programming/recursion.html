@@ -216,6 +216,25 @@ print(first_digit(4729))</code></pre><pre class="out" aria-label="Output">None</
     return first_digit(n // 10)
 
 print(first_digit(4729))</code></pre><pre class="out" aria-label="Output">4</pre></div>
+
+  <h3>One name shared by all the calls</h3>
+  <p>A global name, or a <a href="function.html#static">static</a> one in C and Java, is not new on each call. We wanted 3 + 2 + 1 = 6. But <code>total(n - 1)</code> runs first, and when it comes back the innermost call has already made x 1. So it adds 1 three times.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>x = 0
+
+def total(n):
+    global x
+    if n == 0:
+        return 0
+    x = n
+    return total(n - 1) + x
+
+print(total(3))</code></pre><pre class="out" aria-label="Output">3</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def total(n):
+    if n == 0:
+        return 0
+    return total(n - 1) + n
+
+print(total(3))</code></pre><pre class="out" aria-label="Output">6</pre></div>
 </section>
 
 <section id="summary">

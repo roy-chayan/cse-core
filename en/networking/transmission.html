@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Data Transmission · CSE Foundations</title>
-<meta name="description" content="Simplex, half and full duplex, copper, fiber and radio, CAT5 and CAT6, bit rate and baud rate, the limits of Nyquist and Shannon, FDM, TDM and WDM. With interactive visuals and Python code.">
+<meta name="description" content="Simplex, half and full duplex, copper, fiber and radio, CAT5 and CAT6, bit rate and baud rate, the limits of Nyquist and Shannon, FDM, guard bands, TDM and WDM. With interactive visuals and Python code.">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,6 +158,16 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>In <strong>synchronous TDM</strong> each one’s slot is fixed in advance. The slot goes even if it is empty, but you do not have to write whose it is. <strong>Statistical TDM</strong> gives empty slots to others, and in return each slot must carry its owner’s name.</p>
+  <h3>The empty gap between neighbours</h3>
+  <p>In FDM no channel ends sharply at its edge, a little always spills over. So a strip is left empty between two neighbours. It is called a <strong>guard band</strong>. Here each channel takes 200 kHz and each guard band 20 kHz:</p>
+  <figure class="mem">
+    <div class="picks" id="channels" role="group" aria-label="How many channels"></div>
+    <div class="street" id="street" aria-hidden="true"></div>
+    <div class="ends" aria-hidden="true"><span>0</span><span id="far"></span></div>
+    <p class="verdict" id="width" aria-live="polite"></p>
+  </figure>
+  <p class="formula">total = n × channel + (n − 1) × guard band</p>
+  <p>There are n − 1 gaps, not n, because a gap comes only <strong>between</strong> two channels. Five fingers have four gaps.</p>
 </section>
 
 <section id="python">
@@ -211,7 +221,7 @@ print(round(snr), "times;", round(3000 * log2(1 + snr)), "bps")</code></pre><pre
     <li>Fiber is the fastest and goes farthest, twisted pair is cheap, radio needs no wire.</li>
     <li>Bit rate = baud rate × bits per wave.</li>
     <li>Shannon: B × log₂(1 + S/N). No clever trick goes beyond this.</li>
-    <li>FDM divides frequency, TDM time, WDM the colour of light.</li>
+    <li>FDM divides frequency, TDM time, WDM the colour of light. In FDM, n channels need n − 1 guard bands.</li>
   </ul>
   <p><strong>Practise:</strong> a line has a bandwidth of 4000 Hz and S/N = 255. Work out its top speed by hand (remembering log₂ 256 is enough). Then use Nyquist to find how many levels a noiseless line would need for that speed.</p>
   <div class="after">

@@ -1,4 +1,4 @@
-/* The two visuals of the Cache lesson: a small direct-mapped cache, and walking a table by rows or by columns. */
+/* The three visuals of the Cache lesson: a small direct-mapped cache, the kinds of miss, and walking a table by rows or by columns. */
 
 /* ---------- a small cache ---------- */
 (function () {
@@ -59,6 +59,33 @@
   });
   $("reset").addEventListener("click", clear);
   clear();
+})();
+
+/* ---------- the kinds of miss ---------- */
+(function () {
+  var LINES = 4, PATHS = [
+    ["0 and 4 by turns", [0, 4, 0, 4, 0, 4, 0, 4], "After the first two, every miss is a conflict. Three lines are empty, yet the two keep pushing each other out of one."],
+    ["8 blocks, twice", [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7], "All 8 are new in the first round. In the second they are not new, but only 4 fit, so each has already gone. These are capacity misses."],
+    ["4 blocks, twice", [0, 1, 2, 3, 0, 1, 2, 3], "Only the first time is a miss. The four blocks fit, and each has its own line."]
+  ];
+  // recent is a cache of the same size where a block may sit anywhere: a miss here that hits there is a conflict.
+  function kinds(blocks) {
+    var place = {}, recent = [], seen = {};
+    return blocks.map(function (b) {
+      var kind = place[b % LINES] === b ? "hit" : !seen[b] ? "cold" : recent.indexOf(b) >= 0 ? "conflict" : "capacity";
+      place[b % LINES] = b;
+      seen[b] = true;
+      recent = recent.filter(function (x) { return x !== b; }).concat(b).slice(-LINES);
+      return kind;
+    });
+  }
+  Lesson.tabs("orders", PATHS.map(function (p) { return p[0]; }), function (i) {
+    var found = kinds(PATHS[i][1]);
+    document.getElementById("asked").innerHTML = PATHS[i][1].map(function (b, k) {
+      return '<p class="' + (found[k] === "hit" ? "" : found[k] === "cold" ? "new" : "now") + '"><b>' + b + "</b><small>" + found[k] + "</small></p>";
+    }).join("");
+    document.getElementById("why").textContent = PATHS[i][2];
+  });
 })();
 
 /* ---------- rows or columns ---------- */

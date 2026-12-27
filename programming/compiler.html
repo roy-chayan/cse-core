@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Compiler ও Interpreter · CSE ভিত্তি</title>
-<meta name="description" content="Compiler, interpreter, bytecode ও JIT-এর তফাত, compiler-এর ধাপগুলো, linker ও loader, compile-time ও run-time error, platform independence। Interactive visual ও Python code-সহ।">
+<meta name="description" content="Compiler, interpreter, bytecode ও JIT-এর তফাত, compiler-এর ধাপগুলো, ambiguous grammar, linker ও loader, compile-time ও run-time error, platform independence। Interactive visual ও Python code-সহ।">
 <meta name="theme-color" content="#2142C7">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#race">একই program</a>
   <a href="#between">মাঝামাঝি পথ</a>
   <a href="#inside">Compiler-এর ধাপ</a>
+  <a href="#grammar">এক লাইন, দুই গাছ</a>
   <a href="#errors">কোন ভুল কখন</a>
   <a href="#python">Python-এ</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -119,6 +120,27 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </ol>
 </section>
 
+<section id="grammar">
+  <h2>এক লাইন, দুই গাছ</h2>
+  <p>“পুরোনো বইয়ের দোকান।” পুরোনো কোনটি, বই না দোকান? এক কথা, দুই মানে। Programming language-এ এমন চলবে না।</p>
+  <p>ভাষার নিয়মগুলো লেখা থাকে <strong>grammar</strong>-এ। এটি বলছে, একটি expression E হলো মাঝে + বা * দিয়ে দুটি expression, অথবা শুধু একটি সংখ্যা:</p>
+  <pre class="plain-code" tabindex="0">E → E + E | E * E | number</pre>
+  <p>এবার এটি দিয়ে <code>2 + 3 * 4</code> পড়ুন। নিচের দুটি গাছই নিয়ম মানে। প্রতিটির নিচে তার ধাপগুলো, যেখানে সবসময় সবচেয়ে বাঁয়ের E আগে খোলা হয়:</p>
+  <figure class="mem">
+    <div class="picks words" id="trees" role="group" aria-label="কোন গাছ"></div>
+    <pre class="plain-code" id="tree-out" tabindex="0"></pre>
+    <p class="verdict" id="tree-says" aria-live="polite"></p>
+  </figure>
+  <p>একটি লাইনেরও যদি দুটি আলাদা parse tree হয়, grammar-টি <strong>ambiguous</strong>। “দুটি আলাদা leftmost derivation” বললেও একই কথা। Grammar যে ambiguous, তা দেখাতে এমন একটি লাইনই যথেষ্ট।</p>
+  <h3>সমাধান</h3>
+  <p>Grammar লিখুন স্তরে স্তরে, চিহ্নের জোর অনুযায়ী:</p>
+  <pre class="plain-code" tabindex="0">E → E + T | T
+T → T * F | F
+F → number</pre>
+  <p>এখন * তৈরি হতে পারে শুধু T-এর ভেতরে, তাই গাছে সে সবসময় নিচে থাকে, হিসাবও হয় আগে। <code>2 + 3 * 4</code>-এর গাছ রইল একটিই। আর + এর বাঁয়ে E আছে বলে পরপর কয়েকটি + থাকলে হিসাব হয় বাঁ থেকে।</p>
+  <p>আরেকটি নামকরা উদাহরণ <strong>dangling else</strong>। <code>if (a) if (b) x(); else y();</code>, এখানে else-টি কার? C আর Java নিয়ম করে মিটিয়েছে: সবচেয়ে কাছের <code>if</code>-এর।</p>
+</section>
+
 <section id="errors">
   <h2>কোন ভুল কখন ধরা পড়ে</h2>
   <figure class="mem">
@@ -170,6 +192,22 @@ print("compiled:", program)
 print("then run:", machine(program))</code></pre><pre class="out" aria-label="Output">interpreted: 14
 compiled: [('PUSH', 2), ('PUSH', 3), ('PUSH', 4), ('MUL',), ('ADD',)]
 then run: 14</pre></div>
+  <h3>এক লাইনের সব গাছ</h3>
+  <p>একেকবার একেকটি চিহ্নকে গাছের মাথায় বসিয়ে সব উত্তর জমা করি। এটি সেই ambiguous grammar-ই:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def values(parts):
+    if len(parts) == 1:
+        return parts
+    found = []
+    for i in range(1, len(parts), 2):         # এই চিহ্নটি মাথায়
+        for a in values(parts[:i]):
+            for b in values(parts[i + 1:]):
+                found.append(a + b if parts[i] == "+" else a * b)
+    return found
+
+print(values([2, "+", 3, "*", 4]))
+print(values([2, "+", 3, "+", 4]))</code></pre><pre class="out" aria-label="Output">[14, 20]
+[9, 9]</pre></div>
+  <p>দ্বিতীয়টিতে দুবারই 9, তবু গাছ দুটি। উত্তর মিলে গেলেও grammar ambiguous-ই।</p>
 </section>
 
 <section id="mistakes">
@@ -211,6 +249,7 @@ for age in (8, 12, 40):              # প্রতিটি পথ একবা
     <li>Java-র bytecode সবখানে এক, JVM একেক জায়গায় একেক।</li>
     <li>JIT চলার সময়েই গরম অংশকে machine code বানায়।</li>
     <li>ধাপ: token, গাছ, অর্থ যাচাই, মাঝের code, গুছানো, machine code।</li>
+    <li>এক লাইনের দুটি parse tree হলে grammar ambiguous। স্তরে স্তরে লিখলে সারে।</li>
   </ul>
   <p><strong>অভ্যাস করুন:</strong> ওপরের compiler-এ বিয়োগ যোগ করুন (<code>ast.Sub</code>)। কোন তিন জায়গায় হাত দিতে হলো? <code>10 - 2 * 3</code> চালিয়ে দেখুন উত্তর 4 আসে কি না।</p>
   <div class="after">

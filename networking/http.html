@@ -105,6 +105,12 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <div class="rules" id="families"></div>
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
+  <p>দুই জোড়া সহজেই গুলিয়ে যায়:</p>
+  <ul>
+    <li><strong>401 আর 403:</strong> 401 মানে আগে login করুন। 403 মানে server আপনার কথা বুঝেছে, তবু অনুমতি দেবে না। আবার login করে লাভ নেই।</li>
+    <li><strong>500 আর 503:</strong> 500 মানে code ভেঙে পড়েছে। 503 মানে server এখন কাজ নিতে পারছে না, খুব ব্যস্ত বা মেরামত চলছে। কখন আবার আসবেন, তা <code>Retry-After</code> header-এ বলে দিতে পারে।</li>
+  </ul>
+  <p>সামনে <a href="firewall-proxy.html">reverse proxy</a> থাকলে আরও দুটি দেখতে পারেন। <strong>502</strong> মানে সে পেছনের server থেকে ভুল উত্তর পেয়েছে, <strong>504</strong> মানে সময়মতো কোনো উত্তরই পায়নি।</p>
 </section>
 
 <section id="memory">

@@ -105,6 +105,12 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <div class="rules" id="families"></div>
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
+  <p>Two pairs are easy to mix up:</p>
+  <ul>
+    <li><strong>401 and 403:</strong> 401 means log in first. 403 means the server understood you and still will not allow it, so logging in again will not help.</li>
+    <li><strong>500 and 503:</strong> 500 means the code broke down. 503 means the server cannot take work just now, because it is too busy or under repair. It may say in the <code>Retry-After</code> header when to come back.</li>
+  </ul>
+  <p>If a <a href="firewall-proxy.html">reverse proxy</a> stands in front, you may see two more. <strong>502</strong> means it got a bad answer from the server behind it, <strong>504</strong> that it got no answer in time.</p>
 </section>
 
 <section id="memory">

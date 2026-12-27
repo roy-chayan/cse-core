@@ -1,4 +1,4 @@
-/* The two visuals of the Cache lesson: a small direct-mapped cache, and walking a table by rows or by columns. */
+/* The three visuals of the Cache lesson: a small direct-mapped cache, the kinds of miss, and walking a table by rows or by columns. */
 
 /* ---------- a small cache ---------- */
 (function () {
@@ -59,6 +59,33 @@
   });
   $("reset").addEventListener("click", clear);
   clear();
+})();
+
+/* ---------- the kinds of miss ---------- */
+(function () {
+  var LINES = 4, PATHS = [
+    ["পালা করে 0 আর 4", [0, 4, 0, 4, 0, 4, 0, 4], "প্রথম দুটির পরে সব miss-ই conflict। তিনটি line খালি, তবু দুজনে একটি থেকেই একে অন্যকে ঠেলে বের করছে।"],
+    ["8টি block, দুবার", [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7], "প্রথমবারে 8টিই নতুন। দ্বিতীয়বারে নতুন নয়, কিন্তু ধরে মাত্র 4টি, তাই প্রতিটি ততক্ষণে বেরিয়ে গেছে। এগুলো capacity miss।"],
+    ["4টি block, দুবার", [0, 1, 2, 3, 0, 1, 2, 3], "Miss শুধু প্রথমবার। চারটি block-ই ধরে, আর প্রত্যেকের line আলাদা।"]
+  ];
+  // recent is a cache of the same size where a block may sit anywhere: a miss here that hits there is a conflict.
+  function kinds(blocks) {
+    var place = {}, recent = [], seen = {};
+    return blocks.map(function (b) {
+      var kind = place[b % LINES] === b ? "hit" : !seen[b] ? "cold" : recent.indexOf(b) >= 0 ? "conflict" : "capacity";
+      place[b % LINES] = b;
+      seen[b] = true;
+      recent = recent.filter(function (x) { return x !== b; }).concat(b).slice(-LINES);
+      return kind;
+    });
+  }
+  Lesson.tabs("orders", PATHS.map(function (p) { return p[0]; }), function (i) {
+    var found = kinds(PATHS[i][1]);
+    document.getElementById("asked").innerHTML = PATHS[i][1].map(function (b, k) {
+      return '<p class="' + (found[k] === "hit" ? "" : found[k] === "cold" ? "new" : "now") + '"><b>' + b + "</b><small>" + found[k] + "</small></p>";
+    }).join("");
+    document.getElementById("why").textContent = PATHS[i][2];
+  });
 })();
 
 /* ---------- rows or columns ---------- */

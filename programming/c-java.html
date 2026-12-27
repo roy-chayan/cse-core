@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>C আর Java পড়া · CSE ভিত্তি</title>
+<meta name="description" content="Python জানা থাকলে C আর Java পড়া: type, printf, i++ আর ++i, পূর্ণসংখ্যার ভাগ, switch, pointer, extends, @Override আর interface। আন্দাজ করার মতো দশটি ছোট program, আর সত্যিই চালানো code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/programming/c-java.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>C আর Java পড়া</h1>
+    <p>একটি ভাষা আপনি জানেন। আরেকটি প্রথমে অচেনা লাগে, কিন্তু ভেতরে সেই একই variable, একই loop, একই চিন্তা।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#same">এক program, তিন ভাষা</a>
+  <a href="#guess">কী ছাপবে?</a>
+  <a href="#pointer">C-র pointer</a>
+  <a href="#java">Java-র class</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>আপনি একটি গাড়ি চালাতে শিখেছেন। আরেকটি গাড়িতে horn অন্য জায়গায়, gear নড়ে অন্যভাবে, কিন্তু রাস্তা আর নিয়ম একই। দ্বিতীয় programming language-ও তেমন। Variable, condition, loop, function আপনি জানেনই। নতুন শুধু লেখার ধরন।</p>
+  <p>এই lesson পড়তে শেখার জন্য: এক পাতা C বা Java দেখে বলতে পারা, কী ছাপবে। C থাকে যন্ত্রের খুব কাছে, operating system লেখা হয় এতে। Java চলে <a href="compiler.html#between">JVM</a>-এর ওপর, ব্যাংকের অনেক software এতে লেখা।</p>
+</section>
+
+<section id="same">
+  <h2>এক program, তিন ভাষা</h2>
+  <p>45-এর বেশি যে বেতনগুলো, সেগুলোর যোগফল। তিনটিই ছাপে <code>total 110</code>। ভাষা বদলে একই লাইনটি খুঁজুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="langs" role="group" aria-label="কোন ভাষা"></div>
+    <pre class="plain-code" id="lang-out" tabindex="0"></pre>
+    <p class="verdict" id="lang-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Python</th><th scope="col">C</th><th scope="col">Java</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">একটি block</th><td class="plain" data-in="Python:">শুরুর ফাঁকা জায়গা</td><td class="plain" data-in="C:"><code>{ }</code></td><td class="plain" data-in="Java:"><code>{ }</code></td></tr>
+      <tr><th scope="row">লাইনের শেষ</th><td class="plain" data-in="Python:">কিছু না</td><td class="plain" data-in="C:"><code>;</code></td><td class="plain" data-in="Java:"><code>;</code></td></tr>
+      <tr><th scope="row">Variable বানানো</th><td class="plain" data-in="Python:"><code>n = 5</code></td><td class="plain" data-in="C:"><code>int n = 5;</code></td><td class="plain" data-in="Java:"><code>int n = 5;</code></td></tr>
+      <tr><th scope="row">আর, অথবা, না</th><td class="plain" data-in="Python:"><code>and or not</code></td><td class="plain" data-in="C:"><code>&amp;&amp; || !</code></td><td class="plain" data-in="Java:"><code>&amp;&amp; || !</code></td></tr>
+      <tr><th scope="row">সত্য আর মিথ্যা</th><td class="plain" data-in="Python:"><code>True False</code></td><td class="plain" data-in="C:">1 আর 0</td><td class="plain" data-in="Java:"><code>true false</code></td></tr>
+      <tr><th scope="row">লেখা</th><td class="plain" data-in="Python:"><code>str</code></td><td class="plain" data-in="C:"><code>char</code>-এর array, শেষে 0</td><td class="plain" data-in="Java:"><code>String</code></td></tr>
+      <tr><th scope="row">Comment</th><td class="plain" data-in="Python:"><code>#</code></td><td class="plain" data-in="C:"><code>//</code>, <code>/* */</code></td><td class="plain" data-in="Java:"><code>//</code>, <code>/* */</code></td></tr>
+      <tr><th scope="row">Array-র বাইরে গেলে</th><td class="plain" data-in="Python:">Error</td><td class="plain" data-in="C:">কেউ আটকায় না। যা খুশি হতে পারে</td><td class="plain" data-in="Java:">Error</td></tr>
+    </tbody>
+  </table>
+  <p>C আর Java-তে প্রতিটি নামের একটি <strong>type</strong> থাকে, একবার লিখতে হয়। <code>int</code> পূর্ণসংখ্যা, <code>double</code> দশমিক, <code>char</code> একটি অক্ষর। এরপর <code>int</code>-এ লেখা রাখা যায় না। Program শুরু হওয়ার আগেই compiler আটকে দেয়।</p>
+  <h3>printf</h3>
+  <p>C-তে লেখার মধ্যে ফাঁক রাখা হয়, মানগুলো আসে পরে, পরপর:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ফাঁক</th><th scope="col">কী বসে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>%d</code></th><td class="plain" data-in="কী বসে:">পূর্ণসংখ্যা</td></tr>
+      <tr><th scope="row"><code>%f</code>, <code>%.2f</code></th><td class="plain" data-in="কী বসে:">দশমিক সংখ্যা, বা দুই ঘর পর্যন্ত</td></tr>
+      <tr><th scope="row"><code>%c</code></th><td class="plain" data-in="কী বসে:">একটি অক্ষর</td></tr>
+      <tr><th scope="row"><code>%s</code></th><td class="plain" data-in="কী বসে:">লেখা</td></tr>
+      <tr><th scope="row"><code>%x</code>, <code>%o</code></th><td class="plain" data-in="কী বসে:">Hexadecimal বা octal-এ সংখ্যা</td></tr>
+      <tr><th scope="row"><code>\n</code></th><td class="plain" data-in="কী বসে:">ফাঁক নয়: নতুন লাইনে যাও</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="guess">
+  <h2>কী ছাপবে?</h2>
+  <p>ছোট দশটি program। আগে কাগজে এক লাইন এক লাইন করে বের করুন, তারপর বাছুন:</p>
+  <figure class="mem">
+    <p class="case" id="which"></p>
+    <pre class="plain-code" id="snippet" tabindex="0"></pre>
+    <div class="picks words" id="prints" role="group" aria-label="কী ছাপবে"></div>
+    <p class="verdict" id="reason" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+</section>
+
+<section id="pointer">
+  <h2>হাতে একটি ঠিকানা: pointer</h2>
+  <p>C-তে function যা পায়, তা একটি <strong>copy</strong>। তাহলে আপনার variable সে বদলাবে কীভাবে? মান দেবেন না, <strong>ঠিকানা</strong> দিন। যে variable ঠিকানা রাখে তার নাম <strong>pointer</strong>। <code>&amp;a</code> মানে “a-র ঠিকানা”। <code>*p</code> মানে “p-তে যে ঠিকানা, সেখানকার জিনিস”। দুটি সংখ্যা জায়গা বদল করবে:</p>
+  <div class="play">
+    <div class="duo-code">
+      <div class="listing" id="source"></div>
+      <div class="screen"><pre id="cells"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের</button>
+      <button class="reset" type="button" id="next">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <p>এখানকার ঠিকানাগুলো বানানো। Array-র নাম কাজ করে তার প্রথম ঘরের ঠিকানা হিসেবে, তাই <code>a[2]</code> আর <code>*(a + 2)</code> একই কথা। আর যে pointer কিছুই দেখায় না, সে <code>NULL</code>। তখন <code>*p</code> লিখলে program সাধারণত বন্ধ হয়ে যায়।</p>
+  <p>Java-তে এমন চিহ্ন নেই। তবে সেখানেও object-এর নামে থাকে শুধু তার কাছে যাওয়ার পথ, <a href="memory.html">Python</a>-এর মতোই। অব্যবহৃত object JVM নিজেই ফেলে দেয়। C-তে <code>malloc</code> দিয়ে যা নিয়েছেন, <code>free</code> দিয়ে তা ফেরত দিতে হয়।</p>
+</section>
+
+<section id="java">
+  <h2>এক পাতা Java, শব্দ ধরে ধরে</h2>
+  <p>Java-তে সব code থাকে কোনো একটি <a href="../software-security/oop.html">class</a>-এর ভেতরে, আর program শুরু হয় <code>main</code> থেকে:</p>
+  <div class="code cpp"><pre class="py" tabindex="0"><code>interface Payable {
+    int pay();
+}
+
+class Person {
+    protected String name;
+    Person(String name) { this.name = name; }
+    String hello() { return "I am " + name; }
+}
+
+class Teacher extends Person implements Payable {
+    private int classes;
+    Teacher(String name, int classes) {
+        super(name);
+        this.classes = classes;
+    }
+    @Override
+    String hello() { return super.hello() + ", a teacher"; }
+    public int pay() { return classes * 500; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Teacher t = new Teacher("Rina", 12);
+        Person p = t;
+        System.out.println(p.hello());
+        System.out.println(t.pay());
+    }
+}</code></pre><pre class="out" aria-label="Output">I am Rina, a teacher
+6000</pre></div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">শব্দ</th><th scope="col">মানে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>public</code>, <code>private</code>, <code>protected</code></th><td class="plain" data-in="মানে:">কে ব্যবহার করতে পারবে: সবাই, শুধু এই class, এই class সঙ্গে তার সন্তান আর তার package</td></tr>
+      <tr><th scope="row"><code>static</code></th><td class="plain" data-in="মানে:">Class-এর নিজের জিনিস, object লাগে না। তাই <code>main</code>-এ এটি থাকে</td></tr>
+      <tr><th scope="row"><code>void</code></th><td class="plain" data-in="মানে:">কিছু ফেরত দেয় না</td></tr>
+      <tr><th scope="row"><code>new</code></th><td class="plain" data-in="মানে:">একটি object বানায়, আর constructor চলে</td></tr>
+      <tr><th scope="row"><code>this</code>, <code>super</code></th><td class="plain" data-in="মানে:">এই object, আর তার ভেতরে মা-বাবার অংশ</td></tr>
+      <tr><th scope="row"><code>extends</code></th><td class="plain" data-in="মানে:">একটি parent class থেকে নেয়</td></tr>
+      <tr><th scope="row"><code>implements</code></th><td class="plain" data-in="মানে:">কথা দেয়, interface-এর method-গুলো থাকবে। কয়েকটিও হতে পারে</td></tr>
+      <tr><th scope="row"><code>@Override</code></th><td class="plain" data-in="মানে:">“Parent-এর method বদলে দিচ্ছি।” নামের বানান ভুল হলে compiler বলে দেয়</td></tr>
+      <tr><th scope="row"><code>final</code></th><td class="plain" data-in="মানে:">বদলানো যায় না: একটি মান, একটি method, বা এমন class যা থেকে কেউ নিতে পারে না</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Overriding</strong> মানে সন্তান একই method নতুন করে লেখে। <strong>Overloading</strong> আলাদা জিনিস: এক class-এ একই নামের কয়েকটি method, কিন্তু input আলাদা।</p>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>দুটি = লাগবে, দিলেন একটি</h3>
+  <p>C-তে <code>n = 0</code> মানে n-এ 0 রাখা, আর পুরোটার মানও 0, অর্থাৎ মিথ্যা। কোনো error আসে না, n-ও নষ্ট হয়:</p>
+  <div class="code cpp bad"><pre class="py" tabindex="0"><code>#include &lt;stdio.h>
+
+int main(void) {
+    int n = 5;
+    if (n = 0)
+        printf("zero\n");
+    else
+        printf("not zero, n is %d\n", n);
+    return 0;
+}</code></pre><pre class="out" aria-label="Output">not zero, n is 0</pre></div>
+  <div class="code cpp good"><pre class="py" tabindex="0"><code>#include &lt;stdio.h>
+
+int main(void) {
+    int n = 5;
+    if (n == 0)
+        printf("zero\n");
+    else
+        printf("not zero, n is %d\n", n);
+    return 0;
+}</code></pre><pre class="out" aria-label="Output">not zero, n is 5</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>scanf("%d", n)</code></th><td class="plain" data-in="ঠিক:"><code>scanf("%d", &amp;n)</code></td><td class="plain" data-in="কেন:">scanf-কে n-এ লিখতে হবে, তাই ঠিকানা লাগে।</td></tr>
+      <tr><th scope="row"><code>switch</code>-এ <code>break</code> নেই</th><td class="plain" data-in="ঠিক:">প্রতিটি case-এর পরে <code>break</code></td><td class="plain" data-in="কেন:">নইলে পরেরটিতে গড়িয়ে পড়ে।</td></tr>
+      <tr><th scope="row">সবচেয়ে বড় খুঁজতে <code>max = 0</code></th><td class="plain" data-in="ঠিক:"><code>max = a[0]</code></td><td class="plain" data-in="কেন:">সব ঋণাত্মক হলে উত্তর আসবে 0, যা তালিকাতেই নেই।</td></tr>
+      <tr><th scope="row">Java-র String-এ <code>a == b</code></th><td class="plain" data-in="ঠিক:"><code>a.equals(b)</code></td><td class="plain" data-in="কেন:">== শুধু দেখে একই object কি না।</td></tr>
+      <tr><th scope="row"><code>double x = 7 / 2;</code></th><td class="plain" data-in="ঠিক:"><code>7 / 2.0</code></td><td class="plain" data-in="কেন:">ভাগটি আগে হয়, পূর্ণসংখ্যায়। x পায় 3.0।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Block <code>{ }</code>-এ, শেষে <code>;</code>, আর প্রতিটি নামের একটি type।</li>
+    <li>পূর্ণসংখ্যাকে পূর্ণসংখ্যা দিয়ে ভাগ করলে পূর্ণসংখ্যা।</li>
+    <li><code>i++</code> দেয় পুরোনো মান, <code>++i</code> নতুনটি।</li>
+    <li><code>&amp;a</code> হলো ঠিকানা, <code>*p</code> সেখানে যা আছে।</li>
+    <li>Java: <code>extends</code> একটি class, <code>implements</code> অনেক interface, আর কোন method চলবে ঠিক করে object।</li>
+    <li>Code পড়তে কাগজ নিন, নামগুলো পাশাপাশি লিখুন, আর এক লাইন এক লাইন করে হাঁটুন।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> Pointer-এর program-টি <code>swap(int p, int q)</code> দিয়ে লিখুন, তারা চিহ্ন ছাড়া। এবার <code>main</code> কী ছাপে, আর কেন?</p>
+  <div class="after">
+    <p>Programming Basics শেষ। একটি variable থেকে শুরু করে condition, loop, function, memory আর recursion হয়ে নিজের ভুল নিজে খুঁজে বের করা পর্যন্ত এলেন। এখন আপনার হাতে পুরো হাতিয়ারের বাক্স। এর পরের বিষয়: <strong>Data Structures</strong>। হাজার হাজার তথ্য এলোমেলো না রেখে কীভাবে সাজালে চোখের পলকে পাওয়া যায়?</p>
+    <a href="../data-structures/index.html">Data Structures শুরু করুন</a>
+    <a class="also" href="compiler.html">Compiler ও Interpreter আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="c-java.js"></script>
+</body>
+</html>

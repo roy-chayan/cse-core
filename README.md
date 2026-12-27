@@ -4,8 +4,8 @@ The core concepts of Computer Science and Engineering, for CSE students.
 The lessons are for understanding, so they never mention exams. Past exam questions live apart, in `questions/`.
 
 - **Languages:** Bangla (with English technical terms), and the same site in simple English in `en/`
-- **Code examples:** Python
-- **Subjects (10, 98 lessons):** Programming Basics (10), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (3)
+- **Code examples:** Python, and C or Java where the lesson is about them
+- **Subjects (10, 99 lessons):** Programming Basics (11), Data Structures (9), Algorithms (12), Discrete Mathematics (3), Computer Architecture (11), Operating System (12), Networking (13), Database (10), Software Engineering and Security (15), Artificial Intelligence (3)
 
 A static site: nothing to build before opening it. Open `index.html` in a browser to see it.
 
@@ -106,6 +106,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `programming/recursion.html`, `recursion.js` | The Recursion lesson and its visuals |
 | `programming/debugging.html`, `debugging.js` | The Error and Debugging lesson and its visuals |
 | `programming/compiler.html`, `compiler.js` | The Compiler and Interpreter lesson and its visuals |
+| `programming/c-java.html`, `c-java.js` | The Reading C and Java lesson and its visuals |
 | `software-security/index.html` | List of Software Engineering and Security lessons |
 | `software-security/oop.html`, `oop.js` | The OOP lesson and its visuals |
 | `software-security/sdlc.html`, `sdlc.js` | The SDLC lesson and its visuals |

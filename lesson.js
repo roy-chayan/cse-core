@@ -142,10 +142,10 @@ window.Lesson = {
 };
 
 /* ---------- Python code: colours and a copy button ----------
-   In the HTML, write plain code inside <div class="code"><pre class="py"><code>. For C++, use class="code cpp". */
+   In the HTML, write plain code inside <div class="code"><pre class="py"><code>. For C, C++ and Java, use class="code cpp". */
 Lesson.color = function (code, cpp) {
   code.innerHTML = code.innerHTML.replace(cpp ?
-    /(\/\/.*$)|("[^"\n]*")|(?:^|\b)(#include|class|public|virtual|using|namespace|int|return)\b/gm :
+    /(\/\/.*$)|("[^"\n]*")|#include\b|@Override\b|\b(?:abstract|boolean|break|case|char|class|const|default|do|double|else|extends|final|float|for|if|implements|int|interface|long|namespace|new|null|private|protected|public|return|static|struct|super|switch|this|using|virtual|void|while)\b/gm :
     /(#.*$)|("""[^]*?"""|"[^"\n]*")|\b(class|def|for|in|is|if|elif|else|while|return|raise|del|import|from|not|and|or|None|True|False)\b/gm,
     function (all, comment, string) {
       return '<span class="' + (comment ? "c" : string ? "s" : "k") + '">' + all + "</span>";

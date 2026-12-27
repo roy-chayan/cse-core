@@ -422,7 +422,7 @@ int main() {
     printf("%d", x &gt; y &gt; z);
     return 0;
 }</code></pre>
-      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">0</button></li><li><button type="button">10</button></li><li><button type="button">20</button></li></ol><p class="why" lang="en" hidden><strong></strong> First x&gt;y gives 1. Then 1&gt;5 is false, so 0.</p></li>
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">0</button></li><li><button type="button">10</button></li><li><button type="button">20</button></li></ol><p class="why" lang="en" hidden><strong></strong> First x&gt;y gives 1. Then 1&gt;5 is false, so 0. <a href="../programming/c-java.html">Read: Reading C and Java</a></p></li>
     <li data-a="D" data-q="s-2024-10-04-91" data-topic="programming" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), 4 October 2024</a>, question 91</small><p>What happens when this C program runs?</p><pre tabindex="0"><code>#include &lt;stdio.h&gt;
 int main() {
     int k;
@@ -430,7 +430,7 @@ int main() {
         printf("hello ");
     return 0;
 }</code></pre>
-      <ol class="opts"><li><button type="button">It stops with an error</button></li><li><button type="button">It prints hello without end</button></li><li><button type="button">It prints hello twice</button></li><li><button type="button">It prints hello three times</button></li></ol><p class="why" lang="en" hidden><strong></strong> k is 0, 1 and 2, so it prints three times. Comparing an int with 3.0 is allowed.</p></li>
+      <ol class="opts"><li><button type="button">It stops with an error</button></li><li><button type="button">It prints hello without end</button></li><li><button type="button">It prints hello twice</button></li><li><button type="button">It prints hello three times</button></li></ol><p class="why" lang="en" hidden><strong></strong> k is 0, 1 and 2, so it prints three times. Comparing an int with 3.0 is allowed. <a href="../programming/c-java.html">Read: Reading C and Java</a></p></li>
     <li data-a="D" data-q="s-2024-10-04-92" data-topic="programming" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), 4 October 2024</a>, question 92</small><p>What does this C program print?</p><pre tabindex="0"><code>#include &lt;stdio.h&gt;
 int main() {
     int count = 0;
@@ -440,7 +440,7 @@ int main() {
     printf("%d", count);
     return 0;
 }</code></pre>
-      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">5</button></li><li><button type="button">10</button></li><li><button type="button">25</button></li></ol><p class="flag" lang="en">The limit of the inner loop was lost in the source; 5 is our guess.</p><p class="why" lang="en" hidden><strong></strong> The outer loop runs 5 times, and the inner one 5 times for each: 5 × 5 = 25.</p></li>
+      <ol class="opts"><li><button type="button">1</button></li><li><button type="button">5</button></li><li><button type="button">10</button></li><li><button type="button">25</button></li></ol><p class="flag" lang="en">The limit of the inner loop was lost in the source; 5 is our guess.</p><p class="why" lang="en" hidden><strong></strong> The outer loop runs 5 times, and the inner one 5 times for each: 5 × 5 = 25. <a href="../programming/c-java.html">Read: Reading C and Java</a></p></li>
     <li data-a="B" data-q="s-2024-10-04-93" data-topic="theory-of-computation" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), 4 October 2024</a>, question 93</small><p>Which of these is an operation of a pushdown automaton?</p>
       <ol class="opts"><li><button type="button">Delete</button></li><li><button type="button">Push</button></li><li><button type="button">Insert</button></li><li><button type="button">None of these</button></li></ol><p class="flag" lang="en">The question was unclear in the source; this is what it seems to mean.</p><p class="why" lang="en" hidden><strong></strong> A PDA works on its stack with push and pop. Pop is not listed, so Push. <a href="../math/automata.html">Read: Automata</a></p></li>
     <li data-a="B" data-q="s-2024-10-04-95" data-topic="programming" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), 4 October 2024</a>, question 95</small><p>What does this C program print?</p><pre tabindex="0"><code>#include &lt;stdio.h&gt;
@@ -450,7 +450,7 @@ int main() {
     printf("%d", data[i][j][k]);
     return 0;
 }</code></pre>
-      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li><li><button type="button">11</button></li></ol><p class="why" lang="en" hidden><strong></strong> The place of data[0][2][1] is 0 × 6 + 2 × 2 + 1 = 5, and 5 is stored there.</p></li>
+      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li><li><button type="button">11</button></li></ol><p class="why" lang="en" hidden><strong></strong> The place of data[0][2][1] is 0 × 6 + 2 × 2 + 1 = 5, and 5 is stored there. <a href="../programming/c-java.html">Read: Reading C and Java</a></p></li>
     <li data-a="C" data-q="s-2024-10-04-96" data-topic="programming" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), 4 October 2024</a>, question 96</small><p>This Java method should return the largest number in an array, but it has a bug. When does it give a wrong answer?</p><pre tabindex="0"><code>public int largest(int[] numbers) {
     int max = 0;
     for (int n : numbers) {
@@ -459,7 +459,7 @@ int main() {
     }
     return max;
 }</code></pre>
-      <ol class="opts"><li><button type="button">Whenever there is a 0 in the array</button></li><li><button type="button">Whenever there is a negative number in the array</button></li><li><button type="button">Whenever all the numbers are negative</button></li><li><button type="button">Whenever the first number is the largest</button></li></ol><p class="why" lang="en" hidden><strong></strong> max starts at 0. If every number is negative, none can beat 0, so it wrongly returns 0.</p></li>
+      <ol class="opts"><li><button type="button">Whenever there is a 0 in the array</button></li><li><button type="button">Whenever there is a negative number in the array</button></li><li><button type="button">Whenever all the numbers are negative</button></li><li><button type="button">Whenever the first number is the largest</button></li></ol><p class="why" lang="en" hidden><strong></strong> max starts at 0. If every number is negative, none can beat 0, so it wrongly returns 0. <a href="../programming/c-java.html">Read: Reading C and Java</a></p></li>
     <li data-a="A" data-q="s-2024-10-04-97" data-topic="data-communication" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), 4 October 2024</a>, question 97</small><p>About how far does ordinary Bluetooth reach?</p>
       <ol class="opts"><li><button type="button">30 feet</button></li><li><button type="button">30 yards</button></li><li><button type="button">30 miles</button></li><li><button type="button">300 miles</button></li></ol><p class="why" lang="en" hidden><strong></strong> Ordinary Bluetooth reaches about 10 metres, which is about 30 feet. <a href="../networking/topology.html">Read: Network Types and Topology</a></p></li>
     <li data-a="C" data-q="s-2024-10-04-98" data-topic="security" data-post="senior-officer"><small lang="en"><a href="senior-officer-mcq.html#p-2024-10-04">Senior Officer (IT), 4 October 2024</a>, question 98</small><p>What do we call unwanted email that is sent to a great many people together?</p>
@@ -472,7 +472,7 @@ int main() {
     printf("%d", a | b);
     return 0;
 }</code></pre>
-      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li><li><button type="button">11</button></li></ol><p class="why" lang="en" hidden><strong></strong> 1011 OR 0011 = 1011 = 11.</p></li>
+      <ol class="opts"><li><button type="button">0</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li><li><button type="button">11</button></li></ol><p class="why" lang="en" hidden><strong></strong> 1011 OR 0011 = 1011 = 11. <a href="../programming/c-java.html">Read: Reading C and Java</a></p></li>
 </ol>
 </div>
 </main>

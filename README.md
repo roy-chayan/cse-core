@@ -141,7 +141,7 @@ Links, numbers and code are the same in the two; only the words differ. `style.c
 | `questions/officer-written.html`, `officer-mcq.html` | Officer (IT) questions |
 | `questions/senior-officer-written.html`, `senior-officer-mcq.html` | Senior Officer (IT) questions |
 | `questions/assistant-programmer-written.html`, `assistant-programmer-mcq.html` | Assistant Programmer questions |
-| `questions/assistant-engineer-written.html` | Assistant Engineer (IT) questions |
+| `questions/assistant-engineer-written.html`, `assistant-engineer-mcq.html` | Assistant Engineer (IT) questions |
 | `search.js` | The search box on every page |
 | `search-bn.js`, `search-en.js` | The words it looks through, made by `tools/search.py` |
 | `quiz.js` | Shows right or wrong, the reason and the score on the MCQ pages, and keeps the picks after a reload |

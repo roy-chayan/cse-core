@@ -15,11 +15,14 @@ P=[("officer-written","Officer (IT): written","Officer (IT)","w",
 ("senior-officer-mcq","Senior Officer (IT): MCQ","Senior Officer (IT)","m",[None,"৪১ থেকে ১০০ নম্বর, অর্থাৎ technical অংশ। পদ নিয়ে মিল নেই: আরেকটি website এই তারিখের পরীক্ষাকে Officer (IT) বলে, official notice আমরা পাইনি।"]),
 ("assistant-programmer-written","Assistant Programmer: written","Assistant Programmer","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র।","পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪।","পুরো প্রশ্নপত্র।","লিখিত অংশ।"]),
 ("assistant-programmer-mcq","Assistant Programmer: MCQ","Assistant Programmer","m",["Technical অংশের ৪১টি প্রশ্নের ৩৬টি; প্রশ্ন করেছে ঢাকা বিশ্ববিদ্যালয়, দিনটি জানা যায়নি। তিনটি প্রশ্নের ছবি উৎসে নেই, আর দুটি একই প্রশ্ন আবার। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"]),
-("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।"])]
+("assistant-engineer-written","Assistant Engineer (IT): written","Assistant Engineer (IT)","w",["Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি।"]),
+("assistant-engineer-mcq","Assistant Engineer (IT): MCQ","Assistant Engineer (IT)","m",["Technical অংশের ৬০টি প্রশ্নের সবগুলো। একই প্রশ্নপত্র ছিল তিনটি পদের জন্য: Assistant Engineer (IT), Senior Officer (Assistant Hardware Engineer) আর Assistant Hardware Maintenance Engineer। উৎসে উত্তর নেই; উত্তরগুলো আমাদের।"])]
 # first letter of a question's id in practice.html and writing.html; saved results use these ids, so never change one
 LET={"officer":"o","senior-officer":"s","assistant-programmer":"a","assistant-engineer":"e"}
 assert len(set(LET.values()))==len(LET)
 FLAG={("officer-mcq",1,22):("সবার আগের ৬৪-bit operating system এখানে নেই; এই চারটির মধ্যে যেটি আগে, সেটিই উত্তর ধরা হয়েছে।","The very first 64-bit operating system is not among these; the answer is the earliest of the four."),
+("assistant-engineer-mcq",0,10):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
+("assistant-engineer-mcq",0,50):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("assistant-programmer-mcq",0,10):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("senior-officer-mcq",0,9):("একাধিক option ঠিক মনে হয়।","More than one option looks correct."),
 ("senior-officer-mcq",1,42):("উৎসে প্রশ্নটি এলোমেলো ছিল; যা বোঝাতে চেয়েছিল মনে হয়, তা-ই লেখা।","The question was garbled in the source; this is what it seems to mean."),
@@ -39,7 +42,7 @@ def inl(s):
     return re.sub(r"\*\*([^*]+)\*\*",r"<strong>\1</strong>",s)
 def links(s): return re.findall(r"\[([^\]]+)\]\((http[^)]+)\)",s)
 ANS={}
-for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-officer-mcq",1),("assistant-programmer-mcq",0)):
+for k in(("officer-mcq",0),("officer-mcq",1),("senior-officer-mcq",0),("senior-officer-mcq",1),("assistant-programmer-mcq",0),("assistant-engineer-mcq",0)):
     for l in open(H+"answers/%s-%d.txt"%k):
         n,key,b,e=l.rstrip("\n").split("|"); ANS[k+(int(n),)]=(key,b,e)
 TEACH={} # MCQ -> its lesson, or "-"

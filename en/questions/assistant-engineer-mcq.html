@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Assistant Engineer (IT): MCQ · CSE Foundations</title>
+<meta name="description" content="Assistant Engineer (IT): MCQ, from 1 exam.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../questions/assistant-engineer-mcq.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Previous Questions</a></p>
+    <h1>Assistant Engineer (IT): MCQ</h1>
+    <p>60 questions from 1 exam. They are in our own words. Press an option to test yourself, or press “Show all answers”. Neither the questions nor the answers are official.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="On this page">
+  <a href="#p-2021-10-25">25 October 2021</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="p-2021-10-25">
+  <h2>25 October 2021</h2>
+  <p class="paper"><strong>Sonali, Janata and Rupali Bank</strong> · All 60 technical questions. The paper was for three posts: Assistant Engineer (IT), Senior Officer (Assistant Hardware Engineer) and Assistant Hardware Maintenance Engineer. The source gives no answer key; the answers are ours. Source: <a href="https://it.jobqns.com/sonali-janata-n-rupali-bank-so-ae-ahme-2021/">jobqns</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">Restart</button><button type="button" class="show"></button></b></p>
+  <ol class="qs">
+    <li data-a="D"><p>A system has 12 tape drives. P0, P1 and P2 may need 10, 4 and 9 of them, and now hold 5, 2 and 2. Which order is safe?</p>
+      <ol class="opts"><li><button type="button">P0, P1, P2</button></li><li><button type="button">P1, P2, P0</button></li><li><button type="button">P2, P0, P1</button></li><li><button type="button">P1, P0, P2</button></li></ol><p class="why" lang="en" hidden><strong></strong> 12 − 9 = 3 are free. P0 still needs 5, P1 needs 2 and P2 needs 7. After P1 there are 5 free, after P0 there are 10, and then P2 can finish. <a href="../operating-system/deadlock.html">Read: Deadlock</a></p></li>
+    <li data-a="A"><p>What is the network address of 178.112.13.10/8?</p>
+      <ol class="opts"><li><button type="button">178.0.0.0</button></li><li><button type="button">178.112.0.0</button></li><li><button type="button">255.0.0.0</button></li><li><button type="button">255.255.0.0</button></li></ol><p class="why" lang="en" hidden><strong></strong> /8 means that only the first part is the network. The other three parts become zero. <a href="../networking/ip-address.html">Read: IP Address</a></p></li>
+    <li data-a="B"><p>Which RAID level keeps a mirror copy of every disk?</p>
+      <ol class="opts"><li><button type="button">RAID 0</button></li><li><button type="button">RAID 1</button></li><li><button type="button">RAID 2</button></li><li><button type="button">RAID 3</button></li></ol><p class="why" lang="en" hidden><strong></strong> RAID 1 keeps the same data on two disks. RAID 0 only splits the data and keeps no copy. <a href="../operating-system/raid.html">Read: RAID</a></p></li>
+    <li data-a="A"><p>What does NIC stand for?</p>
+      <ol class="opts"><li><button type="button">Network Interface Card</button></li><li><button type="button">Network Interface Circuit</button></li><li><button type="button">Network Internal Card</button></li><li><button type="button">Network Input Card</button></li></ol><p class="why" lang="en" hidden><strong></strong> It joins a computer to the network, and it holds the MAC address.</p></li>
+    <li data-a="D"><p>Where are things put in and taken out in a priority queue?</p>
+      <ol class="opts"><li><button type="button">At the front and the rear</button></li><li><button type="button">Only at the front</button></li><li><button type="button">Only at the rear</button></li><li><button type="button">At any position</button></li></ol><p class="why" lang="en" hidden><strong></strong> Priority decides the place, not who came first, so it may be anywhere. In a plain queue things go in at the rear and out at the front. <a href="../data-structures/heap.html">Read: Heap and Priority Queue</a></p></li>
+    <li data-a="C"><p>Which system call makes a new process in Unix?</p>
+      <ol class="opts"><li><button type="button"><code>exec()</code></button></li><li><button type="button"><code>create process()</code></button></li><li><button type="button"><code>fork()</code></button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> fork() makes a copy of the running process. exec() makes no new process; it puts another program into the present one.</p></li>
+    <li data-a="C"><p>Which join also returns the rows that have no match?</p>
+      <ol class="opts"><li><button type="button">Natural join</button></li><li><button type="button">Equi join</button></li><li><button type="button">Outer join</button></li><li><button type="button">All of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> LEFT, RIGHT and FULL are outer joins. Where there is no match, the other table’s columns are NULL. <a href="../database/join.html">Read: JOIN</a></p></li>
+    <li data-a="A"><p>A disk has 32 surfaces, 128 tracks on each surface, 256 sectors on each track and 1024 bytes in each sector. How much does it hold?</p>
+      <ol class="opts"><li><button type="button">2^30 bytes</button></li><li><button type="button">2^33 bytes</button></li><li><button type="button">2^27 bytes</button></li><li><button type="button">2^29 bytes</button></li></ol><p class="why" lang="en" hidden><strong></strong> All are powers of 2, so just add the powers: 5 + 7 + 8 + 10 = 30. 2^30 bytes is 1 GB. <a href="../architecture/storage.html">Read: RAM, Disk and SSD</a></p></li>
+    <li data-a="B"><p>What is a bug?</p>
+      <ol class="opts"><li><button type="button">A difficult syntax error</button></li><li><button type="button">A logical error</button></li><li><button type="button">Writing the documents of a program</button></li><li><button type="button">All of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> The program runs but does the wrong thing. With a syntax error it would not run at all. <a href="../programming/debugging.html">Read: Errors and Debugging</a></p></li>
+    <li data-a="AC"><p>How can a CMOS password be cleared?</p>
+      <ol class="opts"><li><button type="button">By changing a jumper on the motherboard</button></li><li><button type="button">By formatting the system</button></li><li><button type="button">By taking out the BIOS battery</button></li><li><button type="button">None of these</button></li></ol><p class="flag" lang="en">More than one option looks correct.</p><p class="why" lang="en" hidden><strong></strong> The jumper clears the CMOS. In many computers taking the battery out for a while does it too. Formatting only wipes the disk. If you must choose one, A is the surer way.</p></li>
+    <li data-a="A"><p>What is the best way to protect the data on a hard disk?</p>
+      <ol class="opts"><li><button type="button">Regular backups</button></li><li><button type="button">Regular diagnosis</button></li><li><button type="button">Defragmenting now and then</button></li><li><button type="button">Running ScanDisk every week</button></li></ol><p class="why" lang="en" hidden><strong></strong> Every disk fails one day. A backup brings the data back; the others only try to keep the disk healthy. <a href="../software-security/recovery.html">Read: Backup and Disaster Recovery</a></p></li>
+    <li data-a="C"><p>Which of these is not true of memory-mapped I/O?</p>
+      <ol class="opts"><li><button type="button">Any instruction can reach the device registers</button></li><li><button type="button">Ports use up part of the memory addresses</button></li><li><button type="button">New instructions are needed to reach the device registers</button></li><li><button type="button">Arithmetic and logic can be done directly on the data</button></li></ol><p class="why" lang="en" hidden><strong></strong> The device registers get memory addresses, so the ordinary instructions work. Isolated I/O is the one that needs its own IN and OUT.</p></li>
+    <li data-a="B"><p>What makes the average memory access time longer when there is a cache?</p>
+      <ol class="opts"><li><button type="button">A faster cache</button></li><li><button type="button">A lower hit ratio</button></li><li><button type="button">A smaller miss penalty</button></li><li><button type="button">A lower miss ratio</button></li></ol><p class="why" lang="en" hidden><strong></strong> With fewer hits, the slow RAM is needed more often. The other three make the time shorter. <a href="../architecture/cache.html">Read: Cache</a></p></li>
+    <li data-a="D"><p>Which way of searching can find a thing in O(1) time?</p>
+      <ol class="opts"><li><button type="button">Tree search</button></li><li><button type="button">Linear search</button></li><li><button type="button">Binary search</button></li><li><button type="button">Hashing</button></li></ol><p class="why" lang="en" hidden><strong></strong> The hash tells you which box to look in. With many collisions it takes longer. <a href="../data-structures/hash-table.html">Read: Hash Table</a></p></li>
+    <li data-a="B"><p>Which method uses memoization?</p>
+      <ol class="opts"><li><button type="button">Greedy algorithms</button></li><li><button type="button">Dynamic programming</button></li><li><button type="button">Divide and conquer</button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> Memoization is writing down an answer once found, so that it is not worked out again. <a href="../algorithms/dynamic-programming.html">Read: Dynamic Programming</a></p></li>
+    <li data-a="C"><p>Which protocol finds the MAC address when the IP address is known?</p>
+      <ol class="opts"><li><button type="button">DHCP</button></li><li><button type="button">OSPF</button></li><li><button type="button">ARP</button></li><li><button type="button">NAT</button></li></ol><p class="why" lang="en" hidden><strong></strong> ARP asks everybody, “Whose IP is this?” DHCP gives out IP addresses, OSPF finds routes and NAT changes addresses. <a href="../networking/ip-address.html">Read: IP Address</a></p></li>
+    <li data-a="A"><p>A student breaks into a teacher's office to get the paper of the next exam. Which kind of attack is this?</p>
+      <ol class="opts"><li><button type="button">Snooping</button></li><li><button type="button">Repudiation</button></li><li><button type="button">Masquerading</button></li><li><button type="button">Replaying</button></li></ol><p class="why" lang="en" hidden><strong></strong> Something secret is seen without permission, so confidentiality is broken. Going in dressed up as somebody else would be masquerading.</p></li>
+    <li data-a="C"><p>Which device joins a number of LANs?</p>
+      <ol class="opts"><li><button type="button">Bridge</button></li><li><button type="button">Switch</button></li><li><button type="button">Router</button></li><li><button type="button">Repeater</button></li></ol><p class="why" lang="en" hidden><strong></strong> A router carries packets between separate networks by their IP addresses. A switch joins the machines inside one LAN. <a href="../networking/devices.html">Read: Hub, Switch and Router</a></p></li>
+    <li data-a="B"><p>The program counter points to a place in memory. Which register receives what is there?</p>
+      <ol class="opts"><li><button type="button">Memory address register</button></li><li><button type="button">Instruction register</button></li><li><button type="button">Memory data store</button></li><li><button type="button">Program counter</button></li></ol><p class="why" lang="en" hidden><strong></strong> The PC says where the next instruction is. It is fetched into the IR and then decoded. <a href="../architecture/cpu.html">Read: CPU</a></p></li>
+    <li data-a="A"><p>Which of these is a Data Definition Language (DDL) command?</p>
+      <ol class="opts"><li><button type="button"><code>CREATE</code></button></li><li><button type="button"><code>UPDATE</code></button></li><li><button type="button"><code>DELETE</code></button></li><li><button type="button"><code>SELECT</code></button></li></ol><p class="why" lang="en" hidden><strong></strong> DDL makes or changes the shape of a table: CREATE, ALTER, DROP. UPDATE and DELETE change the data inside. <a href="../database/commands.html">Read: SQL Commands and Data Types</a></p></li>
+    <li data-a="C"><p>About how many comparisons does binary search make on average among n things?</p>
+      <ol class="opts"><li><button type="button">2/n</button></li><li><button type="button">n</button></li><li><button type="button">log₂ n</button></li><li><button type="button">n − 1</button></li></ol><p class="why" lang="en" hidden><strong></strong> Each step throws away half. Among 1000 things about 10 looks are enough. <a href="../algorithms/searching.html">Read: Searching</a></p></li>
+    <li data-a="A"><p>T1 holds a shared lock on Q, and T2 holds an exclusive lock on R. Which is right?
+
+I) T1 can read Q but not write it. II) T2 can read R but not write it.</p>
+      <ol class="opts"><li><button type="button">Only I</button></li><li><button type="button">Only II</button></li><li><button type="button">Both</button></li><li><button type="button">Neither</button></li></ol><p class="why" lang="en" hidden><strong></strong> A shared lock allows only reading; an exclusive lock allows reading and writing. So II is wrong.</p></li>
+    <li data-a="A"><p>In which way does the address bus carry signals?</p>
+      <ol class="opts"><li><button type="button">One way</button></li><li><button type="button">Both ways</button></li><li><button type="button">Many ways</button></li><li><button type="button">In a circle</button></li></ol><p class="why" lang="en" hidden><strong></strong> From the CPU to the memory: the CPU says which box it wants. The data bus works both ways.</p></li>
+    <li data-a="A"><p>A proxy server is the computer…</p>
+      <ol class="opts"><li><button type="button">with access to the outside</button></li><li><button type="button">that acts as a backup</button></li><li><button type="button">that handles files</button></li><li><button type="button">that gives users their permissions</button></li></ol><p class="why" lang="en" hidden><strong></strong> The proxy goes out to the internet on behalf of the computers inside. <a href="../networking/firewall-proxy.html">Read: Firewall and Proxy</a></p></li>
+    <li data-a="A"><p>A monitor does not work. What do you do first?</p>
+      <ol class="opts"><li><button type="button">Check its cable and its power</button></li><li><button type="button">Test the inside with a meter</button></li><li><button type="button">Turn the monitor off and on</button></li><li><button type="button">Turn the computer off and on</button></li></ol><p class="why" lang="en" hidden><strong></strong> First the easiest and most common cause: a loose cable or no power.</p></li>
+    <li data-a="B"><p>Which command takes the database back to its last committed state?</p>
+      <ol class="opts"><li><button type="button"><code>SAVEPOINT</code></button></li><li><button type="button"><code>ROLLBACK</code></button></li><li><button type="button"><code>COMMIT</code></button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> ROLLBACK undoes every change since the last COMMIT. SAVEPOINT puts a mark in the middle. <a href="../database/transaction.html">Read: Transaction</a></p></li>
+    <li data-a="D"><p>A computer on an Ethernet LAN cannot reach the network. What do you check first?</p>
+      <ol class="opts"><li><button type="button">Install the protocols again</button></li><li><button type="button">Install the network card's driver again</button></li><li><button type="button">The IP settings</button></li><li><button type="button">The link light on the network card</button></li></ol><p class="why" lang="en" hidden><strong></strong> Begin at the bottom: the link light tells whether the cable is alive. Then the IP settings, and software last. <a href="../networking/routing.html">Read: Routing</a></p></li>
+    <li data-a="C"><p>Which is true of selection sort?</p>
+      <ol class="opts"><li><button type="button">Its time is O(n)</button></li><li><button type="button">It does not compare</button></li><li><button type="button">Its time is O(n²)</button></li><li><button type="button">It needs a second array</button></li></ol><p class="why" lang="en" hidden><strong></strong> Each time it looks through all the rest for the smallest, so n × n. It needs no other array. <a href="../algorithms/simple-sorting.html">Read: Simple Sorting</a></p></li>
+    <li data-a="B"><p>Which normal form removes partial dependency?</p>
+      <ol class="opts"><li><button type="button">1NF</button></li><li><button type="button">2NF</button></li><li><button type="button">3NF</button></li><li><button type="button">BCNF</button></li></ol><p class="why" lang="en" hidden><strong></strong> Partial dependency is depending on only a part of the key. 2NF removes it, and 3NF removes transitive dependency. <a href="../database/normalization.html">Read: Normalization</a></p></li>
+    <li data-a="D"><p>Which of these is not a flag of the 8086?</p>
+      <ol class="opts"><li><button type="button">Carry flag</button></li><li><button type="button">Parity flag</button></li><li><button type="button">Zero flag</button></li><li><button type="button">State flag</button></li></ol><p class="why" lang="en" hidden><strong></strong> The 8086 has nine: carry, parity, auxiliary, zero, sign, trap, interrupt, direction and overflow.</p></li>
+    <li data-a="A"><p>Which query finds the second highest mark?</p>
+      <ol class="opts"><li><button type="button"><code>SELECT MAX(marks) FROM STUDENT WHERE marks NOT IN (SELECT MAX(marks) FROM STUDENT)</code></button></li><li><button type="button"><code>SELECT MAX(marks) FROM STUDENT WHERE marks IN (SELECT MAX(marks) FROM STUDENT)</code></button></li><li><button type="button"><code>SELECT MAX(marks) FROM STUDENT</code></button></li><li><button type="button"><code>SELECT MAX(marks) FROM STUDENT WHERE marks NOT IN (SELECT MIN(marks) FROM STUDENT)</code></button></li></ol><p class="why" lang="en" hidden><strong></strong> The inner query finds the highest, and the outer one leaves it out and takes the highest again. B and C give the highest itself. <a href="../database/sql.html">Read: SQL</a></p></li>
+    <li data-a="C"><p>A complete undirected graph has 4 nodes. At most how many minimum spanning trees can it have?</p>
+      <ol class="opts"><li><button type="button">4</button></li><li><button type="button">8</button></li><li><button type="button">16</button></li><li><button type="button">1</button></li></ol><p class="why" lang="en" hidden><strong></strong> If all weights are equal, every spanning tree is a minimum one. By Cayley’s formula there are n^(n−2) = 4² = 16.</p></li>
+    <li data-a="B"><p>What does URL stand for?</p>
+      <ol class="opts"><li><button type="button">Universal Resource Locator</button></li><li><button type="button">Uniform Resource Locator</button></li><li><button type="button">Unique Resource Locator</button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> Uniform Resource Locator: the address of a thing on the web.</p></li>
+    <li data-a="C"><p>What does this print?</p><pre tabindex="0"><code>int a = 15, b = 15;
+if ((a - 100) == (b - a))
+    System.out.print(b + a);
+else
+    System.out.print(b - a);</code></pre>
+      <ol class="opts"><li><button type="button">100</button></li><li><button type="button">200</button></li><li><button type="button">0</button></li><li><button type="button">3</button></li></ol><p class="why" lang="en" hidden><strong></strong> a − 100 is −85 and b − a is 0. They differ, so else runs: 15 − 15 = 0.</p></li>
+    <li data-a="A"><p>100 pages must be downloaded in a minute. A page has 24 lines of 80 characters, and a character takes 8 bits. What bit rate is needed?</p>
+      <ol class="opts"><li><button type="button">25,600 bps</button></li><li><button type="button">25,800 bps</button></li><li><button type="button">4,000 bps</button></li><li><button type="button">10,000 bps</button></li></ol><p class="why" lang="en" hidden><strong></strong> 100 × 24 × 80 × 8 = 1,536,000 bits in a minute. Divided by 60 that is 25,600 bps.</p></li>
+    <li data-a="D"><p>Which file organization keeps related rows of different tables in the same block?</p>
+      <ol class="opts"><li><button type="button">Heap</button></li><li><button type="button">Sequential</button></li><li><button type="button">Hashing</button></li><li><button type="button">Multitable clustering</button></li></ol><p class="why" lang="en" hidden><strong></strong> Rows needed together lie side by side, so a join reads the disk less. Reading just one of the tables becomes slower.</p></li>
+    <li data-a="C"><p>What does this C code print?</p><pre tabindex="0"><code>int a = 10, b = 20;
+a ^= b;
+b ^= a;
+a ^= b;
+printf("%d %d", a, b);</code></pre>
+      <ol class="opts"><li><button type="button">20 30</button></li><li><button type="button">10 30</button></li><li><button type="button">20 10</button></li><li><button type="button">Garbage</button></li></ol><p class="why" lang="en" hidden><strong></strong> Three XORs swap two values without a third variable.</p></li>
+    <li data-a="D"><p>Which of these is wrong about the BIOS?</p>
+      <ol class="opts"><li><button type="button">It connects the processor with the I/O devices</button></li><li><button type="button">It manages the flow of data</button></li><li><button type="button">It loads the operating system</button></li><li><button type="button">It provides storage</button></li></ol><p class="why" lang="en" hidden><strong></strong> The BIOS starts the computer, checks the devices and gets the OS loaded. Files are kept on the disk. <a href="../operating-system/boot.html">Read: Boot: How a Computer Starts</a></p></li>
+    <li data-a="C"><p>What does DHCP stand for?</p>
+      <ol class="opts"><li><button type="button">Dynamic Host Control Protocol</button></li><li><button type="button">Distributed Host Configuration Protocol</button></li><li><button type="button">Dynamic Host Configuration Protocol</button></li><li><button type="button">Domain Host Configuration Protocol</button></li></ol><p class="why" lang="en" hidden><strong></strong> It gives a new machine its IP address, mask, gateway and DNS by itself. <a href="../networking/ip-address.html">Read: IP Address</a></p></li>
+    <li data-a="D"><p>Which of these is not a property of a transaction?</p>
+      <ol class="opts"><li><button type="button">Atomicity</button></li><li><button type="button">Consistency</button></li><li><button type="button">Durability</button></li><li><button type="button">Quality</button></li></ol><p class="why" lang="en" hidden><strong></strong> The four of ACID are atomicity, consistency, isolation and durability. <a href="../database/transaction.html">Read: Transaction</a></p></li>
+    <li data-a="B"><p>Which is true of merge sort?</p>
+      <ol class="opts"><li><button type="button">Its time is O(n²)</button></li><li><button type="button">Its time is O(n log n)</button></li><li><button type="button">Its time is O(log n)</button></li><li><button type="button">It is not stable</button></li></ol><p class="why" lang="en" hidden><strong></strong> It halves log n times, and joining takes n work each time. Equal things keep their order, so it is stable. <a href="../algorithms/fast-sorting.html">Read: Fast Sorting</a></p></li>
+    <li data-a="C"><p>How many bits are there in an IPv6 address?</p>
+      <ol class="opts"><li><button type="button">32</button></li><li><button type="button">64</button></li><li><button type="button">128</button></li><li><button type="button">156</button></li></ol><p class="why" lang="en" hidden><strong></strong> 128 bits. IPv4 has 32. <a href="../networking/ip-address.html">Read: IP Address</a></p></li>
+    <li data-a="B"><p>Which is the loopback address?</p>
+      <ol class="opts"><li><button type="button">255.255.255.0</button></li><li><button type="button">127.0.0.1</button></li><li><button type="button">255.0.0.0</button></li><li><button type="button">127.127.127.0</button></li></ol><p class="why" lang="en" hidden><strong></strong> 127.0.0.1 is your own computer. In fact all addresses that begin with 127 are kept for this, but this is the one in use. <a href="../networking/ip-address.html">Read: IP Address</a></p></li>
+    <li data-a="B"><p>How can SQL injection be prevented?</p>
+      <ol class="opts"><li><button type="button">Show the database's errors to the users</button></li><li><button type="button">Check the input</button></li><li><button type="button">Use what the user typed directly</button></li><li><button type="button">Leave harmful code in the input</button></li></ol><p class="why" lang="en" hidden><strong></strong> It is the right one here. The real cure is a parameterized query: a value sent separately can no longer become a command. <a href="../software-security/web-security.html">Read: Web Security</a></p></li>
+    <li data-a="A"><p>What is the postfix form of <code>a+(b-c)*d</code>?</p>
+      <ol class="opts"><li><button type="button"><code>abc-d*+</code></button></li><li><button type="button"><code>abcd-*+</code></button></li><li><button type="button"><code>ad*bc-</code></button></li><li><button type="button"><code>abc-d+*</code></button></li></ol><p class="why" lang="en" hidden><strong></strong> First the bracket: bc-. Then × : bc-d*. Last + : abc-d*+. <a href="../data-structures/infix-postfix.html">Read: Infix and Postfix</a></p></li>
+    <li data-a="A"><p>Which of these is not one of the three layers of cloud computing?</p>
+      <ol class="opts"><li><button type="button">Computing as a Service</button></li><li><button type="button">Infrastructure as a Service</button></li><li><button type="button">Platform as a Service</button></li><li><button type="button">Software as a Service</button></li></ol><p class="why" lang="en" hidden><strong></strong> The three are IaaS, PaaS and SaaS. <a href="../operating-system/virtualization.html">Read: Virtualization and Cloud</a></p></li>
+    <li data-a="C"><p>Which of these is not true?</p>
+      <ol class="opts"><li><button type="button">Deleted files can be found in the recycle bin</button></li><li><button type="button">A file in the recycle bin can be brought back</button></li><li><button type="button">Sending files to the recycle bin makes more room on the disk</button></li><li><button type="button">There can be more than one recycle bin</button></li></ol><p class="why" lang="en" hidden><strong></strong> Files in the recycle bin are still on the disk. Room appears when the bin is emptied.</p></li>
+    <li data-a="C"><p>Which of these is not the work of a database administrator?</p>
+      <ol class="opts"><li><button type="button">Designing the database</button></li><li><button type="button">Backing up the database</button></li><li><button type="button">Query processing</button></li><li><button type="button">Working with the users</button></li></ol><p class="why" lang="en" hidden><strong></strong> The DBMS itself processes queries. The DBA looks after design, backups, permissions and speed.</p></li>
+    <li data-a="D"><p>The address is found by adding a constant to what is in a register. Which addressing mode is this?</p>
+      <ol class="opts"><li><button type="button">Absolute</button></li><li><button type="button">Indirect</button></li><li><button type="button">Immediate</button></li><li><button type="button">Index</button></li></ol><p class="why" lang="en" hidden><strong></strong> It suits arrays: the constant is where the array starts, and the register holds the index. <a href="../architecture/processor-types.html">Read: Processor Types and Addressing Modes</a></p></li>
+    <li data-a="CD"><p>A PC beeps once when it starts and its hardware is well. This time there is no beep. What do you check first?</p>
+      <ol class="opts"><li><button type="button">System board</button></li><li><button type="button">RAM</button></li><li><button type="button">Power supply</button></li><li><button type="button">Speaker</button></li></ol><p class="flag" lang="en">More than one option looks correct.</p><p class="why" lang="en" hidden><strong></strong> If the computer starts well but does not beep, it is the speaker. If it shows no life at all, the power supply comes first. The question does not say which.</p></li>
+    <li data-a="C"><p>Simplify (A + B + AB)(A + C).</p>
+      <ol class="opts"><li><button type="button">A + B + C</button></li><li><button type="button">AB + BC</button></li><li><button type="button">A + BC</button></li><li><button type="button">ABC</button></li></ol><p class="why" lang="en" hidden><strong></strong> A + B + AB = A + B. Then (A + B)(A + C) = A + BC.</p></li>
+    <li data-a="C"><p>N has 8 bits. Which operation with 0F (hexadecimal) leaves the lower 4 bits of N as they were?</p>
+      <ol class="opts"><li><button type="button">XOR</button></li><li><button type="button">NAND</button></li><li><button type="button">AND</button></li><li><button type="button">OR</button></li></ol><p class="why" lang="en" hidden><strong></strong> 0F is 0000 1111. AND keeps a bit where there is a 1 and clears it where there is a 0. XOR flips the lower four, and OR makes them all 1.</p></li>
+    <li data-a="C"><p>Which kind of relationship between orders and products does the table OrderLine show?</p><pre tabindex="0"><code>Order(OrderNumber, OrderDate, PromisedDate)
+OrderLine(OrderNumber, ProductID, QuantityOrdered)
+Product(ProductID, Description, Price)</code></pre>
+      <ol class="opts"><li><button type="button">One to one</button></li><li><button type="button">One to many</button></li><li><button type="button">Many to many</button></li><li><button type="button">Many to one</button></li></ol><p class="why" lang="en" hidden><strong></strong> One order may have many products, and one product may be in many orders. That is why a table in between is needed. <a href="../database/er-diagram.html">Read: ER Diagram</a></p></li>
+    <li data-a="C"><p>Pages are replaced by FIFO. What can happen to page faults when more frames are given?</p>
+      <ol class="opts"><li><button type="button">They always go down</button></li><li><button type="button">They always go up</button></li><li><button type="button">They sometimes go up</button></li><li><button type="button">They never change</button></li></ol><p class="why" lang="en" hidden><strong></strong> This is Belady’s anomaly. For 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 there are 9 faults with 3 frames and 10 with 4. LRU never does this. <a href="../operating-system/paging.html">Read: Paging</a></p></li>
+    <li data-a="C"><p>What does this Java line print?</p><pre tabindex="0"><code>System.out.print('D' + 'E' + 'F');</code></pre>
+      <ol class="opts"><li><button type="button">137</button></li><li><button type="button">DEF</button></li><li><button type="button">207</button></li><li><button type="button">A compile error</button></li></ol><p class="why" lang="en" hidden><strong></strong> 'D' is a char, and adding turns it into a number: 68 + 69 + 70 = 207. With "D" it would be a String, and DEF would come out.</p></li>
+    <li data-a="B"><p>What does Θ (theta) notation give?</p>
+      <ol class="opts"><li><button type="button">The best case</button></li><li><button type="button">A tight bound, both above and below</button></li><li><button type="button">The average case</button></li><li><button type="button">The worst case</button></li></ol><p class="why" lang="en" hidden><strong></strong> O is a bound from above, Ω from below, and Θ is both together. They are not names for the best or worst case.</p></li>
+    <li data-a="C"><p>Which of these is a disadvantage of optical fiber?</p>
+      <ol class="opts"><li><button type="button">It does not rust</button></li><li><button type="button">It is hard to tap</button></li><li><button type="button">Light goes one way in it</button></li><li><button type="button">None of these</button></li></ol><p class="why" lang="en" hidden><strong></strong> Light usually goes one way in a fiber, so two are needed for both ways. The first two are advantages.</p></li>
+    <li data-a="B"><p>There are 3 frames. Pages 1 and 2 are in them, 1 being the older, and one frame is free. With LRU, how many page faults do these make: 1, 2, 4, 5, 2, 1, 2, 4?</p>
+      <ol class="opts"><li><button type="button">3</button></li><li><button type="button">4</button></li><li><button type="button">5</button></li><li><button type="button">6</button></li></ol><p class="why" lang="en" hidden><strong></strong> 1 and 2 are there. 4 is a fault and takes the free frame. 5 is a fault, 1 leaves. 2 is there. 1 is a fault, 4 leaves. 2 is there. 4 is a fault, 5 leaves. That makes 4. <a href="../operating-system/paging.html">Read: Paging</a></p></li>
+    <li data-a="D"><p>What does this C code print?</p><pre tabindex="0"><code>int i = 4;
+printf("%d %d", ++i, i++);
+printf("%d", i++);</code></pre>
+      <ol class="opts"><li><button type="button">4 5 6</button></li><li><button type="button">5 7 8</button></li><li><button type="button">6 4 6</button></li><li><button type="button">The behaviour is undefined</button></li></ol><p class="why" lang="en" hidden><strong></strong> i is changed twice in one printf, and C does not say which comes first. Different compilers may give different results.</p></li>
+    <li data-a="C"><p>What does this C code do?</p><pre tabindex="0"><code>int a = 100;
+int *p = &amp;a + 2;
+*p = 22;
+printf("%d", a);</code></pre>
+      <ol class="opts"><li><button type="button">Prints 100</button></li><li><button type="button">Prints 22</button></li><li><button type="button">The behaviour is undefined</button></li><li><button type="button">Prints garbage</button></li></ol><p class="why" lang="en" hidden><strong></strong> p points two boxes past a, to a place that is not ours. C does not say what happens when you write there: 100 may come out, or the program may crash.</p></li>
+  </ol>
+</section>
+
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../quiz.js"></script>
+</body>
+</html>

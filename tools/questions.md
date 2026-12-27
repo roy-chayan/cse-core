@@ -2125,3 +2125,470 @@ All 15 computer questions, from a typed copy; we have not seen a photo of the pa
 13. **Operating system:** What are BIOS and UEFI? Their functions, how they work and the main differences. How would you find the fault when a computer does not start because of BIOS or UEFI?
 14. **Operating system:** Multitasking vs multiprogramming vs multithreading vs multiprocessing, with examples.
 15. **Security:** What is Public Key Infrastructure (PKI)? Explain digital signature and digital certificate, and how a Certificate Authority (CA) works.
+
+## Assistant Engineer (IT): MCQ
+
+### 25 October 2021, Sonali, Janata and Rupali Bank
+
+All 60 technical questions. The paper was for three posts: Assistant Engineer (IT), Senior Officer (Assistant Hardware Engineer) and Assistant Hardware Maintenance Engineer. The source gives no answer key; the answers are ours. Source: [jobqns](https://it.jobqns.com/sonali-janata-n-rupali-bank-so-ae-ahme-2021/).
+
+**1.** **Operating system:** A system has 12 tape drives. P0, P1 and P2 may need 10, 4 and 9 of them, and now hold 5, 2 and 2. Which order is safe?
+
+- A. P0, P1, P2
+- B. P1, P2, P0
+- C. P2, P0, P1
+- D. P1, P0, P2
+
+**2.** **Networking:** What is the network address of 178.112.13.10/8?
+
+- A. 178.0.0.0
+- B. 178.112.0.0
+- C. 255.0.0.0
+- D. 255.255.0.0
+
+**3.** **Operating system:** Which RAID level keeps a mirror copy of every disk?
+
+- A. RAID 0
+- B. RAID 1
+- C. RAID 2
+- D. RAID 3
+
+**4.** **Networking:** What does NIC stand for?
+
+- A. Network Interface Card
+- B. Network Interface Circuit
+- C. Network Internal Card
+- D. Network Input Card
+
+**5.** **Data structures and algorithms:** Where are things put in and taken out in a priority queue?
+
+- A. At the front and the rear
+- B. Only at the front
+- C. Only at the rear
+- D. At any position
+
+**6.** **Operating system:** Which system call makes a new process in Unix?
+
+- A. `exec()`
+- B. `create process()`
+- C. `fork()`
+- D. None of these
+
+**7.** **SQL and database:** Which join also returns the rows that have no match?
+
+- A. Natural join
+- B. Equi join
+- C. Outer join
+- D. All of these
+
+**8.** **Architecture:** A disk has 32 surfaces, 128 tracks on each surface, 256 sectors on each track and 1024 bytes in each sector. How much does it hold?
+
+- A. 2^30 bytes
+- B. 2^33 bytes
+- C. 2^27 bytes
+- D. 2^29 bytes
+
+**9.** **Programming:** What is a bug?
+
+- A. A difficult syntax error
+- B. A logical error
+- C. Writing the documents of a program
+- D. All of these
+
+**10.** **Computer basics:** How can a CMOS password be cleared?
+
+- A. By changing a jumper on the motherboard
+- B. By formatting the system
+- C. By taking out the BIOS battery
+- D. None of these
+
+**11.** **Security:** What is the best way to protect the data on a hard disk?
+
+- A. Regular backups
+- B. Regular diagnosis
+- C. Defragmenting now and then
+- D. Running ScanDisk every week
+
+**12.** **Architecture:** Which of these is not true of memory-mapped I/O?
+
+- A. Any instruction can reach the device registers
+- B. Ports use up part of the memory addresses
+- C. New instructions are needed to reach the device registers
+- D. Arithmetic and logic can be done directly on the data
+
+**13.** **Architecture:** What makes the average memory access time longer when there is a cache?
+
+- A. A faster cache
+- B. A lower hit ratio
+- C. A smaller miss penalty
+- D. A lower miss ratio
+
+**14.** **Data structures and algorithms:** Which way of searching can find a thing in O(1) time?
+
+- A. Tree search
+- B. Linear search
+- C. Binary search
+- D. Hashing
+
+**15.** **Data structures and algorithms:** Which method uses memoization?
+
+- A. Greedy algorithms
+- B. Dynamic programming
+- C. Divide and conquer
+- D. None of these
+
+**16.** **Networking:** Which protocol finds the MAC address when the IP address is known?
+
+- A. DHCP
+- B. OSPF
+- C. ARP
+- D. NAT
+
+**17.** **Security:** A student breaks into a teacher's office to get the paper of the next exam. Which kind of attack is this?
+
+- A. Snooping
+- B. Repudiation
+- C. Masquerading
+- D. Replaying
+
+**18.** **Networking:** Which device joins a number of LANs?
+
+- A. Bridge
+- B. Switch
+- C. Router
+- D. Repeater
+
+**19.** **Architecture:** The program counter points to a place in memory. Which register receives what is there?
+
+- A. Memory address register
+- B. Instruction register
+- C. Memory data store
+- D. Program counter
+
+**20.** **SQL and database:** Which of these is a Data Definition Language (DDL) command?
+
+- A. `CREATE`
+- B. `UPDATE`
+- C. `DELETE`
+- D. `SELECT`
+
+**21.** **Data structures and algorithms:** About how many comparisons does binary search make on average among n things?
+
+- A. 2/n
+- B. n
+- C. log₂ n
+- D. n − 1
+
+**22.** **SQL and database:** T1 holds a shared lock on Q, and T2 holds an exclusive lock on R. Which is right?
+
+I) T1 can read Q but not write it. II) T2 can read R but not write it.
+
+- A. Only I
+- B. Only II
+- C. Both
+- D. Neither
+
+**23.** **Architecture:** In which way does the address bus carry signals?
+
+- A. One way
+- B. Both ways
+- C. Many ways
+- D. In a circle
+
+**24.** **Networking:** A proxy server is the computer…
+
+- A. with access to the outside
+- B. that acts as a backup
+- C. that handles files
+- D. that gives users their permissions
+
+**25.** **Computer basics:** A monitor does not work. What do you do first?
+
+- A. Check its cable and its power
+- B. Test the inside with a meter
+- C. Turn the monitor off and on
+- D. Turn the computer off and on
+
+**26.** **SQL and database:** Which command takes the database back to its last committed state?
+
+- A. `SAVEPOINT`
+- B. `ROLLBACK`
+- C. `COMMIT`
+- D. None of these
+
+**27.** **Networking:** A computer on an Ethernet LAN cannot reach the network. What do you check first?
+
+- A. Install the protocols again
+- B. Install the network card's driver again
+- C. The IP settings
+- D. The link light on the network card
+
+**28.** **Data structures and algorithms:** Which is true of selection sort?
+
+- A. Its time is O(n)
+- B. It does not compare
+- C. Its time is O(n²)
+- D. It needs a second array
+
+**29.** **SQL and database:** Which normal form removes partial dependency?
+
+- A. 1NF
+- B. 2NF
+- C. 3NF
+- D. BCNF
+
+**30.** **Architecture:** Which of these is not a flag of the 8086?
+
+- A. Carry flag
+- B. Parity flag
+- C. Zero flag
+- D. State flag
+
+**31.** **SQL and database:** Which query finds the second highest mark?
+
+- A. `SELECT MAX(marks) FROM STUDENT WHERE marks NOT IN (SELECT MAX(marks) FROM STUDENT)`
+- B. `SELECT MAX(marks) FROM STUDENT WHERE marks IN (SELECT MAX(marks) FROM STUDENT)`
+- C. `SELECT MAX(marks) FROM STUDENT`
+- D. `SELECT MAX(marks) FROM STUDENT WHERE marks NOT IN (SELECT MIN(marks) FROM STUDENT)`
+
+**32.** **Data structures and algorithms:** A complete undirected graph has 4 nodes. At most how many minimum spanning trees can it have?
+
+- A. 4
+- B. 8
+- C. 16
+- D. 1
+
+**33.** **Web:** What does URL stand for?
+
+- A. Universal Resource Locator
+- B. Uniform Resource Locator
+- C. Unique Resource Locator
+- D. None of these
+
+**34.** **Programming:** What does this print?
+
+```
+int a = 15, b = 15;
+if ((a - 100) == (b - a))
+    System.out.print(b + a);
+else
+    System.out.print(b - a);
+```
+
+- A. 100
+- B. 200
+- C. 0
+- D. 3
+
+**35.** **Data communication:** 100 pages must be downloaded in a minute. A page has 24 lines of 80 characters, and a character takes 8 bits. What bit rate is needed?
+
+- A. 25,600 bps
+- B. 25,800 bps
+- C. 4,000 bps
+- D. 10,000 bps
+
+**36.** **SQL and database:** Which file organization keeps related rows of different tables in the same block?
+
+- A. Heap
+- B. Sequential
+- C. Hashing
+- D. Multitable clustering
+
+**37.** **Programming:** What does this C code print?
+
+```
+int a = 10, b = 20;
+a ^= b;
+b ^= a;
+a ^= b;
+printf("%d %d", a, b);
+```
+
+- A. 20 30
+- B. 10 30
+- C. 20 10
+- D. Garbage
+
+**38.** **Operating system:** Which of these is wrong about the BIOS?
+
+- A. It connects the processor with the I/O devices
+- B. It manages the flow of data
+- C. It loads the operating system
+- D. It provides storage
+
+**39.** **Networking:** What does DHCP stand for?
+
+- A. Dynamic Host Control Protocol
+- B. Distributed Host Configuration Protocol
+- C. Dynamic Host Configuration Protocol
+- D. Domain Host Configuration Protocol
+
+**40.** **SQL and database:** Which of these is not a property of a transaction?
+
+- A. Atomicity
+- B. Consistency
+- C. Durability
+- D. Quality
+
+**41.** **Data structures and algorithms:** Which is true of merge sort?
+
+- A. Its time is O(n²)
+- B. Its time is O(n log n)
+- C. Its time is O(log n)
+- D. It is not stable
+
+**42.** **Networking:** How many bits are there in an IPv6 address?
+
+- A. 32
+- B. 64
+- C. 128
+- D. 156
+
+**43.** **Networking:** Which is the loopback address?
+
+- A. 255.255.255.0
+- B. 127.0.0.1
+- C. 255.0.0.0
+- D. 127.127.127.0
+
+**44.** **Security:** How can SQL injection be prevented?
+
+- A. Show the database's errors to the users
+- B. Check the input
+- C. Use what the user typed directly
+- D. Leave harmful code in the input
+
+**45.** **Data structures and algorithms:** What is the postfix form of `a+(b-c)*d`?
+
+- A. `abc-d*+`
+- B. `abcd-*+`
+- C. `ad*bc-`
+- D. `abc-d+*`
+
+**46.** **Cloud and virtualization:** Which of these is not one of the three layers of cloud computing?
+
+- A. Computing as a Service
+- B. Infrastructure as a Service
+- C. Platform as a Service
+- D. Software as a Service
+
+**47.** **Computer basics:** Which of these is not true?
+
+- A. Deleted files can be found in the recycle bin
+- B. A file in the recycle bin can be brought back
+- C. Sending files to the recycle bin makes more room on the disk
+- D. There can be more than one recycle bin
+
+**48.** **SQL and database:** Which of these is not the work of a database administrator?
+
+- A. Designing the database
+- B. Backing up the database
+- C. Query processing
+- D. Working with the users
+
+**49.** **Architecture:** The address is found by adding a constant to what is in a register. Which addressing mode is this?
+
+- A. Absolute
+- B. Indirect
+- C. Immediate
+- D. Index
+
+**50.** **Computer basics:** A PC beeps once when it starts and its hardware is well. This time there is no beep. What do you check first?
+
+- A. System board
+- B. RAM
+- C. Power supply
+- D. Speaker
+
+**51.** **Digital logic:** Simplify (A + B + AB)(A + C).
+
+- A. A + B + C
+- B. AB + BC
+- C. A + BC
+- D. ABC
+
+**52.** **Digital logic:** N has 8 bits. Which operation with 0F (hexadecimal) leaves the lower 4 bits of N as they were?
+
+- A. XOR
+- B. NAND
+- C. AND
+- D. OR
+
+**53.** **SQL and database:** Which kind of relationship between orders and products does the table OrderLine show?
+
+```
+Order(OrderNumber, OrderDate, PromisedDate)
+OrderLine(OrderNumber, ProductID, QuantityOrdered)
+Product(ProductID, Description, Price)
+```
+
+- A. One to one
+- B. One to many
+- C. Many to many
+- D. Many to one
+
+**54.** **Operating system:** Pages are replaced by FIFO. What can happen to page faults when more frames are given?
+
+- A. They always go down
+- B. They always go up
+- C. They sometimes go up
+- D. They never change
+
+**55.** **Programming:** What does this Java line print?
+
+```
+System.out.print('D' + 'E' + 'F');
+```
+
+- A. 137
+- B. DEF
+- C. 207
+- D. A compile error
+
+**56.** **Data structures and algorithms:** What does Θ (theta) notation give?
+
+- A. The best case
+- B. A tight bound, both above and below
+- C. The average case
+- D. The worst case
+
+**57.** **Data communication:** Which of these is a disadvantage of optical fiber?
+
+- A. It does not rust
+- B. It is hard to tap
+- C. Light goes one way in it
+- D. None of these
+
+**58.** **Operating system:** There are 3 frames. Pages 1 and 2 are in them, 1 being the older, and one frame is free. With LRU, how many page faults do these make: 1, 2, 4, 5, 2, 1, 2, 4?
+
+- A. 3
+- B. 4
+- C. 5
+- D. 6
+
+**59.** **Programming:** What does this C code print?
+
+```
+int i = 4;
+printf("%d %d", ++i, i++);
+printf("%d", i++);
+```
+
+- A. 4 5 6
+- B. 5 7 8
+- C. 6 4 6
+- D. The behaviour is undefined
+
+**60.** **Programming:** What does this C code do?
+
+```
+int a = 100;
+int *p = &a + 2;
+*p = 22;
+printf("%d", a);
+```
+
+- A. Prints 100
+- B. Prints 22
+- C. The behaviour is undefined
+- D. Prints garbage

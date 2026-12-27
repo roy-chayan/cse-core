@@ -120,3 +120,34 @@ algorithms/simple-sorting: 30
 algorithms/shortest-path: 35
 data-structures/hash-table: 36
 -: 3 4 5 9 12 13 14 18 20 22 23 24 25 31
+= assistant-engineer-mcq 0
+operating-system/deadlock: 1
+networking/ip-address: 2 16 39 42 43
+operating-system/raid: 3
+data-structures/heap: 5
+database/join: 7
+architecture/storage: 8
+programming/debugging: 9
+software-security/recovery: 11
+architecture/cache: 13
+data-structures/hash-table: 14
+algorithms/dynamic-programming: 15
+networking/devices: 18
+architecture/cpu: 19
+database/commands: 20
+algorithms/searching: 21
+networking/firewall-proxy: 24
+database/transaction: 26 40
+networking/routing: 27
+algorithms/simple-sorting: 28
+database/normalization: 29
+database/sql: 31
+operating-system/boot: 38
+algorithms/fast-sorting: 41
+software-security/web-security: 44
+data-structures/infix-postfix: 45
+operating-system/virtualization: 46
+architecture/processor-types: 49
+database/er-diagram: 53
+operating-system/paging: 54 58
+-: 4 6 10 12 17 22 23 25 30 32 33 34 35 36 37 47 48 50 51 52 55 56 57 59 60

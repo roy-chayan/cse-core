@@ -173,7 +173,7 @@ for L in("bn","en"):
                 if wk in WR:
                     wused.add(wk); h+=f'\n      <details lang="en"><summary lang="{L}">{"উত্তর দেখুন" if bn else "Show the answer"}</summary>{written.render(WR[wk],L)}</details>'
                 elif kind=="w" and L=="en": missing.append(wk)
-                q.append(f"    <li{at}>"+(f"<small>{topic}</small>" if kind=="w" else "")+h+"</li>")
+                q.append(f'    <li id="{i}-q{no}"{at}>'+(f"<small>{topic}</small>" if kind=="w" else "")+h+"</li>")
                 rest=f'{where}{h}</li>'
                 by[tgroup(topic)][kind].append((p["when"],f'    <li{at} data-post="{slug.rsplit("-",1)[0]}">{rest}'))
                 if opts and len(A[0])==1: drill.append((tgroup(topic),f'    <li{at} data-q="{LET[slug.rsplit("-",1)[0]]}{i[1:]}-{no}" data-topic="{tid(tgroup(topic))}" data-post="{slug.rsplit("-",1)[0]}">{rest}')); sheet[LET[slug.rsplit("-",1)[0]]+i[1:]].append(f"{post}, {d}")
@@ -231,6 +231,21 @@ for L in("bn","en"):
 assert used==set(ANS),set(ANS)-used
 assert left=={(*k,n) for k,v in NEEDS.items() for n in v}
 assert wused==set(WR),set(WR)-wused
+# search-questions.js: the questions for the search box, one file for both languages because the questions are in English on both
+import json,unicodedata
+wordy=lambda s:re.findall(r"[a-z0-9\u0980-\u09ff+#]+",re.sub("['’]","",unicodedata.normalize("NFC",html.unescape(s)).lower()))
+sp=[];sq=[]
+for slug,post,kind,papers in data:
+    seen=Counter()
+    for k,p in enumerate(papers):
+        i=pid(p["date"],seen); sp.append([slug,i,f"{post}, {bdate(p['date'])}, {'লিখিত' if kind=='w' else 'MCQ'}",f"{post}, {p['date']}, {'written' if kind=='w' else 'MCQ'}"])
+        for no,topic,text,code,opts in p["items"]:
+            text=" ".join(re.sub(r"\*\*([^*]+)\*\*",r"\1",text).replace("`","").split()); les=[x for x in (TEACH.get((slug,k,no),"-"),) if x!="-"]+list(WR[slug,k,no][1] if (slug,k,no) in WR else [])
+            own=set(wordy(text)); about=[w for x in les for w in wordy(x.split("/")[1]+" "+written.title(x,"bn")+" "+written.title(x,"en"))]+wordy(tgroup(topic)); inside=wordy(" ".join([o for _,o in opts]+code)+(" output" if re.search(r"\bprints?\b",text) else "")) # people look for "java output"
+            about=[w for w in dict.fromkeys(about) if w not in own and len(w)>1]; inside=[w for w in dict.fromkeys(inside) if w not in own and w not in about and len(w)>1 and not w.isdigit()]
+            sq.append([len(sp)-1,no,text," ".join(about)," ".join(inside)])
+open(R+"search-questions.js","w").write("/* Made by tools/questions.py. Do not edit. Papers: page, id, name in Bangla, in English. Questions: paper, number, text, words of its topic and lesson, words of its options and code. */\nwindow.CORE_PAPERS = "+json.dumps(sp,ensure_ascii=False,separators=(",",":"))+";\nwindow.CORE_QUESTIONS = [\n"+",\n".join(json.dumps(x,ensure_ascii=False,separators=(",",":")) for x in sq)+"\n];\n")
+print("search-questions.js",len(sq),"questions",os.path.getsize(R+"search-questions.js")//1024,"KB")
 # the numbers on the two home pages
 for f,pat,new in(("index.html",r"[০-৯]+টি প্রশ্ন: [০-৯]+টি লিখিত, [০-৯]+টি MCQ","{}টি প্রশ্ন: {}টি লিখিত, {}টি MCQ"),("en/index.html",r"\d+ questions from bank IT exams, 2019 to 2026: \d+ written and \d+ MCQ","{} questions from bank IT exams, 2019 to 2026: {} written and {} MCQ")):
     nw=sum(n for s,n in tot.items() if s.endswith("-written")); al=sum(tot.values()); t=open(R+f).read(); u=bnd if f=="index.html" else str

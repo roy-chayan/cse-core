@@ -1,4 +1,4 @@
-/* The search box, on every page. theme.js loads this file; the word list (search-bn.js or search-en.js) is loaded the first time the box opens. */
+/* The search box, on every page. theme.js loads this file; the word lists (search-bn.js or search-en.js for the lessons, search-questions.js for the past questions) are loaded the first time the box opens. */
 (function () {
   var english = document.documentElement.lang === "en", base = document.currentScript.src.replace(/[^\/]*$/, "");
   function say(bn, en) { return english ? en : bn; }
@@ -11,21 +11,22 @@
   var button = document.createElement("button"), box = document.createElement("dialog");
   button.type = "button"; button.className = "find-open";
   button.title = say("খুঁজুন ( / )", "Search ( / )");
-  button.setAttribute("aria-label", say("Lesson খুঁজুন", "Search the lessons"));
+  button.setAttribute("aria-label", say("Lesson আর প্রশ্ন খুঁজুন", "Search the lessons and questions"));
   button.innerHTML = glass + "<span>" + say("খুঁজুন", "Search") + "</span>";
   var nav = document.querySelector(".bar nav");
   nav.insertBefore(button, nav.firstChild);
 
   box.className = "find";
-  box.setAttribute("aria-label", say("Lesson খুঁজুন", "Search the lessons"));
+  box.setAttribute("aria-label", say("Lesson আর প্রশ্ন খুঁজুন", "Search the lessons and questions"));
   box.innerHTML = '<div class="find-top">' + glass + '<input type="text" role="searchbox" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="' + say("কী খুঁজছেন", "What to look for") +
-    '" placeholder="' + say("যেমন deadlock, subnet", "Such as deadlock, subnet") + '"><button type="button">' + say("বন্ধ", "Close") + '</button></div><p class="find-note" role="status"></p><ul class="find-list"></ul>';
+    '" placeholder="' + say("যেমন deadlock, subnet", "Such as deadlock, subnet") + '"><button type="button">' + say("বন্ধ", "Close") + '</button></div><div class="find-tabs" role="group" hidden><button type="button"></button><button type="button"></button></div><p class="find-note" role="status"></p><ul class="find-list"></ul>';
   document.body.appendChild(box);
-  var input = box.querySelector("input"), note = box.querySelector(".find-note"), list = box.querySelector(".find-list");
+  var input = box.querySelector("input"), note = box.querySelector(".find-note"), list = box.querySelector(".find-list"), tabs = box.querySelector(".find-tabs");
   var hint = say("Lesson-এর নাম বা যেকোনো technical শব্দ লিখুন।", "Type the name of a lesson or any technical word.");
 
   /* ---------- the word list ---------- */
-  var lessons = null, asked = false, known = {};
+  var lessons = null, questions = null, asked = false, known = {}, knownQ = {};
+  var view = /\/questions\//.test(location.pathname) ? 1 : 0;   // the tab that opens first: 0 lessons, 1 questions
   // Words of a name, and the same name written as one word: "K-map" gives k, map and kmap.
   function names(s) {
     var out = [];
@@ -43,6 +44,17 @@
       l.parts.forEach(function (p) { p.heads.concat(p.terms).forEach(function (w) { learn(w, 5); }); p.words.forEach(function (w) { learn(w, 1); }); });
     });
   }
+  function readyQ() {
+    var papers = window.CORE_PAPERS;
+    questions = window.CORE_QUESTIONS.map(function (q) {
+      var p = papers[q[0]], w = words(q[2]);
+      function learn(x, weight) { if (x.length > 3) knownQ[x] = (knownQ[x] || 0) + weight; }
+      var about = q[3].split(" "), inside = q[4].split(" ");
+      w.concat(about).forEach(function (x) { learn(x, 2); }); inside.forEach(function (x) { learn(x, 1); });
+      return { href: base + (english ? "en/" : "") + "questions/" + p[0] + ".html#" + p[1] + "-q" + q[1], paper: say(p[2], p[3]), when: p[1], number: q[1], text: q[2], told: " " + w.join(" ") + " ",
+        own: w, two: w.slice(1).map(function (x, i) { return w[i] + x; }), about: about, inside: inside };
+    });
+  }
   function fetchWords() {
     if (asked) return;
     asked = true;
@@ -51,6 +63,10 @@
     s.onload = function () { ready(); show(); };
     s.onerror = function () { asked = false; s.remove(); note.textContent = say("শব্দের তালিকা আনা গেল না। Internet দেখে আবার খুলুন।", "The word list did not load. Check the internet and open this again."); };
     document.head.appendChild(s);
+    var q = document.createElement("script");   // without this file the box still finds lessons
+    q.src = base + "search-questions.js";
+    q.onload = function () { readyQ(); show(); };
+    document.head.appendChild(q);
   }
 
   /* ---------- finding ---------- */
@@ -82,6 +98,20 @@
     });
     return found.sort(function (a, b) { return b.score - a.score; });
   }
+  // The questions that have every word of the query, or the query as one word ("k map" finds K-map). The newest come first among equals.
+  function findQ(query) {
+    var joined = query.join(""), phrase = " " + query.join(" ") + " ", found = [];
+    questions.forEach(function (q) {
+      var sum = 0, all = query.every(function (w) {
+        var s = Math.max(12 * has(q.own, w), q.two.indexOf(w) >= 0 ? 20 : 0, 6 * has(q.about, w), 4 * has(q.inside, w));
+        sum += s; return s;
+      });
+      if (!all) sum = 0;
+      if (query.length > 1) { if (q.told.indexOf(phrase) >= 0) sum += 30; else if (has(q.own, joined) === 2) sum += 24; }
+      if (sum) found.push({ q: q, score: sum });
+    });
+    return found.sort(function (a, b) { return b.score - a.score || (a.q.when < b.q.when ? 1 : a.q.when > b.q.when ? -1 : a.q.number - b.q.number); });
+  }
   // How many letters must change to make b from a; stops counting above the limit. Two swapped neighbours count as one.
   function apart(a, b, limit) {
     if (Math.abs(a.length - b.length) > limit) return limit + 1;
@@ -97,7 +127,7 @@
     }
     return last[b.length];
   }
-  function mend(w) {
+  function mend(w, known) {
     if (w.length < 4) return w;
     var limit = w.length > 7 ? 2 : 1, best = w, low = limit + 1, weight = 0;
     Object.keys(known).forEach(function (k) {
@@ -108,30 +138,48 @@
   }
 
   /* ---------- showing ---------- */
-  function show() {
-    var query = words(input.value), typed = query.join(" "), found;
-    list.innerHTML = "";
-    if (!query.length) { note.textContent = hint; return; }
-    if (!lessons) { note.textContent = say("একটু অপেক্ষা করুন…", "One moment…"); return; }
-    found = find(query);
-    if (!found.length) { query = query.map(mend); if (query.join(" ") !== typed) found = find(query); }
+  /* What a query finds. When nothing has it, spelling is mended and words that are nowhere are left out. */
+  function look(query, find, known) {
+    var typed = query.join(" "), found = find(query);
+    if (!found.length) { query = query.map(function (w) { return mend(w, known); }); if (query.join(" ") !== typed) found = find(query); }
     while (!found.length && query.length > 1) {   // leave out words that are nowhere, then the shortest
       var some = query.filter(function (w) { return find([w]).length; });
       if (some.length === query.length) { some.sort(function (a, b) { return b.length - a.length; }); some.pop(); }
       if (!some.length) break;
       query = some; found = find(query);
     }
-    if (!found.length) { note.textContent = say("কিছু পাওয়া গেল না। English বানানে বা অন্য শব্দে লিখে দেখুন।", "Nothing found. Try another word."); return; }
-    var more = found.length > 12, n = number(found.length);
-    note.textContent = (query.join(" ") !== typed ? say("“" + query.join(" ") + "” ধরে খোঁজা হলো। ", "Searched for “" + query.join(" ") + "”. ") : "") +
-      say(n + "টি lesson-এ আছে" + (more ? ", সেরা ১২টি দেখানো হলো।" : "।"), "In " + n + (found.length === 1 ? " lesson" : " lessons") + (more ? ", the best 12 are shown." : "."));
-    list.innerHTML = found.slice(0, 12).map(function (f) {
+    return { found: found, query: query.join(" "), same: query.join(" ") === typed };
+  }
+  function show() {
+    var query = words(input.value), both, at, most;
+    list.innerHTML = ""; tabs.hidden = true;
+    if (!query.length) { note.textContent = hint; return; }
+    if (!lessons) { note.textContent = say("একটু অপেক্ষা করুন…", "One moment…"); return; }
+    both = [look(query, find, known), questions ? look(query, findQ, knownQ) : { found: [] }];
+    if (!both[0].found.length && !both[1].found.length) { note.textContent = say("কিছু পাওয়া গেল না। English বানানে বা অন্য শব্দে লিখে দেখুন।", "Nothing found. Try another word."); return; }
+    // The chosen tab, unless the other one is better: this one is empty, or it had to change the words and the other did not.
+    at = view;
+    if (!both[at].found.length || !both[at].same && both[1 - at].found.length && both[1 - at].same) at = 1 - at;
+    tabs.hidden = !questions;
+    [].forEach.call(tabs.children, function (b, i) {
+      b.textContent = [say("Lesson", "Lessons"), say("আগের প্রশ্ন", "Past questions")][i] + " " + number(both[i].found.length);
+      b.setAttribute("aria-pressed", String(i === at)); b.disabled = !both[i].found.length;
+    });
+    var r = both[at], found = r.found, n = number(found.length); most = at ? 20 : 12;
+    var more = found.length > most, shown = number(most);
+    note.textContent = (r.same ? "" : say("“" + r.query + "” ধরে খোঁজা হলো। ", "Searched for “" + r.query + "”. ")) + (at ?
+      say(n + "টি প্রশ্নে আছে", "In " + n + (found.length === 1 ? " question" : " questions")) : say(n + "টি lesson-এ আছে", "In " + n + (found.length === 1 ? " lesson" : " lessons"))) +
+      (more ? say(", সেরা " + shown + "টি দেখানো হলো।", ", the best " + shown + " are shown.") : say("।", "."));
+    list.innerHTML = found.slice(0, most).map(at ? function (f) {
+      return '<li><a class="find-q" href="' + f.q.href + '"><span lang="en">' + safe(f.q.text) + "</span> <small>" + safe(f.q.paper) + say(", প্রশ্ন ", ", question ") + number(f.q.number) + "</small></a></li>";
+    } : function (f) {
       var href = base + (english ? "en/" : "") + f.lesson.page + ".html";
       return '<li><a class="find-lesson" href="' + href + '"><b>' + safe(f.lesson.title) + "</b> <small>" + safe(f.lesson.subject) + "</small></a>" +
         f.parts.map(function (p) { return '<a href="' + href + "#" + p.part.id + '">' + safe(p.part.head) + "</a>"; }).join("") + "</li>";
     }).join("");
     list.scrollTop = 0;
   }
+  [].forEach.call(tabs.children, function (b, i) { b.addEventListener("click", function () { view = i; show(); }); });
   function open() {
     if (box.open) return;
     box.showModal(); input.focus(); input.select();

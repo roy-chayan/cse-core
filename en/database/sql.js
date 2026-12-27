@@ -94,3 +94,18 @@
   });
   draw(1);
 })();
+
+/* ---------- a question inside a question ---------- */
+(function () {
+  var ASKS = [
+    ["The table", "SELECT * FROM staff;\n\nname   dept  pay\nRina   IT    60\nKarim  IT    45\nMita   Loan  50\nTareq  Loan  40\nSumi   HR    35", "Five people, three departments. The pay is in thousands of taka."],
+    ["Above the average", "SELECT name, pay FROM staff\nWHERE pay > (SELECT AVG(pay)\n             FROM staff);\n\ninner: 46\n\nname  pay\nRina  60\nMita  50", "First the inner query: the average is 46. Then the outer one compares each row with 46."],
+    ["Second highest", "SELECT MAX(pay) FROM staff\nWHERE pay < (SELECT MAX(pay)\n             FROM staff);\n\ninner: 60\n\nMAX(pay)\n50", "Of those below the highest, take the highest. That is the second."],
+    ["From a list", "SELECT name, dept FROM staff\nWHERE dept IN (SELECT dept\n               FROM staff\n               GROUP BY dept\n               HAVING COUNT(*) > 1);\n\ninner: IT, Loan\n\nname   dept\nRina   IT\nKarim  IT\nMita   Loan\nTareq  Loan", "The inner query gives a list: departments with more than one person. HR has only Sumi, so it is left out."],
+    ["Best paid in each department", "SELECT name, dept, pay FROM staff s\nWHERE pay = (SELECT MAX(pay)\n             FROM staff\n             WHERE dept = s.dept);\n\nname  dept  pay\nRina  IT    60\nMita  Loan  50\nSumi  HR    35", "For each row the inner query runs again, with that row’s department. Whoever has their department’s highest pay stays."]
+  ];
+  Lesson.tabs("subs", ASKS.map(function (a) { return a[0]; }), function (i) {
+    document.getElementById("sub-out").textContent = ASKS[i][1];
+    document.getElementById("sub-say").textContent = ASKS[i][2];
+  });
+})();

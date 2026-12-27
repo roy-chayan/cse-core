@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#chain">The chain</a>
   <a href="#agree">Agreeing</a>
   <a href="#bank">The bank’s book</a>
+  <a href="#between">From one bank to another</a>
   <a href="#python">In Python</a>
   <a href="#mistakes">Common mistakes</a>
   <a href="#summary">In short</a>
@@ -129,6 +130,32 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </table>
   <h3>The strange numbers at the bottom of a cheque</h3>
   <p>The row of numbers printed at the bottom of a cheque in ink mixed with something magnetic is called <strong>MICR</strong> (Magnetic Ink Character Recognition). It holds the cheque number, the routing number of the bank and branch, and the account number. Even with a stamp or a stain over it, the machine reads it by magnetism. The <strong>amount</strong> of money is not printed there in advance.</p>
+</section>
+
+<section id="between">
+  <h2>From one bank to another</h2>
+  <p>Inside one bank, one database is enough. But Rina’s account is in one bank and Karim’s in another. Neither can write in the other’s book. So there must be a road in the middle. In Bangladesh there are several, for different needs. Bangladesh Bank, the central bank, runs the first four:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Road</th><th scope="col">Full name</th><th scope="col">What it is for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>NPSB</strong></th><td class="plain" data-in="Full name:">National Payment Switch Bangladesh</td><td class="plain" data-in="What it is for:">ATM and shop cards of any bank, and transfers from an app that arrive at once</td></tr>
+      <tr><th scope="row"><strong>BEFTN</strong></th><td class="plain" data-in="Full name:">Bangladesh Electronic Funds Transfer Network</td><td class="plain" data-in="What it is for:">Many payments together, such as salaries. They go in batches, a few times a day</td></tr>
+      <tr><th scope="row"><strong>BD-RTGS</strong></th><td class="plain" data-in="Full name:">Real Time Gross Settlement</td><td class="plain" data-in="What it is for:">Large amounts, 1 lakh taka or more. One at a time, and settled at once</td></tr>
+      <tr><th scope="row"><strong>BACPS</strong></th><td class="plain" data-in="Full name:">Bangladesh Automated Cheque Processing System</td><td class="plain" data-in="What it is for:">Cheques. A picture and the MICR numbers travel, not the paper</td></tr>
+      <tr><th scope="row"><strong>SWIFT</strong></th><td class="plain" data-in="Full name:">Society for Worldwide Interbank Financial Telecommunication</td><td class="plain" data-in="What it is for:">Messages between banks of different countries. It carries the order, not the money</td></tr>
+      <tr><th scope="row"><strong>MFS</strong></th><td class="plain" data-in="Full name:">Mobile Financial Services</td><td class="plain" data-in="What it is for:">Accounts on a phone number, such as bKash and Nagad</td></tr>
+    </tbody>
+  </table>
+  <p>BACPS and BEFTN together are called <strong>BACH</strong> (Bangladesh Automated Clearing House). Which road would you take?</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Which road"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+  <h3>Gross and net</h3>
+  <p>Suppose bank A must send 100 to B in the morning, and B must send 90 to A at noon. <strong>Gross</strong> settlement moves both: 100, then 90. <strong>Net</strong> settlement waits, adds up, and moves only 10. Net needs less money in hand. But until it is settled, one of the banks may fail. So large amounts go gross, one by one.</p>
+  <p>The limits and hours are set by Bangladesh Bank, and they change now and then. Look at your bank’s notice before sending.</p>
 </section>
 
 <section id="python">

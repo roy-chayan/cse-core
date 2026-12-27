@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#hunt">Bug শিকার</a>
   <a href="#steps">আগে test, পরে code</a>
   <a href="#kinds">ছোট test, বড় test</a>
+  <a href="#enough">কয়টি test যথেষ্ট</a>
   <a href="#python">Python-এ test</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -135,6 +136,36 @@ print("সব পাস")</code></pre><pre class="out" aria-label="Output">স�
     <li><strong>Regression test:</strong> নতুন বদলে পুরোনো কিছু ভাঙল কি না। তাই পুরোনো test প্রতিবার চলে।</li>
     <li><strong>Black box:</strong> ভেতর না দেখে শুধু input আর output। <strong>White box:</strong> code দেখে প্রতিটি শাখা ছোঁয়া।</li>
   </ul>
+</section>
+
+<section id="enough">
+  <h2>কয়টি test যথেষ্ট</h2>
+  <p>একটি form-এ বয়স নেয় 18 থেকে 60। দুনিয়ার সব সংখ্যা দিয়ে দেখা যায় না। বাছতে দুটি বুদ্ধি কাজে দেয়:</p>
+  <ul>
+    <li><strong>Equivalence partitioning:</strong> যে মানগুলোর ফল একই হওয়ার কথা, সেগুলো একেক দলে ভাগ করে প্রতি দল থেকে একটি নিন। এখানে তিনটি: 10 (কম), 30 (ঠিক), 70 (বেশি)।</li>
+    <li><strong>Boundary value analysis:</strong> ভুল জমে কিনারায়, যেখানে কেউ <code>&lt;=</code>-এর জায়গায় <code>&lt;</code> লিখেছে। তাই 17, 18, 60 আর 61 দিয়ে দেখুন।</li>
+  </ul>
+  <p>দুটিই black box: code দেখতে হয় না। দেখতে পেলে পথ গুনুন। একটি function-এর ভেতর দিয়ে আলাদা আলাদা কয়টি পথ আছে, তার নাম <strong>cyclomatic complexity</strong>। সহজ উপায়: সিদ্ধান্তগুলো গুনুন (<code>if</code>, <code>while</code>, <code>for</code>, <code>and</code>, <code>or</code>), তারপর 1 যোগ করুন। Flow graph-এ হিসাবটি E − N + 2, অর্থাৎ তীর থেকে ঘর বাদ, যোগ 2।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ast
+
+code = """
+def fee(age, member):
+    if age &lt; 18 or age > 60:
+        return None
+    if member:
+        return 50
+    return 100
+"""
+
+# সিদ্ধান্ত কয়টি, তার সঙ্গে 1
+paths = 1
+for part in ast.walk(ast.parse(code)):
+    if isinstance(part, (ast.If, ast.While, ast.For)):
+        paths += 1
+    if isinstance(part, ast.BoolOp):
+        paths += len(part.values) - 1
+print("cyclomatic complexity:", paths)</code></pre><pre class="out" aria-label="Output">cyclomatic complexity: 4</pre></div>
+  <p>দুটি <code>if</code> আর একটি <code>or</code> মিলে 4। তাই আলাদা সব পথে হাঁটতে অন্তত 4টি test লাগে। অনেক দল 10-এ থামে: তার বেশি হলে function-টি ভেঙে ছোট করুন।</p>
 </section>
 
 <section id="python">

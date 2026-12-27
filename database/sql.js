@@ -94,3 +94,18 @@
   });
   draw(1);
 })();
+
+/* ---------- a question inside a question ---------- */
+(function () {
+  var ASKS = [
+    ["Table-টি", "SELECT * FROM staff;\n\nname   dept  pay\nRina   IT    60\nKarim  IT    45\nMita   Loan  50\nTareq  Loan  40\nSumi   HR    35", "পাঁচজন, তিন বিভাগ। বেতন হাজার টাকায়।"],
+    ["গড়ের চেয়ে বেশি", "SELECT name, pay FROM staff\nWHERE pay > (SELECT AVG(pay)\n             FROM staff);\n\nভেতরে: 46\n\nname  pay\nRina  60\nMita  50", "আগে ভেতরের query: গড় 46। তারপর বাইরেরটি প্রতিটি সারি 46-এর সঙ্গে মেলায়।"],
+    ["দ্বিতীয় সর্বোচ্চ", "SELECT MAX(pay) FROM staff\nWHERE pay < (SELECT MAX(pay)\n             FROM staff);\n\nভেতরে: 60\n\nMAX(pay)\n50", "সর্বোচ্চর নিচে যারা, তাদের মধ্যে সর্বোচ্চ নিন। সেটিই দ্বিতীয়।"],
+    ["একটি তালিকা থেকে", "SELECT name, dept FROM staff\nWHERE dept IN (SELECT dept\n               FROM staff\n               GROUP BY dept\n               HAVING COUNT(*) > 1);\n\nভেতরে: IT, Loan\n\nname   dept\nRina   IT\nKarim  IT\nMita   Loan\nTareq  Loan", "ভেতরের query দেয় একটি তালিকা: যে বিভাগে একজনের বেশি। HR-এ শুধু সুমি, তাই বাদ।"],
+    ["প্রতি বিভাগে সর্বোচ্চ", "SELECT name, dept, pay FROM staff s\nWHERE pay = (SELECT MAX(pay)\n             FROM staff\n             WHERE dept = s.dept);\n\nname  dept  pay\nRina  IT    60\nMita  Loan  50\nSumi  HR    35", "প্রতিটি সারির জন্য ভেতরের query আবার চলে, সেই সারির বিভাগ নিয়ে। যার বেতন নিজের বিভাগে সর্বোচ্চ, সে থাকে।"]
+  ];
+  Lesson.tabs("subs", ASKS.map(function (a) { return a[0]; }), function (i) {
+    document.getElementById("sub-out").textContent = ASKS[i][1];
+    document.getElementById("sub-say").textContent = ASKS[i][2];
+  });
+})();

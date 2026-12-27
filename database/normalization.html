@@ -88,6 +88,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </table>
   <p>প্রতিটি রূপে আগেরগুলোর নিয়মও মানতে হয়। তিনটি একসঙ্গে মনে রাখার কথা: প্রতিটি column নির্ভর করবে key-র ওপর, পুরো key-র ওপর, আর key ছাড়া কিছুর ওপর নয়।</p>
   <p>এরপর আরও কড়া রূপ আছে, যেমন <strong>BCNF</strong>। বেশির ভাগ কাজে 3NF-ই লক্ষ্য।</p>
+  <h3>আরও এক ধাপ: BCNF</h3>
+  <p>3NF-এ ছোট একটি ফাঁক থেকে যেতে পারে। <strong>BCNF</strong>-এর নিয়ম তা বন্ধ করে: <strong>যে column অন্য column ঠিক করে দেয়, তাকে নিজেই candidate key হতে হবে।</strong> ধরুন প্রত্যেক শিক্ষক একটি বিষয়ই পড়ান, আর এক বিষয়ে একজন ছাত্রের শিক্ষক একজন:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ছাত্র</th><th scope="col">বিষয়</th><th scope="col">শিক্ষক</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">রিনা</th><td class="plain" data-in="বিষয়:">পদার্থ</td><td class="plain" data-in="শিক্ষক:">আলম স্যার</td></tr>
+      <tr><th scope="row">করিম</th><td class="plain" data-in="বিষয়:">পদার্থ</td><td class="plain" data-in="শিক্ষক:">আলম স্যার</td></tr>
+      <tr><th scope="row">রিনা</th><td class="plain" data-in="বিষয়:">গণিত</td><td class="plain" data-in="শিক্ষক:">সেন ম্যাডাম</td></tr>
+    </tbody>
+  </table>
+  <p>Key হলো (ছাত্র, বিষয়)। এটি 3NF-এ আছে, কারণ বিষয় একটি key-র অংশ। কিন্তু শিক্ষক বিষয় ঠিক করে দেয়, অথচ শিক্ষক key নয়। তাই “আলম স্যার পদার্থ পড়ান” দুবার লেখা। ভেঙে দিন: (শিক্ষক, বিষয়) আর (ছাত্র, শিক্ষক)। দাম: “এক বিষয়ে একজন শিক্ষক” নিয়মটি আর একটি table-এর ভেতরে যাচাই করা যায় না। তাই অনেকে 3NF-এই থামেন।</p>
 </section>
 
 <section id="trouble-kinds">

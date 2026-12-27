@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#idea">মূল ধারণা</a>
   <a href="#run">একটি query-র ভেতরে</a>
   <a href="#order">ক্রম না চাইলে ক্রম নেই</a>
+  <a href="#inside">প্রশ্নের ভেতরে প্রশ্ন</a>
   <a href="#null">NULL-এর অদ্ভুত হিসাব</a>
   <a href="#python">Python থেকে SQL</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -101,6 +102,45 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <h2>ক্রম না চাইলে ক্রম নেই</h2>
   <p>ORDER BY না লিখলে row কোন ক্রমে আসবে, তার কোনো কথা দেওয়া নেই। আজ id অনুযায়ী এসেছে বলে কালও আসবে, তা নয়। একটি <a href="../data-structures/hash-table.html">hash table</a> বা অন্য কোনো পথ ব্যবহার করলেই বদলে যেতে পারে।</p>
   <p>একইভাবে, ORDER BY ছাড়া LIMIT 10 মানে “যেকোনো দশটি”। প্রথম দশটি চাইলে বলতে হবে কিসের হিসাবে প্রথম।</p>
+</section>
+
+<section id="inside">
+  <h2>প্রশ্নের ভেতরে প্রশ্ন</h2>
+  <p>গড়ের চেয়ে বেশি বেতন কার? গড় না জানলে উত্তর দেওয়া যায় না। তাই প্রশ্ন দুটি, আর ছোটটি বসে বড়টির ভেতরে, bracket-এ। এর নাম <strong>subquery</strong>, বা nested query। Table-টি <code>staff</code>, তাতে পাঁচজন:</p>
+  <figure class="mem">
+    <div class="picks words" id="subs" role="group" aria-label="কোন প্রশ্ন"></div>
+    <pre class="plain-code" id="sub-out" tabindex="0"></pre>
+    <p class="verdict" id="sub-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভেতরেরটি যা দেয়</th><th scope="col">যেভাবে লাগে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">একটি মান</th><td class="plain" data-in="যেভাবে লাগে:"><code>=</code>, <code>&lt;</code>, <code>&gt;</code></td></tr>
+      <tr><th scope="row">একটি তালিকা</th><td class="plain" data-in="যেভাবে লাগে:"><code>IN</code>, <code>NOT IN</code>, <code>&gt; ALL</code>, <code>&gt; ANY</code></td></tr>
+      <tr><th scope="row">পুরো একটি table</th><td class="plain" data-in="যেভাবে লাগে:"><code>FROM</code>-এ, নিজের একটি নামসহ</td></tr>
+      <tr><th scope="row">কিছু আছে কি না, শুধু এটুকু</th><td class="plain" data-in="যেভাবে লাগে:"><code>EXISTS</code>, <code>NOT EXISTS</code></td></tr>
+    </tbody>
+  </table>
+  <p>শেষ উদাহরণে ভেতরের query বাইরেরটির column <code>s.dept</code> ব্যবহার করছে। তাই অর্থ অনুযায়ী প্রতিটি সারির জন্য তাকে আবার চলতে হয়। এর নাম <strong>correlated subquery</strong>, আর বড় table-এ এটি ধীর হতে পারে। <a href="join.html">JOIN</a> দিয়ে প্রায়ই একই কথা বলা যায়।</p>
+  <p>আর তৃতীয় সর্বোচ্চ, বা নবম? ওপর থেকে আলাদা আলাদা মান নিয়ে কয়েকটি বাদ দিন:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE staff (name TEXT, dept TEXT, pay INTEGER);
+    INSERT INTO staff VALUES ('Rina','IT',60), ('Karim','IT',45),
+        ('Mita','Loan',50), ('Tareq','Loan',40), ('Sumi','HR',35);
+""")
+
+def nth_highest(n):
+    row = db.execute("""SELECT DISTINCT pay FROM staff
+                        ORDER BY pay DESC LIMIT 1 OFFSET ?""", (n - 1,)).fetchone()
+    return row[0] if row else None
+
+print([nth_highest(n) for n in (1, 2, 3, 9)])
+print(db.execute("SELECT 'found' WHERE 1 NOT IN (SELECT NULL UNION SELECT 2)").fetchall())</code></pre><pre class="out" aria-label="Output">[60, 50, 45, None]
+[]</pre></div>
+  <p>শেষ লাইনটি দেখুন। 1 তালিকায় নেই, তবু কিছু পাওয়া গেল না! তালিকায় একটি NULL আছে, আর সেটি 1 কি না কেউ জানে না। তাই <code>NOT IN</code>-এ NULL বাদ দিয়ে নিন, নয়তো <code>NOT EXISTS</code> লিখুন।</p>
 </section>
 
 <section id="null">

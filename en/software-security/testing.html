@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#hunt">Bug hunting</a>
   <a href="#steps">First the test, then the code</a>
   <a href="#kinds">Small tests, big tests</a>
+  <a href="#enough">How many tests are enough</a>
   <a href="#python">Tests in Python</a>
   <a href="#mistakes">Common mistakes</a>
   <a href="#summary">In short</a>
@@ -135,6 +136,36 @@ print("all passed")</code></pre><pre class="out" aria-label="Output">all passed<
     <li><strong>Regression test:</strong> whether a new change broke something old. That is why old tests run every time.</li>
     <li><strong>Black box:</strong> only input and output, without looking inside. <strong>White box:</strong> reading the code and touching every branch.</li>
   </ul>
+</section>
+
+<section id="enough">
+  <h2>How many tests are enough</h2>
+  <p>A form takes ages from 18 to 60. You cannot try every number in the world. Two ideas help you choose:</p>
+  <ul>
+    <li><strong>Equivalence partitioning:</strong> divide the values into groups that should behave alike, and take one from each. Here three: 10 (too young), 30 (fine), 70 (too old).</li>
+    <li><strong>Boundary value analysis:</strong> mistakes gather at the edges, where someone wrote <code>&lt;</code> for <code>&lt;=</code>. So test 17, 18, 60 and 61.</li>
+  </ul>
+  <p>Both are black box: you need not see the code. If you can see it, count the paths. <strong>Cyclomatic complexity</strong> is the number of independent paths through a function. The easy way: count the decisions (<code>if</code>, <code>while</code>, <code>for</code>, <code>and</code>, <code>or</code>) and add 1. On a flow graph it is E − N + 2, edges minus nodes plus 2.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ast
+
+code = """
+def fee(age, member):
+    if age &lt; 18 or age > 60:
+        return None
+    if member:
+        return 50
+    return 100
+"""
+
+# the decisions, plus 1
+paths = 1
+for part in ast.walk(ast.parse(code)):
+    if isinstance(part, (ast.If, ast.While, ast.For)):
+        paths += 1
+    if isinstance(part, ast.BoolOp):
+        paths += len(part.values) - 1
+print("cyclomatic complexity:", paths)</code></pre><pre class="out" aria-label="Output">cyclomatic complexity: 4</pre></div>
+  <p>Two <code>if</code>s and one <code>or</code> make 4, so at least 4 tests are needed to walk every independent path. Many teams stop at 10: above that, cut the function into smaller ones.</p>
 </section>
 
 <section id="python">

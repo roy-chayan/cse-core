@@ -33,3 +33,17 @@
   });
   Lesson.tabs("thief", PLANS.map(function (p) { return p[0]; }), function (i) { load(PLANS[i][1]); });
 })();
+
+/* ---------- which road the money takes ---------- */
+Lesson.quiz("How much, how many, how fast, and to which country?", "Right.", {
+  npsb: ["NPSB", "Think again. A small amount, wanted this very moment."],
+  beftn: ["BEFTN", "Think again. There are many payments together, and a few hours do not matter."],
+  rtgs: ["BD-RTGS", "Think again. The amount is large and must be settled at once."],
+  swift: ["SWIFT", "Think again. The other bank is in another country."]
+}, [
+  ["Salaries of 4,000 workers, tomorrow morning", "beftn", "All go in one file as a batch, and it costs little."],
+  ["50 lakh taka for land, to be paid within the hour", "rtgs", "It is above the limit, and each one is settled alone and at once."],
+  ["500 taka to a friend’s account in another bank, now", "npsb", "It arrives in a moment, at any hour."],
+  ["Taking money from another bank’s ATM", "npsb", "The switch asks your own bank whether there is enough money."],
+  ["Paying a machine maker in Germany", "swift", "A SWIFT message tells the bank there. The money itself moves through accounts the banks keep with each other."]
+]);

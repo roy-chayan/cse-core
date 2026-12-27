@@ -37,6 +37,7 @@ ai/deep-learning: 60
 database/er-diagram: 2
 ai/machine-learning: 3
 database/warehouse: 4
+software-security/blockchain: 6
 architecture/processor-types: 8
 software-security/security-basics: 9 23
 programming/compiler: 10 11 28 30 35
@@ -47,7 +48,7 @@ networking/network-model: 21
 software-security/sdlc: 27
 programming/flowchart: 36
 software-security/quality: 31
--: 1 5 6 7 14 16 17 18 19 22 24 25 26 29 32 33 34 37 38 39 40
+-: 1 5 7 14 16 17 18 19 22 24 25 26 29 32 33 34 37 38 39 40
 = senior-officer-mcq 0
 architecture/binary: 1 6 12 13 24
 networking/error-control: 2

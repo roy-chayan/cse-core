@@ -44,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#chain">শিকল</a>
   <a href="#agree">একমত হওয়া</a>
   <a href="#bank">ব্যাংকের খাতা</a>
+  <a href="#between">এক ব্যাংক থেকে আরেক ব্যাংকে</a>
   <a href="#python">Python-এ</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -129,6 +130,32 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </table>
   <h3>Cheque-এর নিচের অদ্ভুত সংখ্যা</h3>
   <p>Cheque-এর নিচে চুম্বক মেশানো কালিতে ছাপা এক সারি সংখ্যার নাম <strong>MICR</strong> (Magnetic Ink Character Recognition)। তাতে থাকে cheque নম্বর, ব্যাংক-শাখার routing number, হিসাব নম্বর। কালির ওপর সিল বা দাগ পড়লেও যন্ত্র চুম্বক দিয়ে পড়ে ফেলে। টাকার <strong>অঙ্কটি</strong> সেখানে আগে থেকে ছাপা থাকে না।</p>
+</section>
+
+<section id="between">
+  <h2>এক ব্যাংক থেকে আরেক ব্যাংকে</h2>
+  <p>এক ব্যাংকের ভেতরে একটি database-ই যথেষ্ট। কিন্তু রিনার হিসাব এক ব্যাংকে, করিমের আরেকটিতে। কেউ অন্যের খাতায় লিখতে পারে না। তাই মাঝখানে একটি পথ লাগে। বাংলাদেশে এমন পথ কয়েকটি, একেক দরকারে একেকটি। প্রথম চারটি চালায় কেন্দ্রীয় ব্যাংক, অর্থাৎ বাংলাদেশ ব্যাংক:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পথ</th><th scope="col">পুরো নাম</th><th scope="col">কীসের জন্য</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>NPSB</strong></th><td class="plain" data-in="পুরো নাম:">National Payment Switch Bangladesh</td><td class="plain" data-in="কীসের জন্য:">যেকোনো ব্যাংকের ATM আর দোকানের card, আর app থেকে সঙ্গে সঙ্গে পৌঁছানো transfer</td></tr>
+      <tr><th scope="row"><strong>BEFTN</strong></th><td class="plain" data-in="পুরো নাম:">Bangladesh Electronic Funds Transfer Network</td><td class="plain" data-in="কীসের জন্য:">একসঙ্গে অনেক payment, যেমন বেতন। দিনে কয়েকবার, দলে দলে যায়</td></tr>
+      <tr><th scope="row"><strong>BD-RTGS</strong></th><td class="plain" data-in="পুরো নাম:">Real Time Gross Settlement</td><td class="plain" data-in="কীসের জন্য:">বড় অঙ্ক, 1 লাখ টাকা বা তার বেশি। একটি একটি করে, সঙ্গে সঙ্গে মেটে</td></tr>
+      <tr><th scope="row"><strong>BACPS</strong></th><td class="plain" data-in="পুরো নাম:">Bangladesh Automated Cheque Processing System</td><td class="plain" data-in="কীসের জন্য:">Cheque। কাগজ নয়, যায় তার ছবি আর MICR নম্বর</td></tr>
+      <tr><th scope="row"><strong>SWIFT</strong></th><td class="plain" data-in="পুরো নাম:">Society for Worldwide Interbank Financial Telecommunication</td><td class="plain" data-in="কীসের জন্য:">আলাদা দেশের ব্যাংকের মধ্যে বার্তা। টাকা নয়, টাকার নির্দেশ বয়</td></tr>
+      <tr><th scope="row"><strong>MFS</strong></th><td class="plain" data-in="পুরো নাম:">Mobile Financial Services</td><td class="plain" data-in="কীসের জন্য:">Phone নম্বরেই হিসাব, যেমন bKash আর Nagad</td></tr>
+    </tbody>
+  </table>
+  <p>BACPS আর BEFTN মিলে নাম <strong>BACH</strong> (Bangladesh Automated Clearing House)। আপনি কোন পথে যাবেন?</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="কোন পথ"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+  <h3>Gross আর net</h3>
+  <p>ধরুন সকালে A ব্যাংককে B-তে 100 পাঠাতে হবে, দুপুরে B-কে A-তে 90। <strong>Gross</strong> নিয়মে দুটিই যায়: 100, তারপর 90। <strong>Net</strong> নিয়মে একটু অপেক্ষা করে যোগ-বিয়োগ হয়, যায় শুধু 10। Net-এ হাতে টাকা কম লাগে। কিন্তু মেটানোর আগেই কোনো ব্যাংক ডুবে যেতে পারে। তাই বড় অঙ্ক যায় gross নিয়মে, একটি একটি করে।</p>
+  <p>সীমা আর সময় ঠিক করে বাংলাদেশ ব্যাংক, মাঝে মাঝে বদলায়ও। পাঠানোর আগে নিজের ব্যাংকের notice দেখে নিন।</p>
 </section>
 
 <section id="python">

@@ -43,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#idea">The main idea</a>
   <a href="#run">Inside one query</a>
   <a href="#order">No order unless you ask</a>
+  <a href="#inside">A question inside a question</a>
   <a href="#null">The strange sums of NULL</a>
   <a href="#python">SQL from Python</a>
   <a href="#mistakes">Common mistakes</a>
@@ -101,6 +102,45 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <h2>No order unless you ask</h2>
   <p>If you do not write ORDER BY, there is no promise about the order of the rows. They came by id today, but that does not mean they will tomorrow. Using a <a href="../data-structures/hash-table.html">hash table</a> or some other way is enough to change it.</p>
   <p>In the same way, LIMIT 10 without ORDER BY means “any ten”. If you want the first ten, you must say first by what.</p>
+</section>
+
+<section id="inside">
+  <h2>A question inside a question</h2>
+  <p>Who is paid more than the average? You cannot answer until you know the average. So two questions are needed, and the small one goes inside the big one, in brackets. It is called a <strong>subquery</strong>, or nested query. The table is <code>staff</code>, with five people:</p>
+  <figure class="mem">
+    <div class="picks words" id="subs" role="group" aria-label="Which question"></div>
+    <pre class="plain-code" id="sub-out" tabindex="0"></pre>
+    <p class="verdict" id="sub-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">What the inner one gives</th><th scope="col">How you use it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">One value</th><td class="plain" data-in="How you use it:"><code>=</code>, <code>&lt;</code>, <code>&gt;</code></td></tr>
+      <tr><th scope="row">A list</th><td class="plain" data-in="How you use it:"><code>IN</code>, <code>NOT IN</code>, <code>&gt; ALL</code>, <code>&gt; ANY</code></td></tr>
+      <tr><th scope="row">A whole table</th><td class="plain" data-in="How you use it:">In <code>FROM</code>, with a name of its own</td></tr>
+      <tr><th scope="row">Only whether there is something</th><td class="plain" data-in="How you use it:"><code>EXISTS</code>, <code>NOT EXISTS</code></td></tr>
+    </tbody>
+  </table>
+  <p>In the last example the inner query uses <code>s.dept</code>, a column of the outer one. So by its meaning it must run again for every row. That is a <strong>correlated subquery</strong>, and on a big table it can be slow. A <a href="join.html">JOIN</a> often says the same thing.</p>
+  <p>And the third highest, or the ninth? Take the different values from the top and skip:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE staff (name TEXT, dept TEXT, pay INTEGER);
+    INSERT INTO staff VALUES ('Rina','IT',60), ('Karim','IT',45),
+        ('Mita','Loan',50), ('Tareq','Loan',40), ('Sumi','HR',35);
+""")
+
+def nth_highest(n):
+    row = db.execute("""SELECT DISTINCT pay FROM staff
+                        ORDER BY pay DESC LIMIT 1 OFFSET ?""", (n - 1,)).fetchone()
+    return row[0] if row else None
+
+print([nth_highest(n) for n in (1, 2, 3, 9)])
+print(db.execute("SELECT 'found' WHERE 1 NOT IN (SELECT NULL UNION SELECT 2)").fetchall())</code></pre><pre class="out" aria-label="Output">[60, 50, 45, None]
+[]</pre></div>
+  <p>Look at the last line. 1 is not in the list, still nothing was found! The list has a NULL, and nobody knows whether that is 1. So with <code>NOT IN</code>, leave the NULLs out, or use <code>NOT EXISTS</code>.</p>
 </section>
 
 <section id="null">

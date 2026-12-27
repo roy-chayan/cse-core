@@ -88,6 +88,17 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   </table>
   <p>Each form must keep the rules of the earlier ones too. One sentence to remember all three: every column depends on the key, the whole key, and nothing but the key.</p>
   <p>There are stricter forms after this, for example <strong>BCNF</strong>. For most work 3NF is the goal.</p>
+  <h3>One step further: BCNF</h3>
+  <p>In 3NF a small hole can remain. The rule of <strong>BCNF</strong> closes it: <strong>whatever decides another column must itself be a candidate key.</strong> Suppose each teacher teaches only one subject, and a student has one teacher for each subject:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Student</th><th scope="col">Subject</th><th scope="col">Teacher</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Rina</th><td class="plain" data-in="Subject:">Physics</td><td class="plain" data-in="Teacher:">Mr Alam</td></tr>
+      <tr><th scope="row">Karim</th><td class="plain" data-in="Subject:">Physics</td><td class="plain" data-in="Teacher:">Mr Alam</td></tr>
+      <tr><th scope="row">Rina</th><td class="plain" data-in="Subject:">Maths</td><td class="plain" data-in="Teacher:">Ms Sen</td></tr>
+    </tbody>
+  </table>
+  <p>The key is (student, subject). It is in 3NF, because subject is part of a key. But teacher decides subject, and teacher is not a key. So “Mr Alam teaches Physics” is written twice. Split it: (teacher, subject) and (student, teacher). The price: the rule “one teacher for each subject” can no longer be checked inside one table. That is why people often stop at 3NF.</p>
 </section>
 
 <section id="trouble-kinds">

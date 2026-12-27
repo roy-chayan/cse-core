@@ -141,6 +141,20 @@ window.Lesson = {
   }
 };
 
+/* ---------- tables on a phone ----------
+   A narrow screen hides the headings of a .versus table and puts the cells under each other.
+   Each cell then carries its own heading, which lesson.css shows there. Cells that name it themselves (data-in) stay as they are. */
+document.querySelectorAll("table.versus").forEach(function (table) {
+  var heads = table.querySelectorAll("thead th");
+  table.querySelectorAll("tbody tr").forEach(function (row) {
+    if (row.cells.length !== heads.length || row.cells.length < 3) return;
+    [].forEach.call(row.cells, function (cell, k) {
+      var head = heads[k].textContent.trim();
+      if (cell.tagName === "TD" && head && !cell.dataset.in) cell.dataset.head = head + (/[?:]$/.test(head) ? "" : ":");
+    });
+  });
+});
+
 /* ---------- Python code: colours and a copy button ----------
    In the HTML, write plain code inside <div class="code"><pre class="py"><code>. For C, C++ and Java, use class="code cpp". */
 Lesson.color = function (code, cpp) {

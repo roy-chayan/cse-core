@@ -6,23 +6,23 @@ The questions on the `questions/` pages, in our own words. `questions.py` turns 
 
 | Topic | Officer (IT), 6 papers | All 20 papers | Questions in all |
 |---|---|---|---|
-| SQL and database | 6 | 19 | 29 |
+| SQL and database | 6 | 20 | 31 |
 | Networking | 6 | 15 | 23 |
-| Programming | 5 | 17 | 22 |
+| Programming | 5 | 18 | 23 |
 | Software engineering | 5 | 14 | 20 |
 | Security | 4 | 14 | 22 |
-| Data structures and algorithms | 4 | 12 | 26 |
-| Operating system | 4 | 7 | 10 |
+| Data structures and algorithms | 4 | 13 | 27 |
+| Operating system | 4 | 8 | 11 |
 | Architecture | 3 | 12 | 16 |
 | OOP | 3 | 9 | 10 |
 | Data communication | 2 | 8 | 10 |
 | Web | 2 | 7 | 8 |
 | Digital logic | 2 | 7 | 9 |
-| Cloud and virtualization | 2 | 5 | 6 |
+| Cloud and virtualization | 2 | 6 | 7 |
 | Electronics | 2 | 3 | 4 |
-| Subnetting | 1 | 5 | 5 |
+| Subnetting | 1 | 6 | 6 |
 | Discrete maths | 1 | 4 | 6 |
-| Banking IT | 1 | 2 | 3 |
+| Banking IT | 1 | 3 | 4 |
 | System administration | 1 | 2 | 3 |
 | AI | 0 | 3 | 5 |
 | Theory of computation | 0 | 2 | 2 |
@@ -633,15 +633,23 @@ The whole IT part. Questions 1 to 10 were checked against a photo of the paper; 
 14. **Data structures and algorithms:** An array holds one million sorted integers. Which search algorithm would you choose, and why?
 15. **Theory of computation:** Show that the grammar E → E + E | E * E | id is ambiguous, using the string id + id * id.
 
-### 22 May 2026, Combined Banks
+### 22 May 2026, Combined Banks, Job ID 10225
 
-Only 5 computer questions are public. Source: [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF/all/written-questions).
+All 13 computer questions of the public copy, which was retyped and not a photo: there no. 13 is missing and no. 15 repeats no. 14. Source: [Satt Academy](https://sattacademy.com/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF/all/written-questions), [image](https://sattacademy.com/pdf-questions/%E0%A6%B8%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%AC%E0%A6%BF%E0%A6%A4-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95-%E0%A6%93-%E0%A6%86%E0%A6%B0%E0%A7%8D%E0%A6%A5%E0%A6%BF%E0%A6%95-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A4%E0%A6%BF%E0%A6%B7%E0%A7%8D%E0%A6%A0%E0%A6%BE%E0%A6%A8-%E0%A6%B8%E0%A6%BF%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%B0-%E0%A6%85%E0%A6%AB%E0%A6%BF%E0%A6%B8%E0%A6%BE%E0%A6%B0-%E0%A6%86%E0%A6%87%E0%A6%9F%E0%A6%BF-%E0%A6%A8%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%8B%E0%A6%97-%E0%A6%AA%E0%A6%B0%E0%A7%80%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%BE%E0%A6%B0-%E0%A6%AE%E0%A7%82%E0%A6%B2-%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%B6%E0%A7%8D%E0%A6%A8-).
 
 1. **OOP:** What is OOP? Its main principles. Overloading vs overriding.
 2. **Software engineering:** Phases of the SDLC.
 3. **Networking:** What is the OSI model? Function of each layer, with examples.
 4. **Networking:** Define computer network. Types of computer network.
 5. **Software engineering:** Flowchart for a login: check the database, count failed attempts, block the account after 3.
+6. **Cloud and virtualization:** What is cloud computing? Its characteristics. The types of cloud and where each is used.
+7. **Subnetting:** Divide 192.168.10.0/24 into 4 equal subnets. How many bits are borrowed? The new mask in dotted decimal? For the second subnet: network address, first usable IP and broadcast address.
+8. **SQL and database:** What is normalization? How do 1NF and 2NF work? Give examples.
+9. **Data structures and algorithms:** What is a linked list? What is searching? Explain binary search.
+10. **Banking IT:** What is cryptocurrency? What is Bitcoin? Advantages of blockchain technology.
+11. **SQL and database:** An Employees table refers to a Managers table by a foreign key with `ON DELETE CASCADE`. What does it mean in simple words? What happens to the employees when their manager is deleted? Why is this dangerous in a bank, and what is the best practice?
+12. **Operating system:** The basic idea of RAID. Why do servers use several drives and not one big drive? How much space is usable with six 2 TB drives in RAID 6?
+13. **Programming:** Compiler and interpreter: role and difference. Advantages and disadvantages of open-source software.
 
 ### 17 October 2025, Combined Bank, Job ID 10205
 

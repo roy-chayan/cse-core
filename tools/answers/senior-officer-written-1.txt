@@ -1,0 +1,248 @@
+=== 1 software-security/oop
+%e
+**OOP** means writing a program with data and the work done on it arranged into objects. Objects are made from a plan called a class.
+
+**The four main principles:**
+
+- **Encapsulation:** data and methods in one class, data hidden from outside.
+- **Abstraction:** showing only what is needed and hiding the complexity inside.
+- **Inheritance:** one class gets the features of another.
+- **Polymorphism:** one name, different work in different objects.
+
+| | Overloading | Overriding |
+| Where | Usually in the same class | In parent and child |
+| Parameters | Must differ | The same |
+| Settled at | Compile time | Run time |
+| Purpose | The same job for different inputs | Changing what the parent does |
+| Example | add(int, int), add(double, double) | Savings has its own interest() |
+=== 2 software-security/sdlc
+%e
+**SDLC (Software Development Life Cycle)** is the set of phases from the first idea of a software to its use and care.
+
+1. **Planning:** what to build, the cost and time, and whether it is possible at all. Result: a project plan.
+2. **Requirement analysis:** what users really want. Result: the SRS.
+3. **Design:** structure, database, how the screens look. Result: a design document.
+4. **Implementation:** writing the code. Result: a working program.
+5. **Testing:** finding mistakes and checking the requirements. Result: a test report.
+6. **Deployment:** putting it into use and training people.
+7. **Maintenance:** fixing mistakes and adding new needs. The longest and most costly phase.
+
+Waterfall goes through the phases once; Agile repeats them in small cycles.
+=== 3 = officer-written:1:1
+=== 4 networking/topology
+%e
+A **computer network** is two or more computers joined by wire or wireless to share data, printers or the internet.
+
+| Type | Reach | Example |
+| PAN | A few metres | A phone and Bluetooth earphones |
+| LAN | A room or a building | An office network |
+| CAN | Several buildings of a campus | A university |
+| MAN | A city | A city cable network |
+| WAN | A country or the world | The internet, a bank's network of branches |
+
+A LAN is fast, cheap and your own. A WAN is slower and costs more, and its lines usually belong to a telecom company.
+
+**By who serves whom:** client-server (one server serves all) and peer-to-peer (all are equal).
+=== 5 programming/flowchart
+%c
+              ( Start )
+                  |
+             fails = 0
+                  |
+   +----> / Enter ID, password /
+   |              |
+   |     Look up in database
+   |              |
+   |        < Correct? >--- Yes ---> Open the account
+   |              |                         |
+   |              No                        |
+   |              |                         |
+   |       fails = fails + 1                |
+   |              |                         |
+   +--- No --< fails = 3? >                 |
+                  |                         |
+                 Yes                        |
+                  |                         |
+          Block the account                 |
+                  |                         |
+              ( End ) <---------------------+
+%e
+**Shapes:** start and end are rounded, input and output are parallelograms, work is a rectangle, a decision is a diamond.
+
+In real life the number of fails must be kept in the database, or reopening the page would start the count again. After a correct login it goes back to 0. The password is compared by its hash.
+=== 6 operating-system/virtualization
+%e
+**Cloud computing** means renting servers, storage and software over the internet and paying for what you use, not buying and running the machines yourself.
+
+**Characteristics (NIST lists five):**
+
+1. **On-demand self-service:** you take what you need yourself, without calling anyone.
+2. **Broad network access:** it is reached over the network from any device.
+3. **Resource pooling:** many customers share the same machines, kept apart from each other.
+4. **Rapid elasticity:** it grows and shrinks quickly with the load.
+5. **Measured service:** use is metered, and you pay for that much.
+
+**Types by service:**
+
+| Type | What you get | Used for |
+| IaaS | Virtual machines, storage, network | Running your own servers, backup: Amazon EC2 |
+| PaaS | A ready platform for your code | Building and deploying apps: Google App Engine |
+| SaaS | Ready software | Email, office work: Gmail, Microsoft 365 |
+
+**Types by owner:**
+
+| Type | Who uses it | Used for |
+| Public | Anyone, on the provider's machines | Websites, new companies |
+| Private | One organization only | A bank's core banking and customer data |
+| Hybrid | Public and private joined | Customer data kept private, the public website on the public cloud |
+| Community | Several organizations with the same needs | Government offices, universities |
+=== 7 networking/ip-address
+%e
+**(a)** 2² = 4, so **2 bits** are borrowed from the host part, and /24 becomes /26.
+
+**(b)** The last part of the mask is 11000000 = 128 + 64 = 192. The new mask is **255.255.255.192**.
+
+**(c)** Block size = 256 - 192 = 64, so the subnets begin at 0, 64, 128 and 192.
+%c
+Network             Usable          Broadcast
+192.168.10.0/26     .1 to .62       192.168.10.63
+192.168.10.64/26    .65 to .126     192.168.10.127
+192.168.10.128/26   .129 to .190    192.168.10.191
+192.168.10.192/26   .193 to .254    192.168.10.255
+%e
+For the **second subnet**: network address **192.168.10.64**, first usable IP **192.168.10.65**, broadcast address **192.168.10.127**. The broadcast is one less than the next network, 64 + 64 - 1 = 127. Each subnet has 2⁶ - 2 = 62 usable addresses.
+=== 8 database/normalization
+%e
+**Normalization** means dividing tables so that each fact is kept in one place only. It removes repeated data and the insert, update and delete anomalies.
+
+**1NF:** every cell holds one value, and there is a primary key. This table breaks it, because one cell has two courses:
+%c
+StudentID  Name   Courses
+1          Rina   DBMS, Networking
+%e
+In 1NF each course gets its own row. The key is now (StudentID, CourseID):
+%c
+StudentID  CourseID  Name   CourseName   Marks
+1          C1        Rina   DBMS         80
+1          C2        Rina   Networking   75
+%e
+**2NF:** the table is in 1NF, and every non-key column depends on the **whole** key, not on a part of it. Here Marks needs both StudentID and CourseID. But Name depends only on StudentID, and CourseName only on CourseID. These are **partial dependencies**. So we divide the table:
+%c
+Student(StudentID, Name)                key: StudentID
+Course(CourseID, CourseName)            key: CourseID
+Result(StudentID, CourseID, Marks)      key: (StudentID, CourseID)
+%e
+Now Rina's name is written once. If it changes, one row changes. A 1NF table whose key is a single column is already in 2NF.
+=== 9 data-structures/linked-list algorithms/searching
+%e
+A **linked list** is a chain of nodes. Each node keeps its data and the address of the next node, so the nodes can lie anywhere in memory.
+%c
+head -> [10 | *] -> [20 | *] -> [30 | NULL]
+%e
+Adding or removing at a known place is quick, only links change. But there is no index: to reach the n-th node you must walk from the head.
+
+**Searching** means finding where a value is in a collection, or learning that it is not there. **Linear search** looks at the items one by one, O(n).
+
+**Binary search** needs a **sorted** array. Look at the middle item. If it is the one, stop. If the wanted value is larger, throw away the left half, otherwise the right half. Repeat until it is found or nothing is left.
+
+Finding 56 in 5, 12, 18, 23, 31, 40, 56, 72:
+%c
+low  high  mid  a[mid]
+0    7     3    23      56 is larger, go right
+4    7     5    40      56 is larger, go right
+6    7     6    56      found at index 6
+%e
+Each step halves what is left, so it takes **O(log n)**. A million items need at most 20 steps.
+
+Binary search does not suit a linked list, because reaching the middle node already takes O(n).
+=== 10 software-security/blockchain
+%e
+**Cryptocurrency** is digital money protected by cryptography. No central bank issues it, and its transactions are usually kept on a blockchain.
+
+**Bitcoin** is the first cryptocurrency, started in 2009 by someone using the name Satoshi Nakamoto. New coins are given to miners for adding blocks by Proof of Work, and there will never be more than 21 million. Other examples: Ethereum's Ether, Litecoin.
+
+**Blockchain** is the ledger underneath: blocks of transactions, each holding the hash of the block before it, copied on many computers.
+
+**Advantages of blockchain:**
+
+- **Hard to change:** changing an old block breaks every block after it.
+- **No single owner:** no need to trust one party in the middle.
+- **Open to check:** everyone in it sees the same record.
+- **No single point of failure:** if one computer fails, the others still have the whole ledger.
+- **Fewer middlemen:** sending money abroad or trade finance can be quicker and cheaper.
+
+Bitcoin is not legal tender in Bangladesh, and Bangladesh Bank has warned against dealing in it. But a bank can use blockchain without any cryptocurrency, for example for letters of credit.
+=== 11 database/table-and-key
+%e
+**(a)** `ON DELETE CASCADE` means: when a row is deleted from the parent table, the database also deletes every row that points to it, by itself.
+
+**(b)** If one manager is deleted, **all employees under that manager are deleted too**. If other tables point to Employees with the same rule, their rows go as well.
+%c
+CREATE TABLE Employees (
+  id INT PRIMARY KEY,
+  name VARCHAR(50),
+  manager_id INT,
+  FOREIGN KEY (manager_id) REFERENCES Managers(id)
+    ON DELETE CASCADE
+);
+
+-- this manager's employees go too
+DELETE FROM Managers WHERE id = 1;
+%e
+**(c) Why it is dangerous in a bank:** one small command can silently wipe out a long chain, such as customer, accounts, transactions. There is no warning. Money records are lost, the accounts no longer balance, and the bank breaks the rules on keeping records and audit.
+
+**Best practice:** use `ON DELETE RESTRICT` (or `NO ACTION`). The database then refuses to delete a manager who still has employees. First move them to another manager, then delete:
+%c
+UPDATE Employees SET manager_id = 2
+WHERE manager_id = 1;
+DELETE FROM Managers WHERE id = 1;
+%e
+**How it fixes the danger:** nothing disappears by itself, someone must decide about every employee first. Along with it:
+
+- **Soft delete:** do not delete at all, set `status = 'inactive'`, so the history stays.
+- Give the right to delete to very few people, and keep an audit log and backups.
+=== 12 operating-system/raid
+%e
+**RAID** (Redundant Array of Independent Disks) joins several drives so that the computer sees them as one. It uses three ideas: **striping** (dividing data among drives), **mirroring** (keeping a copy) and **parity** (extra information from which lost data can be worked out).
+
+**Why several drives and not one big one:**
+
+- **Safety:** if the only drive fails, everything stops. In RAID (except RAID 0) the work goes on after a drive fails.
+- **Speed:** several drives read and write together.
+- **No long stop:** a bad drive can often be changed while the server runs.
+- **Size:** together they can be larger than any single drive.
+
+**RAID 6 with six 2 TB drives:** RAID 6 keeps two sets of parity, which take the space of two drives.
+%c
+Usable = (n - 2) x size of one drive
+       = (6 - 2) x 2 TB
+       = 8 TB          (12 TB in all, 4 TB for parity)
+%e
+**8 TB** is usable, and the data survives even if any **two** drives fail together. RAID is not a backup: a file deleted by mistake is gone from every drive.
+=== 13 programming/compiler
+%e
+Both turn source code into something the computer can run.
+
+| | Compiler | Interpreter |
+| Role | Translates the whole program first | Translates and runs piece by piece |
+| Result | An executable file | No separate file |
+| Speed | Runs fast | Slower |
+| Errors | Many are listed before running | Shown on reaching the line |
+| Needed to run | Only the executable | The interpreter every time |
+| Example | C, C++ | Python, JavaScript |
+
+**Open-source software** is software whose source code anyone may see, use, change and share under its licence. Examples: Linux, MySQL, LibreOffice.
+
+**Advantages:**
+
+- Usually no licence fee.
+- Anyone can check the code for mistakes and hidden harm.
+- It can be changed to fit your own needs.
+- You are not tied to one company.
+
+**Disadvantages:**
+
+- There may be no official support; you pay for it or depend on the community.
+- Setting it up and training people can cost time and money.
+- Some projects stop being looked after, and then security holes stay open.
+- Some hardware and special software do not work with it.

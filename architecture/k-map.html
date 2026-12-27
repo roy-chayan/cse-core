@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>K-map ও Multiplexer · CSE ভিত্তি</title>
+<meta name="description" content="Boolean expression, SOP, K-map দিয়ে সরল করা, don't care, 7-segment display, multiplexer, demultiplexer, decoder ও encoder। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/architecture/k-map.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>K-map ও Multiplexer</h1>
+    <p>একই নিয়ম আটটি gate দিয়েও হয়, তিনটি দিয়েও। ছোটটি চোখে দেখে খুঁজে নেওয়ার কৌশল, আর কোন তারের কথা যাবে তা বেছে নেওয়ার যন্ত্র।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#write">নিয়ম লেখা</a>
+  <a href="#map">K-map</a>
+  <a href="#mux">Multiplexer</a>
+  <a href="#build">MUX দিয়ে যেকোনো নিয়ম</a>
+  <a href="#python">Python-এ যাচাই</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>মা বললেন, “ছুটির দিনে বৃষ্টি হলে খিচুড়ি। ছুটির দিনে বৃষ্টি না হলেও খিচুড়ি।” দুটি বাক্য, কিন্তু কথা আসলে একটিই: <strong>ছুটির দিনে খিচুড়ি</strong>। বৃষ্টি থাকুক বা না থাকুক ফল একই, তাই বৃষ্টির কথা বলারই দরকার নেই।</p>
+  <p><a href="logic-gate.html">Logic gate</a>-এর নিয়মও এভাবে ছোট হয়। দুটি অবস্থার তফাত শুধু একটি input-এ, অথচ ফল দুটিতেই 1, তাহলে সেই input বাদ। কম input মানে কম gate, কম বিদ্যুৎ, দ্রুত ফল। <strong>K-map</strong> (Karnaugh map) হলো truth table-কে এমনভাবে সাজানো, যেন এই জোড়াগুলো <strong>পাশাপাশি বসে</strong>, চোখেই ধরা পড়ে।</p>
+  <p>এই lesson-এর দ্বিতীয় যন্ত্রটি <strong>multiplexer</strong>, TV-র remote-এর মতো। অনেক channel আসছে, আপনি নম্বর টিপে একটিকে পর্দায় পাঠান।</p>
+</section>
+
+<section id="write">
+  <h2>নিয়মকে অঙ্কে লেখা</h2>
+  <p>AND লিখি পাশাপাশি, OR লিখি যোগ চিহ্নে, NOT লিখি মাথায় দাগ দিয়ে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">লেখা</th><th scope="col">পড়ুন</th><th scope="col">কখন 1</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">AB</th><td class="plain">A AND B</td><td>দুটিই 1</td></tr>
+      <tr><th scope="row">A + B</th><td class="plain">A OR B</td><td>অন্তত একটি 1</td></tr>
+      <tr><th scope="row">A′</th><td class="plain">NOT A</td><td>A যখন 0</td></tr>
+      <tr><th scope="row">AB′ + C</th><td class="plain">(A AND NOT B) OR C</td><td>C 1 হলে, বা A 1 আর B 0 হলে</td></tr>
+    </tbody>
+  </table>
+  <p>Truth table থেকে নিয়ম লেখা যায় যন্ত্রের মতো। যে সারিতে ফল 1, সেটি ধরুন। Input 1 হলে অক্ষরটি, 0 হলে দাগ দেওয়া অক্ষর। চার input-এর ৫ নম্বর সারি 0101, তাই A′BC′D। এমন একটি পুরো সারির নাম <strong>minterm</strong>। সবগুলো যোগ চিহ্নে জুড়লে হয় <strong>SOP</strong>, sum of products। ছোট করে লেখা হয় সারির নম্বর দিয়ে: <strong>F = Σm(1, 5)</strong>।</p>
+  <p>এটি সব সময় ঠিক, কিন্তু প্রায়ই অকারণে লম্বা। ছোট করার মূল সূত্র একটিই:</p>
+  <p><strong>XA + XA′ = X</strong></p>
+  <p>Σm(1, 5) মানে A′B′C′D + A′BC′D। তফাত শুধু B-তে, তাই B বাদ, থাকে A′C′D। আট অক্ষর থেকে তিন।</p>
+</section>
+
+<section id="map">
+  <h2>K-map দিয়ে ছোট করা</h2>
+  <p>বাঁয়ে AB, ওপরে CD। প্রতিটি ঘর truth table-এর একটি সারি, কোনায় তার নম্বর। ঘরে চাপলে 0, 1, X ঘুরে আসে। চালালে দেখবেন কোন ঘরগুলো একসঙ্গে দল হয়, আর কোন অক্ষর বাদ পড়ে:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="উদাহরণ বেছে নিন"></div>
+    <div class="kmap" id="kmap"></div>
+    <p class="sop" id="sop"></p>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">অক্ষর <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>প্রথম উদাহরণে চার কোনার চারটি ঘর একটিই দল। দেখতে দূরে, কিন্তু map-টি গোল করে মোড়ানো ভাবুন: ডান ধার বাঁ ধারের পাশে, নিচ ওপরের পাশে।</p>
+  <h3>দল করার নিয়ম</h3>
+  <ul>
+    <li>দলে ঘর থাকবে ১, ২, ৪, ৮ বা ১৬টি, আর আকার হবে চারকোনা। তিন বা ছয় ঘরের দল হয় না।</li>
+    <li>যত <strong>বড়</strong> দল, তত ছোট term। ২ ঘরে একটি অক্ষর বাদ, ৪ ঘরে দুটি, ৮ ঘরে তিনটি।</li>
+    <li>প্রতিটি 1 অন্তত একটি দলে থাকবে। একই 1 একাধিক দলেও থাকতে পারে।</li>
+    <li>দলের সংখ্যা যত কম হয় তত ভালো। আগে সেই 1 ধরুন, যাকে ঢাকার পথ একটিই।</li>
+  </ul>
+  <h3>মাথার ক্রম 00, 01, 11, 10 কেন</h3>
+  <p>পাশাপাশি দুই ঘরে যেন ঠিক <strong>একটি</strong> অক্ষর বদলায়। 01-এর পরে 10 এলে দুটিই বদলে যেত, তখন পাশাপাশি হয়েও জোড়া হতো না। এই ক্রমের নাম <strong>Gray code</strong>।</p>
+  <h3>X মানে যা খুশি</h3>
+  <p>কিছু input কখনো আসে না। যেমন এক অঙ্কের সংখ্যা 0 থেকে 9, কিন্তু চার bit-এ 10 থেকে 15-ও লেখা যায়। সেখানে ফল কী হলো, তাতে কিছু যায় আসে না। এর নাম <strong>don't care</strong>, লেখা হয় X। দল বড় করতে কাজে লাগলে 1 ধরুন, না লাগলে 0।</p>
+  <p>“7-segment, ওপরের দাগ” উদাহরণটি দেখুন। Calculator-এর সংখ্যার সবচেয়ে ওপরের দাগটি জ্বলে 0, 2, 3, 5, 6, 7, 8, 9-এ। X কাজে লাগিয়ে পুরো নিয়মটি দাঁড়ায় A + C + BD + B′D′। X-এর জায়গায় 0 বসিয়ে চালিয়ে দেখুন, কত লম্বা হয়।</p>
+  <p>তিন input-এ map হয় ২ সারি আর ৪ কলামের, দুই input-এ ২ আর ২। পাঁচ-ছয়টির বেশি হলে চোখে আর কুলায় না, তখন computer একই কাজ করে ধাপে ধাপে। আর 1-এর বদলে 0-গুলোকে দল করলে পাওয়া যায় অন্য চেহারার নিয়ম, <strong>POS</strong> (product of sums)। কখনো সেটিই ছোট হয়।</p>
+</section>
+
+<section id="mux">
+  <h2>কোন তারের কথা যাবে</h2>
+  <p><strong>Multiplexer</strong> বা MUX-এর অনেক input, একটি output। Select তারগুলো একটি নম্বর বলে, সেই নম্বরের input-টিই output-এ যায়। <strong>Demultiplexer</strong> উল্টো: একটি input, নম্বর দেখে অনেকের একটিতে পাঠায়। <strong>Decoder</strong> শুধু নম্বরটি চেনে, আর সেই নম্বরের তারে 1 দেয়।</p>
+  <figure class="mem">
+    <div class="picks words" id="kinds" role="group" aria-label="কোন যন্ত্র"></div>
+    <svg class="chip" id="chip" viewBox="0 0 420 262" role="img" aria-label="যন্ত্রটির ছবি, ফল নিচের লেখায়"></svg>
+    <div class="picks" id="datas" role="group" aria-label="Data input"></div>
+    <div class="picks" id="selects" role="group" aria-label="Select"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <h3>নিয়মটি লেখা</h3>
+  <p>4-to-1 MUX-এ select দুটি, S1 আর S0। প্রতিটি term একটি দরজা, আর একবারে একটিই দরজা খোলে:</p>
+  <p><strong>Y = S1′S0′D0 + S1′S0 D1 + S1S0′D2 + S1S0 D3</strong></p>
+  <p>8-to-1 হলে select তিনটি, term আটটি। D-এর নম্বরটি binary-তে লিখলেই select-এর চেহারা পাওয়া যায়, যেমন 5 = 101, তাই S2S1′S0:</p>
+  <p><strong>Y = S2′S1′S0′D0 + S2′S1′S0 D1 + S2′S1S0′D2 + S2′S1S0 D3 + S2S1′S0′D4 + S2S1′S0 D5 + S2S1S0′D6 + S2S1S0 D7</strong></p>
+  <p>কয়টি select লাগবে? n-টি select দিয়ে 2<sup>n</sup>-টি নম্বর বলা যায়। তাই 8 input-এ 3, 16 input-এ 4।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">যন্ত্র</th><th scope="col">ভেতরে, বাইরে</th><th scope="col">কোথায় লাগে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Multiplexer</th><td class="plain">2<sup>n</sup> data আর n select, বাইরে 1</td><td><a href="cpu.html">CPU</a>-তে কোন register-এর মান হিসাবঘরে যাবে। এক তারে পালা করে অনেকের কথা পাঠানো।</td></tr>
+      <tr><th scope="row">Demultiplexer</th><td class="plain">1 data আর n select, বাইরে 2<sup>n</sup></td><td>সেই এক তারের কথা ওপাশে আবার যার যার তারে ভাগ করা।</td></tr>
+      <tr><th scope="row">Decoder</th><td class="plain">n, বাইরে 2<sup>n</sup></td><td>ঠিকানা থেকে RAM-এর একটি সারি বাছা। চার bit ঢুকলে ১৬টি তার।</td></tr>
+      <tr><th scope="row">Encoder</th><td class="plain">2<sup>n</sup>, বাইরে n</td><td>Decoder-এর উল্টো। Keypad-এর কোন বোতাম চাপা হলো, তার নম্বর।</td></tr>
+    </tbody>
+  </table>
+  <p>Demultiplexer আর decoder ভেতরে প্রায় এক। Decoder-এর একটি বাড়তি তার থাকে, <strong>enable</strong>। সেখানে data দিলেই সেটি demultiplexer।</p>
+  <p>দুটি encoder-এর তার একসঙ্গে চাপা পড়লে কোন নম্বর বলবে? <strong>Priority encoder</strong> বড় নম্বরটি বেছে নেয়।</p>
+</section>
+
+<section id="build">
+  <h2>MUX দিয়ে যেকোনো নিয়ম</h2>
+  <p>Input-গুলোকে select-এ বসান, আর truth table-এর ফলগুলো D-তে। ব্যস, আট সারির যেকোনো নিয়ম একটি 8-to-1 MUX-এ হয়ে গেল, কিছু সরল করার দরকারই নেই। Truth table-টি যেন যন্ত্রের ভেতরে লেখা, আর select দিয়ে তার একটি সারি পড়া হচ্ছে।</p>
+  <p>অর্ধেক আকারেও হয়। A আর B-কে select-এ দিন, আর প্রতিটি D-তে ভাবুন, C-এর সঙ্গে ফলের সম্পর্ক কী। “তিনজনের অন্তত দুজন হ্যাঁ বললে 1” নিয়মটি, যা আসলে <a href="logic-gate.html#add">full adder</a>-এর হাতের bit:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">A B</th><th scope="col">C = 0 হলে, C = 1 হলে</th><th scope="col">তাই D-তে বসবে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0 0</th><td class="plain">0, 0</td><td>D0 = 0</td></tr>
+      <tr><th scope="row">0 1</th><td class="plain">0, 1</td><td>D1 = C</td></tr>
+      <tr><th scope="row">1 0</th><td class="plain">0, 1</td><td>D2 = C</td></tr>
+      <tr><th scope="row">1 1</th><td class="plain">1, 1</td><td>D3 = 1</td></tr>
+    </tbody>
+  </table>
+  <p>ছোট MUX জুড়ে বড়ও হয়। দুটি 4-to-1 পাশাপাশি রেখে তাদের ফল দুটি একটি 2-to-1-এ দিলে হলো 8-to-1। S1 আর S0 যায় প্রথম দুটিতে, S2 শেষেরটিতে।</p>
+  <h3>এদের পরিবারের নাম</h3>
+  <p>এখানকার সব যন্ত্রের ফল শুধু <strong>এখনকার</strong> input-এর ওপর নির্ভর করে, আগের কিছু মনে রাখে না। এদের নাম <strong>combinational circuit</strong>। যারা মনে রাখে, যেমন flip-flop আর register, তারা <strong>sequential circuit</strong>।</p>
+  <p>Adder-ও combinational। <strong>Half adder</strong> দুটি bit যোগ করে: নিচের bit A XOR B, হাতের bit A AND B। আগের ঘরের হাতেরটি সে নিতে পারে না। দুটি half adder আর একটি OR gate জুড়লে তিন bit-এর যোগ হয়, সেটিই <strong>full adder</strong>।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ যাচাই</h2>
+  <h3>ছোট আর বড়, দুটি কি এক?</h3>
+  <p>চার input মানে মাত্র ১৬টি অবস্থা। সবগুলো মিলিয়ে দেখাই সবচেয়ে নিশ্চিত প্রমাণ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>ONES = {0, 1, 2, 5, 8, 9, 10}               # প্রথম উদাহরণটি
+
+def short(a, b, c, d):                      # B′D′ + B′C′ + A′C′D
+    return (not b and not d) or (not b and not c) or (not a and not c and d)
+
+wrong = []
+for n in range(16):
+    a, b, c, d = n >> 3 &amp; 1, n >> 2 &amp; 1, n >> 1 &amp; 1, n &amp; 1
+    if bool(short(a, b, c, d)) != (n in ONES):
+        wrong.append(n)
+print("মেলেনি", wrong)</code></pre><pre class="out" aria-label="Output">মেলেনি []</pre></div>
+  <h3>চোখের বদলে নিয়ম</h3>
+  <p>যে দুটির তফাত ঠিক এক জায়গায়, তাদের জোড়া দিন, সেই জায়গায় দাগ। আর জোড়া না হওয়া পর্যন্ত চলুক। এটি <strong>Quine–McCluskey</strong> পদ্ধতির প্রথম অর্ধেক:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def join(x, y):
+    differ = [i for i in range(4) if x[i] != y[i]]
+    if len(differ) == 1 and "-" not in (x[differ[0]], y[differ[0]]):
+        return x[:differ[0]] + "-" + x[differ[0] + 1:]
+
+def biggest(ones):
+    groups, final = {f"{n:04b}" for n in ones}, set()
+    while groups:
+        bigger, used = set(), set()
+        for x in groups:
+            for y in groups:
+                if made := join(x, y):
+                    bigger.add(made)
+                    used |= {x, y}
+        final |= groups - used
+        groups = bigger
+    return sorted(final)
+
+def name(group):
+    return "".join(letter + ("" if bit == "1" else "'") for letter, bit in zip("ABCD", group) if bit != "-")
+
+found = biggest({0, 1, 2, 5, 8, 9, 10})
+print(found)
+print(" + ".join(name(g) for g in found))</code></pre><pre class="out" aria-label="Output">['-0-0', '-00-', '0-01']
+B'D' + B'C' + A'C'D</pre></div>
+  <p><code>-0-0</code> মানে B আর D দুটিই 0, বাকি দুটি যা খুশি। এগুলোই সম্ভাব্য সবচেয়ে বড় দল, নাম <strong>prime implicant</strong>। এখানে তিনটিই লাগে। অন্য উদাহরণে কয়েকটি বাড়তি থাকতে পারে, পদ্ধতির দ্বিতীয় অর্ধেক তখন সবচেয়ে কমগুলো বাছে।</p>
+  <h3>MUX মানে তালিকা থেকে তোলা</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def mux(data, *select):
+    number = 0
+    for bit in select:
+        number = number * 2 + bit
+    return data[number]
+
+table = [0, 0, 0, 1, 0, 1, 1, 1]            # অন্তত দুজন হ্যাঁ
+same = True
+for n in range(8):
+    a, b, c = n >> 2 &amp; 1, n >> 1 &amp; 1, n &amp; 1
+    big = mux(table, a, b, c)               # 8-to-1
+    small = mux([0, c, c, 1], a, b)         # 4-to-1
+    same = same and big == small == (a + b + c >= 2)
+print(same)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>মাথায় 00, 01, 10, 11 লেখা</h3>
+  <p>গোনার অভ্যাসে হাত চলে যায় এদিকে। তখন মাঝের দুটি ঘর পাশাপাশি হয়েও দুই জায়গায় আলাদা, আর ভুল দল হয়ে যায়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>order = [f"{n:02b}" for n in range(4)]
+for x, y in zip(order, order[1:]):
+    print(x, y, "তফাত", sum(p != q for p, q in zip(x, y)))</code></pre><pre class="out" aria-label="Output">00 01 তফাত 1
+01 10 তফাত 2
+10 11 তফাত 1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>order = [f"{n ^ n >> 1:02b}" for n in range(4)]     # Gray code
+for x, y in zip(order, order[1:]):
+    print(x, y, "তফাত", sum(p != q for p, q in zip(x, y)))</code></pre><pre class="out" aria-label="Output">00 01 তফাত 1
+01 11 তফাত 1
+11 10 তফাত 1</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">তিনটি 1 মিলে এক দল</th><td class="plain" data-in="ঠিক:">দুটি দুই ঘরের দল, মাঝেরটি দুটিতেই</td><td>তিন ঘরে কোনো অক্ষরই পরিষ্কারভাবে বাদ যায় না।</td></tr>
+      <tr><th scope="row">ধার আর কোনা না দেখা</th><td class="plain" data-in="ঠিক:">ওপর-নিচ আর ডান-বাঁ জোড়া</td><td>চার কোনা মিলে এক দল, দুটি অক্ষর বাদ।</td></tr>
+      <tr><th scope="row">দুই ঘরে থেমে যাওয়া</th><td class="plain" data-in="ঠিক:">চার ঘর হয় কি না দেখা</td><td>ছোট দলও ঠিক উত্তর, কিন্তু সবচেয়ে ছোট নয়।</td></tr>
+      <tr><th scope="row">সব X ঢাকতে হবে</th><td class="plain" data-in="ঠিক:">শুধু 1-গুলো ঢাকলেই হয়</td><td>শুধু X-এর জন্য দল বানালে বাড়তি gate।</td></tr>
+      <tr><th scope="row">সবকিছুই ছোট হয়</th><td class="plain" data-in="ঠিক:">দাবার ছকের মতো হলে হয় না</td><td>পাশাপাশি দুটি 1 নেই। এটি আসলে চার input-এর XOR, সেই gate-ই নিন।</td></tr>
+      <tr><th scope="row">8-to-1 MUX-এ ৮টি select</th><td class="plain" data-in="ঠিক:">৩টি</td><td>তিন bit-এ আটটি নম্বর বলা যায়।</td></tr>
+      <tr><th scope="row">MUX আর decoder এক</th><td class="plain" data-in="ঠিক:">MUX অনেক থেকে এক, decoder নম্বর থেকে এক তার</td><td>MUX data পাঠায়, decoder শুধু কোনটি তা দেখায়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>দুটি অবস্থার তফাত এক input-এ, ফল একই? সেই input বাদ।</li>
+    <li>K-map-এ দল হবে ১, ২, ৪, ৮ ঘরের, যত বড় তত ভালো, ধারগুলো জোড়া।</li>
+    <li>X সুবিধামতো 1 বা 0।</li>
+    <li>MUX: অনেক input, n select, এক output। DEMUX তার উল্টো।</li>
+    <li>n bit ঢুকলে decoder-এর তার 2<sup>n</sup>।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> 7-segment-এর মাঝের দাগটি জ্বলে 2, 3, 4, 5, 6, 8, 9-এ। খাতায় K-map এঁকে সবচেয়ে ছোট নিয়মটি বের করুন, 10 থেকে 15 হলো X। তারপর ওপরের map-এ বসিয়ে মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>CPU</strong>। হিসাবঘর আছে, মনে রাখার ঘর আছে, কোনটির কথা যাবে তা বাছার যন্ত্রও আছে। এবার কে বলে দেবে কোন কাজটি কখন?</p>
+    <a href="cpu.html">CPU পড়ুন</a>
+    <a class="also" href="logic-gate.html">Logic Gate আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="k-map.js"></script>
+</body>
+</html>

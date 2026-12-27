@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Use-case Diagram · CSE ভিত্তি</title>
+<meta name="description" content="UML use-case diagram কী, actor, use case, include আর extend, প্রশ্ন পড়ে diagram আঁকার ধাপ, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/software-security/use-case.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Use-case Diagram</h1>
+    <p>Code লেখার আগে দুটি প্রশ্ন: কে ব্যবহার করবে, আর সে কী করতে চায়? উত্তরটি এক পাতার একটি ছবিতে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#signs">ছয়টি চিহ্ন</a>
+  <a href="#run">ধাপে ধাপে আঁকা</a>
+  <a href="#choose">include না extend</a>
+  <a href="#read">লেখা থেকে ছবি</a>
+  <a href="#others">অন্য diagram</a>
+  <a href="#python">Python-এ যাচাই</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>বাড়ি বানানোর আগে মিস্ত্রি জিজ্ঞেস করেন, কে কে থাকবে, কার কী লাগবে। ইটের মাপ আসে পরে। Software-এও তাই। দোকানের মালিক database চেনেন না, কিন্তু বলতে পারেন, “ক্রেতা পণ্য খুঁজবে, order দেবে, দাম মেটাবে।”</p>
+  <p><strong>Use-case diagram</strong> ঠিক এই কথাগুলোর ছবি। এটি দেখায় <strong>কে কী করতে পারে</strong>। কীভাবে হবে, কোনটির পর কোনটি, তা দেখায় না। তাই programmer নন, এমন মানুষও এটি দেখে বলতে পারেন, “একটি জিনিস বাদ পড়েছে।”</p>
+  <p>ছবি আঁকার এই নিয়মগুলো এসেছে <strong>UML</strong> (Unified Modeling Language) থেকে। সবাই একই চিহ্ন ব্যবহার করে, তাই একজনের আঁকা অন্যজন বোঝে।</p>
+</section>
+
+<section id="signs">
+  <h2>ছয়টি চিহ্ন</h2>
+  <table class="versus tall signs">
+    <thead><tr><th scope="col">নাম</th><th scope="col">চিহ্ন</th><th scope="col">মানে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Actor</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M55 18v18M43 24h24M55 36l-10 14M55 36l10 14"/><circle cx="55" cy="10" r="8"/></svg></td><td>বাইরে থেকে যে system ব্যবহার করে। মানুষ, অথবা অন্য কোনো system।</td></tr>
+      <tr><th scope="row">Use case</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><ellipse cx="55" cy="27" rx="50" ry="22"/></svg></td><td>Actor-এর একটি লক্ষ্য। নামটি ক্রিয়া দিয়ে: Place order।</td></tr>
+      <tr><th scope="row">System boundary</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 5h94v44H8z"/></svg></td><td>আমাদের software কতটুকু। Use case ভেতরে, actor বাইরে।</td></tr>
+      <tr><th scope="row">Association</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path d="M8 27h94"/></svg></td><td>এই actor এই কাজটি করে। সাধারণ দাগ, তির লাগে না।</td></tr>
+      <tr><th scope="row">«include»</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path class="dash" d="M8 36h92"/><path d="M90 29l11 7-11 7"/><text x="52" y="24">«include»</text></svg></td><td>এই কাজ করতে গেলে ওটি <strong>প্রতিবারই</strong> লাগে। তির যায় যেটি লাগে, তার দিকে।</td></tr>
+      <tr><th scope="row">«extend»</th><td class="plain"><svg viewBox="0 0 110 54" aria-hidden="true"><path class="dash" d="M8 36h92"/><path d="M90 29l11 7-11 7"/><text x="52" y="24">«extend»</text></svg></td><td>বাড়তি কাজ, <strong>কখনো কখনো</strong> হয়। তির যায় বাড়তিটি থেকে মূল কাজের দিকে।</td></tr>
+    </tbody>
+  </table>
+  <p>আরেকটি চিহ্ন মাঝে মাঝে লাগে: <strong>generalization</strong>, ফাঁকা মাথার তির। “Member” যদি “Customer”-এর সব কাজ পারে, সঙ্গে আরও কিছু, তাহলে Member থেকে Customer-এর দিকে তির। <a href="oop.html">OOP</a>-র inheritance-এর মতোই।</p>
+</section>
+
+<section id="run">
+  <h2>Online কেনাকাটা, ধাপে ধাপে</h2>
+  <p>ধরুন বলা হলো: “ক্রেতা পণ্য খোঁজে, cart-এ রাখে, order দেয়, আর order কোথায় আছে দেখে। Order দিতে login আর payment লাগবেই। Coupon থাকলে লাগাতে পারে। Payment যায় payment gateway দিয়ে, আর দোকানের কর্মী পণ্য পাঠায়।” এবার আঁকি:</p>
+  <div class="play">
+    <svg id="uml" class="uml" viewBox="-10 0 492 500" role="img" aria-label="Online কেনাকাটার use-case diagram"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ধাপ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>খাতায় আঁকার সময়ও এই ক্রমটিই নিন: <strong>সীমানা, actor, use case, দাগ, include, extend।</strong> প্রধান actor বাঁয়ে, আর যারা সাহায্য করে তারা ডানে রাখলে দাগগুলো কম কাটাকাটি করে।</p>
+</section>
+
+<section id="choose">
+  <h2>include, না extend?</h2>
+  <p>সবচেয়ে বেশি গোলমাল হয় এখানে। একটিই প্রশ্ন করুন: <strong>দ্বিতীয়টি বাদ দিলে প্রথম কাজটি কি শেষ হয়?</strong> না হলে include, হলে extend।</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <svg id="pair" class="uml small" viewBox="0 0 480 96" aria-hidden="true"></svg>
+    <div class="picks words" id="kinds" role="group" aria-label="সম্পর্কটি বেছে নিন">
+      <button type="button" data-v="include">include</button>
+      <button type="button" data-v="extend">extend</button>
+      <button type="button" data-v="none">কোনোটিই না</button>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+  <p>তিরের দিক মনে রাখার উপায়: তির যায় <strong>যাকে চেনে, তার দিকে</strong>। Place order জানে তার payment লাগবে, তাই include-এর তির payment-এর দিকে। Place order কিন্তু coupon-এর কথা জানেই না। Coupon এসে নিজে জুড়ে বসে, তাই extend-এর তির Place order-এর দিকে।</p>
+</section>
+
+<section id="read">
+  <h2>লেখা থেকে ছবি</h2>
+  <p>বড় একটি অনুচ্ছেদ দেওয়া থাকলে দুবার পড়ুন। প্রথমবার দাগ দিন কাজ করে এমন <strong>নামগুলোয়</strong>, এরা actor হতে পারে। দ্বিতীয়বার <strong>ক্রিয়াগুলোয়</strong>, এরা use case হতে পারে। তারপর ছাঁকুন:</p>
+  <ul>
+    <li><strong>Actor কি বাইরের?</strong> ক্রেতা, bank, SMS service বাইরের। আমাদের নিজের database ভেতরের, তাই actor নয়।</li>
+    <li><strong>Use case কি একটি পুরো লক্ষ্য?</strong> “Order দেওয়া” লক্ষ্য। “বোতামে চাপ দেওয়া” তার একটি ছোট ধাপ, আলাদা use case নয়।</li>
+    <li><strong>কেউ কি বাদ পড়ল?</strong> প্রতিটি actor-এর অন্তত একটি কাজ থাকবে, আর প্রতিটি কাজে কোনো না কোনোভাবে একজন actor পৌঁছাবে।</li>
+  </ul>
+  <h3>ছবির সঙ্গে ছোট বর্ণনা</h3>
+  <p>ছবি বলে না কাজটি কীভাবে এগোয়। তাই বড় use case-গুলোর পাশে কয়েক লাইন লেখা থাকে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ঘর</th><th scope="col">Place order</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Actor</th><td class="plain">Customer</td></tr>
+      <tr><th scope="row">আগে যা লাগবে</th><td class="plain">Cart-এ অন্তত একটি পণ্য</td></tr>
+      <tr><th scope="row">মূল পথ</th><td class="plain">১. ক্রেতা order দিতে চায়। ২. System পরিচয় যাচাই করে। ৩. ক্রেতা ঠিকানা দেয়। ৪. Payment হয়। ৫. System order নম্বর দেখায়।</td></tr>
+      <tr><th scope="row">অন্য পথ</th><td class="plain">Payment না হলে order হয় না, cart আগের মতোই থাকে।</td></tr>
+      <tr><th scope="row">শেষে</th><td class="plain">Order জমা হয়েছে, দোকানের কর্মী দেখতে পান।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="others">
+  <h2>কোন প্রশ্নে কোন diagram</h2>
+  <p>UML-এ আরও ছবি আছে। প্রতিটি আলাদা প্রশ্নের উত্তর দেয়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Diagram</th><th scope="col">কোন প্রশ্নের উত্তর</th><th scope="col">Online দোকানে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Use case</th><td class="plain">কে কী করতে পারে?</td><td>Customer order দেয়, কর্মী পণ্য পাঠায়।</td></tr>
+      <tr><th scope="row">Activity</th><td class="plain">কাজটি কোন ধাপে এগোয়?</td><td>Cart, ঠিকানা, payment, তারপর order নম্বর।</td></tr>
+      <tr><th scope="row">Sequence</th><td class="plain">কে কাকে কখন ডাকে?</td><td>App ডাকে gateway-কে, gateway উত্তর দেয় app-কে।</td></tr>
+      <tr><th scope="row">Class</th><td class="plain">ভেতরে কী কী আছে, কার সঙ্গে কে?</td><td>Order-এর ভেতরে অনেক OrderItem।</td></tr>
+    </tbody>
+  </table>
+  <p>প্রশ্নে “ধাপ” বা “process flow” চাইলে activity diagram, “কারা কী করে” চাইলে use case। আগে প্রশ্নটি বুঝে নিন।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ যাচাই</h2>
+  <h3>ছবিটি data হিসেবে</h3>
+  <p>Diagram আসলে একটি <a href="../data-structures/graph.html">graph</a>। তাই “কেউ বাদ পড়ল কি না” program দিয়েই ধরা যায়। Coupon পর্যন্ত পৌঁছানো যায় Place order হয়ে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def check(does, include, extend, cases):
+    linked = {a: set() for a in cases}
+    for base, part in include:
+        linked[base].add(part)
+    for extra, base in extend:
+        linked[base].add(extra)             # তির উল্টো, কিন্তু পৌঁছাই মূল কাজ থেকে
+
+    seen = set()
+    todo = [case for work in does.values() for case in work]
+    while todo:
+        case = todo.pop()
+        if case not in seen:
+            seen.add(case)
+            todo += linked[case]
+    print("কাজ নেই এমন actor:", [a for a, work in does.items() if not work])
+    print("কেউ পৌঁছায় না:", sorted(cases - seen))
+
+cases = {"Search product", "Place order", "Log in", "Make payment", "Apply coupon", "Ship order"}
+does = {"Customer": ["Search product", "Place order"], "Payment gateway": ["Make payment"], "Shop staff": []}
+include = [("Place order", "Log in"), ("Place order", "Make payment")]
+extend = [("Apply coupon", "Place order")]
+check(does, include, extend, cases)</code></pre><pre class="out" aria-label="Output">কাজ নেই এমন actor: ['Shop staff']
+কেউ পৌঁছায় না: ['Ship order']</pre></div>
+  <p>Shop staff আর Ship order, দুজনেই একা। মানে মাঝের দাগটি আঁকতে ভুলে গেছি।</p>
+  <h3>লেখা থেকে diagram</h3>
+  <p>বাস্তবে অনেকে ছবি হাতে আঁকেন না, লিখে দেন। <strong>PlantUML</strong> নামের একটি tool এই লেখাটি থেকেই ছবি বানায়। লেখা বলে <a href="git.html">Git</a>-এও রাখা যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>does = {"Customer": ["Search product", "Place order"], "Shop staff": ["Ship order"]}
+include = [("Place order", "Make payment")]
+extend = [("Apply coupon", "Place order")]
+
+print("@startuml")
+print("left to right direction")
+for actor in does:
+    print(f"actor :{actor}:")
+for actor, work in does.items():
+    for case in work:
+        print(f":{actor}: -- ({case})")
+for base, part in include:
+    print(f"({base}) ..> ({part}) : &lt;&lt;include>>")
+for extra, base in extend:
+    print(f"({extra}) ..> ({base}) : &lt;&lt;extend>>")
+print("@enduml")</code></pre><pre class="out" aria-label="Output">@startuml
+left to right direction
+actor :Customer:
+actor :Shop staff:
+:Customer: -- (Search product)
+:Customer: -- (Place order)
+:Shop staff: -- (Ship order)
+(Place order) ..> (Make payment) : &lt;&lt;include>>
+(Apply coupon) ..> (Place order) : &lt;&lt;extend>>
+@enduml</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">“Click button”, “Enter password” আলাদা use case</th><td class="plain" data-in="ঠিক:">Log in</td><td>ওগুলো ধাপ, লক্ষ্য নয়। ছবিটি তখন flowchart হয়ে যায়।</td></tr>
+      <tr><th scope="row">নাম শুধু “Payment”</th><td class="plain" data-in="ঠিক:">Make payment</td><td>Use case একটি কাজ, তাই ক্রিয়া লাগে।</td></tr>
+      <tr><th scope="row">নিজের Database একজন actor</th><td class="plain" data-in="ঠিক:">বাদ দিন</td><td>সেটি system-এর ভেতরের অংশ। Actor থাকে বাইরে।</td></tr>
+      <tr><th scope="row">Search product থেকে Place order-এ তির</th><td class="plain" data-in="ঠিক:">দুটিই আলাদা, Customer-এর সঙ্গে দাগ</td><td>কোনটির পর কোনটি, এই ছবি তা দেখায় না।</td></tr>
+      <tr><th scope="row">Place order থেকে Apply coupon-এ extend</th><td class="plain" data-in="ঠিক:">Apply coupon থেকে Place order-এ</td><td>তির যায় বাড়তিটি থেকে মূলের দিকে।</td></tr>
+      <tr><th scope="row">সবকিছুতে include</th><td class="plain" data-in="ঠিক:">শুধু যেটি প্রতিবার লাগে</td><td>বেশি তিরে আসল কথাটি হারিয়ে যায়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Use-case diagram দেখায় কে কী করতে পারে, কীভাবে বা কখন নয়।</li>
+    <li>Actor বাইরে, use case ভেতরে, মাঝে সীমানা।</li>
+    <li>include মানে প্রতিবার লাগে, তির যায় যেটি লাগে তার দিকে।</li>
+    <li>extend মানে কখনো কখনো, তির যায় মূল কাজের দিকে।</li>
+    <li>Use case-এর নাম একটি ক্রিয়া আর একটি পুরো লক্ষ্য।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> খাতায় তিনটি আঁকুন: ATM থেকে টাকা তোলা, library থেকে বই নেওয়া, আর train-এর টিকিট কাটা। প্রতিটিতে অন্তত দুজন actor, একটি include আর একটি extend খুঁজে বের করুন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Class Diagram</strong>। কে কী করবে, জানা হলো। এবার ভেতরে তাকান: সেই কাজ করতে কী কী class লাগবে, আর তাদের সম্পর্ক কী?</p>
+    <a href="class-diagram.html">Class Diagram পড়ুন</a>
+    <a class="also" href="sdlc.html">SDLC আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="use-case.js"></script>
+</body>
+</html>

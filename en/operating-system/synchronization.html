@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Synchronization · CSE Foundations</title>
+<meta name="description" content="Race condition, critical section, lock and semaphore, producer-consumer, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/synchronization.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Synchronization</h1>
+    <p>Two threads added money to the same balance. The code of both is right, yet one person’s money is gone. Whose fault is it? It is about who ran when.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Cause the mistake yourself</a>
+  <a href="#lock">Lock</a>
+  <a href="#buffer">When room is limited</a>
+  <a href="#cost">Which tool when</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A joint account has 100 taka. Two people pay in at the same moment from two places, one 50 and the other 30. It should become 180.</p>
+  <p>But <code>balance = balance + 50</code> looks like one line, and to the computer it is three steps:</p>
+  <ul>
+    <li><strong>Read:</strong> fetch the balance into your own copy</li>
+    <li><strong>Add:</strong> add 50 to your own copy</li>
+    <li><strong>Write:</strong> put the result back in balance</li>
+  </ul>
+  <p>The <a href="cpu-scheduling.html">scheduler</a> can change threads between any two steps. Then the result depends on who ran when. This is called a <strong>race condition</strong>.</p>
+</section>
+
+<section id="run">
+  <h2>Cause the mistake yourself</h2>
+  <p>Now you are the scheduler. You decide which thread runs its next step. Run them so that money gets lost. Then choose “With lock” and try again.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="With a lock or not">
+      <button type="button" data-op="bare">No lock</button>
+      <button type="button" data-op="lock">With lock</button>
+    </div>
+    <div class="vault" id="vault"><span>Shared</span><b id="balance"></b></div>
+    <div class="duo" id="duo"></div>
+    <div class="controls" id="turns">
+      <button class="go" type="button" data-t="0">Thread 1<small></small></button>
+      <button class="go" type="button" data-t="1">Thread 2<small></small></button>
+    </div>
+    <div class="presets" id="autos" role="group" aria-label="Run by itself">
+      <button type="button" data-v="serial">One after the other</button>
+      <button type="button" data-v="mixed">Switch midway</button>
+      <button type="button" data-v="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Should be <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Three steps from each of two threads can run in 20 different orders. Only 2 of them give the right answer: when one finishes completely before the other begins.</p>
+  <p>In real life the scheduler very rarely stops right in that gap. So such a mistake shows up once in a thousand runs, and is gone when you go looking for it. That is what makes race conditions so frightening.</p>
+</section>
+
+<section id="lock">
+  <h2>Lock</h2>
+  <p>The part of the code where shared data is read and changed is called the <strong>critical section</strong>. The answer is to let only one in at a time, like a room with a single key. Whoever has the key is inside, the rest are at the door. That key is a <strong>lock</strong>, or <strong>mutex</strong>.</p>
+  <p>A good solution has three things:</p>
+  <ul>
+    <li><strong>Mutual exclusion:</strong> never two inside together.</li>
+    <li><strong>Progress:</strong> if nobody is inside, one who wants to enter is not held up.</li>
+    <li><strong>Bounded waiting:</strong> nobody is kept standing forever.</li>
+  </ul>
+  <p>But taking a lock is also a job. What if two try to take it together? For that the CPU has special instructions, such as compare-and-swap, which look and change in <strong>one step</strong>. Nobody can get in between. Such an action is called <strong>atomic</strong>.</p>
+</section>
+
+<section id="buffer">
+  <h2>When room is limited</h2>
+  <p>One makes, the other takes, and there are only four boxes between them. If they are full the producer must stop, if they are empty the consumer must. Run the same one several times in a row and see.</p>
+  <figure class="mem">
+    <div class="boxes" id="boxes" aria-hidden="true"></div>
+    <div class="belt"><span>Empty boxes <b id="free"></b></span><span>Full boxes <b id="full"></b></span></div>
+    <div class="guess after-cells">
+      <button class="step" type="button" id="make">Producer puts one</button>
+      <button class="step" type="button" id="take">Consumer takes one</button>
+      <button class="plain" type="button" id="clear">Start again</button>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>These two counters, “empty boxes” and “full boxes”, are called <strong>semaphores</strong>. Taking lowers it by one, releasing raises it by one, and whoever comes to take at zero falls asleep. When somebody releases, the OS wakes them. This problem is called <strong>producer-consumer</strong>.</p>
+</section>
+
+<section id="cost">
+  <h2>Which tool when</h2>
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col">How many inside</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Lock (mutex)</th><td>1</td><td>For changing shared data. Whoever takes it must release it.</td></tr>
+      <tr><th scope="row">Semaphore</th><td>up to n</td><td>When there are several of the same thing, such as 5 database connections.</td></tr>
+      <tr><th scope="row">Condition variable</th><td>1</td><td>To sleep until something becomes true, such as “something is in the line”.</td></tr>
+      <tr><th scope="row">Spinlock</th><td>1</td><td>When the wait is very short. It does not sleep but keeps trying, so it uses CPU.</td></tr>
+    </tbody>
+  </table>
+  <p>A lock itself costs little, but inside it everyone runs one at a time. If all the work of ten threads happens inside a lock, ten threads are no better than one. So <strong>keep inside the lock only what really has to be there.</strong></p>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Lock</h3>
+  <p><code>with lock:</code> takes the lock on the way in and releases it by itself on the way out:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+
+balance = 0
+lock = threading.Lock()
+
+def deposit(times):
+    global balance
+    for _ in range(times):
+        with lock:
+            balance += 1
+
+team = [threading.Thread(target=deposit, args=(50000,)) for _ in range(4)]
+for t in team: t.start()
+for t in team: t.join()
+print(balance)</code></pre><pre class="out" aria-label="Output">200000</pre></div>
+  <p>You need a lock even though Python has the <a href="thread.html">GIL</a>. The GIL makes sure one thread runs at a time, but gives no promise against a switch in the middle of <code>+=</code>.</p>
+
+  <h3>Semaphore</h3>
+  <p>Six have come, but never more than two at once:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading, time
+
+seats = threading.Semaphore(2)
+lock = threading.Lock()
+inside = most = 0
+
+def visit():
+    global inside, most
+    with seats:                         # waits here if there is no room
+        with lock:
+            inside += 1
+            most = max(most, inside)
+        time.sleep(0.05)
+        with lock:
+            inside -= 1
+
+team = [threading.Thread(target=visit) for _ in range(6)]
+for t in team: t.start()
+for t in team: t.join()
+print("most at one time:", most)</code></pre><pre class="out" aria-label="Output">most at one time: 2</pre></div>
+  <h3>Producer-consumer</h3>
+  <p>A <code>Queue</code> has the lock and the waiting built in. Give it a <code>maxsize</code>, and <code>put()</code> waits by itself when it is full:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+from queue import Queue
+
+box = Queue(maxsize=2)
+got = []
+
+def producer():
+    for n in range(1, 6):
+        box.put(n)                      # waits if full
+    box.put(None)                       # nothing more will come
+
+def consumer():
+    while (n := box.get()) is not None: # waits if empty
+        got.append(n)
+
+team = [threading.Thread(target=producer), threading.Thread(target=consumer)]
+for t in team: t.start()
+for t in team: t.join()
+print(got)</code></pre><pre class="out" aria-label="Output">[1, 2, 3, 4, 5]</pre></div>
+  <p>Before arranging locks yourself, see whether a <code>Queue</code> will do. Handing data over instead of sharing it leaves far less room for mistakes.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Keeping the check outside the lock</h3>
+  <p>Both saw 100 taka, and both took out 80. There is a lock, but only around the subtraction. The <code>sleep()</code> is only there to make the mistake certain.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading, time
+
+balance = 100
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+    if balance >= amount:               # the check is outside
+        time.sleep(0.05)
+        with lock:
+            balance -= amount
+
+team = [threading.Thread(target=withdraw, args=(80,)) for _ in range(2)]
+for t in team: t.start()
+for t in team: t.join()
+print(balance)</code></pre><pre class="out" aria-label="Output">-60</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+balance = 100
+lock = threading.Lock()
+
+def withdraw(amount):
+    global balance
+    with lock:                          # check and subtract together
+        if balance >= amount:
+            time.sleep(0.05)
+            balance -= amount
+
+team = [threading.Thread(target=withdraw, args=(80,)) for _ in range(2)]
+for t in team: t.start()
+for t in team: t.join()
+print(balance)</code></pre><pre class="out" aria-label="Output">20</pre></div>
+  <h3>A separate lock for each</h3>
+  <p>If you make the lock inside the function, each thread gets a key of its own. When everyone has a different key, the door is closed to nobody.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+
+def add():
+    global count
+    lock = threading.Lock()             # a new one each time
+    with lock:
+        old = count
+        time.sleep(0.05)
+        count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(4)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+lock = threading.Lock()                 # one for everybody
+
+def add():
+    global count
+    with lock:
+        old = count
+        time.sleep(0.05)
+        count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(4)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">4</pre></div>
+  <h3>Taking a lock and not releasing it</h3>
+  <p>If there is an error in the middle, <code>release()</code> is never reached. Whoever comes next will stand there forever.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+try:
+    lock.acquire()
+    result = 10 / 0
+    lock.release()
+except ZeroDivisionError:
+    pass
+print("still locked:", lock.locked())</code></pre><pre class="out" aria-label="Output">still locked: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+try:
+    with lock:                          # released even on an error
+        result = 10 / 0
+except ZeroDivisionError:
+    pass
+print("still locked:", lock.locked())</code></pre><pre class="out" aria-label="Output">still locked: False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A race condition means the result depends on who ran when.</li>
+    <li>Reading, calculating and writing are all one critical section. Keep them together.</li>
+    <li>A lock lets in one, a semaphore lets in n.</li>
+    <li>For the same data, everyone must use the same lock, and use it with <code>with</code>.</li>
+  </ul>
+  <p><strong>When you need it:</strong> when several threads or processes use the same data and at least one of them changes it. If all only read, you do not.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Deadlock</strong>. One lock solves the problem, but two can start a new one: both wait, and neither moves.</p>
+    <a href="deadlock.html">Read Deadlock</a>
+    <a class="also" href="cpu-scheduling.html">Read CPU Scheduling again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="synchronization.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Network Model · CSE Foundations</title>
+<meta name="description" content="TCP/IP and OSI model, layer, header, encapsulation, packet, bandwidth and latency, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/network-model.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Network Model</h1>
+    <p>You wrote “Hi” and sent it. Before it reaches the wire it goes into three envelopes, one of them is changed on the way, and at the other end they are all opened one by one.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">The journey of one message</a>
+  <a href="#layers">Four layers</a>
+  <a href="#split">Cutting up a big message</a>
+  <a href="#speed">Bandwidth and latency</a>
+  <a href="#python">Networks in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You want to send a letter from Rajshahi to a friend in Dhaka. You write it and put it in an envelope with your friend’s address on it. The post office puts many envelopes in one sack, marked “Dhaka”. The driver reads only what is on the sack and knows nothing about the letters. You do not know if the sack went by train or bus. Still, the letter arrives.</p>
+  <p>A network divides the work into <strong>layers</strong> in the same way. Each layer does one job and reads only what is written on its own envelope. When sending, each layer puts everything it was given into an envelope of its own and writes its information on it. That writing is called a <strong>header</strong>, and putting things into envelopes is <strong>encapsulation</strong>.</p>
+</section>
+
+<section id="run">
+  <h2>The journey of one message</h2>
+  <p>Two networks on one campus, with a router between them. “Hi” is going from your computer to the server. See where each envelope is added, and where it is opened:</p>
+  <div class="play">
+    <div class="hosts" id="hosts"></div>
+    <div class="cable" id="cable" aria-hidden="true"><i></i><i></i></div>
+    <div class="parcel" id="parcel"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Extra bytes <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Watch the router. It opens the outer envelope, throws it away and puts on a new one, but it does not touch the inner two. So <strong>the MAC address changes at every step, and the IP address stays the same from start to end</strong>. Your home router does change the IP too, and we will see that in a later lesson.</p>
+</section>
+
+<section id="layers">
+  <h2>Four layers</h2>
+  <p>The model the internet runs on is called the <strong>TCP/IP model</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Layer</th><th scope="col">What it goes by</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Application</th><td>URL, email</td><td>The programs’ own languages: HTTP, DNS, SMTP</td></tr>
+      <tr><th scope="row">Transport</th><td>port</td><td>Which program on the computer it is for, and whether it all arrived properly: TCP, UDP</td></tr>
+      <tr><th scope="row">Network</th><td>IP address</td><td>Crossing many networks to reach the right computer: IP</td></tr>
+      <tr><th scope="row">Link</th><td>MAC address</td><td>Taking it to the neighbouring device: Ethernet, Wi-Fi</td></tr>
+    </tbody>
+  </table>
+  <p>In this model the Network layer is also called the Internet layer.</p>
+  <p>The good of dividing it like this is that when one layer changes, the others do not notice. You left Wi-Fi and plugged in a cable, and not one line of the browser’s code had to change. And when you build a new app you need not think about cables or Wi-Fi at all.</p>
+
+  <h3>The seven layers of OSI</h3>
+  <p>In books you will meet another model, <strong>OSI</strong>. It is good for learning and discussion, but the internet was not built exactly this way. How the two match:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">OSI</th><th scope="col">TCP/IP</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">7. Application</th><td>Application</td><td>The program’s language</td></tr>
+      <tr><th scope="row">6. Presentation</th><td>Application</td><td>The form of the data: encoding, encryption, compression</td></tr>
+      <tr><th scope="row">5. Session</th><td>Application</td><td>Starting, keeping and ending a conversation</td></tr>
+      <tr><th scope="row">4. Transport</th><td>Transport</td><td>From program to program</td></tr>
+      <tr><th scope="row">3. Network</th><td>Network</td><td>From computer to computer</td></tr>
+      <tr><th scope="row">2. Data Link</th><td>Link</td><td>To the neighbouring device</td></tr>
+      <tr><th scope="row">1. Physical</th><td>Link</td><td>Turning bits into electricity, light or waves</td></tr>
+    </tbody>
+  </table>
+  <p>When someone says “a layer 3 device” they mean a router, and “layer 2” means a switch. The numbers are OSI’s.</p>
+</section>
+
+<section id="split">
+  <h2>Cutting up a big message</h2>
+  <p>An Ethernet envelope usually holds at most 1,500 bytes. The IP and TCP headers take 20 each, 40 in all, so 1,460 are left for your data. Anything bigger must be cut into several <strong>packets</strong>:</p>
+  <figure class="mem">
+    <div class="picks" id="sizes" role="group" aria-label="Size of the message, in bytes"></div>
+    <div class="pieces" id="pieces"></div>
+    <div class="keys"><span><i></i>Your data</span><span><i class="head"></i>header</span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Cutting has two more good sides. If one piece is lost, only that one is sent again. And packets from many people can take turns on one wire, so nobody has to wait for someone else’s huge file to finish. This is called <strong>packet switching</strong>.</p>
+</section>
+
+<section id="speed">
+  <h2>Bandwidth and latency</h2>
+  <p>We call both of them “speed”, but they are different things.</p>
+  <ul>
+    <li><strong>Bandwidth:</strong> how much data passes in one second. How wide the road is.</li>
+    <li><strong>Latency:</strong> how long the first bit takes to arrive. How long the road is.</li>
+  </ul>
+  <p>A truck full of hard disks has wonderful bandwidth, but its latency is several hours. For downloading a big file you want bandwidth, for a video call or a game you want low latency.</p>
+  <p>Money buys more bandwidth, but latency cannot go below a certain limit. Light in fiber travels about 200,000 km a second. Dhaka to New York is about 13,000 km, so just getting there takes 65 ms, and there and back 130 ms. On this road no answer can come faster than that.</p>
+</section>
+
+<section id="python">
+  <h2>Networks in Python</h2>
+  <h3>Putting in envelopes and taking out</h3>
+  <p>Each layer is one dictionary. The router changes only the outer one:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def envelope(source, target, inside):
+    return {"from": source, "to": target, "inside": inside}
+
+segment = envelope(50512, 80, "Hi")                     # Transport: port
+packet = envelope("10.0.1.5", "10.0.2.9", segment)      # Network: IP
+frame = envelope("PC", "Router", packet)                # Link: MAC
+
+frame = envelope("Router", "Server", frame["inside"])   # the router's work
+
+while isinstance(frame, dict):                          # the server opens it
+    print(frame["from"], "->", frame["to"])
+    frame = frame["inside"]
+print(frame)</code></pre><pre class="out" aria-label="Output">Router -> Server
+10.0.1.5 -> 10.0.2.9
+50512 -> 80
+Hi</pre></div>
+  <h3>Cutting and joining</h3>
+  <p>Packets can arrive out of order, so each carries a number. Here we reverse them on purpose:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def split(text, size):
+    return [(i, text[i:i + size]) for i in range(0, len(text), size)]
+
+def join(packets):
+    return "".join(part for _, part in sorted(packets))
+
+packets = split("computer network", 5)
+print(packets)
+print(join(reversed(packets)))</code></pre><pre class="out" aria-label="Output">[(0, 'compu'), (5, 'ter n'), (10, 'etwor'), (15, 'k')]
+computer network</pre></div>
+  <h3>Really sending</h3>
+  <p>A program talks to the network through a <strong>socket</strong>. <code>socketpair</code> gives two joined sockets inside one program, which is handy for learning. Whatever goes in at one side comes out at the other:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall("hello".encode())             # only bytes travel on a network
+data = there.recv(1024)
+print(len(data), "bytes")
+print(data.decode())
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">5 bytes
+hello</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Counting letters as bytes</h3>
+  <p>A network measures bytes, not letters. In UTF-8 the letter é takes 2 bytes, and a Bangla letter takes 3.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>text = "café"
+print("must send", len(text), "bytes")</code></pre><pre class="out" aria-label="Output">must send 4 bytes</pre></div><div class="code good"><pre class="py" tabindex="0"><code>text = "café"
+print("must send", len(text.encode()), "bytes")</code></pre><pre class="out" aria-label="Output">must send 5 bytes</pre></div>
+  <h3>Thinking one <code>send</code> means one <code>recv</code></h3>
+  <p>TCP knows nothing about messages, only one long stream of bytes. If you send twice, it may all come at once, and if you send once it may come in pieces. Where a message ends is for you to say. Here each message ends with a new line:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall(b"Hi")
+here.sendall(b"Bye")
+print(there.recv(1024))                     # the two got mixed
+here.close()
+there.close()</code></pre><pre class="out" aria-label="Output">b'HiBye'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import socket
+
+here, there = socket.socketpair()
+here.sendall(b"Hi\n")
+here.sendall(b"Bye\n")
+here.close()
+with there, there.makefile("rb") as lines:
+    for line in lines:
+        print(line.strip())</code></pre><pre class="out" aria-label="Output">b'Hi'
+b'Bye'</pre></div>
+  <h3>Mixing up the order of bytes</h3>
+  <p>If you write the number 80 in two bytes, which comes first? Most computers put the small end first, but by the rules of networks the big end comes first. In <code>struct</code>, <code>!</code> means network order.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import struct
+
+sent = struct.pack("&lt;H", 80)                # small end first
+print(struct.unpack("!H", sent)[0])         # the other side reads by the network's rule</code></pre><pre class="out" aria-label="Output">20480</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import struct
+
+sent = struct.pack("!H", 80)
+print(struct.unpack("!H", sent)[0])</code></pre><pre class="out" aria-label="Output">80</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A network’s work is divided into layers. Each layer reads only its own header.</li>
+    <li>Headers are added when sending, and removed in the opposite order when receiving.</li>
+    <li>The port identifies the program, the IP address the computer, the MAC address the neighbouring device.</li>
+    <li>A big message is cut into packets, each usually with at most 1,460 bytes of data.</li>
+    <li>Bandwidth is how much, latency is how late.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> when a network has a problem, first ask which layer it belongs to. Is a cable out, is an address wrong, or is the program itself not running?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Kinds of Network and Topology</strong>. The envelope is ready, now it needs a road. In what pattern are computers joined to each other?</p>
+    <a href="topology.html">Read Network Types and Topology</a>
+    <a class="also" href="../operating-system/process.html">Read Process again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="network-model.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Network Types and Topology · CSE Foundations</title>
+<meta name="description" content="PAN, LAN, MAN and WAN, bus, ring, star, tree and mesh topology, IEEE 802, Internet Exchange, mobile network (LTE, GGSN) and RFID. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/topology.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Network Types and Topology</h1>
+    <p>The same five computers can be joined in five ways. Break one wire and you see where they differ.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#size">How big</a>
+  <a href="#shapes">Five patterns</a>
+  <a href="#standard">IEEE 802</a>
+  <a href="#wide">From one country to the world</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Water pipes must reach five houses in one neighbourhood. You can lay <strong>one long pipe</strong> and give everyone a branch. You can take it <strong>round in a circle</strong> from house to house. Or you can put a tank in the middle and lay <strong>a separate pipe for each</strong>. The cost is different, and so is the trouble when a pipe bursts.</p>
+  <p>A <strong>computer network</strong> is several devices joined to share information and things (a printer, the internet, files). The pattern in which they are joined is called the <strong>topology</strong>.</p>
+</section>
+
+<section id="size">
+  <h2>How far it spreads</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">How far</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>PAN</strong> (Personal)</th><td class="plain" data-in="How far:">Within reach of your hand, a few metres</td><td class="plain" data-in="Example:">Bluetooth between phone and earphones</td></tr>
+      <tr><th scope="row"><strong>LAN</strong> (Local)</th><td class="plain" data-in="How far:">One room, building or campus</td><td class="plain" data-in="Example:">An office network, Wi-Fi at home</td></tr>
+      <tr><th scope="row"><strong>MAN</strong> (Metropolitan)</th><td class="plain" data-in="How far:">One city</td><td class="plain" data-in="Example:">The lines between a bank’s branches across a city</td></tr>
+      <tr><th scope="row"><strong>WAN</strong> (Wide)</th><td class="plain" data-in="How far:">A country or the world</td><td class="plain" data-in="Example:">A nationwide ATM network, and the biggest of all, the internet</td></tr>
+    </tbody>
+  </table>
+  <p>A LAN is usually your own, fast, and with few errors. For a WAN you rent lines from a telecom company, and the distance also makes it slower.</p>
+  <p>You can divide them another way too. In a <strong>client-server</strong> network, certain servers give the service. In a <strong>peer-to-peer</strong> network all are equal, and whoever takes also gives.</p>
+</section>
+
+<section id="shapes">
+  <h2>What happens when a wire breaks</h2>
+  <p>Choose a pattern, then break the wires one by one. The boxes with a dashed line are cut off:</p>
+  <div class="play">
+    <div class="tabs" id="designs" role="group" aria-label="Which topology"></div>
+    <svg class="sketch" id="design" viewBox="0 0 480 280" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Cut off <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Topology</th><th scope="col">Good side</th><th scope="col">Bad side</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bus</th><td class="plain" data-in="Good side:">The least wire, cheap</td><td class="plain" data-in="Bad side:">If the main wire breaks all stop, and two speaking together collide</td></tr>
+      <tr><th scope="row">Ring</th><td class="plain" data-in="Good side:">They speak in turn, so there are no collisions</td><td class="plain" data-in="Bad side:">One bad wire or device stops the whole ring</td></tr>
+      <tr><th scope="row">Star</th><td class="plain" data-in="Good side:">One device’s trouble is only its own, and easy to find</td><td class="plain" data-in="Bad side:">If the switch in the middle fails, all is over</td></tr>
+      <tr><th scope="row">Tree</th><td class="plain" data-in="Good side:">Star upon star, easy to grow</td><td class="plain" data-in="Bad side:">If an upper wire fails, a whole branch is cut off</td></tr>
+      <tr><th scope="row">Mesh</th><td class="plain" data-in="Good side:">More than one path, the most reliable</td><td class="plain" data-in="Bad side:">The most wire, expensive</td></tr>
+    </tbody>
+  </table>
+  <p>Almost every LAN today is a <strong>star</strong>, and in a big office a <strong>tree</strong>. The backbone of the internet is a partial <strong>mesh</strong>. A mixture of patterns is called <strong>hybrid</strong>.</p>
+</section>
+
+<section id="standard">
+  <h2>One rule for everyone: IEEE 802</h2>
+  <p>Why does one company’s card work with another company’s switch? Because the rules of LANs are written in one family called <strong>IEEE 802</strong>. They cover the lowest two layers of the <a href="network-model.html">OSI model</a>, and split layer 2 in two:</p>
+  <ul>
+    <li><strong>LLC</strong> (Logical Link Control): talks with the layer above, the same in every LAN.</li>
+    <li><strong>MAC</strong> (Media Access Control): decides who speaks when, on the wire or in the air. Different in each LAN.</li>
+  </ul>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Number</th><th scope="col">Rules for what</th><th scope="col">Who speaks when</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">802.3</th><td class="plain" data-in="Rules for what:">Ethernet, wired LAN</td><td class="plain" data-in="Who speaks when:">Listen, then speak. If you collide, stop and try again (CSMA/CD)</td></tr>
+      <tr><th scope="row">802.11</th><td class="plain" data-in="Rules for what:">Wi-Fi</td><td class="plain" data-in="Who speaks when:">Wait a little before speaking, to avoid colliding (CSMA/CA)</td></tr>
+      <tr><th scope="row">802.5</th><td class="plain" data-in="Rules for what:">Token ring, old now</td><td class="plain" data-in="Who speaks when:">You may speak only when you hold the token</td></tr>
+      <tr><th scope="row">802.15.1</th><td class="plain" data-in="Rules for what:">Bluetooth</td><td class="plain" data-in="Who speaks when:">One leader decides whose turn it is</td></tr>
+      <tr><th scope="row">802.1Q</th><td class="plain" data-in="Rules for what:">VLAN</td><td class="plain" data-in="Who speaks when:">–</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="wide">
+  <h2>From one country to the world</h2>
+  <h3>Internet Exchange</h3>
+  <p>You have one ISP and your friend another. Both of you are in Dhaka. If the two ISPs are not joined directly, your message may travel abroad and come back. An <strong>Internet Exchange (IX)</strong> is a place where many ISPs come and join their networks directly. Then talk inside the country stays in the country: it is fast, and it saves expensive foreign bandwidth. In Bangladesh, BDIX is one of these.</p>
+  <h3>Mobile network</h3>
+  <p>Data from a phone does not go to the internet as soon as it reaches the tower. It passes through several rooms first. In LTE, that is 4G, the path is this:</p>
+  <figure class="mem">
+    <svg class="sketch" id="lte" viewBox="0 0 440 290" role="img" aria-label="From the phone through eNodeB, SGW and PGW to the internet. MME and HSS beside it."></svg>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Part</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">UE</th><td class="plain" data-in="Task:">Your phone</td></tr>
+      <tr><th scope="row">eNodeB</th><td class="plain" data-in="Task:">The tower. Handles the signal in the air</td></tr>
+      <tr><th scope="row">MME</th><td class="plain" data-in="Task:">Keeps track of who came in and where they are. Data does not pass through it</td></tr>
+      <tr><th scope="row">HSS</th><td class="plain" data-in="Task:">The store of customer information</td></tr>
+      <tr><th scope="row">SGW</th><td class="plain" data-in="Task:">Holds the data path even when the phone moves from one tower to another</td></tr>
+      <tr><th scope="row">PGW</th><td class="plain" data-in="Task:">The door to the internet. The phone also gets its IP address here</td></tr>
+    </tbody>
+  </table>
+  <p>In the earlier age of GPRS and 3G this door was called <strong>GGSN</strong> (Gateway GPRS Support Node). Its job was the same: to stand between the mobile network and the internet, and give the phone an IP address.</p>
+  <h3>RFID</h3>
+  <p>A small <strong>tag</strong>, and a <strong>reader</strong>. The reader sends out radio waves. A passive tag has no battery. It takes power from those very waves and sends back its number. The reader gives the number to a computer, and a database says whose it is. Office cards, metro tickets and the anti-theft tags in shops work this way. NFC is of the same family and works within a few centimetres.</p>
+</section>
+
+<section id="python">
+  <h2>Counting wires in Python</h2>
+  <p>How many wires each pattern needs, and how many can be cut off when one breaks:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def reach(cables, start):
+    seen, todo = {start}, [start]
+    while todo:
+        here = todo.pop()
+        for a, b in cables:
+            for x, y in ((a, b), (b, a)):
+                if x == here and y not in seen:
+                    seen.add(y); todo.append(y)
+    return seen
+
+PCS = "ABCDE"
+star = [("S", p) for p in PCS]
+tree = [("S1", "S2"), ("S1", "S3"), ("S2", "A"), ("S2", "B"), ("S3", "C"), ("S3", "D"), ("S3", "E")]
+mesh = [(a, b) for a in PCS for b in PCS if a &lt; b]
+
+for name, cables in [("star", star), ("tree", tree), ("mesh", mesh)]:
+    worst = 0
+    for cut in cables:
+        left = [c for c in cables if c != cut]
+        group = len(reach(left, "A") &amp; set(PCS))
+        worst = max(worst, min(group, 5 - group))
+    print(f"{name}: {len(cables)} cables, one cut separates at most {worst}")
+
+print("mesh of 50 computers:", 50 * 49 // 2, "cables")</code></pre><pre class="out" aria-label="Output">star: 5 cables, one cut separates at most 1
+tree: 7 cables, one cut separates at most 2
+mesh: 10 cables, one cut separates at most 0
+mesh of 50 computers: 1225 cables</pre></div>
+  <p>A mesh of n computers needs n(n−1)/2 wires. So joining everyone to everyone is only for small or very important places.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">If it looks like a star, it works like a star</th><td class="plain" data-in="Right:">With a <a href="devices.html">hub</a> it works like a bus</td><td class="plain" data-in="Why:">The wires meet in the middle, yet a hub lets everyone hear everything. The pattern you see is the physical topology, how the data moves is the logical topology.</td></tr>
+      <tr><th scope="row">LAN means cable</th><td class="plain" data-in="Right:">Wi-Fi is a LAN too</td><td class="plain" data-in="Why:">LAN speaks of distance, not of wires.</td></tr>
+      <tr><th scope="row">The internet and the WWW are the same</th><td class="plain" data-in="Right:">The web runs on top of the internet</td><td class="plain" data-in="Why:">The internet is the road, the web is one vehicle on it. Email is another.</td></tr>
+      <tr><th scope="row">Mesh is always the best</th><td class="plain" data-in="Right:">It depends on the need</td><td class="plain" data-in="Why:">50 computers would need 1,225 wires.</td></tr>
+      <tr><th scope="row">The tower gives the phone internet</th><td class="plain" data-in="Right:">The core network does</td><td class="plain" data-in="Why:">The tower is only the part in the air, the door is the PGW.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>By distance: PAN, LAN, MAN, WAN.</li>
+    <li>In a bus or ring one wire can stop everyone, in a star only one, in a mesh nobody.</li>
+    <li>LANs today are stars, and trees when they are big.</li>
+    <li>IEEE 802 holds the rules of LANs: 802.3 Ethernet, 802.11 Wi-Fi.</li>
+    <li>At an Internet Exchange, ISPs join directly. The door of a mobile network is the PGW, earlier it was the GGSN.</li>
+  </ul>
+  <p><strong>Practise:</strong> 40 people sit on each of three floors of a bank. Which topology will you choose, how many switches will you need, and which single thing would hurt the most people if it failed? What will you do to protect that place?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Data Transmission</strong>. The pattern is chosen and the wire is laid. But what really travels inside the wire, and how much per second?</p>
+    <a href="transmission.html">Read Data Transmission</a>
+    <a class="also" href="network-model.html">Read Network Model again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="topology.js"></script>
+</body>
+</html>

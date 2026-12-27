@@ -1,0 +1,247 @@
+=== 1 = officer-written:5:2
+=== 2 = senior-officer-written:1:2
+=== 3 networking/routing
+%e
+**IP addressing says where to go; OSPF says which way.**
+
+**OSPF** is a link-state routing protocol used inside one organisation:
+
+1. Routers find their neighbours with Hello packets.
+2. Each tells everyone about its links and their costs (LSA).
+3. So all have the same map (LSDB).
+4. Each uses **Dijkstra** to find the cheapest path and builds its routing table. Cost = reference bandwidth ÷ bandwidth of the link, so fast links are cheap.
+
+**The journey of one packet:**
+%c
+PC 10.0.1.5 -> R1 -> R3 -> R2 -> Server 10.0.9.7
+                \_ costly direct link _/
+
+1. PC:  10.0.9.7 is not in my network 10.0.1.0/24 -> send to gateway R1
+2. R1:  longest match in the table is 10.0.9.0/24 -> next hop R3
+3. R3:  the same lookup -> next hop R2
+4. R2:  10.0.9.0/24 is directly connected -> ARP -> deliver to server
+%e
+On the way the IP addresses do not change, but the MAC addresses change at every hop and the TTL drops by 1. If a link breaks, a new LSA spreads and everyone works out new paths.
+=== 4 architecture/logic-gate
+%e
+A **universal gate** is one that can build any circuit by itself. There are two: **NAND and NOR**.
+
+**Proof:** every circuit can be made from AND, OR and NOT. So it is enough to make these three from NAND.
+%c
+NOT :  A --+--[NAND]-- (A.A)'  = A'
+           +--
+
+AND :  A --[NAND]--+--[NAND]--  ((A.B)')' = A.B
+       B --        +--
+
+OR  :  A,A --[NAND]-- A' --[NAND]--  (A'.B')' = A + B
+       B,B --[NAND]-- B' --
+
+A B | NAND | NOT A | AND | OR
+0 0 |  1   |   1   |  0  |  0
+0 1 |  1   |   1   |  0  |  1
+1 0 |  1   |   0   |  0  |  1
+1 1 |  0   |   0   |  1  |  1
+%e
+NOT needs 1 NAND, AND needs 2 and OR needs 3. OR comes from De Morgan's rule. All three can be made, so **NAND is universal**. (Proved)
+=== 5 operating-system/thread
+%e
+A **process** is a running program with its own memory. A **thread** is one line of work inside a process.
+
+| | Process | Thread |
+| Memory | Separate for each | Shared by all threads of the process |
+| Has its own | Everything | Stack, registers, program counter |
+| Creating and switching | Slow | Fast |
+| Talking | Needs IPC | Directly through shared memory |
+| If one crashes | The others go on | The whole process may stop |
+
+**Two advantages of threads:**
+
+1. **Fast and light:** less time to create and to switch, because the memory map does not change.
+2. **Easy sharing of data:** the same memory, so they talk without IPC. In a browser, one thread fetches pictures while another shows them, and the screen does not freeze.
+
+The price: changing the same data together causes race conditions, so locks are needed.
+=== 6 software-security/git
+%e
+**Version control** keeps the history of every change to the code: who, when, what and why. Its benefits: you can go back, many people can work together, and you can try things safely on a branch. Git is the most popular.
+
+| | Commit | Push |
+| What it does | Saves a snapshot of the change in the history | Sends the commits to the server |
+| Where | Your own computer | The remote, such as GitHub |
+| Internet | Not needed | Needed |
+| Do others see it? | No | Yes |
+%c
+git add report.py            # choose what goes in
+git commit -m "Fix total"    # save it here
+git push origin main         # send it to everyone
+%e
+If the laptop breaks, commits that were not pushed are lost too.
+=== 7 algorithms/searching
+%e
+1. low = first index, high = last index.
+2. mid = (low + high) / 2.
+3. If a[mid] matches, stop.
+4. If the target is larger, low = mid + 1; if smaller, high = mid − 1.
+5. If low > high it is not there; otherwise go back to step 2.
+%c
+Find 23 in  [4, 9, 15, 23, 42, 57, 68]     index 0..6
+
+low=0 high=6 mid=3 -> a[3] = 23  found in 1 step
+
+Find 57:
+low=0 high=6 mid=3 -> 23 < 57 -> low = 4
+low=4 high=6 mid=5 -> 57       found in 2 steps
+%e
+Half is dropped each time, so O(log n): only 20 steps for a million numbers.
+
+**Why does it fail when unsorted?** Dropping half relies on "everything left of mid is smaller, everything right is larger". That is not true in an unsorted array.
+%c
+[42, 9, 68, 15, 4, 57, 23]    find 42
+mid = 15 -> 42 is larger -> look right -> [4, 57, 23]
+42 is at index 0, but we threw that half away -> "not found"  (wrong)
+=== 8 data-structures/queue
+%e
+A stack gives the last thing first (LIFO), a queue gives the first thing first (FIFO). Pouring one stack into another **reverses the order**, and that gives FIFO.
+
+- **Enqueue:** always push onto the stack `inbox`.
+- **Dequeue:** if `outbox` is empty, pour everything from `inbox` into `outbox` one by one; then pop from `outbox`.
+%c
+class QueueFromStacks:
+    def __init__(self):
+        self.inbox = []
+        self.outbox = []
+
+    def enqueue(self, x):
+        self.inbox.append(x)
+
+    def dequeue(self):
+        if not self.outbox:
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        if not self.outbox:
+            return None            # the queue is empty
+        return self.outbox.pop()
+
+enqueue 1, 2, 3 : inbox = [1, 2, 3]   outbox = []
+dequeue         : inbox = []          outbox = [3, 2]   gives 1
+enqueue 4       : inbox = [4]         outbox = [3, 2]
+dequeue         : gives 2   (order kept)
+%e
+**Do not make this mistake:** never pour before `outbox` is empty, or the order breaks. Each item moves only once, so it is O(1) on average, though a single dequeue may be O(n).
+=== 9 algorithms/simple-sorting
+%e
+**Bubble sort:** compare two neighbours and swap them if they are in the wrong order. After one full pass the largest is at the end. Repeat until there is no swap.
+%c
+[42, 9, 23, 4]
+pass 1 : 9 23 4 42      42 reaches its place
+pass 2 : 9 4 23 42
+pass 3 : 4 9 23 42      sorted
+
+n = 1,000,000
+Bubble : n^2 / 2     = 500,000,000,000 comparisons
+Merge  : n x log2(n) = about 20,000,000
+%e
+| | Bubble sort | Merge sort |
+| Average and worst | O(n²) | O(n log n) |
+| Best | O(n), if already sorted | O(n log n) |
+| Extra memory | O(1) | O(n) |
+
+**Why is it slow?** Each swap moves an item only one place, so an item far from home needs many steps. Merge sort splits in halves (log n levels) and does only n work on each level.
+=== 10 programming/flowchart
+%c
+            ( Start )
+                |
+          / Read A, B, C /
+                |
+            < A > B ? >
+        yes /         \ no
+     < A > C ? >    < B > C ? >
+     yes |   | no   yes |   | no
+     /Print/ |      /Print/ |
+     /  A  / |      /  B  / |
+         |   \          |   /
+         |   / Print C /----
+         |       |      |
+         +-------+------+
+                 |
+              ( Stop )
+%e
+The shapes: rounded ends = start and stop, slanted box = input and output, diamond = decision. The question says the three numbers are distinct, so equal values need no thought.
+=== 11 operating-system/synchronization
+%e
+The producer makes data and puts it in a buffer of fixed size; the consumer takes it out. A print queue is an example.
+
+**The problems to solve:**
+
+- **Mutual exclusion:** two changing the buffer together is a race condition.
+- If the buffer is **full**, the producer must wait.
+- If the buffer is **empty**, the consumer must wait.
+
+The solution uses three semaphores:
+%c
+mutex = 1      empty = N      full = 0
+
+Producer                    Consumer
+  wait(empty)                 wait(full)
+  wait(mutex)                 wait(mutex)
+  put item in buffer          take item from buffer
+  signal(mutex)               signal(mutex)
+  signal(full)                signal(empty)
+%e
+**The order matters:** with `wait(mutex)` before `wait(empty)`, a producer facing a full buffer would hold the mutex and wait, and the consumer could not get in: a **deadlock**.
+=== 12 database/er-diagram
+%e
+**Many-to-many.** Over time one borrower takes many books, and one book is taken by many borrowers.
+
+A relational database cannot hold M:N directly, so a table in the middle (**Loan**) turns it into two 1:N relationships:
+%c
+Book (book_id, title, author)
+   1 |
+     | N
+Loan (loan_id, book_id FK, borrower_id FK, issue_date, due_date, return_date)
+     | N
+   1 |
+Borrower (borrower_id, name, phone)
+%e
+- The dates are in Loan because they describe the **borrowing**, not the book or the borrower.
+- The same person may take the same book again, so `loan_id` is a key of its own.
+- If we kept only who has the book **now**, it would be 1:N (a book is with one person at a time). But a library wants the history, so M:N.
+=== 13 algorithms/shortest-path
+%e
+**BFS** does not know which way the goal is. It spreads equally in all directions: with b ways from each node and depth d, it looks at about bᵈ nodes.
+
+**A\*** uses a guess (a heuristic): **f(n) = g(n) + h(n)**, where g = the cost so far and h = the guess of what is left. It opens the node with the smallest f first, so it moves **towards** the goal.
+
+**The argument, step by step:**
+
+1. The time grows with the number of nodes opened.
+2. A good h raises the f of nodes in the wrong direction, so they are not opened.
+3. Fewer nodes opened means faster.
+
+On a map from Dhaka to Chattogram, BFS also searches towards Rajshahi, while A\* sees the straight-line distance and moves south-east.
+
+**Is the best path found?** If h never says more than the real cost (admissible), A\* does give the best path. If it says more, it can be even faster, but the path may not be the best. Often "good enough now" is more useful than "perfect much later". With h = 0, A\* becomes Dijkstra.
+=== 14 networking/error-control
+%e
+A **checksum** is a small number worked out from the data. If even one bit changes, the number normally changes.
+
+**When sending a file:**
+
+1. The sender works out the checksum and gives it with the file.
+2. The receiver does the same sum on the file it got.
+3. If the two match, the file is good; if not, it is damaged and must be fetched again.
+%c
+Simple example (8-bit sum):
+  data      : 72 + 105 + 33 = 210       -> send 72 105 33 | 210
+  received  : 72 105 35                 -> 212, not 210 -> error
+
+For a real file:
+  sha256sum setup.iso      compare with the value on the website
+%e
+| Method | Where | Strength |
+| Internet checksum | IP, TCP, UDP | Fast but weak |
+| CRC-32 | Ethernet, ZIP | Very good for accidental errors |
+| SHA-256 | Checking downloads | Catches changes made on purpose too |
+
+An attacker can work out a plain checksum again and replace it, so for security you need an HMAC or a digital signature.
+=== 15 = senior-officer-written:3:15

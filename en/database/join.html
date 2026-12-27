@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JOIN · CSE Foundations</title>
+<meta name="description" content="What JOIN is, the difference between INNER, LEFT, RIGHT and FULL JOIN, self join, many-to-many, nested loop and hash join, common mistakes, and Python sqlite3 code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/join.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>JOIN</h1>
+    <p>You keep the information split over a few tables, and now a question needs it all together. JOIN matches the numbers and puts the parts back together.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#match">Matching them one by one</a>
+  <a href="#kinds">When to use which JOIN</a>
+  <a href="#cost">How much work inside</a>
+  <a href="#python">JOIN in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>There are two notebooks at a wedding. One has the number and name of each guest. The other has the gifts, with only the guest’s number beside each. To know “who gave what”, you put the two notebooks side by side and match the numbers.</p>
+  <p>In a database this matching is called <strong>JOIN</strong>. <a href="table-and-key.html">We saw before</a> that instead of writing the same thing again and again, we keep it in separate tables and tie them with foreign keys. JOIN brings that split information together again when you ask a question.</p>
+  <p>The condition for matching is written after <strong>ON</strong>. Two rows that satisfy it become one row of the answer.</p>
+</section>
+
+<section id="match">
+  <h2>Matching them one by one</h2>
+  <p>Here Mita has no order, and the customer of order 104 is not known. The four kinds of JOIN differ only in these two:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which JOIN"></div>
+    <div class="query" id="query"></div>
+    <div class="sheets" id="tables"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Rows in the answer <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Rina came twice in the answer, because Rina has two orders. Getting more rows after a JOIN is normal, not a mistake. But keep it in mind when you do <code>SUM</code> or <code>COUNT</code> afterwards.</p>
+</section>
+
+<section id="kinds">
+  <h2>When to use which JOIN</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">JOIN</th><th scope="col">Who stays</th><th scope="col">Example question</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">INNER</th><td class="plain">Those with a match on both sides</td><td>Who bought what</td></tr>
+      <tr><th scope="row">LEFT</th><td class="plain">Everyone on the left, even without a match</td><td>All customers, with or without orders</td></tr>
+      <tr><th scope="row">RIGHT</th><td class="plain">Everyone on the right</td><td>All orders, whether the customer is known or not</td></tr>
+      <tr><th scope="row">FULL</th><td class="plain">Everyone on both sides</td><td>Where matches are missing, on both sides</td></tr>
+    </tbody>
+  </table>
+  <p>If you write only <code>JOIN</code>, it is INNER. In practice INNER and LEFT do almost everything. When a RIGHT is needed, people usually swap the two tables and write LEFT, which is easier to read.</p>
+  <p>A table can also JOIN with itself. If each row of an employee table has a <code>manager_id</code>, then to know who is whose manager you take the same table under two names. This is called a <strong>self join</strong>.</p>
+</section>
+
+<section id="cost">
+  <h2>How much work inside</h2>
+  <p>The simplest way: for every customer, look at every order once, that is, a loop inside a loop. A better way: put the customers in a <a href="../data-structures/hash-table.html">hash table</a>, and find the match for each order in a blink. Choose how many customers:</p>
+  <figure class="mem">
+    <div class="picks" id="sizes" role="group" aria-label="How many customers"></div>
+    <div class="meters" id="work"></div>
+    <p class="verdict" id="took" aria-live="polite"></p>
+    <figcaption>Counted with five orders per person and ten million steps per second.</figcaption>
+  </figure>
+  <p>The two are called <strong>nested loop join</strong> and <strong>hash join</strong>. If one side has only a few rows and the other has an index, a nested loop is very fast too. The database itself chooses which one to run. Your only job is to keep an index on the column you match with.</p>
+</section>
+
+<section id="python">
+  <h2>JOIN in Python</h2>
+  <h3>INNER and LEFT side by side</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+for kind in ("INNER", "LEFT"):
+    rows = db.execute(f"""
+        SELECT c.name, o.item
+        FROM customers AS c
+        {kind} JOIN orders AS o ON o.customer_id = c.id
+        ORDER BY c.id, o.id
+    """).fetchall()
+    print(kind, rows)</code></pre><pre class="out" aria-label="Output">INNER [('Rina', 'pen'), ('Rina', 'book'), ('Karim', 'bag')]
+LEFT [('Rina', 'pen'), ('Rina', 'book'), ('Karim', 'bag'), ('Mita', None)]</pre></div>
+
+  <p>Here NULL came out as <code>None</code>. Joining with <code>f"…"</code> is fine only because we wrote those two words ourselves, not somebody outside.</p>
+  <h3>Finding those who have nothing</h3>
+  <p>The most useful job of LEFT JOIN. In a row with no match the right side is NULL, so we look for exactly that:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name
+    FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    WHERE o.id IS NULL
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Mita',)]</pre></div>
+
+  <h3>Three tables</h3>
+  <p>One student takes many courses, one course has many students. The table in between keeps only the pairs, so we JOIN twice:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT);
+    CREATE TABLE enrolled (student_id INTEGER, course_id INTEGER,
+                           PRIMARY KEY (student_id, course_id));
+    INSERT INTO students VALUES (1, 'Rina'), (2, 'Karim');
+    INSERT INTO courses VALUES (10, 'Networking'), (20, 'Database');
+    INSERT INTO enrolled VALUES (1, 10), (1, 20), (2, 20);
+""")
+for row in db.execute("""
+    SELECT s.name, c.title
+    FROM enrolled AS e
+    JOIN students AS s ON s.id = e.student_id
+    JOIN courses AS c ON c.id = e.course_id
+    ORDER BY s.name, c.title
+"""):
+    print(row)</code></pre><pre class="out" aria-label="Output">('Karim', 'Database')
+('Rina', 'Database')
+('Rina', 'Networking')</pre></div>
+
+  <h3>Hash join by hand</h3>
+  <p>One side goes into a dictionary, and we go through the other side once. Two separate loops, not one inside the other:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>customers = [(1, "Rina"), (2, "Karim"), (3, "Mita")]
+orders = [(101, 1, "pen"), (102, 1, "book"), (103, 2, "bag"), (104, None, "cap")]
+
+names = {}
+for customer_id, name in customers:
+    names[customer_id] = name
+
+for order_id, customer_id, item in orders:
+    if customer_id in names:
+        print(names[customer_id], item)</code></pre><pre class="out" aria-label="Output">Rina pen
+Rina book
+Karim bag</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Forgetting to write ON</h3>
+  <p>Without a condition every row joins with every row. Three and four make twelve. With a hundred thousand on each side it is ten billion.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+rows = db.execute("SELECT c.name, o.item FROM customers AS c, orders AS o")
+print(len(rows.fetchall()))</code></pre><pre class="out" aria-label="Output">12</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+rows = db.execute("SELECT c.name, o.item FROM customers AS c "
+                  "JOIN orders AS o ON o.customer_id = c.id")
+print(len(rows.fetchall()))</code></pre><pre class="out" aria-label="Output">3</pre></div>
+
+  <h3>A condition on the right side in WHERE, after a LEFT JOIN</h3>
+  <p>We want everyone’s name, and the book if they bought one. With the condition in WHERE, the rows with NULL are dropped and the LEFT JOIN becomes INNER again. In ON, the condition does its work during the matching.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, o.item FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    WHERE o.item = 'book'
+    ORDER BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 'book')]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, o.item FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id AND o.item = 'book'
+    ORDER BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 'book'), ('Karim', None), ('Mita', None)]</pre></div>
+
+  <h3>COUNT(*) after a LEFT JOIN</h3>
+  <p>Mita has no order, but there is still a row with that name, so <code>COUNT(*)</code> gives 1. Count the id of the order, because <code>COUNT</code> does not count NULL.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, COUNT(*) FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    GROUP BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 2), ('Karim', 1), ('Mita', 1)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 1, 'book'),
+                              (103, 2, 'bag'), (104, NULL, 'cap');
+""")
+
+print(db.execute("""
+    SELECT c.name, COUNT(o.id) FROM customers AS c
+    LEFT JOIN orders AS o ON o.customer_id = c.id
+    GROUP BY c.id
+""").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', 2), ('Karim', 1), ('Mita', 0)]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>JOIN matches the rows of two tables, and the condition is in ON.</li>
+    <li>INNER keeps only those with a match. LEFT keeps everyone on the left, with NULL in the empty places.</li>
+    <li>If a row has several matches, it comes several times in the answer.</li>
+    <li>To know “who has none”, use LEFT JOIN and IS NULL.</li>
+    <li>To match big tables, a hash join, or an index on the matching column.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> before you write a JOIN, guess how many rows will come. If it does not agree, look at ON and the kind of JOIN again.</p>
+  <div class="after">
+    <p>Next lesson: <strong>ER Diagram</strong>. You learned to join tables. But how do you decide which tables you need?</p>
+    <a href="er-diagram.html">Read ER Diagram</a>
+    <a class="also" href="commands.html">Read SQL Commands and Data Types again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="join.js"></script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+=== 1 architecture/processor-types
+%e
+A **microcontroller** is a whole small computer in one chip: CPU, RAM, ROM and I/O together.
+
+| | Microprocessor | Microcontroller |
+| On the chip | Only the CPU | CPU, RAM, ROM, timers, I/O ports |
+| Job | Many kinds, whatever is needed | One fixed job |
+| Price and power | High | Low |
+| Speed | GHz | Usually MHz |
+| Example | Intel Core i5 | 8051, ATmega328 (Arduino) |
+| Used in | Laptops, servers | Washing machines, ATM keypads |
+
+| | RISC | CISC |
+| Instructions | Few and simple | Many and complex |
+| Size | All the same | Different sizes |
+| Goes to memory | Only load and store | Many instructions |
+| Registers | More | Fewer |
+| Pipeline | Easy | Hard |
+| Example | ARM, RISC-V | Intel x86 |
+=== 2 operating-system/permission
+%e
+**Active Directory (AD)** is a Windows Server service that keeps all users, computers and groups of a network in one place. A domain controller checks the logins.
+
+**Yes, this office needs it.** Three departments have 150 to 210 people, and anyone may use any computer in their department. Without AD, every person would need an account on every computer.
+
+**How it helps:**
+
+- **One account, all computers:** make the account once and log in anywhere.
+- **Three OUs and groups:** one per department. Who may use which computers is set by department.
+- **Files follow the person:** with folder redirection or a home folder, files on the server appear on any computer.
+- **Group Policy:** password rules, blocked USB, printers, set once for everyone.
+- **Security:** when someone leaves, closing one account closes everything.
+
+Keep at least two domain controllers, or nobody can log in when one breaks.
+=== 3 networking/ip-address
+%e
+A **subnet** is a small network made by dividing a larger one. It is done by borrowing some of the host bits.
+
+**What this office gains (three departments of 50 to 70 people):**
+
+- **Less broadcast:** one department's broadcasts do not reach the others, so the network stays fast.
+- **Security:** firewall rules can be set between departments.
+- **Easier to find faults:** the IP tells you the department.
+- **No wasted addresses**, and it is easy to grow later.
+
+For 70 hosts a /26 (62) is too small, so each gets a **/25** (126):
+%c
+Department 1 : 192.168.0.0/25
+Department 2 : 192.168.0.128/25
+Department 3 : 192.168.1.0/25
+Spare        : 192.168.1.128/25
+=== 4 networking/devices
+%e
+| Device | OSI layer | What it does |
+| Repeater | 1 | Makes a weak signal strong again, so cables can be longer |
+| Hub | 1 | Sends whatever it gets to every port. Two senders at once make a collision |
+| Bridge | 2 | Joins two parts of a LAN and passes frames only when needed, by MAC address |
+| Switch | 2 | A bridge with many ports; sends a frame only to the right device |
+| Router | 3 | Joins different networks, chooses the path by IP, stops broadcasts |
+
+To remember: a hub shouts to everyone, a switch speaks to the right person, a router sends letters to another area.
+=== 5 networking/transmission
+%e
+**Guided (by wire):**
+
+| Medium | Advantages | Disadvantages |
+| Twisted pair | Cheap, easy to install | Up to 100 m, picks up noise |
+| Coaxial | Less noise, more bandwidth | Thick, costs more |
+| Fiber optic | Fastest, very long distance, no electrical noise, hard to tap | Costly, hard to join |
+
+**Unguided (wireless):**
+
+| Medium | Advantages | Disadvantages |
+| Radio (Wi-Fi) | Passes through walls, works on the move | Easy to listen to, interference |
+| Microwave | Long distance without wires | Needs a clear line of sight, trouble in rain |
+| Infrared | Safe, stays in the room | Very short range, cannot pass walls |
+| Satellite | Reaches everywhere | Long delay, costly |
+=== 6 operating-system/virtualization
+%e
+- **SaaS:** using ready software over the internet without installing it. Gmail is one.
+- **Multi-tenant:** many customers (tenants) share the same running software and servers but cannot see each other's data.
+
+**How they are related:** SaaS is cheap because it is multi-tenant; one update reaches everyone.
+
+**Advantages:** low cost, easy updates, new customers added at once.
+**Disadvantages:** a mistake may leak data, one busy tenant slows others, special needs are hard to meet.
+
+**Which for a multi-vendor e-commerce site?**
+
+| | One database, separated by vendor_id | One database per vendor |
+| Cost | Low | High |
+| Searching all vendors | Easy | Hard |
+| Isolation | Less | More |
+| Backups, changes | Once | In each one |
+
+**I would choose one database.** Buyers search all the shops together and buy in one basket. Nobody can look after a thousand databases for a thousand vendors. Every table gets a vendor_id, with row-level security. A very large vendor, or strict rules, may get a separate database.
+=== 7 software-security/quality
+%e
+**SQA (Software Quality Assurance)** means checking that the whole way of making software is right, so mistakes are stopped before they happen. Testing only looks for mistakes in the finished thing; SQA is wider: standards, reviews, audits, measurements.
+
+**What I would check when buying (following ISO/IEC 25010):**
+
+- **Function:** does it meet all our needs? Run a demo with our own data.
+- **Reliability:** how long it stays up and how fast it recovers.
+- **Security:** encryption, roles, audit log, a penetration test report.
+- **Speed:** how many people can use it at once.
+- **Ease of use:** can staff learn it quickly?
+- **Compatibility:** does it work with our OS, database and other software?
+- **Maintenance:** updates, documents, source code or escrow.
+- **The vendor:** what earlier customers say, how fast support is (SLA), total cost, licence.
+=== 8 programming/number-programs
+%c
+m, n = map(int, input("Rows and columns: ").split())
+a = [list(map(int, input().split())) for _ in range(m)]
+
+for row in a:
+    print(*row, sum(row))
+
+columns = [sum(a[i][j] for i in range(m)) for j in range(n)]
+print(*columns)
+
+Input      Output
+3 4
+1 3 4 2    1 3 4 2 10
+2 4 5 3    2 4 5 3 14
+3 2 2 1    3 2 2 1 8
+           6 9 11 6
+%e
+Every cell is added twice, so the time is O(m × n).
+
+**Or, primes from 1 to n:**
+%c
+n = int(input("Enter value of n: "))
+primes = []
+for x in range(2, n + 1):
+    if all(x % d != 0 for d in range(2, int(x ** 0.5) + 1)):
+        primes.append(x)
+print("Prime Numbers:", *primes)
+
+# n = 20 -> 2 3 5 7 11 13 17 19
+%e
+Checking up to √x is enough, because a divisor larger than that always has a smaller partner.
+=== 9 software-security/security-basics
+%e
+| Threat | What may happen | What to do |
+| Phishing | Staff logins stolen | Training, MFA |
+| SQL injection, XSS | Customer data leaked | Parameterized queries, WAF, code review |
+| Ransomware | All accounts locked | Offline backups, patches, antivirus |
+| DDoS | Field staff cannot work | Rate limiting, ISP or CDN |
+| Insiders | Fake loans, changed accounts | Few rights, approval by two people, audit log |
+| Eavesdropping | Data stolen on the way | TLS, VPN |
+| Entry to the data center | Machines stolen or damaged | Locks, CCTV, a visitor book |
+
+**The order of work:** assess the risks → harden the server (close unneeded ports and services) → firewall and DMZ, with the database on the inner network → regular patches → backups and practice restoring them → watch the logs (SIEM) → a penetration test at least once a year → a written plan for incidents.
+=== 10 software-security/recovery
+%e
+- **Disaster recovery (DR) plan:** a written plan for bringing IT systems back after a disaster.
+- **Business continuity (BC):** how the business keeps going even before IT is back. DR is one part of it.
+
+Two numbers are set first: **RTO**, how soon it must be running, and **RPO**, the most data we can afford to lose.
+
+**My approach:**
+
+1. **Risk and impact:** fire, flood, earthquake, cyber attack; which services matter most.
+2. **Backup:** the 3-2-1 rule: 3 copies, 2 kinds of media, 1 somewhere else.
+3. **DR site:** hot (all running, minutes), warm (some hours), cold (some days). For a bank's core accounts, a hot site in a different earthquake zone.
+4. **A strong data center:** UPS, generator, two ISPs, fire suppression, RAID, clusters.
+5. **Roles:** who declares it, who starts what, with phone numbers.
+6. **Drills:** run from the DR site at least twice a year.
+7. **Keep it current:** when systems change, the plan changes.
+=== 11 database/join
+%c
+Customers                 Orders
+id  name                  order_id  amount  customer_id
+1   Rahim                 1         200     10
+2   Karim                 2         500     3
+3   Belal                 3         300     6
+4   Rony                  4         800     5
+5   Helal                 5         150     8
+
+INNER (2 rows)      LEFT (5 rows)       RIGHT (5 rows)
+Belal  500          Rahim  NULL         NULL   200
+Helal  800          Karim  NULL         Belal  500
+                    Belal  500          NULL   300
+                    Rony   NULL         Helal  800
+                    Helal  800          NULL   150
+
+FULL (8 rows) = 2 matches + 3 customers without orders
+                + 3 orders without customers
+%e
+- **Inner:** only what matches in both tables. Ids 3 and 5 match.
+- **Left:** all customers; NULL where there is no order.
+- **Right:** all orders; NULL where there is no customer.
+- **Full:** everything from both sides. MySQL has no FULL JOIN; use a UNION of LEFT and RIGHT.
+%c
+SELECT c.first_name, o.amount
+FROM Customers c
+LEFT JOIN Orders o ON o.customer_id = c.customer_id;
+%e
+Notice that orders 1, 3 and 5 have no customer. A foreign key would not have let such data in.
+=== 12 database/indexing
+%e
+- **Primary key:** tells each row apart. Never empty, never repeated, one per table.
+- **Foreign key:** points to the primary key of another table. It refuses an order for a customer who does not exist.
+- **Index:** like the index of a book, mostly a B+ tree. It finds rows without reading the whole table.
+
+**How they relate:** for a primary key the database makes an index by itself. For a foreign key many databases do not; you add one to make JOINs fast.
+
+**Does an index always make things faster? No.**
+
+- INSERT, UPDATE and DELETE become slower, because the index must change too.
+- It takes extra space.
+- A small table gains nothing.
+- It does not help on a column with only two or three values, such as gender.
+- With `WHERE YEAR(date) = 2024` or `LIKE '%rahim'` an ordinary index is not even used.
+
+So index only the columns that are often searched, joined or sorted.
+=== 13 networking/transmission
+%e
+**There are three modes:**
+
+- **Simplex:** one way only. A keyboard to a computer, or TV.
+- **Half-duplex:** both ways, but not at once. A walkie-talkie.
+- **Full-duplex:** both ways at once. A phone, or Ethernet on today's switches.
+
+| | TCP | UDP |
+| Connection | Handshake first | None |
+| Guarantee and order | Yes | No |
+| Header | From 20 bytes | 8 bytes |
+| Speed | Slower | Fast |
+| Used for | Web, email, files | DNS, video calls, games |
+=== 14 software-security/sdlc
+%e
+**I would choose incremental**, because it must be deployed as fast as possible.
+
+- The most important part can be built first and used within weeks. In Waterfall nothing arrives until everything is done.
+- Several teams can work on different parts at the same time.
+- Users' feedback goes into the next part.
+- Small parts are easier to test, so there is less risk.
+
+**Example: a leave application system.** First applying and approving (3 weeks), then reports, then a mobile app.
+
+**What to watch:** the main structure must be thought out at the start, or later parts are hard to join. If requirements were completely fixed and there were no hurry, Waterfall would also do.
+=== 15 ai/machine-learning
+%e
+**Machine learning** means teaching a computer by showing examples instead of writing rules, so that it can decide about new data too.
+
+| | Supervised | Unsupervised | Reinforcement |
+| Data | Examples with answers | Without answers | No data beforehand |
+| Learns | From input to answer | Hidden groups or patterns | From trying, rewards and penalties |
+| Job | Classification, regression | Clustering, reducing dimensions | A chain of decisions |
+| Algorithm | Decision tree, linear regression | K-means, PCA | Q-learning |
+| Example | Catching spam, will a loan be repaid | Grouping customers | Playing games, robots |

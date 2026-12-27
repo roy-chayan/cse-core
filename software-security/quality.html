@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Software-এর মান ও মাপ · CSE ভিত্তি</title>
+<meta name="description" content="QA, QC ও testing-এর তফাত, ভালো software-এর গুণ, software কেনার আগে যা দেখবেন, function point ও COCOMO দিয়ে পরিশ্রমের আন্দাজ, আর debugging-এর চার পথ। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/software-security/quality.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Software-এর মান ও মাপ</h1>
+    <p>“ভালো software” কথাটি মাপা যায় কীভাবে? আর বানাতে কতজন মানুষ, কত মাস লাগবে, আগে বলা যায়?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#traits">ভালো মানে কী</a>
+  <a href="#measure">কত বড় কাজ</a>
+  <a href="#hunt">ভুল খোঁজার পথ</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি বিস্কুটের কারখানা। এক দল প্যাকেট খুলে খুলে দেখে, ভাঙা আছে কি না। এ হলো <strong>যাচাই</strong>। আরেক দল ভাবে, “ভাঙছে কেন? চুলার তাপ, না বেল্টের গতি?” তারা কারখানার <strong>নিয়মই</strong> বদলায়, যাতে ভাঙা বিস্কুট তৈরিই না হয়।</p>
+  <p>প্রথমটি <strong>QC</strong> (Quality Control), দ্বিতীয়টি <strong>QA</strong> (Quality Assurance)। Software-এও দুটি আলাদা কাজ, আর দুটিই লাগে।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">QA</th><th scope="col">QC</th><th scope="col">Testing</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী দেখে</th><td class="plain" data-in="QA:">কাজের <strong>নিয়ম</strong></td><td class="plain" data-in="QC:">তৈরি <strong>জিনিস</strong></td><td class="plain" data-in="Testing:">চালিয়ে দেখা</td></tr>
+      <tr><th scope="row">লক্ষ্য</th><td class="plain" data-in="QA:">ভুল যেন না হয়</td><td class="plain" data-in="QC:">ভুল খুঁজে বের করা</td><td class="plain" data-in="Testing:">QC-র একটি অংশ</td></tr>
+      <tr><th scope="row">কখন</th><td class="plain" data-in="QA:">শুরু থেকে শেষ</td><td class="plain" data-in="QC:">কিছু তৈরি হলে</td><td class="plain" data-in="Testing:">কিছু চললে</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="QA:">Code review-র নিয়ম, coding standard, training</td><td class="plain" data-in="QC:">Review করা, মিলিয়ে দেখা</td><td class="plain" data-in="Testing:">Unit test, integration test</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="traits">
+  <h2>ভালো software-এর আট গুণ</h2>
+  <p>“ভালো” কথাটিকে টুকরো করলে তবেই মাপা যায়। ISO 25010 নামের একটি মান এই গুণগুলোর কথা বলে। কোন অভিযোগটি কোন গুণের, মেলান:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="কোন গুণ"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+  <p>বাকি দুটি <strong>compatibility</strong> (অন্য software-এর সঙ্গে চলা) আর <strong>portability</strong> (অন্য computer-এ নেওয়া)।</p>
+  <h3>একটি system কেনার আগে</h3>
+  <p>ব্যাংক একটি software কিনবে। শুধু demo দেখে নয়:</p>
+  <ol>
+    <li><strong>চাহিদা মেলে?</strong> লিখিত তালিকা ধরে একটি একটি করে দাগ দিন।</li>
+    <li><strong>নিজেদের data দিয়ে পরীক্ষা</strong>, অন্তত কয়েক সপ্তাহ (pilot)।</li>
+    <li><strong>চাপ:</strong> মাসের প্রথম দিনে সবাই একসঙ্গে ঢুকলে?</li>
+    <li><strong>নিরাপত্তা:</strong> আলাদা কাউকে দিয়ে যাচাই, log থাকে কি না।</li>
+    <li><strong>পুরোনো system-এর সঙ্গে</strong> কথা বলে কি না, পুরোনো data তোলা যাবে কি না।</li>
+    <li><strong>পরে কী:</strong> কে সারাবে, কত ঘণ্টায়, দাম কত, আর কোম্পানি উঠে গেলে source code পাওয়া যাবে কি না।</li>
+  </ol>
+</section>
+
+<section id="measure">
+  <h2>Function point: কত বড় কাজ</h2>
+  <p>কত লাইন code হবে, আগে জানা যায় না, আর ভাষা বদলালে বদলেও যায়। তাই গোনা হয় <strong>ব্যবহারকারী কী কী পাবে</strong>। একটি ছোট পাঠাগারের software মাপি:</p>
+  <div class="play">
+    <div class="points" id="points"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">মোট <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>তারপর তিনটি ধাপ:</p>
+  <ol>
+    <li><strong>UFP</strong> (Unadjusted Function Point): ওপরের যোগফল।</li>
+    <li><strong>VAF</strong> (Value Adjustment Factor): ১৪টি প্রশ্নে 0 থেকে 5 নম্বর। VAF = 0.65 + 0.01 × নম্বরের যোগফল। কঠিন পরিবেশ হলে বাড়ে, সর্বোচ্চ 1.35।</li>
+    <li><strong>FP = UFP × VAF</strong>, আর <strong>পরিশ্রম = FP ÷ উৎপাদনশীলতা</strong>।</li>
+  </ol>
+  <p>যেমন UFP 180, VAF 0.87, আর একজন মাসে 4 FP করতে পারেন: FP = 180 × 0.87 = 156.6, পরিশ্রম 156.6 ÷ 4 ≈ <strong>39 person-month</strong>। মানে ৪ জনের প্রায় ১০ মাস।</p>
+  <p>আরেকটি পরিচিত উপায় <strong>COCOMO</strong>, লাইনের হিসাব ধরে: পরিশ্রম = 2.4 × KLOC^1.05 (ছোট, চেনা কাজে)।</p>
+</section>
+
+<section id="hunt">
+  <h2>ভুল খোঁজার চার পথ</h2>
+  <p>Test বলে ভুল <strong>আছে</strong>। <strong>কোথায়</strong>, তা বের করা <a href="../programming/debugging.html">debugging</a>। চারটি পথ:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পথ</th><th scope="col">কীভাবে</th><th scope="col">কখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Brute force</strong></th><td class="plain" data-in="কীভাবে:">সবখানে print বসিয়ে দেখা</td><td class="plain" data-in="কখন:">ছোট program, আর কোনো ধারণা নেই</td></tr>
+      <tr><th scope="row"><strong>Backtracking</strong></th><td class="plain" data-in="কীভাবে:">ভুল ফল থেকে উল্টো দিকে হাঁটা</td><td class="plain" data-in="কখন:">ভুলটি চোখে পড়ছে, পথ ছোট</td></tr>
+      <tr><th scope="row"><strong>Cause elimination</strong></th><td class="plain" data-in="কীভাবে:">কারণের তালিকা করে একটি একটি বাদ, বা কাজের অর্ধেক করে বাদ</td><td class="plain" data-in="কখন:">বড় system</td></tr>
+      <tr><th scope="row"><strong>Program slicing</strong></th><td class="plain" data-in="কীভাবে:">শুধু ওই variable-কে ছোঁয় এমন লাইনগুলো দেখা</td><td class="plain" data-in="কখন:">লম্বা function</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ আন্দাজ</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>WEIGHT = {"input": 4, "output": 5, "inquiry": 4, "file": 10, "interface": 7}     # গড় জটিলতা
+
+def function_points(counts, answers):
+    ufp = sum(counts[k] * w for k, w in WEIGHT.items())
+    vaf = 0.65 + 0.01 * sum(answers)
+    return ufp, round(vaf, 2), round(ufp * vaf, 1)
+
+library = {"input": 6, "output": 4, "inquiry": 5, "file": 4, "interface": 1}
+ufp, vaf, fp = function_points(library, [3, 2, 4, 1, 3, 5, 4, 3, 2, 1, 1, 2, 1, 3])
+print("UFP", ufp, " VAF", vaf, " FP", fp, " effort", round(fp / 8, 1), "person-months")
+
+print("180 points:", round(180 * 0.87 / 4, 1), "person-months")</code></pre><pre class="out" aria-label="Output">UFP 111  VAF 1.0  FP 111.0  effort 13.9 person-months
+180 points: 39.1 person-months</pre></div>
+  <h3>অর্ধেক করে বাদ</h3>
+  <p>১০০০টি commit-এর কোনটিতে ভুল ঢুকেছে? একটি একটি করে নয়, <a href="../algorithms/searching.html">binary search</a> দিয়ে। Git-এ এর নাম <code>git bisect</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def first_bad(works, good, bad):
+    tests = 0
+    while bad - good > 1:
+        middle = (good + bad) // 2
+        tests += 1
+        good, bad = (middle, bad) if works(middle) else (good, middle)
+    return bad, tests
+
+print(first_bad(lambda commit: commit &lt; 617, 0, 1000))</code></pre><pre class="out" aria-label="Output">(617, 10)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>লোক বাড়ালেই তাড়াতাড়ি</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>work = 40                                  # person-month
+for people in (4, 10, 40):
+    print(people, "জন:", work / people, "মাস")</code></pre><pre class="out" aria-label="Output">4 জন: 10.0 মাস
+10 জন: 4.0 মাস
+40 জন: 1.0 মাস</pre></div><div class="code good"><pre class="py" tabindex="0"><code>work = 40
+for people in (4, 10, 40):
+    talks = people * (people - 1) / 2      # যত জোড়া মানুষ, তত কথা বলা
+    print(people, "জন:", round(work / people + 0.02 * talks, 1), "মাস")</code></pre><pre class="out" aria-label="Output">4 জন: 10.1 মাস
+10 জন: 4.9 মাস
+40 জন: 16.6 মাস</pre></div>
+  <p>কথা বলার খরচটি এখানে একটি আন্দাজ, তবে ছবিটি সত্যি: একটি সীমার পরে লোক বাড়ালে কাজ <strong>পিছিয়ে</strong> যায়। এর নাম <strong>Brooks's law</strong>।</p>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">QA মানে শেষে test করা</th><td class="plain" data-in="ঠিক:">শুরু থেকে নিয়ম ঠিক রাখা</td><td class="plain" data-in="কেন:">শেষে মান “ঢোকানো” যায় না।</td></tr>
+      <tr><th scope="row">Bug নেই মানেই ভালো</th><td class="plain" data-in="ঠিক:">গুণ আটটি</td><td class="plain" data-in="কেন:">ঠিক উত্তর এক মিনিট পরে এলে কেউ ব্যবহার করবে না।</td></tr>
+      <tr><th scope="row">বেশি লাইন মানে বেশি কাজ</th><td class="plain" data-in="ঠিক:">কম লাইনে একই কাজ আরও ভালো</td><td class="plain" data-in="কেন:">তাই function point লাইন গোনে না।</td></tr>
+      <tr><th scope="row">আন্দাজ মানে প্রতিশ্রুতি</th><td class="plain" data-in="ঠিক:">একটি সীমা, যেমন ৮ থেকে ১২ মাস</td><td class="plain" data-in="কেন:">শুরুতে অনেক কিছুই অজানা।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>QA নিয়ম ঠিক রাখে, QC জিনিস যাচাই করে, testing QC-র একটি অংশ।</li>
+    <li>ভালো software-এর গুণ আলাদা করে মাপতে হয়: ঠিক, দ্রুত, ভরসার, নিরাপদ, সহজ, বদলানো সহজ।</li>
+    <li>FP = UFP × VAF, পরিশ্রম = FP ÷ উৎপাদনশীলতা।</li>
+    <li>Debugging: সবখানে দেখা, উল্টো হাঁটা, কারণ বাদ দেওয়া, দরকারি লাইনটুকু আলাদা করা।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি ছোট দোকানের হিসাবের software ভাবুন। কয়টি input, output, inquiry, file গুনে UFP বের করুন। VAF 1.0 আর মাসে ১০ FP ধরলে একজনের কত মাস লাগবে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Security-র মূল কথা</strong>। এতক্ষণ সামলালেন নিজের ভুল। এবার এমন মানুষ, যে ইচ্ছা করেই ভাঙতে চায়।</p>
+    <a href="security-basics.html">Security-র মূল কথা পড়ুন</a>
+    <a class="also" href="testing.html">Testing আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="quality.js"></script>
+</body>
+</html>

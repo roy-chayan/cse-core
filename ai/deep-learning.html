@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deep Learning ও Generative AI · CSE ভিত্তি</title>
+<meta name="description" content="Neural network কীভাবে চলে ও শেখে, CNN, RNN ও Transformer, generative AI ও LLM, একটি সরকারি chatbot-এর নকশা, explainable AI ও federated learning। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/ai/deep-learning.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Artificial Intelligence</a></p>
+    <h1>Deep Learning ও Generative AI</h1>
+    <p>একটি neuron প্রায় কিছুই পারে না। কয়েক লাখ পাশাপাশি বসালে ছবি চেনে, গল্প লেখে। আর মাঝে মাঝে আত্মবিশ্বাস নিয়ে ভুল বলে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#inside">ভেতরে</a>
+  <a href="#train">শেখে কীভাবে</a>
+  <a href="#kinds-of">তিন গঠন</a>
+  <a href="#generate">নতুন কিছু বানানো</a>
+  <a href="#chatbot">একটি সেবার নকশা</a>
+  <a href="#why">কেন বলল</a>
+  <a href="#federated">তথ্য না পাঠিয়ে শেখা</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>অফিসে একটি আবেদন এল। প্রথম টেবিলের লোকেরা দেখেন ছোট ছোট জিনিস: সই আছে? ছবি আছে? পরের টেবিল সেগুলো মিলিয়ে দেখে: কাগজ কি সম্পূর্ণ? শেষ টেবিল বলে: মঞ্জুর, না ফেরত। কেউ একা পুরোটা বোঝেন না, কিন্তু <strong>স্তরে স্তরে</strong> সিদ্ধান্তটি তৈরি হয়।</p>
+  <p><strong>Neural network</strong> ঠিক এমন। তার একটি <strong>neuron</strong> করে তিনটি সহজ কাজ:</p>
+  <ol>
+    <li>প্রতিটি input-কে তার <strong>weight</strong> দিয়ে গুণ করে। Weight মানে কার কথার কত দাম।</li>
+    <li>সব যোগ করে, সঙ্গে একটি <strong>bias</strong>।</li>
+    <li>যোগফলটি একটি <strong>activation function</strong>-এ দেয়, যা ঠিক করে সে কতটা সাড়া দেবে।</li>
+  </ol>
+  <p>অনেকগুলো স্তর হলে নাম <strong>deep learning</strong>। “Deep” মানে গভীর জ্ঞান নয়, <strong>অনেক স্তর</strong>।</p>
+</section>
+
+<section id="inside">
+  <h2>একটি ছোট network-এর ভেতরে</h2>
+  <p>প্রশ্ন: দুটি switch-এর <strong>ঠিক একটি</strong> কি চালু? একটি neuron একা এটি পারে না, কারণ একটি সোজা দাগে উত্তরগুলো আলাদা হয় না। তিনটি মিলে পারে:</p>
+  <div class="play">
+    <div class="tabs" id="pairs" role="group" aria-label="দুটি switch"></div>
+    <svg class="neural" id="net" viewBox="0 0 440 250" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">উত্তর <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>এখানে weight-গুলো হাতে বসানো। আসল network এগুলো <strong>নিজে শেখে</strong>।</p>
+</section>
+
+<section id="train">
+  <h2>শেখে কীভাবে</h2>
+  <ol>
+    <li><strong>Forward pass:</strong> উদাহরণ ঢোকে, উত্তর বের হয়। শুরুতে উত্তর আন্দাজ।</li>
+    <li><strong>Loss:</strong> উত্তর আসলটির থেকে কত দূরে, এক সংখ্যায়।</li>
+    <li><strong>Backpropagation:</strong> শেষ স্তর থেকে পেছনে হেঁটে হিসাব করা, এই ভুলে কোন weight-এর দায় কতটা।</li>
+    <li><strong>Gradient descent:</strong> প্রতিটি weight-কে ভুল কমার দিকে একটু সরানো।</li>
+  </ol>
+  <p>তারপর আবার, লাখ লাখ বার।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">শব্দ</th><th scope="col">মানে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Parameter</strong></th><td class="plain" data-in="মানে:">যা শেখা হয়: সব weight আর bias</td></tr>
+      <tr><th scope="row"><strong>Epoch</strong></th><td class="plain" data-in="মানে:">সব উদাহরণ একবার দেখা শেষ</td></tr>
+      <tr><th scope="row"><strong>Batch</strong></th><td class="plain" data-in="মানে:">একসঙ্গে যে কয়টি উদাহরণ দেখে weight বদলায়</td></tr>
+      <tr><th scope="row"><strong>Learning rate</strong></th><td class="plain" data-in="মানে:">প্রতিবার কতটুকু সরবে। বেশি হলে লাফায়, কম হলে এগোয় না</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="kinds-of">
+  <h2>CNN, RNN, Transformer</h2>
+  <p>ছবির জন্য <strong>CNN</strong>। একটি ছোট জানালা (<strong>filter</strong>) ছবির ওপর দিয়ে হাঁটে আর একটি নকশা খোঁজে। Filter বদলে দেখুন, একই ছবিতে কী কী ধরা পড়ে:</p>
+  <figure class="mem">
+    <div class="picks words" id="filters" role="group" aria-label="কোন filter"></div>
+    <div class="grids"><div><h4>ছবি</h4><p id="photo"></p></div><div><h4>Filter</h4><p id="filter"></p></div><div><h4>যা ধরা পড়ল</h4><p id="found"></p></div></div>
+    <p class="verdict" id="filter-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">গঠন</th><th scope="col">কীভাবে দেখে</th><th scope="col">ভালো যেখানে</th><th scope="col">অসুবিধা</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>CNN</strong></th><td class="plain" data-in="কীভাবে দেখে:">ছোট জানালা সরিয়ে সরিয়ে</td><td class="plain" data-in="ভালো যেখানে:">ছবি, X-ray, মুখ চেনা</td><td class="plain" data-in="অসুবিধা:">দূরের দুটি জিনিসের সম্পর্ক ধরা কঠিন</td></tr>
+      <tr><th scope="row"><strong>RNN</strong>, LSTM</th><td class="plain" data-in="কীভাবে দেখে:">একটির পর একটি, আগেরটুকু মনে রেখে</td><td class="plain" data-in="ভালো যেখানে:">ছোট লেখা, sensor-এর ধারা</td><td class="plain" data-in="অসুবিধা:">ধীর, লম্বা লেখার শুরু ভুলে যায়</td></tr>
+      <tr><th scope="row"><strong>Transformer</strong></th><td class="plain" data-in="কীভাবে দেখে:">সব শব্দ একসঙ্গে। প্রতিটি শব্দ মাপে, কোন শব্দটি তার জন্য কত জরুরি (<strong>attention</strong>)</td><td class="plain" data-in="ভালো যেখানে:">ভাষা, অনুবাদ, আজকের প্রায় সব বড় model</td><td class="plain" data-in="অসুবিধা:">অনেক memory আর বিদ্যুৎ</td></tr>
+    </tbody>
+  </table>
+  <p>“রিনা <strong>ব্যাংকে</strong> গেল, <strong>সে</strong> টাকা তুলল”। Attention-এর কারণেই “সে” শব্দটি “রিনা”-র দিকে তাকায়, “ব্যাংক”-এর দিকে নয়।</p>
+</section>
+
+<section id="generate">
+  <h2>Generative AI</h2>
+  <p>আগের model-গুলো উত্তর <strong>বাছত</strong>: spam কি না, পাকা কি না। <strong>Generative AI</strong> নতুন জিনিস <strong>বানায়</strong>: লেখা, ছবি, সুর, code।</p>
+  <p><strong>LLM</strong> (Large Language Model) আসলে একটি কাজই করে: এ পর্যন্ত লেখা দেখে <strong>পরের টুকরোটি (token) কী হতে পারে</strong>, তার সম্ভাবনা বের করে, একটি বাছে, তারপর আবার।</p>
+  <figure class="mem">
+    <p class="so-far" id="so-far"></p>
+    <div class="guesses" id="guesses" role="group" aria-label="পরের শব্দ"></div>
+    <p class="verdict" id="next-say" aria-live="polite"></p>
+  </figure>
+  <p>সে খোঁজে <strong>মানানসই</strong> শব্দ, <strong>সত্যি</strong> শব্দ নয়। তাই কখনো সুন্দর করে ভুল বলে। এর নাম <strong>hallucination</strong>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কী বানায়</th><th scope="col">গঠন</th><th scope="col">কীভাবে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">লেখা, code</th><td class="plain" data-in="গঠন:">Transformer (LLM)</td><td class="plain" data-in="কীভাবে:">একটির পর একটি token</td></tr>
+      <tr><th scope="row">ছবি</th><td class="plain" data-in="গঠন:">Diffusion</td><td class="plain" data-in="কীভাবে:">এলোমেলো দাগ থেকে ধাপে ধাপে ময়লা সরানো</td></tr>
+      <tr><th scope="row">ছবি, মুখ</th><td class="plain" data-in="গঠন:">GAN</td><td class="plain" data-in="কীভাবে:">একজন নকল বানায়, একজন ধরে। দুজনেই পাকা হয়</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="chatbot">
+  <h2>একটি সরকারি chatbot</h2>
+  <p>নাগরিক লিখলেন, “জন্মনিবন্ধনে বাবার নামের বানান ভুল, কী করব?” শুধু LLM-কে জিজ্ঞেস করলে সে নিয়ম বানিয়ে ফেলতে পারে। তাই আগে আসল কাগজ খোঁজা হয়, তারপর তা দেখে উত্তর। নাম <strong>RAG</strong> (Retrieval-Augmented Generation):</p>
+  <figure class="mem">
+    <svg class="sketch" id="rag" viewBox="0 0 460 264" role="img" aria-label="প্রশ্ন থেকে নিয়মের কাগজ খোঁজা, তারপর LLM, তারপর যাচাই, তারপর উত্তর। সন্দেহ হলে মানুষের কাছে।"></svg>
+  </figure>
+  <ol>
+    <li><strong>বোঝা:</strong> বানান ভুল, আঞ্চলিক কথা, বাংলা-English মেশানো প্রশ্ন, সবই।</li>
+    <li><strong>খোঁজা:</strong> সরকারি নিয়মের কাগজ থেকে মিলের অংশটুকু।</li>
+    <li><strong>লেখা:</strong> শুধু ওই অংশ দেখে উত্তর, সঙ্গে <strong>কোন কাগজের কোন ধারা</strong>।</li>
+    <li><strong>যাচাই:</strong> ব্যক্তিগত তথ্য বের হচ্ছে কি না, উত্তরটি কাগজে আছে কি না।</li>
+    <li><strong>সন্দেহ হলে মানুষ।</strong> আর টাকা বা অধিকারের সিদ্ধান্ত chatbot একা নেবে না।</li>
+  </ol>
+</section>
+
+<section id="why">
+  <h2>Explainable AI: “কেন?” প্রশ্নের উত্তর</h2>
+  <p>ঋণের আবেদন বাতিল হলো। কারণ জিজ্ঞেস করলে “computer বলেছে” কোনো উত্তর নয়। লাখো weight দেখে মানুষ কিছু বোঝে না, তাই এমন model-কে বলে <strong>black box</strong>। <strong>Explainable AI</strong> (XAI) দেখায় কোন তথ্য সিদ্ধান্তটিকে কোন দিকে কতটা টেনেছে:</p>
+  <figure class="mem">
+    <div class="pulls" id="pulls"></div>
+    <p class="verdict" id="pulls-say" aria-live="polite"></p>
+  </figure>
+  <p>সারিতে চাপ দিয়ে দেখুন, ওই তথ্যটি অন্য রকম হলে সিদ্ধান্ত বদলাত কি না।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পথ</th><th scope="col">কীভাবে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">নিজেই বোঝা যায় এমন model</th><td class="plain" data-in="কীভাবে:">ছোট decision tree, linear model</td></tr>
+      <tr><th scope="row"><strong>LIME</strong></th><td class="plain" data-in="কীভাবে:">একটি সিদ্ধান্তের আশপাশে একটি সরল model বসিয়ে দেখা</td></tr>
+      <tr><th scope="row"><strong>SHAP</strong></th><td class="plain" data-in="কীভাবে:">প্রতিটি তথ্যের ভাগে কতটা অবদান, ন্যায্য হিসাবে</td></tr>
+      <tr><th scope="row">“কী হলে হতো” (counterfactual)</th><td class="plain" data-in="কীভাবে:">“আয় ৩০ হাজার হলে পাশ হতো”</td></tr>
+    </tbody>
+  </table>
+  <p>জবাবদিহির জন্য শুধু ব্যাখ্যা যথেষ্ট নয়। চাই প্রতিটি সিদ্ধান্তের log, কোন model কোন তারিখের, আর আপত্তি জানানোর পথ।</p>
+</section>
+
+<section id="federated">
+  <h2>Federated learning</h2>
+  <p>দশটি হাসপাতাল মিলে একটি model শেখাতে চায়, কিন্তু রোগীর তথ্য বাইরে দেওয়া যাবে না। উপায়: <strong>তথ্য যাবে না, model আসবে</strong>।</p>
+  <figure class="mem">
+    <svg class="sketch" id="fed" viewBox="0 0 460 230" role="img" aria-label="কেন্দ্র model পাঠায়, প্রতিটি হাসপাতাল নিজের তথ্যে শেখায়, শুধু weight ফেরত পাঠায়।"></svg>
+    <p class="verdict" id="fed-say" aria-live="polite"></p>
+    <button class="step" type="button" id="fed-next">পরের ধাপ</button>
+  </figure>
+  <p>Phone-এর keyboard এভাবেই শিখতে পারে আপনি কোন শব্দ বেশি লেখেন, লেখাটি না পাঠিয়েই। তবে weight থেকেও কিছু আন্দাজ করা যায়, তাই সঙ্গে সামান্য এলোমেলো সংখ্যা মেশানো হয় (<strong>differential privacy</strong>)।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Deep learning</th><th scope="col">Reinforcement</th><th scope="col">Federated</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">মূল কথা</th><td class="plain" data-in="Deep learning:">অনেক স্তরের network</td><td class="plain" data-in="Reinforcement:">পুরস্কার দেখে শেখা</td><td class="plain" data-in="Federated:">তথ্য যার যার কাছে রেখে শেখা</td></tr>
+      <tr><th scope="row">তথ্য</th><td class="plain" data-in="Deep learning:">এক জায়গায়, অনেক</td><td class="plain" data-in="Reinforcement:">নিজে কাজ করে পায়</td><td class="plain" data-in="Federated:">ছড়ানো, ব্যক্তিগত</td></tr>
+      <tr><th scope="row">কাজ</th><td class="plain" data-in="Deep learning:">ছবি, ভাষা</td><td class="plain" data-in="Reinforcement:">Robot, game</td><td class="plain" data-in="Federated:">হাসপাতাল, ব্যাংক, phone</td></tr>
+    </tbody>
+  </table>
+  <p>এরা একে অন্যের বদলি নয়। একই কাজে তিনটিই থাকতে পারে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ</h2>
+  <p>ওপরের network-টিই, কয়েক লাইনে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def neuron(inputs, weights, bias):
+    total = sum(x * w for x, w in zip(inputs, weights)) + bias
+    return 1 if total > 0 else 0
+
+def exactly_one(a, b):
+    any_on = neuron([a, b], [1, 1], -0.5)
+    both_on = neuron([a, b], [1, 1], -1.5)
+    return neuron([any_on, both_on], [1, -1], -0.5)
+
+print([exactly_one(a, b) for a, b in [(0, 0), (0, 1), (1, 0), (1, 1)]])</code></pre><pre class="out" aria-label="Output">[0, 1, 1, 0]</pre></div>
+  <h3>সবচেয়ে ছোট ভাষার model</h3>
+  <p>কোন শব্দের পরে কোন শব্দ কতবার এসেছে, শুধু সেটুকু গোনা। LLM-এর কাজও “পরেরটি কী”, শুধু সে দেখে অনেক পেছন পর্যন্ত:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import Counter, defaultdict
+
+text = "আমি ভাত খাই । আমি বই পড়ি । আমি ভাত রাঁধি । রিনা ভাত খাই না ।"
+after = defaultdict(Counter)
+words = text.split()
+for now, nxt in zip(words, words[1:]):
+    after[now][nxt] += 1
+
+word, out = "আমি", ["আমি"]
+while word != "।":
+    word = after[word].most_common(1)[0][0]
+    out.append(word)
+print(after["আমি"].most_common())
+print(" ".join(out))</code></pre><pre class="out" aria-label="Output">[('ভাত', 2), ('বই', 1)]
+আমি ভাত খাই ।</pre></div>
+  <h3>Federated: শুধু weight-এর গড়</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>hospitals = {"A": [2.1, 1.9, 2.0, 2.2], "B": [2.6, 2.4], "C": [1.8, 2.0, 1.9, 1.9, 2.4, 2.0]}
+
+sent = {name: (sum(v) / len(v), len(v)) for name, v in hospitals.items()}     # তথ্য নয়, শুধু ফল
+total = sum(n for _, n in sent.values())
+shared = sum(w * n for w, n in sent.values()) / total
+everyone = [x for v in hospitals.values() for x in v]
+print(round(shared, 3), "==", round(sum(everyone) / len(everyone), 3))</code></pre><pre class="out" aria-label="Output">2.1 == 2.1</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Activation বাদ দেওয়া</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def two_layers(x):
+    hidden = 3 * x + 1                     # activation নেই
+    return 2 * hidden - 5
+
+print([two_layers(x) for x in (-2, -1, 0, 1, 2)], "== 6x - 3")</code></pre><pre class="out" aria-label="Output">[-15, -9, -3, 3, 9] == 6x - 3</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def two_layers(x):
+    hidden = max(0, 3 * x + 1)             # ReLU: ঋণাত্মক হলে 0
+    return 2 * hidden - 5
+
+print([two_layers(x) for x in (-2, -1, 0, 1, 2)])</code></pre><pre class="out" aria-label="Output">[-5, -5, -3, 3, 9]</pre></div>
+  <p>Activation ছাড়া যত স্তরই দিন, সব মিলে একটিই সোজা দাগ। বাঁক আসে activation থেকে।</p>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Chatbot-এর উত্তর মানেই সত্যি</th><td class="plain" data-in="ঠিক:">সূত্র মিলিয়ে দেখা</td><td class="plain" data-in="কেন:">সে মানানসই শব্দ বাছে, সত্যি যাচাই করে না।</td></tr>
+      <tr><th scope="row">সব কাজে deep learning</th><td class="plain" data-in="ঠিক:">তথ্য কম বা table হলে সরল model আগে</td><td class="plain" data-in="কেন:">কম তথ্যে মুখস্থ করে ফেলে, ব্যাখ্যাও কঠিন।</td></tr>
+      <tr><th scope="row">গোপন তথ্য chatbot-এ লেখা</th><td class="plain" data-in="ঠিক:">নাম, নম্বর, password বাদ দিয়ে লেখা</td><td class="plain" data-in="কেন:">লেখাটি আপনার computer-এর বাইরে চলে যায়।</td></tr>
+      <tr><th scope="row">Federated মানে পুরো নিরাপদ</th><td class="plain" data-in="ঠিক:">বাড়তি সুরক্ষা লাগে</td><td class="plain" data-in="কেন:">Weight থেকেও কিছু তথ্য বের করা যায়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Neuron: গুণ, যোগ, activation। অনেক স্তর মিলে deep learning।</li>
+    <li>শেখা মানে ভুল মেপে, পেছনে হেঁটে, weight একটু করে সরানো।</li>
+    <li>ছবিতে CNN, ধারায় RNN, ভাষায় Transformer।</li>
+    <li>LLM পরের token আন্দাজ করে, তাই hallucination হয়। RAG আসল কাগজ ধরিয়ে দেয়।</li>
+    <li>XAI বলে কেন, federated learning তথ্য না সরিয়ে শেখে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> ওপরের <code>neuron</code> দিয়ে এমন একটি neuron বানান, যা তিনটি input-এর <strong>অন্তত দুটি</strong> চালু থাকলে 1 দেয়। Weight তিনটিই 1 রাখুন। Bias কত হবে?</p>
+  <div class="after">
+    <p>পরের lesson: <strong>NLP, RAG ও AI Agent</strong>। Model কথা বলতে পারে। তাকে নিজের কাগজ আর একজোড়া হাত দেবেন কীভাবে, লাগাম না হারিয়ে?</p>
+    <a href="agents.html">NLP, RAG ও AI Agent পড়ুন</a>
+    <a class="also" href="machine-learning.html">Machine Learning আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="deep-learning.js"></script>
+</body>
+</html>

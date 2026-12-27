@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Infix ও Postfix · CSE ভিত্তি</title>
+<meta name="description" content="Infix, postfix আর prefix কী, stack দিয়ে infix থেকে postfix বানানো, postfix-এর মান বের করা, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/data-structures/infix-postfix.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Infix ও Postfix</h1>
+    <p>2 + 3 × 4 দেখলে আপনি জানেন আগে গুণ। Computer সেটি বোঝে কীভাবে? চিহ্নগুলোর জায়গা বদলে, একটি stack দিয়ে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#rules">চারটি নিয়ম</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#value">মান বের করা</a>
+  <a href="#prefix">Prefix</a>
+  <a href="#cost">কত খরচ</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>আমরা চিহ্ন লিখি দুই সংখ্যার <strong>মাঝে</strong>: 7 - 3। এর নাম <strong>infix</strong>। পড়তে সহজ, কিন্তু একটি ঝামেলা আছে। 2 + 3 * 4-এ কোনটি আগে হবে, তা লেখা দেখে বোঝা যায় না, আলাদা নিয়ম মনে রাখতে হয়। নিয়ম ভাঙতে চাইলে লাগে bracket।</p>
+  <p>চিহ্নটি দুই সংখ্যার <strong>পরে</strong> লিখলে হয় <strong>postfix</strong>: 7 3 -। এতে bracket লাগে না, কোনটি আগে সেই নিয়মও লাগে না। বাঁ থেকে ডানে পড়ে যান, চিহ্ন পেলেই হিসাব করুন। Computer-এর জন্য এটিই সুবিধার।</p>
+  <ul>
+    <li>(2 + 3) * 4 হয় <code>2 3 + 4 *</code>। যোগ আগে, তাই + আগে।</li>
+    <li>2 + 3 * 4 হয় <code>2 3 4 * +</code>। গুণ আগে, তাই * আগে।</li>
+  </ul>
+  <p>দুটিতেই সংখ্যার ক্রম একই, 2 3 4। <strong>সংখ্যারা কখনো জায়গা বদলায় না, বদলায় শুধু চিহ্ন।</strong> হাতে করার পর এটি দিয়েই প্রথমে মিলিয়ে নিন।</p>
+</section>
+
+<section id="rules">
+  <h2>চারটি নিয়ম</h2>
+  <p>বাঁ থেকে ডানে একটি একটি করে পড়ুন। চিহ্নরা <a href="stack.html">stack</a>-এ অপেক্ষা করে, যতক্ষণ না তাদের পালা আসে।</p>
+  <ul>
+    <li><strong>সংখ্যা বা অক্ষর:</strong> সরাসরি উত্তরে লিখুন।</li>
+    <li><strong>খোলা bracket:</strong> push করুন।</li>
+    <li><strong>বন্ধ bracket:</strong> খোলা bracket পর্যন্ত সব চিহ্ন pop করে উত্তরে লিখুন। Bracket দুটি ফেলে দিন।</li>
+    <li><strong>চিহ্ন:</strong> top-এ সমান বা বেশি জোরের চিহ্ন থাকলে আগে সেটি pop করে উত্তরে লিখুন। আর না থাকলে নিজে push হোন।</li>
+  </ul>
+  <p>লেখা শেষ হলে stack-এ যা বাকি, একে একে তুলে উত্তরে লিখুন।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">চিহ্ন</th><th scope="col">জোর</th><th scope="col">সমান হলে</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">^</th><td data-in="জোর">3</td><td data-in="আগে">ডানেরটি</td><td>2 ^ 3 ^ 2 মানে 2 ^ (3 ^ 2)</td></tr>
+      <tr><th scope="row">* আর /</th><td data-in="জোর">2</td><td data-in="আগে">বাঁয়েরটি</td><td>8 / 4 * 2 মানে (8 / 4) * 2</td></tr>
+      <tr><th scope="row">+ আর -</th><td data-in="জোর">1</td><td data-in="আগে">বাঁয়েরটি</td><td>8 - 3 - 2 মানে (8 - 3) - 2</td></tr>
+    </tbody>
+  </table>
+  <p>জোরকে বলে <strong>precedence</strong>, আর সমান হলে কোন দিক আগে, তাকে বলে <strong>associativity</strong>। ব্যতিক্রম শুধু <code>^</code>: সমান জোরের আরেকটি <code>^</code> top-এ থাকলেও সে তাকে তোলে না।</p>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>একটি বেছে নিন, অথবা নিজের হিসাবটি লিখুন। আগে খাতায় করে নিলে মেলানোও হয়ে যাবে।</p>
+  <div class="play">
+    <div class="typed">
+      <label>Infix <input id="infix" maxlength="22" value="12/(7-3)+2" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="উদাহরণ বেছে নিন"></div>
+    <div class="lanes named expr" aria-hidden="true">
+      <div>লেখা<p id="tokens"></p></div>
+      <div>Stack<p id="signs"></p></div>
+      <div>Postfix<p id="answer"></p></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">পড়া শেষ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Stack-এর ডান দিকটি top। <code>8-3-2</code> আর <code>2^3^2</code> পরপর চালিয়ে দেখুন। দুটিরই চেহারা এক, কিন্তু প্রথমটিতে প্রথম চিহ্ন আগেভাগে বেরিয়ে যায়, দ্বিতীয়টিতে বসে থাকে।</p>
+  <h3>খাতায় করলে</h3>
+  <p>তিনটি কলামের ছক করুন: কী পড়লাম, stack-এ কী আছে, উত্তর কতদূর। 12 / (7 - 3) + 2-এর জন্য:</p>
+  <table class="versus trace steps">
+    <thead><tr><th scope="col">পড়লাম</th><th scope="col">Stack</th><th scope="col">Postfix</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">12</th><td data-in="Stack">ফাঁকা</td><td data-in="Postfix">12</td></tr>
+      <tr><th scope="row">/</th><td data-in="Stack">/</td><td data-in="Postfix">12</td></tr>
+      <tr><th scope="row">(</th><td data-in="Stack">/ (</td><td data-in="Postfix">12</td></tr>
+      <tr><th scope="row">7</th><td data-in="Stack">/ (</td><td data-in="Postfix">12 7</td></tr>
+      <tr><th scope="row">-</th><td data-in="Stack">/ ( -</td><td data-in="Postfix">12 7</td></tr>
+      <tr><th scope="row">3</th><td data-in="Stack">/ ( -</td><td data-in="Postfix">12 7 3</td></tr>
+      <tr><th scope="row">)</th><td data-in="Stack">/</td><td data-in="Postfix">12 7 3 -</td></tr>
+      <tr><th scope="row">+</th><td data-in="Stack">+</td><td data-in="Postfix">12 7 3 - /</td></tr>
+      <tr><th scope="row">2</th><td data-in="Stack">+</td><td data-in="Postfix">12 7 3 - / 2</td></tr>
+      <tr><th scope="row">শেষ</th><td data-in="Stack">ফাঁকা</td><td data-in="Postfix">12 7 3 - / 2 +</td></tr>
+    </tbody>
+  </table>
+  <p>+ আসতেই / বেরিয়ে গেছে, কারণ ভাগের জোর বেশি। আর ) আসতেই bracket-এর ভেতরের - বেরিয়েছে, কিন্তু ( উত্তরে যায়নি।</p>
+</section>
+
+<section id="value">
+  <h2>Postfix-এর মান বের করা</h2>
+  <p>এবার stack-এ থাকে <strong>সংখ্যা</strong>, চিহ্ন নয়। সংখ্যা পেলে push। চিহ্ন পেলে দুটি pop করে হিসাব করুন, ফলটি আবার push। শেষে stack-এ একটিই সংখ্যা থাকবে, সেটিই উত্তর।</p>
+  <figure class="mem match">
+    <div class="picks" id="picks" role="group" aria-label="Postfix বেছে নিন"></div>
+    <div class="chars wide" id="chars"></div>
+    <div class="pile wide" id="pile"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="calc"></button>
+  </figure>
+  <p>ক্রমটি খেয়াল করুন: <strong>প্রথমে যেটি ওঠে, সেটি বসে ডানে।</strong> 7 3 - হলে আগে ওঠে 3, পরে 7, হিসাব 7 - 3। যোগ-গুণে উল্টে গেলেও চলে, বিয়োগ-ভাগে চলে না।</p>
+</section>
+
+<section id="prefix">
+  <h2>Prefix, আর হাতে করার সহজ উপায়</h2>
+  <p>চিহ্ন সবার <strong>আগে</strong> বসলে হয় <strong>prefix</strong>: - 7 3। ছোট হিসাবে তিনটি রূপই বের করা যায় bracket দিয়ে। প্রতিটি হিসাবকে নিজের bracket-এ ঢোকান, তারপর চিহ্নটি সেই bracket-এর শেষে নিলে postfix, শুরুতে নিলে prefix। সবশেষে bracket মুছে দিন।</p>
+  <table class="versus trace">
+    <thead><tr><th scope="col">রূপ</th><th scope="col">প্রথমটি</th><th scope="col">দ্বিতীয়টি</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Infix</th><td data-in="প্রথমটি">a + (b - c) * d</td><td data-in="দ্বিতীয়টি">12 / (7 - 3) + 2</td></tr>
+      <tr><th scope="row">সব bracket সহ</th><td data-in="প্রথমটি">(a + ((b - c) * d))</td><td data-in="দ্বিতীয়টি">((12 / (7 - 3)) + 2)</td></tr>
+      <tr><th scope="row">Postfix</th><td data-in="প্রথমটি">a b c - d * +</td><td data-in="দ্বিতীয়টি">12 7 3 - / 2 +</td></tr>
+      <tr><th scope="row">Prefix</th><td data-in="প্রথমটি">+ a * - b c d</td><td data-in="দ্বিতীয়টি">+ / 12 - 7 3 2</td></tr>
+    </tbody>
+  </table>
+  <p>এগুলো আসলে একই <a href="tree.html">tree</a> তিনভাবে পড়া। চিহ্ন থাকে শাখার গোড়ায়, সংখ্যা পাতায়। Inorder দেয় infix, postorder দেয় postfix, preorder দেয় prefix।</p>
+</section>
+
+<section id="cost">
+  <h2>কত খরচ, কোথায় লাগে</h2>
+  <p>n মানে সংখ্যা আর চিহ্ন মিলিয়ে কয়টি।</p>
+  <table>
+    <thead><tr><th scope="col">কাজ</th><th scope="col">খরচ</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Infix থেকে postfix</th><td>O(n)</td><td>প্রতিটি চিহ্ন একবার ঢোকে, একবার বের হয়।</td></tr>
+      <tr><th scope="row">Postfix-এর মান</th><td>O(n)</td><td>একবার পড়া, প্রতি চিহ্নে একটি হিসাব।</td></tr>
+      <tr><th scope="row">Stack-এর জায়গা</th><td>O(n)</td><td>সবচেয়ে খারাপ হলে প্রায় সবই জমে, যেমন ((((a।</td></tr>
+    </tbody>
+  </table>
+  <h3>কোথায় আছে</h3>
+  <ul>
+    <li><strong>Python আর Java:</strong> আপনার লেখা হিসাব ভেতরে এমন ধাপে ভাঙে, যা postfix-এর মতোই stack-এ চলে।</li>
+    <li><strong>Calculator:</strong> কিছু calculator-এ সরাসরি postfix-ই চাপতে হয়। সেখানে এর নাম RPN, Reverse Polish Notation।</li>
+    <li><strong>Spreadsheet আর database:</strong> formula বা শর্ত পড়ার সময় একই সমস্যা, একই ধরনের সমাধান।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>Infix থেকে postfix</h3>
+  <p>প্রথমে লেখাটিকে টুকরো করা, যাতে 12 একটি সংখ্যাই থাকে। তারপর চারটি নিয়ম:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import re
+
+POWER = {"+": 1, "-": 1, "*": 2, "/": 2, "^": 3}
+
+def to_postfix(text):
+    answer, stack = [], []
+    for token in re.findall(r"\d+|[a-z]|[-+*/^()]", text):
+        if token == "(":
+            stack.append(token)
+        elif token == ")":
+            while stack[-1] != "(":
+                answer.append(stack.pop())
+            stack.pop()                     # ( নিজে বাদ
+        elif token in POWER:
+            while stack and stack[-1] != "(" and (
+                POWER[stack[-1]] > POWER[token]
+                or POWER[stack[-1]] == POWER[token] and token != "^"
+            ):
+                answer.append(stack.pop())
+            stack.append(token)
+        else:
+            answer.append(token)            # সংখ্যা বা অক্ষর
+    while stack:
+        answer.append(stack.pop())
+    return " ".join(answer)
+
+for text in ["12/(7-3)+2", "a+(b-c)*d", "8-3-2", "2^3^2"]:
+    print(text, "হয়", to_postfix(text))</code></pre><pre class="out" aria-label="Output">12/(7-3)+2 হয় 12 7 3 - / 2 +
+a+(b-c)*d হয় a b c - d * +
+8-3-2 হয় 8 3 - 2 -
+2^3^2 হয় 2 3 2 ^ ^</pre></div>
+  <h3>মান বের করা</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from operator import add, sub, mul, truediv, pow
+
+WORK = {"+": add, "-": sub, "*": mul, "/": truediv, "^": pow}
+
+def value(postfix):
+    stack = []
+    for token in postfix.split():
+        if token in WORK:
+            right = stack.pop()             # আগে ওঠে ডানেরটি
+            left = stack.pop()
+            stack.append(WORK[token](left, right))
+        else:
+            stack.append(int(token))
+    return stack.pop()
+
+print(value("12 7 3 - / 2 +"))
+print(value("8 3 - 2 -"), value("2 3 2 ^ ^"))
+print(12 / (7 - 3) + 2, 8 - 3 - 2, 2 ** 3 ** 2)    # Python নিজে যা বলে</code></pre><pre class="out" aria-label="Output">5.0
+3 512
+5.0 3 512</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>দুটি সংখ্যা উল্টো বসানো</h3>
+  <p>যেটি আগে ওঠে সেটিকে বাঁয়ে বসালে 7 - 3 হয়ে যায় 3 - 7।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>stack = [7, 3]                              # 7 3 -
+left = stack.pop()
+right = stack.pop()
+print(left - right)</code></pre><pre class="out" aria-label="Output">-4</pre></div><div class="code good"><pre class="py" tabindex="0"><code>stack = [7, 3]
+right = stack.pop()
+left = stack.pop()
+print(left - right)</code></pre><pre class="out" aria-label="Output">4</pre></div>
+  <h3>সমান জোরের চিহ্নকে না তোলা</h3>
+  <p>শুধু বেশি জোরেরটি তুললে 8 - 3 - 2 হয়ে যায় 8 - (3 - 2)। উত্তর 3-এর জায়গায় 7। সমান হলেও তুলতে হবে, শুধু ^ বাদে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>POWER = {"+": 1, "-": 1, "*": 2, "/": 2}
+answer, stack = [], []
+for token in "8-3-2":
+    if token in POWER:
+        while stack and POWER[stack[-1]] > POWER[token]:
+            answer.append(stack.pop())
+        stack.append(token)
+    else:
+        answer.append(token)
+print(" ".join(answer + stack[::-1]))</code></pre><pre class="out" aria-label="Output">8 3 2 - -</pre></div><div class="code good"><pre class="py" tabindex="0"><code>POWER = {"+": 1, "-": 1, "*": 2, "/": 2}
+answer, stack = [], []
+for token in "8-3-2":
+    if token in POWER:
+        while stack and POWER[stack[-1]] >= POWER[token]:
+            answer.append(stack.pop())
+        stack.append(token)
+    else:
+        answer.append(token)
+print(" ".join(answer + stack[::-1]))</code></pre><pre class="out" aria-label="Output">8 3 - 2 -</pre></div>
+  <h3>দুই অঙ্কের সংখ্যা ভেঙে ফেলা</h3>
+  <p>অক্ষর ধরে ধরে পড়লে 12 হয়ে যায় 1 আর 2। আগে টুকরো করে নিন, আর খাতায়ও সংখ্যাগুলোর মাঝে ফাঁকা রাখুন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print([token for token in "12/4"])</code></pre><pre class="out" aria-label="Output">['1', '2', '/', '4']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import re
+print(re.findall(r"\d+|[-+*/^()]", "12/4"))</code></pre><pre class="out" aria-label="Output">['12', '/', '4']</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Infix-এ চিহ্ন মাঝে, postfix-এ পরে, prefix-এ আগে।</li>
+    <li>Postfix-এ bracket লাগে না, কোনটি আগে সেই নিয়মও না।</li>
+    <li>বানানোর সময় stack-এ থাকে চিহ্ন, মান বের করার সময় সংখ্যা।</li>
+    <li>নতুন চিহ্ন এলে সমান বা বেশি জোরেরগুলো আগে বের হয়। ব্যতিক্রম ^।</li>
+    <li>মান বের করতে প্রথমে যেটি ওঠে, সেটি ডানের।</li>
+  </ul>
+  <p><strong>মিলিয়ে নেওয়ার উপায়:</strong> সংখ্যাগুলোর ক্রম একই আছে? চিহ্ন কি সংখ্যার চেয়ে ঠিক একটি কম? দুটিই হ্যাঁ হলে এবার মান বের করে মূল হিসাবের সঙ্গে মেলান।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Queue</strong>। Stack-এর নিয়মটি ঠিক উল্টো, যে আগে আসে সে আগে যায়।</p>
+    <a href="queue.html">Queue পড়ুন</a>
+    <a class="also" href="stack.html">Stack আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="infix-postfix.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+1|D|খালি আছে ১২ − ৯ = ৩টি। আর লাগবে P0-র ৫, P1-এর ২, P2-এর ৭। P1 শেষ হলে খালি ৫, এরপর P0 শেষ হলে ১০, তারপর P2।|12 − 9 = 3 are free. P0 still needs 5, P1 needs 2 and P2 needs 7. After P1 there are 5 free, after P0 there are 10, and then P2 can finish.
+2|A|/8 মানে শুধু প্রথম ভাগটি network। বাকি তিন ভাগ শূন্য।|/8 means that only the first part is the network. The other three parts become zero.
+3|B|RAID 1 একই data দুটি disk-এ রাখে। RAID 0 শুধু ভাগ করে, কোনো copy রাখে না।|RAID 1 keeps the same data on two disks. RAID 0 only splits the data and keeps no copy.
+4|A|Computer-কে network-এ জোড়ে, আর এর মধ্যেই MAC address থাকে।|It joins a computer to the network, and it holds the MAC address.
+5|D|জায়গা ঠিক হয় priority দিয়ে, কে আগে এসেছে তা দিয়ে নয়। তাই যেকোনো জায়গায় ঢুকতে বা বের হতে পারে। সাধারণ queue-এ ঢোকে rear-এ, বেরোয় front-এ।|Priority decides the place, not who came first, so it may be anywhere. In a plain queue things go in at the rear and out at the front.
+6|C|fork() চলমান process-এর একটি copy বানায়। exec() নতুন process বানায় না, বর্তমান process-এর ভেতরে অন্য program বসায়।|fork() makes a copy of the running process. exec() makes no new process; it puts another program into the present one.
+7|C|LEFT, RIGHT আর FULL হলো outer join। মিল না পেলে অন্য table-এর ঘরে NULL বসে।|LEFT, RIGHT and FULL are outer joins. Where there is no match, the other table’s columns are NULL.
+8|A|সব ২-এর ঘাত, তাই ঘাত যোগ করলেই হয়: ৫ + ৭ + ৮ + ১০ = ৩০। ২^৩০ byte মানে ১ GB।|All are powers of 2, so just add the powers: 5 + 7 + 8 + 10 = 30. 2^30 bytes is 1 GB.
+9|B|Program চলে, কিন্তু ভুল কাজ করে। Syntax error হলে program চলতই না।|The program runs but does the wrong thing. With a syntax error it would not run at all.
+10|AC|Jumper দিয়ে CMOS মোছা যায়। Battery খুলে কিছুক্ষণ রাখলেও অনেক computer-এ মুছে যায়। Format শুধু disk মোছে। একটিই বাছতে হলে A বেশি নিশ্চিত।|The jumper clears the CMOS. In many computers taking the battery out for a while does it too. Formatting only wipes the disk. If you must choose one, A is the surer way.
+11|A|Disk একদিন নষ্ট হবেই। Backup থাকলে data ফেরত আসে; বাকিগুলো শুধু disk ভালো রাখার চেষ্টা।|Every disk fails one day. A backup brings the data back; the others only try to keep the disk healthy.
+12|C|Device-এর register memory-র address পায়, তাই সাধারণ instruction-ই চলে। আলাদা IN আর OUT লাগে isolated I/O-তে।|The device registers get memory addresses, so the ordinary instructions work. Isolated I/O is the one that needs its own IN and OUT.
+13|B|Hit কমলে বেশিবার ধীর RAM-এ যেতে হয়। বাকি তিনটিতে সময় কমে।|With fewer hits, the slow RAM is needed more often. The other three make the time shorter.
+14|D|Hash করলেই জানা যায় কোন ঘরে দেখতে হবে। অনেক collision হলে সময় বাড়ে।|The hash tells you which box to look in. With many collisions it takes longer.
+15|B|Memoization মানে একবার বের করা উত্তর লিখে রাখা, যাতে আবার হিসাব করতে না হয়।|Memoization is writing down an answer once found, so that it is not worked out again.
+16|C|ARP সবাইকে জিজ্ঞেস করে, “এই IP কার?” DHCP IP address দেয়, OSPF পথ খোঁজে, NAT address বদলায়।|ARP asks everybody, “Whose IP is this?” DHCP gives out IP addresses, OSPF finds routes and NAT changes addresses.
+17|A|গোপন জিনিস অনুমতি ছাড়া দেখা, অর্থাৎ confidentiality ভাঙা। অন্যের সাজে ঢুকলে masquerading হতো।|Something secret is seen without permission, so confidentiality is broken. Going in dressed up as somebody else would be masquerading.
+18|C|Router আলাদা network-গুলোর মাঝে packet পাঠায়, IP address দেখে। Switch এক LAN-এর ভেতরের যন্ত্রগুলোকে জোড়ে।|A router carries packets between separate networks by their IP addresses. A switch joins the machines inside one LAN.
+19|B|PC বলে পরের instruction কোথায়। সেটি এনে রাখা হয় IR-এ, তারপর decode হয়।|The PC says where the next instruction is. It is fetched into the IR and then decoded.
+20|A|DDL table-এর গঠন বানায় বা বদলায়: CREATE, ALTER, DROP। UPDATE আর DELETE ভেতরের data বদলায়।|DDL makes or changes the shape of a table: CREATE, ALTER, DROP. UPDATE and DELETE change the data inside.
+21|C|প্রতি ধাপে অর্ধেক বাদ যায়। ১০০০টির মধ্যে প্রায় ১০ বার দেখলেই হয়।|Each step throws away half. Among 1000 things about 10 looks are enough.
+22|A|Shared lock-এ শুধু পড়া যায়, exclusive lock-এ পড়া আর লেখা দুটোই। তাই II ভুল।|A shared lock allows only reading; an exclusive lock allows reading and writing. So II is wrong.
+23|A|CPU থেকে memory-র দিকে: CPU বলে কোন ঘর চাই। Data bus দুই দিকেই চলে।|From the CPU to the memory: the CPU says which box it wants. The data bus works both ways.
+24|A|ভেতরের computer-গুলোর হয়ে proxy বাইরের internet-এ যায়।|The proxy goes out to the internet on behalf of the computers inside.
+25|A|সবচেয়ে সহজ আর সবচেয়ে সাধারণ কারণ আগে: তার ঢিলা, নয়তো power নেই।|First the easiest and most common cause: a loose cable or no power.
+26|B|ROLLBACK শেষ COMMIT-এর পরের সব বদল বাতিল করে। SAVEPOINT মাঝপথে একটি চিহ্ন রাখে।|ROLLBACK undoes every change since the last COMMIT. SAVEPOINT puts a mark in the middle.
+27|D|নিচ থেকে শুরু: তার লাগানো আছে কি না, link-এর আলো সেটাই বলে। তারপর IP, সবশেষে software।|Begin at the bottom: the link light tells whether the cable is alive. Then the IP settings, and software last.
+28|C|প্রতিবার বাকি সবগুলো থেকে সবচেয়ে ছোটটি খোঁজে, তাই n × n। আলাদা array লাগে না।|Each time it looks through all the rest for the smallest, so n × n. It needs no other array.
+29|B|Partial dependency মানে key-র শুধু একটি অংশের ওপর নির্ভর করা। 2NF তা সরায়, 3NF সরায় transitive dependency।|Partial dependency is depending on only a part of the key. 2NF removes it, and 3NF removes transitive dependency.
+30|D|8086-এর নয়টি flag: carry, parity, auxiliary, zero, sign, trap, interrupt, direction আর overflow।|The 8086 has nine: carry, parity, auxiliary, zero, sign, trap, interrupt, direction and overflow.
+31|A|ভেতরের query সবচেয়ে বড়টি বের করে, বাইরেরটি সেটি বাদ দিয়ে আবার সবচেয়ে বড়টি নেয়। B আর C সবচেয়ে বড়টিই দেয়।|The inner query finds the highest, and the outer one leaves it out and takes the highest again. B and C give the highest itself.
+32|C|সব edge-এর weight সমান হলে প্রতিটি spanning tree-ই minimum। Cayley-র সূত্রে n^(n−2) = ৪² = ১৬টি।|If all weights are equal, every spanning tree is a minimum one. By Cayley’s formula there are n^(n−2) = 4² = 16.
+33|B|Uniform Resource Locator: web-এ কোনো জিনিসের ঠিকানা।|Uniform Resource Locator: the address of a thing on the web.
+34|C|a − ১০০ = −৮৫, আর b − a = ০। সমান নয়, তাই else চলে: ১৫ − ১৫ = ০।|a − 100 is −85 and b − a is 0. They differ, so else runs: 15 − 15 = 0.
+35|A|১০০ × ২৪ × ৮০ × ৮ = ১৫,৩৬,০০০ bit এক মিনিটে। ৬০ দিয়ে ভাগ করলে ২৫,৬০০ bps।|100 × 24 × 80 × 8 = 1,536,000 bits in a minute. Divided by 60 that is 25,600 bps.
+36|D|একসঙ্গে লাগে এমন row পাশাপাশি থাকে, তাই join-এ disk কম পড়তে হয়। শুধু একটি table পড়তে গেলে উল্টো ধীর।|Rows needed together lie side by side, so a join reads the disk less. Reading just one of the tables becomes slower.
+37|C|XOR তিনবার করলে দুটি মান জায়গা বদলায়, তৃতীয় variable লাগে না।|Three XORs swap two values without a third variable.
+38|D|BIOS computer চালু করে, যন্ত্র পরীক্ষা করে আর OS load করতে দেয়। File রাখে disk।|The BIOS starts the computer, checks the devices and gets the OS loaded. Files are kept on the disk.
+39|C|নতুন যন্ত্রকে IP address, mask, gateway আর DNS নিজে থেকেই দেয়।|It gives a new machine its IP address, mask, gateway and DNS by itself.
+40|D|ACID-এর চারটি: atomicity, consistency, isolation আর durability।|The four of ACID are atomicity, consistency, isolation and durability.
+41|B|log n বার ভাগ, প্রতিবার জোড়া লাগাতে n কাজ। সমান জিনিসের আগের ক্রমও থাকে, তাই এটি stable।|It halves log n times, and joining takes n work each time. Equal things keep their order, so it is stable.
+42|C|১২৮ bit। IPv4 হলো ৩২ bit।|128 bits. IPv4 has 32.
+43|B|127.0.0.1 মানে নিজের computer। আসলে 127 দিয়ে শুরু সব address-ই এই কাজে রাখা, তবে ব্যবহার হয় এটিই।|127.0.0.1 is your own computer. In fact all addresses that begin with 127 are kept for this, but this is the one in use.
+44|B|Option-এর মধ্যে এটিই ঠিক। আসল সমাধান parameterized query: মান আলাদা পাঠালে তা আর হুকুম হতে পারে না।|It is the right one here. The real cure is a parameterized query: a value sent separately can no longer become a command.
+45|A|আগে bracket: bc-। তারপর × : bc-d*। সবশেষে + : abc-d*+।|First the bracket: bc-. Then × : bc-d*. Last + : abc-d*+.
+46|A|তিনটি হলো IaaS, PaaS আর SaaS।|The three are IaaS, PaaS and SaaS.
+47|C|Recycle bin-এর file disk-এই থাকে। জায়গা খালি হয় bin খালি করলে।|Files in the recycle bin are still on the disk. Room appears when the bin is emptied.
+48|C|Query চালায় DBMS নিজেই। DBA নকশা, backup, অনুমতি আর গতি দেখেন।|The DBMS itself processes queries. The DBA looks after design, backups, permissions and speed.
+49|D|Array-তে লাগে: constant হলো array-র শুরু, আর register-এ থাকে index।|It suits arrays: the constant is where the array starts, and the register holds the index.
+50|CD|Computer ঠিকমতো চালু হয়েও beep না দিলে দোষ speaker-এর। একেবারে সাড়া না দিলে আগে দেখতে হয় power supply। প্রশ্নে তা বলা নেই।|If the computer starts well but does not beep, it is the speaker. If it shows no life at all, the power supply comes first. The question does not say which.
+51|C|A + B + AB = A + B। তারপর (A + B)(A + C) = A + BC।|A + B + AB = A + B. Then (A + B)(A + C) = A + BC.
+52|C|0F = 0000 1111। AND-এ ১ থাকলে bit একই থাকে, ০ থাকলে মুছে যায়। XOR নিচের চারটি উল্টে দেয়, OR সব ১ করে।|0F is 0000 1111. AND keeps a bit where there is a 1 and clears it where there is a 0. XOR flips the lower four, and OR makes them all 1.
+53|C|একটি order-এ অনেক product, আর একটি product অনেক order-এ থাকতে পারে। তাই মাঝে আরেকটি table লাগে।|One order may have many products, and one product may be in many orders. That is why a table in between is needed.
+54|C|এর নাম Belady-র anomaly। 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5-এ ৩টি frame-এ ৯টি fault, ৪টিতে ১০টি। LRU-তে এমন হয় না।|This is Belady’s anomaly. For 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 there are 9 faults with 3 frames and 10 with 4. LRU never does this.
+55|C|'D' একটি char, যোগ করলে সংখ্যা হয়ে যায়: ৬৮ + ৬৯ + ৭০ = ২০৭। "D" লিখলে String হতো, আর DEF আসত।|'D' is a char, and adding turns it into a number: 68 + 69 + 70 = 207. With "D" it would be a String, and DEF would come out.
+56|B|O ওপরের সীমা, Ω নিচের সীমা, Θ দুটোই একসঙ্গে। এগুলো best বা worst case-এর নাম নয়।|O is a bound from above, Ω from below, and Θ is both together. They are not names for the best or worst case.
+57|C|এক fiber-এ আলো সাধারণত এক দিকে যায়, তাই দুই দিকের জন্য দুটি fiber লাগে। প্রথম দুটি সুবিধা।|Light usually goes one way in a fiber, so two are needed for both ways. The first two are advantages.
+58|B|১ আর ২ আছে। ৪ fault, খালি frame-এ বসে। ৫ fault, ১ যায়। ২ আছে। ১ fault, ৪ যায়। ২ আছে। ৪ fault, ৫ যায়। মোট ৪।|1 and 2 are there. 4 is a fault and takes the free frame. 5 is a fault, 1 leaves. 2 is there. 1 is a fault, 4 leaves. 2 is there. 4 is a fault, 5 leaves. That makes 4.
+59|D|এক printf-এ i দুবার বদলায়, আর কোনটি আগে হবে তা C ঠিক করে দেয়নি। এক এক compiler-এ এক এক ফল আসতে পারে।|i is changed twice in one printf, and C does not say which comes first. Different compilers may give different results.
+60|C|p দেখায় a-র দুই ঘর পরে, যে জায়গা আমাদের নয়। সেখানে লিখলে কী হবে, C তা বলে না: ১০০ আসতে পারে, program ভেঙেও পড়তে পারে।|p points two boxes past a, to a place that is not ours. C does not say what happens when you write there: 100 may come out, or the program may crash.

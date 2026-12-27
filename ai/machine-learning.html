@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Machine Learning · CSE ভিত্তি</title>
+<meta name="description" content="Machine learning কী, supervised, unsupervised ও reinforcement learning, training ও test data, overfitting, accuracy, precision ও recall। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/ai/machine-learning.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Artificial Intelligence</a></p>
+    <h1>Machine Learning</h1>
+    <p>পাকা আম চেনার নিয়ম লিখে দেওয়া কঠিন। একশোটি আম দেখিয়ে শেখানো সহজ।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#learn">শেখার তিন ধরন</a>
+  <a href="#which">কোনটি কোথায়</a>
+  <a href="#exam">মুখস্থ না বোঝা</a>
+  <a href="#score">কত ভালো</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দাদি আম টিপেই বলে দেন, পাকা। কীভাবে? তিনি কোনো নিয়মের বই পড়েননি। বহু বছর আম টিপেছেন, কেটে দেখেছেন, আর একটু একটু করে আন্দাজ ঠিক হয়েছে।</p>
+  <p>সাধারণ program-এ মানুষ <strong>নিয়ম লিখে দেয়</strong>। <strong>Machine learning</strong>-এ মানুষ দেয় <strong>উদাহরণ</strong>, আর program নিজেই নিয়মটি খুঁজে নেয়। সেই খুঁজে পাওয়া নিয়মের নাম <strong>model</strong>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">যা দিই</th><th scope="col">যা পাই</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">সাধারণ program</th><td class="plain" data-in="যা দিই:">নিয়ম + তথ্য</td><td class="plain" data-in="যা পাই:">উত্তর</td></tr>
+      <tr><th scope="row">Machine learning</th><td class="plain" data-in="যা দিই:">তথ্য + উত্তর (উদাহরণ)</td><td class="plain" data-in="যা পাই:">নিয়ম, মানে model</td></tr>
+    </tbody>
+  </table>
+  <p>নাম তিনটি একটির ভেতরে আরেকটি: <strong>Artificial Intelligence</strong> সবচেয়ে বড় ধারণা, machine-কে বুদ্ধির কাজ করানো। তার একটি পথ machine learning। তার আবার একটি পথ <a href="deep-learning.html">deep learning</a>।</p>
+</section>
+
+<section id="learn">
+  <h2>শেখার তিন ধরন</h2>
+  <p>কেউ কি উত্তর বলে দিচ্ছে? এই একটি প্রশ্নেই তিন ভাগ। তিনটিই এখানে সত্যি সত্যি শিখছে:</p>
+  <div class="play">
+    <div class="tabs" id="ways" role="group" aria-label="কোন ধরনের শেখা"></div>
+    <svg class="plot" id="plot" viewBox="0 0 440 250" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost"><span id="what"></span> <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Supervised</th><th scope="col">Unsupervised</th><th scope="col">Reinforcement</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী পায়</th><td class="plain" data-in="Supervised:">প্রশ্ন <strong>ও উত্তর</strong></td><td class="plain" data-in="Unsupervised:">শুধু প্রশ্ন</td><td class="plain" data-in="Reinforcement:">কাজের পরে পুরস্কার বা শাস্তি</td></tr>
+      <tr><th scope="row">কী শেখে</th><td class="plain" data-in="Supervised:">নতুন প্রশ্নের উত্তর</td><td class="plain" data-in="Unsupervised:">কারা একই দলের</td><td class="plain" data-in="Reinforcement:">কোন অবস্থায় কী করলে লাভ</td></tr>
+      <tr><th scope="row">কাজ</th><td class="plain" data-in="Supervised:">Spam ধরা, বাড়ির দাম, ঋণ ফেরত আসবে কি না</td><td class="plain" data-in="Unsupervised:">গ্রাহকের দল ভাগ, অস্বাভাবিক লেনদেন</td><td class="plain" data-in="Reinforcement:">Game, robot, পথ বাছা</td></tr>
+      <tr><th scope="row">Algorithm</th><td class="plain" data-in="Supervised:">Linear regression, decision tree, k-NN</td><td class="plain" data-in="Unsupervised:">k-means, PCA</td><td class="plain" data-in="Reinforcement:">Q-learning</td></tr>
+    </tbody>
+  </table>
+  <p>Supervised আবার দুই রকম। উত্তর একটি <strong>নাম</strong> হলে <strong>classification</strong> (spam, নাকি spam নয়)। উত্তর একটি <strong>সংখ্যা</strong> হলে <strong>regression</strong> (দাম কত)।</p>
+</section>
+
+<section id="which">
+  <h2>কোন কাজে কোনটি</h2>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="কোন ধরন"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+</section>
+
+<section id="exam">
+  <h2>মুখস্থ না বোঝা: overfitting</h2>
+  <p>কোনো ছাত্র আগের বছরের উত্তরগুলো হুবহু মুখস্থ করল। পুরোনো প্রশ্নে সে একশোয় একশো, নতুন প্রশ্নে ফেল। Model-ও এমন করে, নাম <strong>overfitting</strong>। উল্টোটি <strong>underfitting</strong>: এত সরল যে পুরোনো প্রশ্নও পারে না।</p>
+  <p>নিচের দাগটি টানুন। বিন্দুগুলো শেখার উদাহরণ, ফাঁকা গোলগুলো নতুন প্রশ্ন, যা model দেখেনি:</p>
+  <figure class="mem">
+    <div class="range"><label for="degree">Model কতটা জটিল</label><input id="degree" type="range" min="0" max="7" value="1"><output id="degree-out"></output></div>
+    <svg class="plot light" id="fit" viewBox="0 0 440 220" aria-hidden="true"></svg>
+    <p class="verdict" id="fit-say" aria-live="polite"></p>
+  </figure>
+  <p>তাই তথ্য আগেই ভাগ করে রাখা হয়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভাগ</th><th scope="col">কত</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Training</strong></th><td class="plain" data-in="কত:">প্রায় ৭০%</td><td class="plain" data-in="কাজ:">এটি দেখে শেখে</td></tr>
+      <tr><th scope="row"><strong>Validation</strong></th><td class="plain" data-in="কত:">প্রায় ১৫%</td><td class="plain" data-in="কাজ:">কোন model বা কতটা জটিল, তা বাছতে</td></tr>
+      <tr><th scope="row"><strong>Test</strong></th><td class="plain" data-in="কত:">প্রায় ১৫%</td><td class="plain" data-in="কাজ:">একদম শেষে একবার, আসল নম্বর জানতে</td></tr>
+    </tbody>
+  </table>
+  <p>শেখার পুরো পথ: তথ্য জোগাড় → পরিষ্কার করা → ভাগ করা → শেখানো → যাচাই → কাজে লাগানো → <strong>নজর রাখা</strong>, কারণ দুনিয়া বদলালে পুরোনো শেখা আর খাটে না।</p>
+</section>
+
+<section id="score">
+  <h2>কত ভালো, মাপবেন যেভাবে</h2>
+  <p>১০০০টি লেনদেনের ১০টি জালিয়াতি। একটি model ১২টিকে জাল বলল, তার ৮টি সত্যিই জাল:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Model বলল জাল</th><th scope="col">Model বলল ঠিক আছে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">আসলে জাল (10)</th><td class="plain" data-in="Model বলল জাল:">8 (True Positive)</td><td class="plain" data-in="Model বলল ঠিক আছে:">2 (False Negative)</td></tr>
+      <tr><th scope="row">আসলে ঠিক (990)</th><td class="plain" data-in="Model বলল জাল:">4 (False Positive)</td><td class="plain" data-in="Model বলল ঠিক আছে:">986 (True Negative)</td></tr>
+      <tr><th scope="row">মাপ</th><td class="plain" data-in="Model বলল জাল:">হিসাব</td><td class="plain" data-in="Model বলল ঠিক আছে:">প্রশ্নটি</td></tr>
+      <tr><th scope="row"><strong>Accuracy</strong></th><td class="plain" data-in="Model বলল জাল:">(8 + 986) ÷ 1000 = 99.4%</td><td class="plain" data-in="Model বলল ঠিক আছে:">মোট কতগুলো ঠিক?</td></tr>
+      <tr><th scope="row"><strong>Precision</strong></th><td class="plain" data-in="Model বলল জাল:">8 ÷ 12 = 67%</td><td class="plain" data-in="Model বলল ঠিক আছে:">যাকে জাল বললাম, সে কি সত্যিই জাল?</td></tr>
+      <tr><th scope="row"><strong>Recall</strong></th><td class="plain" data-in="Model বলল জাল:">8 ÷ 10 = 80%</td><td class="plain" data-in="Model বলল ঠিক আছে:">সব জাল ধরতে পারলাম?</td></tr>
+      <tr><th scope="row"><strong>F1</strong></th><td class="plain" data-in="Model বলল জাল:">2 × 0.67 × 0.8 ÷ (0.67 + 0.8) = 73%</td><td class="plain" data-in="Model বলল ঠিক আছে:">দুটি মিলিয়ে এক নম্বর</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ</h2>
+  <p>সবচেয়ে সহজ model <strong>k-NN</strong>: নতুন আমটির সবচেয়ে কাছের কয়েকটি আম দেখো, তাদের বেশির ভাগ যা, এটিও তা।</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import Counter
+
+mangoes = [((2, 1), "কাঁচা"), ((3, 2), "কাঁচা"), ((1, 3), "কাঁচা"),
+           ((7, 8), "পাকা"), ((8, 6), "পাকা"), ((9, 9), "পাকা")]     # (কত নরম, কত হলুদ)
+
+def predict(new, k=3):
+    def far(item):
+        (x, y), _ = item
+        return (x - new[0]) ** 2 + (y - new[1]) ** 2
+    near = sorted(mangoes, key=far)[:k]
+    return Counter(name for _, name in near).most_common(1)[0][0]
+
+print(predict((8, 7)), predict((2, 3)))</code></pre><pre class="out" aria-label="Output">পাকা কাঁচা</pre></div>
+  <h3>একটি সোজা দাগ শেখা</h3>
+  <p>প্রতিবার ভুল কতটা, আর কোন দিকে সরলে ভুল কমে, তা দেখে একটু সরা। এর নাম <strong>gradient descent</strong>, আর প্রায় সব বড় model এভাবেই শেখে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>size = [1, 2, 3, 4, 5]                     # হাজার বর্গফুট
+price = [32, 49, 72, 88, 109]              # লাখ টাকা
+
+w, b = 0.0, 0.0
+for step in range(5001):
+    wrong = [w * x + b - y for x, y in zip(size, price)]
+    if step in (0, 10, 100, 5000):
+        print(step, "দাম =", round(w, 1), "× size +", round(b, 1), " গড় ভুল²", round(sum(e * e for e in wrong) / 5, 1))
+    w -= 0.05 * sum(e * x for e, x in zip(wrong, size)) / 5
+    b -= 0.05 * sum(wrong) / 5</code></pre><pre class="out" aria-label="Output">0 দাম = 0.0 × size + 0.0  গড় ভুল² 5646.8
+10 দাম = 20.9 × size + 6.3  গড় ভুল² 7.9
+100 দাম = 20.0 × size + 9.4  গড় ভুল² 3.1
+5000 দাম = 19.3 × size + 12.1  গড় ভুল² 1.8</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>শুধু accuracy দেখা</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>real = [1] * 10 + [0] * 990               # 1000 লেনদেনে 10টি জাল
+guess = [0] * 1000                        # model সবাইকে বলে "ঠিক আছে"
+print("accuracy", sum(r == g for r, g in zip(real, guess)) / 1000)</code></pre><pre class="out" aria-label="Output">accuracy 0.99</pre></div><div class="code good"><pre class="py" tabindex="0"><code>real = [1] * 10 + [0] * 990
+guess = [0] * 1000
+caught = sum(r and g for r, g in zip(real, guess))
+print("accuracy", sum(r == g for r, g in zip(real, guess)) / 1000, " recall", caught / sum(real))</code></pre><pre class="out" aria-label="Output">accuracy 0.99  recall 0.0</pre></div>
+  <p>Accuracy 99%, অথচ একটি জালিয়াতিও ধরেনি। যা খুঁজছেন তা বিরল হলে precision আর recall দেখুন।</p>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">যে তথ্যে শেখা, তাতেই নম্বর দেওয়া</th><td class="plain" data-in="ঠিক:">আলাদা test data</td><td class="plain" data-in="কেন:">মুখস্থ করলেও একশো পাবে।</td></tr>
+      <tr><th scope="row">বেশি জটিল model মানেই ভালো</th><td class="plain" data-in="ঠিক:">যতটা দরকার ততটা</td><td class="plain" data-in="কেন:">বাড়তি জটিলতা এলোমেলো দাগও মুখস্থ করে।</td></tr>
+      <tr><th scope="row">তথ্য বেশি হলেই হলো</th><td class="plain" data-in="ঠিক:">পরিষ্কার ও সবার তথ্য</td><td class="plain" data-in="কেন:">পুরোনো পক্ষপাত থাকলে model সেটাই শেখে।</td></tr>
+      <tr><th scope="row">দুটি জিনিস একসঙ্গে বাড়ে, তাই একটি অন্যটির কারণ</th><td class="plain" data-in="ঠিক:">Model শুধু মিল দেখে</td><td class="plain" data-in="কেন:">গরমে ice cream আর পাখা দুটোই বেশি বিক্রি হয়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Machine learning মানে নিয়ম না লিখে উদাহরণ থেকে নিয়ম খুঁজে নেওয়া।</li>
+    <li>Supervised-এ উত্তর দেওয়া থাকে, unsupervised-এ থাকে না, reinforcement-এ মেলে পুরস্কার বা শাস্তি।</li>
+    <li>শেখার তথ্য আর পরীক্ষার তথ্য আলাদা রাখতে হয়।</li>
+    <li>Overfitting মানে মুখস্থ, underfitting মানে কিছুই না শেখা।</li>
+    <li>বিরল জিনিস খুঁজলে accuracy নয়, precision আর recall।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> ওপরের k-NN-এ <code>k=6</code> দিয়ে <code>predict((8, 7))</code> চালান। উত্তর বদলায় কি? দুই দলে সমান ভোট পড়লে কী হয়, আর k সাধারণত বিজোড় রাখা হয় কেন?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Deep Learning ও Generative AI</strong>। আম চেনা হলো। কিন্তু ছবি, গলার স্বর, আস্ত একটি ভাষা? তার জন্য ছোট ছোট অনেক model-কে স্তরে স্তরে সাজাতে হয়।</p>
+    <a href="deep-learning.html">Deep Learning ও Generative AI পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="machine-learning.js"></script>
+</body>
+</html>

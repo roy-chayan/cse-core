@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minimum Spanning Tree · CSE ভিত্তি</title>
+<meta name="description" content="Minimum spanning tree কী, Kruskal আর Prim, Union-Find দিয়ে cycle ধরা, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/algorithms/minimum-spanning-tree.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Minimum Spanning Tree</h1>
+    <p>সাতটি গ্রামে বিদ্যুৎ নিতে হবে, তার যত কম লাগে তত ভালো। কোন কোন লাইন টানবেন?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#union">Union-Find</a>
+  <a href="#why">কেন ভুল হয় না</a>
+  <a href="#cost">কোনটি কখন</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>প্রতিটি গ্রাম একটি <a href="../data-structures/graph.html">node</a>, প্রতিটি সম্ভাব্য লাইন একটি edge, আর লাইনের খরচ তার weight। শর্ত একটিই: সবাই যেন যুক্ত থাকে, সরাসরি বা অন্য গ্রাম হয়ে।</p>
+  <p>লাইনগুলো ঘুরে এসে একটি চক্র বানালে, মানে <strong>cycle</strong> হলে, তার যেকোনো একটি লাইন ফেলে দিলেও সবাই যুক্তই থাকে। তাই সেরা উত্তরে কোনো cycle থাকে না। Cycle ছাড়া সবাইকে জোড়া দেওয়া এমন জালের নাম <strong>spanning tree</strong>, আর সবচেয়ে কম খরচেরটি <strong>minimum spanning tree</strong> বা MST।</p>
+  <p>V-টি node থাকলে এতে লাইন থাকে ঠিক <strong>V − 1</strong>টি। একটি কম হলে কেউ বাদ পড়ে, একটি বেশি হলে cycle হয়। বের করার দুটি পরিচিত উপায়:</p>
+  <ul>
+    <li><strong>Kruskal:</strong> সব লাইন সস্তা থেকে দামি সাজান। একে একে নিন, শুধু cycle হলে বাদ দিন।</li>
+    <li><strong>Prim:</strong> একটি গ্রাম থেকে শুরু করুন। প্রতিবার যুক্ত এলাকা থেকে বাইরে যাওয়ার সবচেয়ে সস্তা লাইনটি নিন।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>একই map-এ দুটিই চালান। লাইনের ওপরের সংখ্যাটি তার খরচ। কোন লাইন কখন নেওয়া হলো, সেদিকে খেয়াল রাখুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="পদ্ধতি বেছে নিন">
+      <button type="button" data-op="kruskal">Kruskal</button>
+      <button type="button" data-op="prim">Prim</button>
+    </div>
+    <svg id="arr" class="round" viewBox="0 0 536 300" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">লাইন / খরচ <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>মোটা লাইনগুলো নেওয়া হয়েছে, ঝাপসা কাটা লাইনগুলো বাদ। Kruskal-এর টুকরোগুলো শুরুতে আলাদা আলাদা জায়গায় গজায়, পরে জোড়া লাগে। Prim-এর গাছ সবসময় একটিই, শুধু বড় হয়। ক্রম আলাদা, কিন্তু শেষে দুটিরই খরচ 25।</p>
+</section>
+
+<section id="union">
+  <h2>Cycle ধরে Union-Find</h2>
+  <p>নতুন লাইনে cycle হবে কি না, Kruskal বোঝে কীভাবে? প্রশ্নটি আসলে সহজ: <strong>দুই প্রান্ত কি আগে থেকেই এক দলে?</strong> এক দলে হলে তাদের মধ্যে পথ আছে, নতুন লাইন শুধু চক্র বানাবে।</p>
+  <p>দলের হিসাব রাখে <strong>Union-Find</strong>। প্রতিটি দলের একজন নেতা থাকে। <code>find</code> বলে কার নেতা কে, আর <code>union</code> দুই দলকে এক নেতার নিচে আনে। এবার লাইনগুলো নিজে বেছে নিন:</p>
+  <figure class="mem">
+    <svg class="lite" id="hand" viewBox="0 0 536 300" aria-hidden="true"></svg>
+    <div class="picks" id="lines" role="group" aria-label="লাইন বেছে নিন"></div>
+    <div class="chiefs" id="chiefs" role="group" aria-label="কোন গ্রামের নেতা কে"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess"><button class="plain" type="button" id="clear">আবার শুরু</button></div>
+  </figure>
+  <p>ওপরের ছোট অক্ষরটি গ্রাম, ঘরের ভেতরেরটি তার নেতা। শুরুতে সবাই নিজেই নিজের নেতা, শেষে সবার নেতা একজনই। যেভাবেই বাছুন, 25-এর কমে সবাইকে জোড়া যাবে না।</p>
+</section>
+
+<section id="why">
+  <h2>সস্তাটি নিলে ভুল হয় না কেন</h2>
+  <p>দুটিই <a href="greedy.html">greedy</a>। গ্রামগুলোকে মনে মনে যেকোনো দুই ভাগ করুন। দুই ভাগের মধ্যে অন্তত একটি লাইন লাগবেই, নইলে সবাই যুক্ত হয় না। সেখানে <strong>সবচেয়ে সস্তা</strong> লাইনটি নিলে কখনো ক্ষতি নেই।</p>
+  <p>ধরুন কেউ একটি সেরা উত্তর বানাল, যাতে সেই সস্তা লাইনটি নেই। সেটি জুড়ে দিলে একটি cycle হবে, আর ওই cycle দুই ভাগের মাঝখান পার হয়েছে আরও একটি লাইন দিয়ে। সেই লাইনটি সস্তাটির চেয়ে কম দামি নয়। তাই সেটি ফেলে দিলে সবাই যুক্তই থাকে, খরচও বাড়ে না। এই যুক্তির নাম <strong>cut property</strong>।</p>
+  <h3>MST আর ছোট পথ এক জিনিস নয়</h3>
+  <p>MST কমায় <strong>সব লাইনের মোট খরচ</strong>, দুই জায়গার দূরত্ব নয়। ওপরের map-এ A থেকে C সরাসরি 7। কিন্তু MST-তে সেই লাইন নেই, যেতে হয় B হয়ে, 5 + 6 = 11। পথ খুঁজতে হলে <a href="shortest-path.html">Dijkstra</a>।</p>
+</section>
+
+<section id="cost">
+  <h2>কোনটি কখন</h2>
+  <p>V মানে node-এর সংখ্যা, E মানে edge-এর সংখ্যা।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">পদ্ধতি</th><th scope="col">খরচ</th><th scope="col">কখন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Kruskal</th><td data-in="খরচ">O(E log E)</td><td>Edge কম, বা edge-এর তালিকা আগেই সাজানো। খরচের প্রায় সবটাই sort করতে।</td></tr>
+      <tr><th scope="row">Prim, heap দিয়ে</th><td data-in="খরচ">O(E log V)</td><td>Graph-টি প্রতিবেশীর তালিকা হিসেবে রাখা থাকলে।</td></tr>
+      <tr><th scope="row">Prim, array দিয়ে</th><td data-in="খরচ">O(V²)</td><td>প্রায় সবার সঙ্গে সবার edge থাকলে। Heap লাগে না।</td></tr>
+    </tbody>
+  </table>
+  <p>আর Union-Find? দুটি ছোট কৌশলে এর প্রতিটি কাজ গড়ে প্রায় O(1)। <strong>Path compression:</strong> নেতা খুঁজতে গিয়ে পথের সবাইকে নেতার কাছাকাছি এনে দেওয়া। <strong>Union by size:</strong> ছোট দলকে বড় দলের নিচে রাখা।</p>
+  <h3>কোথায় আছে</h3>
+  <ul>
+    <li><strong>তার আর পাইপ:</strong> বিদ্যুৎ, পানি বা network, কম খরচে সবাইকে যুক্ত করা।</li>
+    <li><strong>Clustering:</strong> Kruskal একটু আগে থামিয়ে দিলে কাছাকাছি জিনিসগুলো আলাদা আলাদা দলে থেকে যায়।</li>
+    <li><strong>শুধু Union-Find:</strong> দুটি computer একই network-এ কি না, বা ছবির কোন pixel-গুলো একই দাগের অংশ।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>Union-Find</h3>
+  <p><code>parent</code>-এ লেখা থাকে কে কার নিচে। যে নিজেই নিজের parent, সে নেতা:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class UnionFind:
+    def __init__(self, items):
+        self.parent = {x: x for x in items}
+        self.size = {x: 1 for x in items}
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]    # এক ধাপ ওপরে তোলা
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False                    # আগে থেকেই এক দলে
+        if self.size[a] &lt; self.size[b]:
+            a, b = b, a
+        self.parent[b] = a                  # ছোট দল বড়টির নিচে
+        self.size[a] += self.size[b]
+        return True
+
+team = UnionFind("ABCD")
+print(team.union("A", "B"), team.union("C", "D"))
+print(team.find("A") == team.find("D"))
+print(team.union("B", "C"), team.union("A", "D"))</code></pre><pre class="out" aria-label="Output">True True
+False
+True False</pre></div>
+  <h3>Kruskal</h3>
+  <p>Union-Find হাতে থাকলে বাকিটা কয়েক লাইন। <code>union</code> নিজেই বলে দেয় লাইনটি কাজে লাগল কি না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def kruskal(nodes, lines):
+    parent = {n: n for n in nodes}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    kept = []
+    for cost, a, b in sorted(lines):        # সস্তা আগে
+        a_top, b_top = find(a), find(b)
+        if a_top != b_top:                  # আলাদা দল, cycle হবে না
+            parent[a_top] = b_top
+            kept.append((a + b, cost))
+    return kept
+
+lines = [(5, "A", "B"), (7, "A", "C"), (6, "B", "C"), (9, "B", "D"), (11, "B", "E"), (2, "C", "D"),
+         (4, "C", "F"), (8, "D", "E"), (3, "D", "F"), (10, "E", "G"), (1, "F", "G")]
+tree = kruskal("ABCDEFG", lines)
+print(tree)
+print(sum(cost for _, cost in tree))</code></pre><pre class="out" aria-label="Output">[('FG', 1), ('CD', 2), ('DF', 3), ('AB', 5), ('BC', 6), ('DE', 8)]
+25</pre></div>
+  <h3>Prim</h3>
+  <p>প্রায় Dijkstra-র মতোই। পার্থক্য একটি: heap-এ যায় শুধু <strong>এই লাইনের খরচ</strong>, শুরু থেকে মোট দূরত্ব নয়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def prim(graph, start):
+    joined, total = set(), 0
+    heap = [(0, start)]
+    while heap:
+        cost, node = heapq.heappop(heap)
+        if node in joined:                  # আগেই যুক্ত
+            continue
+        joined.add(node)
+        total += cost
+        for near, price in graph[node].items():
+            if near not in joined:
+                heapq.heappush(heap, (price, near))
+    return total, "".join(sorted(joined))
+
+graph = {
+    "A": {"B": 5, "C": 7},
+    "B": {"A": 5, "C": 6, "D": 9, "E": 11},
+    "C": {"A": 7, "B": 6, "D": 2, "F": 4},
+    "D": {"B": 9, "C": 2, "E": 8, "F": 3},
+    "E": {"B": 11, "D": 8, "G": 10},
+    "F": {"C": 4, "D": 3, "G": 1},
+    "G": {"E": 10, "F": 1},
+}
+print(prim(graph, "A"))
+print(prim(graph, "E"))                     # যেখান থেকেই শুরু হোক</code></pre><pre class="out" aria-label="Output">(25, 'ABCDEFG')
+(25, 'ABCDEFG')</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>“দুজনকেই দেখেছি” মানেই cycle ভাবা</h3>
+  <p>C–D আর F–G নেওয়ার পর D আর F দুজনই চেনা, কিন্তু তারা আলাদা দলে। এখানে লাইনটি বাদ দিলে দল দুটি আর জোড়া লাগে না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>lines = [(1, "F", "G"), (2, "C", "D"), (3, "D", "F")]
+seen, kept = set(), []
+for cost, a, b in lines:
+    if a in seen and b in seen:             # দল দেখা হলো না
+        continue
+    seen |= {a, b}
+    kept.append(a + b)
+print(kept)</code></pre><pre class="out" aria-label="Output">['FG', 'CD']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>lines = [(1, "F", "G"), (2, "C", "D"), (3, "D", "F")]
+team = {n: n for n in "CDFG"}
+kept = []
+for cost, a, b in lines:
+    if team[a] == team[b]:
+        continue
+    old, new = team[a], team[b]
+    team = {n: new if t == old else t for n, t in team.items()}
+    kept.append(a + b)
+print(kept)</code></pre><pre class="out" aria-label="Output">['FG', 'CD', 'DF']</pre></div>
+  <h3>নেতার বদলে সদস্যকে জোড়া</h3>
+  <p>দল বদলাতে হয় নেতার। শুধু B-কে সরালে তার পুরোনো দলের A পেছনে পড়ে থাকে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>parent = {"A": "A", "B": "A", "C": "C"}     # A আর B এক দলে
+
+def find(x):
+    return x if parent[x] == x else find(parent[x])
+
+parent["B"] = "C"                           # B–C জোড়া দেওয়ার চেষ্টা
+print(find("A") == find("C"))</code></pre><pre class="out" aria-label="Output">False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>parent = {"A": "A", "B": "A", "C": "C"}
+
+def find(x):
+    return x if parent[x] == x else find(parent[x])
+
+parent[find("B")] = find("C")
+print(find("A") == find("C"))</code></pre><pre class="out" aria-label="Output">True</pre></div>
+  <h3>সবাই যুক্ত হলো কি না, না দেখা</h3>
+  <p>কোনো গ্রামে যাওয়ার লাইনই না থাকলে code চুপচাপ একটি অসম্পূর্ণ উত্তর দেয়। শেষে গুনে নিন, লাইন V − 1টি হলো কি না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nodes, kept = "ABCD", [("AB", 5), ("BC", 6)]    # D-তে কোনো লাইন নেই
+print("মোট খরচ", sum(cost for _, cost in kept))</code></pre><pre class="out" aria-label="Output">মোট খরচ 11</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nodes, kept = "ABCD", [("AB", 5), ("BC", 6)]
+if len(kept) == len(nodes) - 1:
+    print("মোট খরচ", sum(cost for _, cost in kept))
+else:
+    print("সবাইকে যুক্ত করা যায় না")</code></pre><pre class="out" aria-label="Output">সবাইকে যুক্ত করা যায় না</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>MST মানে সবচেয়ে কম মোট খরচে সবাইকে জোড়া, cycle ছাড়া। লাইন লাগে V − 1টি।</li>
+    <li>Kruskal সব লাইনের মধ্যে সস্তাটি নেয়, cycle হলে বাদ দেয়।</li>
+    <li>Prim একটি গাছকে সবচেয়ে সস্তা লাইন দিয়ে বড় করে।</li>
+    <li>Union-Find প্রায় সঙ্গে সঙ্গে বলে দেয় দুজন এক দলে কি না।</li>
+    <li>MST ছোট পথ দেয় না। তার জন্য Dijkstra।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> Edge-এর তালিকা হাতে থাকলে Kruskal। প্রতিবেশীর তালিকা থাকলে Prim। Edge খুব বেশি হলে array দিয়ে Prim।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Topological Sort</strong>। যেসব কাজে একটির আগে আরেকটি লাগে, সেগুলোকে ঠিক ক্রমে সাজানো।</p>
+    <a href="topological-sort.html">Topological Sort পড়ুন</a>
+    <a class="also" href="shortest-path.html">Shortest Path আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="minimum-spanning-tree.js"></script>
+</body>
+</html>

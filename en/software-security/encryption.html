@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Encryption · CSE Foundations</title>
+<meta name="description" content="What encryption is, Caesar cipher, AES, symmetric and asymmetric keys, RSA, digital signature, end-to-end encryption, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/encryption.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Encryption</h1>
+    <p>The letter passes through the enemy’s hands, yet only one person can read it.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">A lock two thousand years old</a>
+  <a href="#two-keys">A lock with two keys</a>
+  <a href="#compare">Which one when</a>
+  <a href="#python">Encryption in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You want to send a box of jewellery to a friend far away, and it will pass through many hands. You lock it, and the box travels safely. But how do you send the key? If the key goes with it, the lock means nothing.</p>
+  <p><strong>Encryption</strong> is a lock for writing. With a <strong>key</strong> you turn open text (<strong>plaintext</strong>) into a scramble (<strong>ciphertext</strong>) that can be opened again with the key, and not without it. This is how it differs from a <a href="password.html">hash</a>: you get back exactly what you had.</p>
+  <p>There are two kinds of lock. One key both locks and opens (<strong>symmetric</strong>), or one key locks and another opens (<strong>asymmetric</strong>). The second is the answer to the puzzle of sending the key.</p>
+</section>
+
+<section id="steps">
+  <h2>A lock two thousand years old</h2>
+  <p>Julius Caesar wrote letters by moving every letter a few places along. How many places is the key. Write an English sentence and lock it, then break it without the key:</p>
+  <div class="play">
+    <div class="typed">
+      <label>Write in English<input type="text" id="text" value="meet me at the station at nine" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <button type="button" id="break"></button>
+    </div>
+    <label class="range"><output id="keyout" for="key"></output><input type="range" id="key" min="0" max="25" value="7" aria-label="key"></label>
+    <p class="cipher" id="secret"></p>
+    <div class="tries" id="tries" hidden></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Possible keys <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>It has two faults. There are only 25 keys, and the same letter always becomes the same letter, so the pattern of the language stays. Today’s <strong>AES</strong> has 2<sup>128</sup> or 2<sup>256</sup> keys. All the computers in the world together could not finish trying them, and no pattern stays either.</p>
+  <p>A big lesson: suppose the thief knows your whole method. <strong>Only the key is secret</strong>. The method of AES is open to all, and thousands of people have tried for years to break it and failed. That is where the trust comes from.</p>
+</section>
+
+<section id="two-keys">
+  <h2>A lock with two keys</h2>
+  <p>Suppose Karim gives open padlocks to everyone and keeps the key. Anyone can snap a padlock shut, only Karim can open it. The padlock is the <strong>public key</strong>, and the key is the <strong>private key</strong>. Below is the real <strong>RSA</strong> calculation, only with small numbers:</p>
+  <figure class="mem">
+    <div class="picks words" id="uses" role="group" aria-label="What for"></div>
+    <label class="range"><output id="letterout" for="letter"></output><input type="range" id="letter" min="1" max="26" value="18" aria-label="Which letter"></label>
+    <ol class="path" id="road" aria-live="polite"></ol>
+    <button type="button" id="alter" hidden>Let a thief change the letter on the way</button>
+  </figure>
+  <p>Where does the thief get stuck? To get 23 from 7 you must know that 55 = 5 × 11. Here you can do it in your head. In real RSA the number has more than six hundred digits, and nobody knows a fast way to split it.</p>
+  <p>Use the keys the other way round, and you get a <strong>digital signature</strong>. It does not hide anything, it proves who wrote it and whether it was changed on the way. App updates, a website’s <a href="../networking/https.html">certificate</a>, even a <a href="git.html">Git commit</a> can be signed like this.</p>
+  <h3>The steps of a signature</h3>
+  <ol>
+    <li>Karim makes a <a href="password.html">hash</a> of the paper. However long the paper is, the hash is short.</li>
+    <li>He signs the hash with his <strong>private key</strong>. That is the signature, and he sends it with the paper.</li>
+    <li>Rina makes a hash of the paper she received.</li>
+    <li>With Karim’s <strong>public key</strong> she checks whether the signature fits this hash.</li>
+    <li>If it fits, the paper is Karim’s and not one letter has changed. If it does not, one of the two is false.</li>
+  </ol>
+  <p>Encryption uses the <strong>receiver’s</strong> public key, a signature uses the <strong>sender’s</strong> private key. And how does Rina know that the public key is really Karim’s? A CA says so, with a <a href="../networking/https.html#cert">certificate</a>.</p>
+</section>
+
+<section id="compare">
+  <h2>Which one when</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Symmetric</th><th scope="col">Asymmetric</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Keys</th><td class="plain">One, both people have it</td><td>Two, one for everyone, one your own</td></tr>
+      <tr><th scope="row">Speed</th><td class="plain">Very fast</td><td>Hundreds of times slower</td></tr>
+      <tr><th scope="row">Problem</th><td class="plain">How do I get the key to them</td><td>is this public key really theirs?</td></tr>
+      <tr><th scope="row">Name</th><td class="plain">AES, ChaCha20</td><td>RSA, Elliptic Curve</td></tr>
+      <tr><th scope="row">Task</th><td class="plain">files, disks, whole conversations</td><td>agreeing on a small secret key, signing</td></tr>
+    </tbody>
+  </table>
+  <p>In practice both work together. The slow one safely agrees on a small key, then the fast one does all the talking. <a href="../networking/https.html">HTTPS</a> works in just this way.</p>
+  <p>In a chat app, <strong>end-to-end encryption</strong> means that only the two phones at the two ends have the key. The server in between only carries a scramble, and cannot read it even if it wants to.</p>
+</section>
+
+<section id="python">
+  <h2>Encryption in Python</h2>
+  <h3>The heart of RSA</h3>
+  <p>This much is enough for learning. <code>pow(a, b, n)</code> is the remainder when a<sup>b</sup> is divided by n:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>p, q = 61, 53
+n = p * q                                   # everyone knows
+e = 17                                      # everyone knows
+d = pow(e, -1, (p - 1) * (q - 1))           # only the owner, you need p and q
+
+secret = pow(1234, e, n)
+print("on the way:", secret)
+print("opened:", pow(secret, d, n))</code></pre><pre class="out" aria-label="Output">on the way: 2183
+opened: 1234</pre></div>
+
+  <h3>For real work, a ready library</h3>
+  <p><code>pip install cryptography</code>. Its <code>Fernet</code> uses AES inside, and also notices if somebody changes it. Your only job is to guard the key:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from cryptography.fernet import Fernet
+
+key = Fernet.generate_key()                 # not in the code, in a separate safe place
+box = Fernet(key)
+
+locked = box.encrypt("a secret".encode())
+print(len(locked), "bytes of scramble")
+print(box.decrypt(locked).decode())</code></pre><pre class="out" aria-label="Output">100 bytes of scramble
+a secret</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>A “secret” method of your own</h3>
+  <p>Reversed and turned into Base64, it looks frightening. But there is no key at all, and anyone opens it in one line.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import base64
+
+locked = base64.b64encode("mango77"[::-1].encode())
+print(locked)
+print(base64.b64decode(locked).decode()[::-1])      # the thief's one line</code></pre><pre class="out" aria-label="Output">b'NzdvZ25hbQ=='
+mango77</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from cryptography.fernet import Fernet, InvalidToken
+
+locked = Fernet(Fernet.generate_key()).encrypt(b"mango77")
+try:
+    Fernet(Fernet.generate_key()).decrypt(locked)   # a key the thief guessed
+except InvalidToken:
+    print("did not open")</code></pre><pre class="out" aria-label="Output">did not open</pre></div>
+
+  <h3>Using the same key stream twice</h3>
+  <p>Many ciphers <a href="../architecture/binary.html">XOR</a> the text with a random stream. If the stream is used twice, then knowing one letter gives away the other, with no key at all.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a, b))
+
+stream = os.urandom(10)
+first = xor(b"good night", stream)
+second = xor(b"bank 4455!", stream)         # the same stream again
+print(xor(xor(first, second), b"good night"))</code></pre><pre class="out" aria-label="Output">b'bank 4455!'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import os
+
+def xor(a, b):
+    return bytes(x ^ y for x, y in zip(a, b))
+
+one, two = os.urandom(10), os.urandom(10)   # new every time
+first = xor(b"good night", one)
+second = xor(b"bank 4455!", two)
+print(xor(xor(first, second), b"good night") == b"bank 4455!")</code></pre><pre class="out" aria-label="Output">False</pre></div>
+
+  <h3>Thinking that hidden means untouched</h3>
+  <p>A thief who cannot read it can still change it. Here the thief only knows that the amount is the fifth character. That is why things like Fernet also put on a seal.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+key = os.urandom(7)
+locked = bytearray(x ^ k for x, k in zip(b"pay 100", key))
+locked[4] ^= ord("1") ^ ord("9")            # without knowing the key
+print(bytes(x ^ k for x, k in zip(locked, key)))</code></pre><pre class="out" aria-label="Output">b'pay 900'</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from cryptography.fernet import Fernet, InvalidToken
+
+box = Fernet(Fernet.generate_key())
+locked = bytearray(box.encrypt(b"pay 100"))
+locked[30] = ord("A") if locked[30] != ord("A") else ord("B")
+try:
+    print(box.decrypt(bytes(locked)))
+except InvalidToken:
+    print("somebody touched it, thrown away")</code></pre><pre class="out" aria-label="Output">somebody touched it, thrown away</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Encryption can be undone with the key, a hash cannot be undone.</li>
+    <li>Let the method be open, only the key is secret.</li>
+    <li>Lock with the public key, open with the private key. The other way round is a signature.</li>
+    <li>Symmetric for fast work, asymmetric for agreeing on a key.</li>
+    <li>Do not make your own cipher, except to learn.</li>
+  </ul>
+  <p><strong>Practise:</strong> write a Caesar cipher in Python, <code>lock(text, key)</code>. Then a function that breaks it without the key. A clue: which letter comes most often in English?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Web Security</strong>. The lock is strong now. But what if the window beside the door is open?</p>
+    <a href="web-security.html">Read Web Security</a>
+    <a class="also" href="password.html">Read Passwords and Hashing again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="encryption.js"></script>
+</body>
+</html>

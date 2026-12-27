@@ -1,0 +1,232 @@
+=== 1 architecture/electronics
+%e
+The resolution is the smallest step by which the output can change. With n bits there are 2ⁿ − 1 steps.
+%c
+Resolution = Vref / (2^n - 1)
+
+12 bits : 3.3 / 4095          = 0.000806 V    = about 0.81 mV
+32 bits : 3.3 / 4294967295    = 7.68 x 10^-10 V = about 0.77 nV
+%e
+Use the number of bits your question gives. One source says 32 bits, the other 12. For a real DAC 12 makes sense, because ordinary noise is far bigger than 0.77 nV.
+=== 2 math/logic-set
+%c
+X = (X U Y) - (Y - X) = {1,2,3,5,6,8,9,10} - {2,6,9,10} = {1, 3, 5, 8}
+Y = (Y - X) U (X n Y) = {2,6,9,10} U {1,5}              = {1, 2, 5, 6, 9, 10}
+%e
+Y − X is what only Y has. Take it out of the union and what is left is all of X.
+
+**Check:** X ∩ Y = {1, 5} and X ∪ Y = {1, 2, 3, 5, 6, 8, 9, 10}. Correct.
+=== 3 data-structures/infix-postfix
+%c
+Infix  : 12 / (7 - 3) + 2
+Postfix: 12 7 3 - / 2 +
+
+Symbol   Stack        What happens
+12       12
+7        12 7
+3        12 7 3
+-        12 4         7 - 3 = 4
+/        3            12 / 4 = 3
+2        3 2
++        5            3 + 2 = 5
+%e
+**P = 5.** First `7 3 −` from inside the brackets, then the division, and the addition last. When evaluating, the number popped first is the one on the right.
+=== 4 software-security/oop
+%e
+**Encapsulation** (data and methods in one class, data private):
+
+- Nobody outside can set a wrong value, such as a negative balance.
+- The code inside can change without changing the code outside.
+- When something is wrong, you know where to look.
+
+**Inheritance** (a child class gets everything from its parent):
+
+- The same code is not written again. Savings and Current both get deposit from Account.
+- New kinds can be added easily without touching old code.
+- It makes overriding possible, and from that polymorphism.
+
+A caution: if the relation is not truly "is-a", it is better to keep one object inside another (composition) than to inherit.
+=== 5 math/probability
+%c
+Total outcomes = 6 x 6 = 36
+Sum 7: (1,6) (2,5) (3,4) (4,3) (5,2) (6,1) = 6
+P(7) = 6/36 = 1/6 = 0.167
+%e
+**The answer is 1/6.** (1,6) and (6,1) are different, because the dice are different. Whatever the first die shows, exactly one value of the second makes 7. That is why 7 is the most likely sum.
+=== 6 architecture/cache
+%c
+Data   : 16 KB = 4096 words = 1024 blocks of 4 words = 2^10 blocks
+Index  : 10 bits        Word in block : 2 bits
+Data per block : 4 x 32 = 128 bits        Valid : 1 bit
+
+Word-addressable (as in the source)
+  Tag   = 32 - 10 - 2     = 20 bits
+  Total = 1024 x (128 + 20 + 1) = 152576 bits = 149 Kbit
+
+Byte-addressable (the usual textbook case)
+  Tag   = 32 - 10 - 2 - 2 = 18 bits
+  Total = 1024 x (128 + 18 + 1) = 150528 bits = 147 Kbit
+%e
+The original paper says the address is **word addressable**, so the answer is **149 Kbit**. If that is not stated, take byte addresses and the answer is **147 Kbit** (about 18.4 KB). Write down which one you assumed.
+
+The data is only 128 Kbit; the rest is the extra cost of tags and valid bits.
+=== 7 operating-system/deadlock
+%e
+A deadlock can happen only when four conditions hold **together**:
+
+1. **Mutual exclusion:** only one can use the resource at a time.
+2. **Hold and wait:** it holds one and waits for another.
+3. **No preemption:** it cannot be taken away by force.
+4. **Circular wait:** P1 waits for P2 and P2 waits for P1, in a circle.
+
+**A deadlock with one process?** By the usual definition, **no**. In a circular wait one process wants what another holds. Alone, there is nobody else to wait for.
+
+But if a thread tries to take a lock it already holds, and the lock is not recursive, it waits for itself for ever. That is called self-deadlock.
+=== 8 software-security/use-case
+%e
+There are three actors: the **Customer**, and two outside the system, the **Payment Service** (approves the card) and the **Email Service**.
+%c
+            +------------ Online Shop -------------+
+            |  (Browse catalog)                    |
+Customer ---|  (Select items)                      |
+            |  (Check out)                         |
+            |    --include--> (Enter shipping)     |
+            |    --include--> (Show full price)    |
+            |    --include--> (Enter card)         |
+            |    --include--> (Authorize purchase) |--- Payment
+            |    --include--> (Confirm sale)       |    Service
+            |    --include--> (Send email)         |--- Email
+            +--------------------------------------+    Service
+%e
+- When you draw it, a use case is an oval, an actor is a stick figure and the system is a box.
+- Checking out always does the others, so they are **include**. "Use a coupon" would be **extend**, because it is optional.
+=== 9 software-security/class-diagram
+%c
++-----------------------------+
+|           Circle            |
++-----------------------------+
+| - x : float                 |
+| - y : float                 |
+| - radius : float            |
++-----------------------------+
+| + translate(dx, dy)         |
+| + perimeter() : float       |
+| + area() : float            |
++-----------------------------+
+
+import math
+
+class Circle:
+    def __init__(self, x, y, radius):
+        self.x, self.y, self.radius = x, y, radius
+
+    def translate(self, dx, dy):
+        self.x += dx
+        self.y += dy
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+%e
+- **Data:** the centre (x, y) and the radius.
+- **Methods:** translate, perimeter, area.
+
+**Data flow of translate:**
+%c
+(dx, dy) ------+
+               v
+(x, y) ---> [ x = x + dx, y = y + dy ] ---> new (x, y) ---> redraw
+
+Example: centre (2, 3), move (5, -1)  ->  centre (7, 2), radius unchanged
+%e
+Moving does not change the radius, so the perimeter and area stay the same.
+=== 10 networking/tcp-udp
+%e
+| | Flow control | Congestion control |
+| Protects | The **receiver** | The **network** (routers in between) |
+| Problem | The receiver's buffer fills up | Packets pile up on the way and get lost |
+| Who tells | The receiver, by sending a window in the ACK | The sender works it out from lost or late packets |
+| In TCP | rwnd (sliding window) | cwnd (slow start, AIMD) |
+
+At one time the sender sends min(rwnd, cwnd).
+
+**When latency is stable:**
+
+- The RTT is easy to estimate, so timeouts come at the right moment and nothing is sent again needlessly.
+- Delay that does not grow means no queue is building in the routers, so there is no congestion. The sender can keep its speed.
+- The right window, bandwidth × RTT, can be chosen, and throughput stays even.
+- Voice and video work well, because there is little jitter.
+
+But stable does not mean low: if latency is high but stable, a large window is needed.
+=== 11 data-structures/linked-list
+%c
+Singly: [5|*]--->[8|*]--->[2|None]
+
+Doubly: None<---[*|5|*]<--->[*|8|*]<--->[*|2|*]--->None
+%e
+| | Singly | Doubly |
+| Each node has | Data and next | Data, next and prev |
+| Can move | Only forward | Both ways |
+| Memory | Less | More |
+| Deleting a node you hold | O(n), must find the one before | O(1) |
+| Code | Simple | More links to fix |
+| Used for | Stack, chains of a hash table | Browser back/forward, LRU cache |
+=== 12 data-structures/heap
+%e
+1. Put the new number at the end of the array.
+2. Compare it with its parent. For index i the parent is (i − 1) // 2.
+3. If the new one is larger, swap them and keep moving up.
+4. Stop when the parent is larger or you reach the root.
+%c
+def insert(heap, value):
+    heap.append(value)
+    i = len(heap) - 1
+    while i > 0 and heap[(i - 1) // 2] < heap[i]:
+        p = (i - 1) // 2
+        heap[i], heap[p] = heap[p], heap[i]
+        i = p
+
+[50, 30, 40, 10]  insert 60
+[50, 30, 40, 10, 60] -> [50, 60, 40, 10, 30] -> [60, 50, 40, 10, 30]
+%e
+**Cost:** in the worst case it climbs to the root. A heap of n nodes has height ⌊log₂ n⌋, so **O(log n)**. The best case is O(1), and the average is about O(1) too. Extra memory is O(1).
+=== 13 algorithms/fast-sorting
+%e
+- **Time: O(n²)**
+- **Memory: O(n)**, because the recursion goes n deep. By recursing on the smaller part and looping on the larger, it can be kept at O(log n).
+
+**How it happens:** if the pivot is always the smallest or largest, one side is empty and the other has n − 1 numbers.
+%c
+[1 2 3 4 5]  pivot = last = 5   -> 4 left
+[1 2 3 4]    pivot = 4          -> 3 left
+[1 2 3]      pivot = 3          -> 2 left
+[1 2]        pivot = 2          -> 1 left
+
+T(n) = T(n - 1) + n = n + (n-1) + ... + 1 = n(n+1)/2 = O(n^2)
+%e
+This happens with a sorted or reversed list when the first or last number is the pivot; it can also happen when all numbers are equal. To prevent it: a random pivot or the median of three.
+=== 14 programming/number-programs programming/function
+%c
+def print_divisible_by_3(numbers):
+    for n in numbers:
+        if n % 3 == 0:
+            print(n)
+
+print_divisible_by_3([4, 9, 12, 7, 0, -6])     # 9 12 0 -6
+%e
+`n % 3 == 0` means nothing is left over when dividing by 3. Zero is also divisible by 3. Each number is looked at once, so O(n).
+=== 15 database/join
+%c
+SELECT a.Type, COUNT(*) AS total_adoptions
+FROM Adoption ad
+JOIN Animals a ON a.ID = ad.AnimalID
+WHERE ad.AdoptDate = '2024-06-30'
+GROUP BY a.Type;
+%e
+- The type is in Animals and the date is in Adoption, so we JOIN.
+- WHERE first keeps only that day's rows, then GROUP BY counts for each type.
+- The Adopter table is not needed.
+
+To show 0 for types nobody adopted that day, LEFT JOIN from Animals, put the date condition in ON, and use `COUNT(ad.AnimalID)`.

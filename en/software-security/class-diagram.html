@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Class Diagram · CSE Foundations</title>
+<meta name="description" content="The box of a UML class diagram, public and private, association, aggregation, composition, inheritance, realization and dependency, multiplicity, and drawing a diagram from a description. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/class-diagram.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Class Diagram</h1>
+    <p>What each class holds, and who is tied to whom and how, on one page.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#box">One box</a>
+  <a href="#links">Six kinds of line</a>
+  <a href="#draw">From story to picture</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>The story of a family can be drawn on one page: who is whose child, who is married to whom, who has how many brothers and sisters. A fact or two beside each name, and <strong>different kinds of lines</strong> between the people. The kind of line tells you the relationship.</p>
+  <p>A <strong>class diagram</strong> is the same, with <a href="oop.html">classes</a> in place of people. A box has three floors: <strong>name</strong>, <strong>data</strong> (attributes) and <strong>work</strong> (methods). The lines between boxes are the relationships.</p>
+</section>
+
+<section id="box">
+  <h2>Inside one box</h2>
+  <figure class="mem">
+    <svg class="uml-class" id="onebox" viewBox="0 0 460 230" role="img" aria-label="Circle class: x, y, radius private; move, area, perimeter public"></svg>
+  </figure>
+  <p>The sign in front tells whether it can be touched from outside:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Sign</th><th scope="col">Name</th><th scope="col">Who can touch it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>+</code></th><td class="plain" data-in="Name:">public</td><td class="plain" data-in="Who can touch it:">Everyone</td></tr>
+      <tr><th scope="row"><code>-</code></th><td class="plain" data-in="Name:">private</td><td class="plain" data-in="Who can touch it:">Only this class</td></tr>
+      <tr><th scope="row"><code>#</code></th><td class="plain" data-in="Name:">protected</td><td class="plain" data-in="Who can touch it:">This class and its children</td></tr>
+      <tr><th scope="row"><code>~</code></th><td class="plain" data-in="Name:">package</td><td class="plain" data-in="Who can touch it:">Everyone in the same package</td></tr>
+    </tbody>
+  </table>
+  <p>Data is usually <code>-</code>, work is <code>+</code>. That is <a href="oop.html">encapsulation</a>.</p>
+</section>
+
+<section id="links">
+  <h2>Six kinds of line</h2>
+  <figure class="mem">
+    <div class="picks words" id="relations" role="group" aria-label="Which relationship"></div>
+    <svg class="uml-class" id="relation" viewBox="0 0 460 100" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>One question separates aggregation from composition: <strong>if the whole is destroyed, does the part live on?</strong> If a team breaks up the players remain, so aggregation. If a house is pulled down its rooms do not remain, so composition.</p>
+  <h3>How many</h3>
+  <p>Numbers are written at the two ends of a line, called <strong>multiplicity</strong>: <code>1</code> exactly one, <code>0..1</code> there may be one, <code>*</code> as many as you like, <code>1..*</code> at least one. It is like the <a href="../database/er-diagram.html">one-to-many relationship</a> of a database.</p>
+</section>
+
+<section id="draw">
+  <h2>From story to picture</h2>
+  <p>Read one sentence at a time, and see what is added to the picture:</p>
+  <div class="play">
+    <div class="tabs" id="tales" role="group" aria-label="Which story"></div>
+    <svg class="uml-class" id="drawing" viewBox="0 0 460 330" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Classes <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The trick: from <strong>nouns</strong> come classes or attributes, from <strong>verbs</strong> come methods. “Has” or “is made of” means aggregation or composition, “is a kind of” means inheritance.</p>
+</section>
+
+<section id="python">
+  <h2>From picture to code</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>class Section:
+    def __init__(self, title): self.title = title
+
+class Chapter:
+    def __init__(self, title, *sections):
+        self.title = title
+        self.sections = [Section(s) for s in sections]     # makes it inside itself: composition
+
+class Author:
+    def __init__(self, name): self.name = name
+
+class Book:
+    def __init__(self, title, author, *chapters):
+        self.title, self.author = title, author            # gets it from outside: aggregation
+        self.chapters = list(chapters)
+
+    def outline(self):
+        for i, c in enumerate(self.chapters, 1):
+            print(i, c.title, [s.title for s in c.sections])
+
+rima = Author("Rima")
+book = Book("CSE", rima, Chapter("Data", "Array", "Stack"), Chapter("Network", "IP"))
+book.outline()
+del book
+print(rima.name, "is still here")                                # the book is gone, the author remains</code></pre><pre class="out" aria-label="Output">1 Data ['Array', 'Stack']
+2 Network ['IP']
+Rima is still here</pre></div>
+  <h3>Moving the circle</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from math import pi
+
+class Circle:
+    def __init__(self, x, y, radius):
+        self._x, self._y, self._radius = x, y, radius
+
+    def move(self, dx, dy):                                # dx, dy come from outside, x, y inside change
+        self._x += dx
+        self._y += dy
+
+    def area(self): return pi * self._radius ** 2
+    def perimeter(self): return 2 * pi * self._radius
+
+c = Circle(0, 0, 5)
+c.move(3, -2)
+print((c._x, c._y), round(c.area(), 2), round(c.perimeter(), 2))</code></pre><pre class="out" aria-label="Output">(3, -2) 78.54 31.42</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">The arrow of inheritance from parent to child</th><td class="plain" data-in="Right:">From child to parent</td><td class="plain" data-in="Why:">It is the child that knows the parent. The parent does not know who its children are.</td></tr>
+      <tr><th scope="row">The diamond on the side of the part</th><td class="plain" data-in="Right:">On the side of the whole</td><td class="plain" data-in="Why:">The sign is on the one that has the other <strong>inside</strong> it.</td></tr>
+      <tr><th scope="row">“A student has a book”, so inheritance</th><td class="plain" data-in="Right:">Association</td><td class="plain" data-in="Why:">“Has” does not mean inheritance. Is a student a kind of book?</td></tr>
+      <tr><th scope="row">Every class and every method on one page</th><td class="plain" data-in="Right:">Only as much as you want to explain</td><td class="plain" data-in="Why:">Nobody reads a picture with 40 boxes.</td></tr>
+      <tr><th scope="row">An ER diagram and a class diagram are the same</th><td class="plain" data-in="Right:">ER has only data</td><td class="plain" data-in="Why:">A class diagram has work too, and inheritance.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A box has three floors: name, attributes, methods. <code>+</code> public, <code>-</code> private, <code>#</code> protected.</li>
+    <li>A hollow triangle is inheritance, a filled diamond composition, a hollow diamond aggregation.</li>
+    <li>If the part goes when the whole goes, composition; if not, aggregation.</li>
+    <li>Multiplicity tells how many go with how many.</li>
+  </ul>
+  <p><strong>Practise:</strong> “A bank has many branches. Each branch has many accounts. There are two kinds of account: savings and current. Each account is owned by one customer, and a customer can have several accounts.” Draw the diagram, and beside each line write why it is that kind.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Software Design</strong>. Now you know what to build. How do you arrange the inside, so that changing it tomorrow is easy?</p>
+    <a href="design.html">Read Software Design</a>
+    <a class="also" href="use-case.html">Read Use-case Diagram again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="class-diagram.js"></script>
+</body>
+</html>

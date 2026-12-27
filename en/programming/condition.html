@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Condition · CSE Foundations</title>
+<meta name="description" content="Python if, elif, else, conditions, comparison operators, and, or, not, truthy and falsy values, indentation, early return, and common mistakes. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/condition.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Condition</h1>
+    <p>One program, a different result for each person. One small word makes that possible: if.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">Down the ladder</a>
+  <a href="#compare">Compare and combine</a>
+  <a href="#truth-value">Which values are true</a>
+  <a href="#python">Decisions in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You look out of the window in the morning. If it is raining, take an umbrella, otherwise sunglasses. Without this “if” and “otherwise” no program would look smart. It would do exactly the same thing every time.</p>
+  <p>In Python the first is <strong>if</strong>, “if not that, then maybe this” is <strong>elif</strong>, and “otherwise” is <strong>else</strong>. Next to if stands a <strong>condition</strong>, whose answer is only ever true or false.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>rain = True
+if rain:
+    print("Take an umbrella")
+    print("Leave a little early")
+print("Lock the door")</code></pre><pre class="out" aria-label="Output">Take an umbrella
+Leave a little early
+Lock the door</pre></div>
+
+  <p>The first two <code>print</code> lines are pushed in by four spaces. Pushed in means they belong to the if. The last one is outside, so it runs whether it rains or not. This pushing in is called <strong>indentation</strong>. In Python it is not decoration, it is part of the meaning.</p>
+</section>
+
+<section id="steps">
+  <h2>Down the ladder</h2>
+  <p>Drag the mark. Watch how far down the conditions we go, and where we get in. Then turn the order around:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="In which order"></div>
+    <label class="range"><output id="markout" for="mark"></output><input type="range" id="mark" min="0" max="100" value="74" aria-label="Mark"></label>
+    <div class="ladder" id="ladder"></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">grade <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>if, elif and else together make a ladder. Python looks from top to bottom, <strong>enters at the first true one and leaves</strong>. So put strict conditions first and loose ones later.</p>
+</section>
+
+<section id="compare">
+  <h2>Compare and combine</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">==</th><td class="plain">Are they equal</td><td><code>age == 18</code></td></tr>
+      <tr><th scope="row">!=</th><td class="plain">Are they different</td><td><code>city != "Dhaka"</code></td></tr>
+      <tr><th scope="row">&lt;, &gt;</th><td class="plain">Less than, greater than</td><td><code>mark &lt; 40</code></td></tr>
+      <tr><th scope="row">&lt;=, &gt;=</th><td class="plain">Less or equal, greater or equal</td><td><code>mark &gt;= 40</code></td></tr>
+      <tr><th scope="row">in</th><td class="plain">Is it inside</td><td><code>"a" in "Dhaka"</code></td></tr>
+    </tbody>
+  </table>
+  <p>To join conditions, use <strong>and</strong> (both), <strong>or</strong> (at least one) and <strong>not</strong> (the opposite). With <code>and</code>, if the left side is false the right side is never even looked at. So the guard stands on the left: <code>count &gt; 0 and total / count &gt; 50</code>. The story inside these three is in <a href="../architecture/logic-gate.html">Logic Gate</a>.</p>
+</section>
+
+<section id="truth-value">
+  <h2>Which values are true</h2>
+  <p>Instead of a comparison you can put a plain value next to if. Then there is one rule: <strong>zero and empty things are false, everything else is true</strong>. Guess first, then press:</p>
+  <figure class="mem">
+    <div class="picks" id="values" role="group" aria-label="Which value"></div>
+    <div id="branch"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>This is why you can write just <code>if items</code> in place of <code>if len(items) &gt; 0</code>. Be careful, though, where 0 itself is a perfectly good answer.</p>
+</section>
+
+<section id="python">
+  <h2>Decisions in Python</h2>
+  <h3>Three paths</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def ticket(age):
+    if age &lt; 5:
+        return 0
+    elif age &lt; 12:
+        return 50
+    else:
+        return 100
+
+print(ticket(3), ticket(11), ticket(12))</code></pre><pre class="out" aria-label="Output">0 50 100</pre></div>
+
+  <h3>A limit on both sides</h3>
+  <p>You can write it in one line, just as in maths. Many languages cannot do this:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>temperature = 24
+print(18 &lt;= temperature &lt;= 28)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+
+  <h3>Send problems back first, work later</h3>
+  <p>An if inside an if inside an if is hard to read. Clear the problems away first, and keep the real work straight:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def withdraw(balance, amount):
+    if amount &lt;= 0:
+        return "That amount is not valid"
+    if amount > balance:
+        return "Not enough money"
+    return f"Gave {amount}, left {balance - amount}"
+
+print(withdraw(500, -20))
+print(withdraw(500, 900))
+print(withdraw(500, 200))</code></pre><pre class="out" aria-label="Output">That amount is not valid
+Not enough money
+Gave 200, left 300</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Separate ifs where elif belongs</h3>
+  <p>Separate ifs are separate questions, and every one is asked. The last one wipes out the earlier answers.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>mark = 85
+if mark >= 80:
+    grade = "A+"
+if mark >= 70:
+    grade = "A"
+if mark >= 40:
+    grade = "C"
+print(grade)</code></pre><pre class="out" aria-label="Output">C</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>mark = 85
+if mark >= 80:
+    grade = "A+"
+elif mark >= 70:
+    grade = "A"
+elif mark >= 40:
+    grade = "C"
+print(grade)</code></pre><pre class="out" aria-label="Output">A+</pre></div>
+
+  <h3>Leaving out the number at the limit</h3>
+  <p>The rule says you can vote at 18. Test every condition with three values: just before the limit, exactly at it, and just after it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>for age in (17, 18, 19):
+    print(age, age > 18)</code></pre><pre class="out" aria-label="Output">17 False
+18 False
+19 True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>for age in (17, 18, 19):
+    print(age, age >= 18)</code></pre><pre class="out" aria-label="Output">17 False
+18 True
+19 True</pre></div>
+
+  <h3>Comparing text as if it were numbers</h3>
+  <p>Text is compared like words in a dictionary, by the first letter. And 9 does come after 1.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>typed = "9"                                 # from input()
+print(typed > "10")</code></pre><pre class="out" aria-label="Output">True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>typed = "9"
+print(int(typed) > 10)</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Of if, elif and else only one path runs: the first true one.</li>
+    <li>Put the strict conditions on top.</li>
+    <li><code>==</code> compares, <code>=</code> gives a name.</li>
+    <li>Zero, empty things and None are false. Everything else is true.</li>
+    <li>Indentation says which line belongs to what.</li>
+  </ul>
+  <p><strong>Practise:</strong> find out whether a year is a leap year. It must divide by 4, but not by 100, unless it also divides by 400. Test it with 2024, 1900 and 2000.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Loop</strong>. You found the grade of one student. For a thousand students, will you write it a thousand times?</p>
+    <a href="loop.html">Read Loop</a>
+    <a class="also" href="variable.html">Read Variable again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="condition.js"></script>
+</body>
+</html>

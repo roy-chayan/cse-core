@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Array · CSE Foundations</title>
+<meta name="description" content="What an array is, how it sits in memory, what each task costs, and how a Python list is different. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/array.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Array</h1>
+    <p>Many pieces of the same kind of data in boxes side by side, each box with a number. Stack, heap, hash table and much more stand on this simple idea.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#try">Run it yourself</a>
+  <a href="#cost">What each task costs</a>
+  <a href="#python">Arrays in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of a row in a cinema. The seats are side by side with no gaps, and each has a number. With the number on your ticket you do not count from the first seat. You walk straight to yours.</p>
+  <p>An array is just that: a set of boxes kept <strong>side by side</strong> (contiguous) in memory. Every box is the same size. The number of a box is its <strong>index</strong>, and it starts from 0.</p>
+
+  <h3>How does the computer find a box so fast?</h3>
+  <p>It does not search, it calculates. Say the array starts at memory address 1000 and each box takes 4 bytes. Press any box:</p>
+  <figure class="mem">
+    <div class="cells" id="cells"></div>
+    <p class="formula" id="formula" aria-live="polite"></p>
+    <figcaption>address = start + index × size of one box</figcaption>
+  </figure>
+  <p>One multiplication and one addition, nothing more. Ten boxes or a million, the calculation is the same. So reading by index costs <b class="o">O(1)</b>.</p>
+  <p>This also tells us why an index starts from 0. The index really says <em>how many boxes away from the start</em>. The first box is at the start, so its distance is 0.</p>
+</section>
+
+<section id="try">
+  <h2>Run it yourself</h2>
+  <p>This array has 8 boxes, 5 of them full. Insert or delete near the beginning, then at the very end. Notice the difference.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a task">
+      <button type="button" data-op="read">Read</button>
+      <button type="button" data-op="insert">Insert</button>
+      <button type="button" data-op="delete">Delete</button>
+      <button type="button" data-op="search">Search</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 160" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label id="f-index">Index <input id="index" inputmode="numeric" maxlength="2" value="1"></label>
+      <label id="f-value">Value <input id="value" inputmode="numeric" maxlength="2" value="33"></label>
+      <button class="go" type="submit">Run</button>
+      <button class="reset" type="button" id="reset">Reset</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Cost of this task <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="cost">
+  <h2>What each task costs</h2>
+  <p>Here n is the number of items in the array.</p>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Read or change by index</th><td>O(1)</td><td>The address is calculated directly.</td></tr>
+      <tr><th scope="row">Search for a value</th><td>O(n)</td><td>We do not know which box it is in, so we look one by one.</td></tr>
+      <tr><th scope="row">Insert at the end</th><td>O(1)</td><td>If a box is empty, nobody has to move.</td></tr>
+      <tr><th scope="row">Insert at the start or middle</th><td>O(n)</td><td>To make room, everyone after it moves one box to the right.</td></tr>
+      <tr><th scope="row">Delete from the end</th><td>O(1)</td><td>Nobody comes after it, so nothing has to move.</td></tr>
+      <tr><th scope="row">Delete from the start or middle</th><td>O(n)</td><td>To fill the gap, everyone after it moves one box to the left.</td></tr>
+    </tbody>
+  </table>
+  <p>If the array is <strong>sorted</strong>, binary search finds a value in O(log n). That comes in Algorithms.</p>
+</section>
+
+<section id="python">
+  <h2>Arrays in Python</h2>
+  <p>In everyday Python we use a <code>list</code> where others use an array:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>nums = [42, 17, 68, 9, 25]
+
+print(nums[2])       # read by index, O(1)
+nums[2] = 70         # change, O(1)
+nums.append(51)      # add at the end, O(1)
+nums.insert(0, 33)   # add at the start, O(n)
+nums.pop()           # remove the last one, O(1)
+print(nums)
+print(9 in nums)     # search one by one, O(n)</code></pre><pre class="out" aria-label="Output">68
+[33, 42, 17, 70, 9, 25]
+True</pre></div>
+  <h3>What happens inside</h3>
+  <p><code>insert()</code> looks like one line, but inside it moves everybody. Write it yourself and you can see it clearly:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def insert_at(arr, size, index, value):
+    # starting from the end, move each one box to the right
+    for i in range(size, index, -1):
+        arr[i] = arr[i - 1]
+    arr[index] = value
+
+arr = [42, 17, 68, 9, 25, None, None, None]
+insert_at(arr, 5, 1, 33)
+print(arr)</code></pre><pre class="out" aria-label="Output">[42, 33, 17, 68, 9, 25, None, None]</pre></div>
+  <p>Why does the moving start from the end? Starting from the beginning, the first item would wipe out its neighbour, and the same value would be copied again and again.</p>
+
+  <h3>A list and a real array are not the same</h3>
+  <p>A classic array has a fixed size, and all its items are of one type. A Python <code>list</code> is a <strong>dynamic array</strong>, which differs in two ways:</p>
+  <ul>
+    <li><strong>It grows by itself.</strong> When it runs out of space it takes a bigger place and copies everything. It also keeps a few spare boxes, so copying is rare. That is why <code>append()</code> costs O(1) on average, called <em>amortized</em> O(1).</li>
+    <li><strong>It can hold different types.</strong> The boxes do not hold the data itself, they hold its address (a reference). All addresses are the same size, so the index calculation still works.</li>
+  </ul>
+  <p>To keep many numbers of one type in less memory, there is the <code>array</code> module:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from array import array
+
+marks = array("i", [42, 17, 68])   # "i" means integer
+marks.append(9)
+print(marks[3])
+marks.append("not")                 # will not take another type</code></pre><pre class="out" aria-label="Output">9
+TypeError: 'str' object cannot be interpreted as an integer</pre></div>
+  <p>For heavy calculation people usually use NumPy arrays.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Getting the last index wrong</h3>
+  <p>With 3 items the last index is 2, not 3. One box too far gives an error. This is called an <em>off-by-one</em> mistake.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums) + 1):
+    print(nums[i])</code></pre><pre class="out" aria-label="Output">42
+17
+68
+IndexError: list index out of range</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums)):
+    print(nums[i])</code></pre><pre class="out" aria-label="Output">42
+17
+68</pre></div>
+  <h3>Deleting items while looping</h3>
+  <p>When you delete an item, everyone after it moves left, but the loop goes on. So one item is skipped without being looked at.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [1, 2, 2, 3]
+for n in nums:
+    if n == 2:
+        nums.remove(n)
+print(nums)          # one 2 was left behind</code></pre><pre class="out" aria-label="Output">[1, 2, 3]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [1, 2, 2, 3]
+nums = [n for n in nums if n != 2]
+print(nums)</code></pre><pre class="out" aria-label="Output">[1, 3]</pre></div>
+  <h3>Using the same row again and again</h3>
+  <p><code>[[0] * 3] * 2</code> does not make two separate rows. It keeps the address of one row twice. Change one and both change.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>grid = [[0] * 3] * 2
+grid[0][0] = 7
+print(grid)</code></pre><pre class="out" aria-label="Output">[[7, 0, 0], [7, 0, 0]]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>grid = [[0] * 3 for _ in range(2)]
+grid[0][0] = 7
+print(grid)</code></pre><pre class="out" aria-label="Output">[[7, 0, 0], [0, 0, 0]]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>An array is a set of equal boxes side by side, with the index starting from 0.</li>
+    <li>With the index known, reading and changing are O(1), because the address is calculated.</li>
+    <li>Insert and delete at the start or middle are O(n), because others must move.</li>
+    <li>A Python <code>list</code> is a dynamic array. It grows when it runs out of space.</li>
+  </ul>
+  <p><strong>When to use an array:</strong> when you often read by index and add new items mostly at the end. If you keep adding or removing at the start, another structure is better.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Linked List</strong>. There, inserting at the start moves nobody at all.</p>
+    <a href="linked-list.html">Read Linked List</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="array.js"></script>
+</body>
+</html>

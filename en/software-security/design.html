@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Software Design · CSE Foundations</title>
+<meta name="description" content="What software design is, coupling, cohesion, single responsibility, DRY, KISS, YAGNI, dependency injection, refactoring and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/design.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Software Design</h1>
+    <p>On the first day all code looks good. The real test is six months later, the day something must change.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">How far one change goes</a>
+  <a href="#split">Which way to split</a>
+  <a href="#rules">A few useful sayings</a>
+  <a href="#python">Arranging it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Two kitchens. In one, salt, spoons and medicine are in the same drawer, and still the cook manages, because the cook knows it all by heart. In the other every thing has its own place. Today’s dinner gets cooked in both. The difference shows on the day somebody new comes to cook, or the stove must be changed.</p>
+  <p>Software too is written once, but read and changed for many years. So the measure of a good design is not “does it work”, it has to do that anyway. The measure is, <strong>if one thing must change tomorrow, how many places do you have to touch</strong>.</p>
+  <ul>
+    <li><strong>Coupling</strong>: how much one part depends on another. Less is better.</li>
+    <li><strong>Cohesion</strong>: how closely the things inside one part belong together. More is better.</li>
+  </ul>
+</section>
+
+<section id="steps">
+  <h2>How far one change goes</h2>
+  <p>Six parts of a shop’s app. An arrow means “I use this”. Press any part and suppose you changed it. The parts with a yellow border must be checked again:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which design"></div>
+    <svg id="web" viewBox="0 0 340 290" role="group" aria-label="the six parts of the app and what they depend on"></svg>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">To check again <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Look at the direction of the arrows in the tidy one. Order no longer knows the database. Order only says what it needs, for example “somebody who will store this”. The database accepts that and fits itself in. If another database comes tomorrow, Order will not even know. This trick is called <strong>dependency inversion</strong>.</p>
+</section>
+
+<section id="split">
+  <h2>Which way to split</h2>
+  <p>Three kinds of payment, each with three jobs, nine pieces of code in all. They can be split in two ways. See what happens in each when something new is needed:</p>
+  <figure class="mem">
+    <div class="picks words" id="splits" role="group" aria-label="How to split"></div>
+    <div class="picks words" id="needs" role="group" aria-label="The new need"></div>
+    <div class="files" id="files"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Neither is always better. The question is, <strong>what comes more often in your program, a new kind or a new job?</strong> Whichever comes more often should be the easy one. Design means working this out, not following rules by heart.</p>
+</section>
+
+<section id="rules">
+  <h2>A few useful sayings</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">Ask yourself</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Single Responsibility</th><td class="plain">One part, one responsibility</td><td>Can I say what it does in one sentence without “and”?</td></tr>
+      <tr><th scope="row">DRY</th><td class="plain">The same rule in one place</td><td>If the rule changes, how many places must I search?</td></tr>
+      <tr><th scope="row">KISS</th><td class="plain">As simple as it can be</td><td>Will somebody new understand it?</td></tr>
+      <tr><th scope="row">YAGNI</th><td class="plain">What is not needed now, not now</td><td>Who asked for this?</td></tr>
+      <tr><th scope="row">Open/Closed</th><td class="plain">New things are added without breaking the old</td><td>Must I open old code when a new kind comes?</td></tr>
+    </tbody>
+  </table>
+  <p>The first three are for every day. The last is for places where change truly comes again and again.</p>
+</section>
+
+<section id="python">
+  <h2>Arranging it in Python</h2>
+  <h3>Handing over what will be needed</h3>
+  <p><code>place_order</code> does not know whether the news goes by SMS or to the screen. The caller decides. This is called <strong>dependency injection</strong>. It sounds heavy, but it is really one parameter:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def place_order(name, total, notify):
+    # ... the work of storing the order ...
+    notify(f"{name}, your order is placed: {total} taka")
+
+def sms(text):
+    print("SMS sent:", text)
+
+place_order("Rina", 450, notify=sms)
+
+sent = []                                   # we will not send an SMS during a test
+place_order("Karim", 200, notify=sent.append)
+print(sent)</code></pre><pre class="out" aria-label="Output">SMS sent: Rina, your order is placed: 450 taka
+['Karim, your order is placed: 200 taka']</pre></div>
+
+  <h3>A list in place of a long if</h3>
+  <p>When a new area is added, only the data changes, not the code:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>DELIVERY = {"Dhaka": 60, "Chattogram": 100}
+
+def delivery_fee(area):
+    return DELIVERY.get(area, 130)
+
+print(delivery_fee("Dhaka"), delivery_fee("Rangpur"))</code></pre><pre class="out" aria-label="Output">60 130</pre></div>
+
+  <h3>Keep calculating and showing apart</h3>
+  <p>The part that calculates should show nothing, and the part that shows should not calculate. Then the same calculation serves the screen, a PDF and the tests:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def summary(marks):
+    return {"count": len(marks), "average": sum(marks) / len(marks)}
+
+def as_text(s):
+    return f"{s['count']} people, average {s['average']}"
+
+print(as_text(summary([70, 80, 90])))</code></pre><pre class="out" aria-label="Output">3 people, average 80.0</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>The same rule written in two places</h3>
+  <p>The limit for a discount went from 1000 to 500. Somebody changed one place and did not even know of the other. Now the cart says one price and the receipt another.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def cart_total(amount):
+    return amount * 0.9 if amount >= 500 else amount
+
+def receipt_total(amount):
+    return amount * 0.9 if amount >= 1000 else amount
+
+print(cart_total(800), receipt_total(800))</code></pre><pre class="out" aria-label="Output">720.0 800</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def after_discount(amount):
+    return amount * 0.9 if amount >= 500 else amount
+
+def cart_total(amount):
+    return after_discount(amount)
+
+def receipt_total(amount):
+    return after_discount(amount)
+
+print(cart_total(800), receipt_total(800))</code></pre><pre class="out" aria-label="Output">720.0 720.0</pre></div>
+
+  <h3>A mysterious number</h3>
+  <p>What does 3 mean? The person who wrote it has left the job. Give it a name, and the question never comes up.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>order = {"id": 7, "status": 3}
+if order["status"] == 3:
+    print("it cannot be returned")</code></pre><pre class="out" aria-label="Output">it cannot be returned</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from enum import Enum
+
+class Status(Enum):
+    PLACED = 1
+    SENT = 2
+    DELIVERED = 3
+
+order = {"id": 7, "status": Status.DELIVERED}
+if order["status"] == Status.DELIVERED:
+    print("it cannot be returned")</code></pre><pre class="out" aria-label="Output">it cannot be returned</pre></div>
+
+  <h3>An extra layer because “we may need it later”</h3>
+  <p>This is the illness that comes after learning design. Four classes for a two-line job. It is enough to split on the day a second kind truly comes.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Greeter:
+    def greet(self, name):
+        raise NotImplementedError
+
+class BanglaGreeter(Greeter):
+    def greet(self, name):
+        return f"Welcome, {name}"
+
+class GreeterFactory:
+    def create(self):
+        return BanglaGreeter()
+
+print(GreeterFactory().create().greet("Mita"))</code></pre><pre class="out" aria-label="Output">Welcome, Mita</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def greet(name):
+    return f"Welcome, {name}"
+
+print(greet("Mita"))</code></pre><pre class="out" aria-label="Output">Welcome, Mita</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Good design means that change is cheap.</li>
+    <li>The less the parts know of each other, the better.</li>
+    <li>One rule, one place. One part, one responsibility.</li>
+    <li>Keep calculating, showing and the outside world apart.</li>
+    <li>Write the simple one first, split when you need to.</li>
+  </ul>
+  <p>Tidying the inside while the behaviour stays the same is called <strong>refactoring</strong>. Not one big day of it, but a little every day.</p>
+  <p><strong>Practise:</strong> open an old program of yours. Explain the longest function in one sentence. Break it into as many parts as there were “and”s in the sentence.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Git</strong>. What if everything breaks while you are tidying? Is there a button to go back to yesterday?</p>
+    <a href="git.html">Read Git</a>
+    <a class="also" href="class-diagram.html">Read Class Diagram again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="design.js"></script>
+</body>
+</html>

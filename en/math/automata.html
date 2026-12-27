@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Automata · CSE Foundations</title>
+<meta name="description" content="Finite automata, states and transitions, how to draw a DFA, how an NFA differs, regular expressions, and what a DFA cannot do. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../math/automata.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Discrete Mathematics</a></p>
+    <h1>Automata</h1>
+    <p>The smallest computer: a handful of states, and one step for each letter.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#draw">How to draw one</a>
+  <a href="#limits">What it cannot do</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>The turning gate at a station. It has only two <strong>states</strong>: locked and open. Touch a card and it goes from locked to open. Someone walks in and it goes from open back to locked. The gate does not remember how many came in today. It only knows <strong>which state it is in now</strong>.</p>
+  <p>Such a machine is a <strong>finite automaton</strong>. It reads a text from left to right, and goes from one state to another at each letter. If it is in a special state when the text ends, it says “<strong>accept</strong>”, otherwise “<strong>reject</strong>”.</p>
+  <p><strong>DFA</strong> (Deterministic Finite Automaton) means that every state has <strong>exactly one</strong> way out for each letter. It has five parts: the states, the letters, the ways, the start state, and the accepting states (drawn with two rings).</p>
+</section>
+
+<section id="run">
+  <h2>Three DFAs</h2>
+  <p>Choose a rule, write a text with a and b, then run it:</p>
+  <div class="play">
+    <div class="tabs" id="rules" role="group" aria-label="Which rule"></div>
+    <div class="presets heap-form"><label for="word">Text</label><input id="word" value="abba" maxlength="10" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+    <svg class="states" id="machine" viewBox="0 0 460 190" aria-hidden="true"></svg>
+    <div class="squares small" id="tape"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">State <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="draw">
+  <h2>How to draw one</h2>
+  <p>Each state means <strong>“how much of what I have read must I remember”</strong>. So first write what the states mean, then draw the arrows.</p>
+  <p>Example 1: <strong>at least two b</strong>. You only have to remember how many b you have seen, and only up to two:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">On a</th><th scope="col">On b</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">q0 (start)</th><td class="plain" data-in="Meaning:">No b seen</td><td class="plain" data-in="On a:">q0</td><td class="plain" data-in="On b:">q1</td></tr>
+      <tr><th scope="row">q1</th><td class="plain" data-in="Meaning:">One b</td><td class="plain" data-in="On a:">q1</td><td class="plain" data-in="On b:">q2</td></tr>
+      <tr><th scope="row">q2 (accept)</th><td class="plain" data-in="Meaning:">Two or more</td><td class="plain" data-in="On a:">q2</td><td class="plain" data-in="On b:">q2</td></tr>
+    </tbody>
+  </table>
+  <p>Example 2: <strong>at least two b right after every a</strong>. Now you must remember how many b are still owed after the last a:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">On a</th><th scope="col">On b</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">q0 (start, accept)</th><td class="plain" data-in="Meaning:">No b owed</td><td class="plain" data-in="On a:">q1</td><td class="plain" data-in="On b:">q0</td></tr>
+      <tr><th scope="row">q1</th><td class="plain" data-in="Meaning:">Two b owed</td><td class="plain" data-in="On a:">dead</td><td class="plain" data-in="On b:">q2</td></tr>
+      <tr><th scope="row">q2</th><td class="plain" data-in="Meaning:">One b owed</td><td class="plain" data-in="On a:">dead</td><td class="plain" data-in="On b:">q0</td></tr>
+      <tr><th scope="row">dead</th><td class="plain" data-in="Meaning:">The rule is broken</td><td class="plain" data-in="On a:">dead</td><td class="plain" data-in="On b:">dead</td></tr>
+    </tbody>
+  </table>
+  <p>There is no way out of a <strong>dead state</strong>. It is needed because in a DFA every way must be written.</p>
+</section>
+
+<section id="limits">
+  <h2>What it can do, what it cannot</h2>
+  <p>In an <strong>NFA</strong> a letter can have several ways, or none. It is enough if any one way accepts. It is easier to draw, but not more powerful: <strong>every NFA has an equal DFA</strong>, though the number of states can grow a lot.</p>
+  <p>A <strong>regular expression</strong> has the same power too. “At least two b” is <code>[ab]*b[ab]*b[ab]*</code>. When a regex runs, the program really builds a machine like this.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Task</th><th scope="col">Can a DFA do it?</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Whether an email looks right</th><td class="plain" data-in="Can a DFA do it?:">Yes</td><td class="plain" data-in="Why:">A few states are enough</td></tr>
+      <tr><th scope="row">Splitting words in a <a href="../programming/compiler.html">compiler</a></th><td class="plain" data-in="Can a DFA do it?:">Yes</td><td class="plain" data-in="Why:">The lexical stage is such a machine</td></tr>
+      <tr><th scope="row">Whether brackets match</th><td class="plain" data-in="Can a DFA do it?:">No</td><td class="plain" data-in="Why:">You must count how many are open, and there can be any number</td></tr>
+      <tr><th scope="row">aⁿbⁿ: as many b as a</th><td class="plain" data-in="Can a DFA do it?:">No</td><td class="plain" data-in="Why:">n can be any number, but the states are only a handful</td></tr>
+    </tbody>
+  </table>
+  <p>The last two need a <a href="../data-structures/stack.html">stack</a>. Then the machine is a <strong>pushdown automaton</strong>. And with an endless tape instead of a stack it is a <strong>Turing machine</strong>, which can do everything your computer can.</p>
+</section>
+
+<section id="python">
+  <h2>DFA in Python</h2>
+  <p>The whole machine is a table, and the rule for running it is four lines:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def accepts(word, table, accept, state="q0"):
+    for letter in word:
+        state = table[state][letter]
+    return state in accept
+
+two_b = {"q0": {"a": "q0", "b": "q1"}, "q1": {"a": "q1", "b": "q2"}, "q2": {"a": "q2", "b": "q2"}}
+after_a = {"q0": {"a": "q1", "b": "q0"}, "q1": {"a": "dead", "b": "q2"},
+           "q2": {"a": "dead", "b": "q0"}, "dead": {"a": "dead", "b": "dead"}}
+
+for word in ["abba", "abb", "ab", "babbabb", ""]:
+    print(f"{word or '(empty)':8}", accepts(word, two_b, {"q2"}), accepts(word, after_a, {"q0"}))</code></pre><pre class="out" aria-label="Output">abba     True False
+abb      True True
+ab       False False
+babbabb  True True
+(empty)  False True</pre></div>
+  <p>To see whether your own drawing is right, check it on all short texts:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import re
+from itertools import product
+
+two_b = {"q0": {"a": "q0", "b": "q1"}, "q1": {"a": "q1", "b": "q2"}, "q2": {"a": "q2", "b": "q2"}}
+def accepts(word, state="q0"):
+    for letter in word:
+        state = two_b[state][letter]
+    return state == "q2"
+
+words = ["".join(w) for n in range(11) for w in product("ab", repeat=n)]
+print(len(words), "words,", sum(accepts(w) != (w.count("b") >= 2) for w in words), "wrong")
+print(all(accepts(w) == bool(re.fullmatch("[ab]*b[ab]*b[ab]*", w)) for w in words))</code></pre><pre class="out" aria-label="Output">2047 words, 0 wrong
+True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Leaving out one way</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>table = {"q0": {"a": "q1", "b": "q0"}, "q1": {"b": "q0"}}      # what if q1 gets a?
+state = "q0"
+for letter in "aab":
+    state = table[state][letter]
+print(state)</code></pre><pre class="out" aria-label="Output">KeyError: 'a'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>table = {"q0": {"a": "q1", "b": "q0"}, "q1": {"a": "dead", "b": "q0"}, "dead": {"a": "dead", "b": "dead"}}
+state = "q0"
+for letter in "aab":
+    state = table[state][letter]
+print(state, "accept" if state == "q0" else "reject")</code></pre><pre class="out" aria-label="Output">dead reject</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Touching an accepting state once is enough</th><td class="plain" data-in="Right:">It must be there <strong>at the end</strong> of the text</td><td class="plain" data-in="Why:">Touching it on the way and leaving does not help.</td></tr>
+      <tr><th scope="row">The start state cannot be accepting</th><td class="plain" data-in="Right:">It can</td><td class="plain" data-in="Why:">Then the empty text is accepted too.</td></tr>
+      <tr><th scope="row">An NFA is more powerful than a DFA</th><td class="plain" data-in="Right:">They are equal</td><td class="plain" data-in="Why:">Only the drawing is smaller.</td></tr>
+      <tr><th scope="row">Fewer states is wrong</th><td class="plain" data-in="Right:">For the same job, fewer states is better</td><td class="plain" data-in="Why:">Two states with the same meaning can be made one. It is called minimization.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A finite automaton remembers only which state it is in.</li>
+    <li>In a DFA each state has exactly one way for each letter.</li>
+    <li>First write what each state means, then the arrows.</li>
+    <li>NFA, DFA and regular expressions have equal power.</li>
+    <li>To keep a count you need a stack or a bigger machine.</li>
+  </ul>
+  <p><strong>Practise:</strong> draw a DFA over a and b that accepts texts with an <strong>even number of a</strong> (zero is even too). Two states are enough. Then check it on all short texts as above.</p>
+  <div class="after">
+    <p>Discrete Mathematics is finished. Now you know yes and no, how likely, and a machine that follows rules. The next subject: <strong>Computer Architecture</strong>. How does a real machine run on these 0s and 1s?</p>
+    <a href="../architecture/index.html">Start Computer Architecture</a>
+    <a class="also" href="probability.html">Read Probability and Counting again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="automata.js"></script>
+</body>
+</html>

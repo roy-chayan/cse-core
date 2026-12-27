@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Index · CSE Foundations</title>
+<meta name="description" content="What a database index is, B-tree, full table scan, composite index and leftmost prefix, when to add an index, EXPLAIN, N+1 query, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/indexing.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Index</h1>
+    <p>There are a million rows, yet finding one takes reading only four pages. A sorted list, like the word index at the back of a book, does this.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#walk">Climbing down the tree</a>
+  <a href="#two">An index on two columns</a>
+  <a href="#when">Where to index and where not</a>
+  <a href="#python">Checking it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>In a book of five hundred pages, where is the word “deadlock”? You can start reading from page one. Or go to the back of the book, where the words are in alphabetical order with page numbers beside them. You will have it in a minute.</p>
+  <p>A database <strong>index</strong> is the same thing. It is a separate sorted list outside the main table. It holds the value of one column, and where on the disk that row is. The table stays just as it was.</p>
+  <p>Without an index every row must be looked at. That is called a <strong>full table scan</strong>.</p>
+</section>
+
+<section id="walk">
+  <h2>Climbing down the tree</h2>
+  <p>The list is kept in a <a href="../data-structures/tree.html">tree</a> called a <strong>B-tree</strong>. The disk is read one <strong>page</strong> at a time, usually 4 to 16 KB. So there is only one thing to count: how many pages had to be read.</p>
+  <div class="play">
+    <div class="presets code-like" id="asks" role="group" aria-label="What to look for"></div>
+    <div class="btree" id="btree"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Pages read <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Here there are nine leaves, each with three keys. A real page holds a few hundred keys, so the tree is very wide and very low:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Row</th><th scope="col">Pages with a B-tree</th><th scope="col">Pages if you read the whole table</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1,000</th><td>2</td><td>10</td></tr>
+      <tr><th scope="row">1,000,000</th><td>3</td><td>10,000</td></tr>
+      <tr><th scope="row">1,000,000,000</th><td>4</td><td>10,000,000</td></tr>
+    </tbody>
+  </table>
+  <p>Counted with 200 keys and 100 rows per page. After the B-tree, one more page brings the row.</p>
+  <p>When the rows grow a thousand times, you read only one or two pages more. That is the power of <a href="../algorithms/big-o.html">O(log n)</a>. And the root usually stays in memory, so there are even fewer trips to the disk.</p>
+</section>
+
+<section id="two">
+  <h2>An index on two columns</h2>
+  <p>An index can be on two columns together, for example (city, age). It is sorted by city first, and inside the same city by age. Like a telephone book, surname first, then first name. See which conditions it helps:</p>
+  <figure class="mem">
+    <div class="picks" id="filters" role="group" aria-label="Which condition"></div>
+    <div class="sheets" id="entries"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>This rule is called <strong>leftmost prefix</strong>. If the left column is not in the condition, you cannot go straight in with the index. So the column you search with an equals sign comes first, and the one with a range (<code>&gt;</code>, <code>BETWEEN</code>) comes after.</p>
+</section>
+
+<section id="when">
+  <h2>Where to index and where not</h2>
+  <p>An index is not free. It takes space, and it must be kept right on every INSERT, UPDATE and DELETE. Five indexes mean writing in six places to add one row.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Column</th><th scope="col">Index</th><th scope="col">Reason</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Primary key</th><td class="plain">Already there</td><td>The database makes it itself</td></tr>
+      <tr><th scope="row">Foreign key</th><td class="plain">Yes</td><td><a href="join.html">JOIN</a> matches with it, and most databases do not make it themselves</td></tr>
+      <tr><th scope="row">Used every day in WHERE or ORDER BY</th><td class="plain">Yes</td><td>Both searching and sorting come ready-made</td></tr>
+      <tr><th scope="row">Only two or three different values</th><td class="plain">Usually not</td><td>If half the table matches, reading all of it straight is faster</td></tr>
+      <tr><th scope="row">A small table</th><td class="plain">Not needed</td><td>Reading a few pages takes no time</td></tr>
+    </tbody>
+  </table>
+  <p>Some databases also offer a <strong>hash index</strong>. It is fast for an equals sign, but knows nothing of ranges or order. So unless you say otherwise, they all make a B-tree.</p>
+</section>
+
+<section id="python">
+  <h2>Checking it in Python</h2>
+  <h3>Which way the database took</h3>
+  <p>You need not guess, you can ask. <code>EXPLAIN QUERY PLAN</code> tells you: SCAN means it looks at everything, SEARCH means it uses an index:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+question = "SELECT * FROM people WHERE phone = '01711'"
+print("before ", plan(question))
+db.execute("CREATE INDEX people_phone ON people (phone)")
+print("after ", plan(question))</code></pre><pre class="out" aria-label="Output">before  SCAN
+after  SEARCH</pre></div>
+
+  <h3>What being sorted gives you</h3>
+  <p>The same work by hand. <a href="../algorithms/searching.html">Binary search</a> in a sorted list, and one by one when it is not sorted:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def look_one_by_one(items, wanted):
+    looks = 0
+    for item in items:
+        looks += 1
+        if item == wanted:
+            return looks
+
+def look_in_sorted(items, wanted):
+    low, high, looks = 0, len(items) - 1, 0
+    while low &lt;= high:
+        looks += 1
+        middle = (low + high) // 2
+        if items[middle] == wanted:
+            return looks
+        if items[middle] &lt; wanted:
+            low = middle + 1
+        else:
+            high = middle - 1
+
+ids = range(1_000_000)
+print(look_one_by_one(ids, 765_432))
+print(look_in_sorted(ids, 765_432))</code></pre><pre class="out" aria-label="Output">765433
+17</pre></div>
+
+  <h3>Not letting the same thing in twice</h3>
+  <p>A <strong>UNIQUE</strong> index makes searching fast, and stops duplicates as well:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE UNIQUE INDEX one_phone ON people (phone)")
+db.execute("INSERT INTO people (name, phone) VALUES ('Rina', '017')")
+try:
+    db.execute("INSERT INTO people (name, phone) VALUES ('Mita', '017')")
+except sqlite3.IntegrityError as error:
+    print(error)</code></pre><pre class="out" aria-label="Output">UNIQUE constraint failed: people.phone</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Wrapping the column in a function</h3>
+  <p>The index is sorted by phone, not by the first three digits of phone. Leave the column alone, and do any calculation on the other side.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_phone ON people (phone)")
+print(plan("SELECT * FROM people WHERE substr(phone, 1, 3) = '017'"))</code></pre><pre class="out" aria-label="Output">SCAN</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_phone ON people (phone)")
+print(plan("SELECT * FROM people WHERE phone >= '017' AND phone &lt; '018'"))</code></pre><pre class="out" aria-label="Output">SEARCH</pre></div>
+
+  <h3>Two columns in the wrong order</h3>
+  <p>You search by age, but the index starts with city.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_place ON people (city, age)")
+print(plan("SELECT * FROM people WHERE age = 22"))</code></pre><pre class="out" aria-label="Output">SCAN</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE people (id INTEGER PRIMARY KEY, name TEXT, "
+           "phone TEXT, city TEXT, age INTEGER)")
+
+def plan(sql):
+    return db.execute("EXPLAIN QUERY PLAN " + sql).fetchone()[3].split()[0]
+
+db.execute("CREATE INDEX people_age ON people (age, city)")
+print(plan("SELECT * FROM people WHERE age = 22"))</code></pre><pre class="out" aria-label="Output">SEARCH</pre></div>
+
+  <h3>A query inside a loop</h3>
+  <p>One hundred and one queries to show a hundred orders. Each is fast, but the time for going back and forth adds up. This is called an <strong>N+1 query</strong>, and an index does not cure it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 2, 'bag'), (103, 3, 'cap');
+""")
+asked = []
+db.set_trace_callback(asked.append)         # every query will be collected here
+
+for item, customer_id in db.execute("SELECT item, customer_id FROM orders").fetchall():
+    db.execute("SELECT name FROM customers WHERE id = ?", (customer_id,)).fetchone()
+print(len(asked), "queries")</code></pre><pre class="out" aria-label="Output">4 queries</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, item TEXT);
+    INSERT INTO customers VALUES (1, 'Rina'), (2, 'Karim'), (3, 'Mita');
+    INSERT INTO orders VALUES (101, 1, 'pen'), (102, 2, 'bag'), (103, 3, 'cap');
+""")
+asked = []
+db.set_trace_callback(asked.append)         # every query will be collected here
+
+rows = db.execute("SELECT o.item, c.name FROM orders AS o "
+                  "JOIN customers AS c ON c.id = o.customer_id").fetchall()
+print(len(asked), "query,", len(rows), "rows")</code></pre><pre class="out" aria-label="Output">1 query, 3 rows</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>An index is a separate sorted list that tells where the row is.</li>
+    <li>A B-tree is wide and low, so even among a billion rows you find one in four or five pages.</li>
+    <li>An index on (city, age) helps with city, or with both city and age. Not with age alone.</li>
+    <li>Reading gets faster, writing gets a little slower.</li>
+    <li>Ask EXPLAIN whether it helped.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> when a query feels slow, run EXPLAIN before you make an index, and again after.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Transaction</strong>. Money was taken from one account, and the power went before it reached the other. Where is the money?</p>
+    <a href="transaction.html">Read Transaction</a>
+    <a class="also" href="normalization.html">Read Normalization again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="indexing.js"></script>
+</body>
+</html>

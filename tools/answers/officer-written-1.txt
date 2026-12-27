@@ -1,0 +1,176 @@
+=== 1 networking/network-model
+%e
+| Layer | Function | Example |
+| 7 Application | Gives network services to the user's program | HTTP, DNS, SMTP |
+| 6 Presentation | Changes the form of data, encrypts, compresses | TLS, JPEG |
+| 5 Session | Starts, keeps and ends a conversation | NetBIOS, RPC |
+| 4 Transport | Delivers from program to program, ports, sends again after errors | TCP, UDP |
+| 3 Network | Chooses the path by IP address | IP, ICMP, router |
+| 2 Data Link | Sends frames to the next device, MAC address, finds errors | Ethernet, switch |
+| 1 Physical | Turns bits into signals on the wire | Cable, hub |
+
+When sending, data goes from top to bottom and each layer adds its own header. When receiving, the reverse.
+=== 2 networking/tcp-udp
+%e
+| | TCP | UDP |
+| Connection | Three-way handshake first | None |
+| Delivery | Guaranteed; lost data is sent again | Not guaranteed |
+| Order | Kept | May be mixed up |
+| Control | Flow and congestion control | None |
+| Header | At least 20 bytes | 8 bytes |
+| Speed | A little slower | Fast |
+| Used for | Web, email, files, bank transactions | DNS, video calls, online games |
+
+A simple rule: if nothing may be lost, TCP; if nothing may be late, UDP.
+=== 3 programming/compiler
+%e
+| | Compiler | Interpreter |
+| Translates | The whole program at once | Piece by piece, while running |
+| Result | A separate executable file | No separate file |
+| Running speed | Fast | Slower |
+| Errors | Lists them before the program runs | Stops when it reaches the line |
+| To run it you need | Only the executable | The interpreter every time |
+| Example | C, C++ | Python, JavaScript |
+
+Java mixes both: a compiler makes bytecode and the JVM runs it.
+=== 4 operating-system/virtualization
+%e
+**Cloud computing** means renting servers, storage, software and more over the internet, paying for what you use.
+
+| Model | What you get | What you look after | Example |
+| IaaS | VMs, storage, network | Everything from the OS up | Amazon EC2 |
+| PaaS | A ready platform; you bring the code | The app and its data | Google App Engine |
+| SaaS | Ready software | Only your own data | Gmail, Microsoft 365 |
+
+By where it runs, a cloud is public, private or hybrid.
+=== 5 software-security/sdlc
+%e
+| | Functional | Non-functional |
+| Says | **What** the system will do | **How well** it will do it |
+| Example | A user can send money | It takes under 2 seconds and is up 99.9% of the time |
+| Test | Does it work or not | Measure it: speed, security, ease of use |
+
+**Requirement validation** means checking, **before** coding, that the written requirements are what the customer really wants. We check that they are correct, complete, consistent, possible and testable. Ways to do it: review meetings, showing a prototype, writing the test cases early.
+
+A mistake caught at this stage is the cheapest to fix.
+=== 6 software-security/security-basics
+%e
+- **Authentication:** proving who you are, for example with a password, an OTP or a fingerprint.
+- **Authorization:** deciding what you may do. For example, a teller can take deposits but cannot approve a loan.
+
+Authentication comes first, then authorization.
+
+**The CIA triad:**
+
+- **Confidentiality:** only the right people can see it (encryption, access control).
+- **Integrity:** nobody can change it without permission (hashes, digital signatures).
+- **Availability:** it is there when needed (backups, spare servers, protection from DDoS).
+=== 7 software-security/security-basics software-security/password
+%e
+- **Social engineering:** getting information by fooling a person, not a machine. For example, phoning as "the bank" and asking for the OTP.
+- **Hashing:** making a fingerprint of fixed size from any data. The data cannot be got back from it. SHA-256 is one.
+- **Vulnerability assessment:** finding the weak points of a system and listing them by how dangerous they are. It finds weaknesses; a penetration test goes on to use them.
+
+| | Hashing | Encryption |
+| Can be reversed | No | Yes, with the key |
+| Key | None | Needed |
+| Size of result | Always the same | Grows with the data |
+| Used for | Storing passwords, checking files | Secret messages, card numbers |
+=== 8 software-security/sdlc
+%e
+| Limit of Waterfall | How Agile deals with it |
+| All requirements must be known at the start | They may change; the list is reordered every sprint |
+| The customer sees it at the very end | They see working software every 1 to 4 weeks |
+| Testing is last, so mistakes are found late | Testing in every sprint |
+| Going back a phase is hard and costly | The parts are small, so changes are cheap |
+| Risk piles up at the end | Risky work can be done first |
+
+Agile is not always best. It leaves less documentation, the final date and cost are hard to promise, and the customer must give time. When requirements are fixed and strictly regulated, Waterfall still fits.
+=== 9 operating-system/virtualization
+%e
+**Virtualization** means dividing one real computer into several separate virtual computers.
+
+The **hypervisor** does the dividing: it creates VMs, shares out CPU and RAM, and keeps each VM apart from the others. Type 1 sits directly on the hardware (VMware ESXi); Type 2 sits on an ordinary OS (VirtualBox).
+
+| | VM | Container |
+| OS | A whole guest OS in each | Shares the host's kernel |
+| Size | Several GB | From a few MB |
+| Start-up | Minutes | Seconds |
+| Isolation | Stronger | A little weaker |
+| Example | VMware, KVM | Docker |
+=== 10 operating-system/permission
+%e
+1. **Request and approval:** HR asks in writing and the branch manager approves. No account just because someone said so.
+2. **A personal account:** one for one person, such as `r.karim`. No shared accounts, or nobody can tell who did what.
+3. **Only the rights needed (least privilege):** put them in the "Teller" group, and rights come from the group.
+4. **First password:** random, used once, given in a safe way. It must be changed at the first login.
+5. **Password policy:** at least 12 characters, no common or leaked passwords, a lock after repeated wrong tries.
+6. Turn on **MFA**.
+7. **Explain the rules:** they sign the usage policy and get security training.
+8. **Logs and review:** logins are recorded, rights are checked from time to time, and the account is closed the day they leave.
+=== 11 architecture/logic-gate
+%e
+M = motion, N = night, P = panic button. Alarm = (M AND N) OR P.
+%c
+M  N  P | M AND N | Alarm
+0  0  0 |    0    |   0
+0  0  1 |    0    |   1
+0  1  0 |    0    |   0
+0  1  1 |    0    |   1
+1  0  0 |    0    |   0
+1  0  1 |    0    |   1
+1  1  0 |    1    |   1
+1  1  1 |    1    |   1
+%e
+The alarm sounds in 5 of the 8 rows. The panic button always sets it off; motion alone in the daytime does not.
+=== 12 operating-system/permission
+%e
+**No, X cannot write.** X can read.
+
+The rules apply in this order:
+
+1. An **explicit deny** comes first. X is in Group B, and B is directly denied Write. That settles Write.
+2. Then an explicit allow. X is allowed Write by name, but the deny beats it.
+3. If nothing is written, the answer is no (implicit deny).
+
+Nothing denies Read, and Group A allows it, so X can read.
+
+To let X write, take X out of Group B or remove B's deny.
+=== 13 operating-system/raid
+%c
+4 drives x 2 TB = 8 TB raw
+
+RAID 0  : 4 x 2       = 8 TB   (can lose 0 drives)
+RAID 5  : (4 - 1) x 2 = 6 TB   (can lose 1 drive)
+RAID 10 : (4 / 2) x 2 = 4 TB   (can lose 1, or 2 if from different pairs)
+%e
+- **RAID 0** only splits the data, so all of it is usable, but nothing is protected.
+- **RAID 5** gives the space of one drive to parity.
+- **RAID 10** keeps two copies of everything, so half.
+=== 14 operating-system/boot
+%c
+1. BIOS/UEFI POST
+2. MBR/GPT lookup
+3. OS kernel load
+4. Driver initialization
+5. User login
+%e
+1. **POST:** at power-on the firmware checks that RAM, keyboard and disk are working.
+2. **MBR/GPT:** it finds where on the disk the boot loader is.
+3. **Kernel:** the boot loader brings the OS kernel into RAM.
+4. **Drivers:** the kernel starts the drivers that run the devices.
+5. **Login:** when all is ready, the login screen appears.
+=== 15 database/join
+%c
+SELECT e.Name
+FROM EMPLOYEES e
+JOIN DEPARTMENTS d ON e.DeptID = d.DeptID
+WHERE d.DeptName = 'IT';
+%e
+The steps:
+
+1. In DEPARTMENTS find the row whose name is 'IT' and take its DeptID.
+2. In EMPLOYEES keep the people whose DeptID is the same.
+3. Show only the Name.
+
+The person's name is in one table and the department's name in another, so we JOIN them on DeptID.

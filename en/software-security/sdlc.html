@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SDLC · CSE Foundations</title>
+<meta name="description" content="What the Software Development Life Cycle is, its steps, Waterfall, Incremental, Spiral, V-model and Agile, which one when, and Scrum. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/sdlc.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>SDLC</h1>
+    <p>The same software, the same work, yet one team has something in hand in four weeks and another only at the very end. The difference is the order of the work.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#phases">Six steps</a>
+  <a href="#run">The same work, three orders</a>
+  <a href="#change">A change halfway</a>
+  <a href="#maintenance">After it is released</a>
+  <a href="#models">The models</a>
+  <a href="#choose">Which one to take</a>
+  <a href="#scrum">Agile and Scrum</a>
+  <a href="#python">Comparing in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Wedding food can be cooked in two ways. One cook does all the shopping, all the cutting and all the cooking, then serves everything at once. If there is too much salt, you learn it at the end. Another cooks one dish, lets people taste it, and only then starts the next.</p>
+  <p>In software too the jobs are more or less the same: finding out what is wanted, designing, writing code, testing, handing over, and later keeping it in repair. This whole journey is called the <strong>SDLC</strong>, Software Development Life Cycle. The plan of <strong>which order, and in how big pieces</strong>, is called an <strong>SDLC model</strong>.</p>
+  <p>Changing the model does not make the work less. It changes one thing: <strong>how early a mistake is caught.</strong></p>
+</section>
+
+<section id="phases">
+  <h2>Six steps</h2>
+  <p>Take the software of a library. Each step answers one question and leaves something for the next step:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Step</th><th scope="col">Question</th><th scope="col">What you get</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Requirement</th><td class="plain">What is wanted? Are there time and money enough?</td><td>The list of requirements, called the SRS. For example, “one person can take at most three books.”</td></tr>
+      <tr><th scope="row">Design</th><td class="plain">How do we arrange it?</td><td><a href="use-case.html">Diagrams</a>, the design of tables, <a href="design.html">which part does what</a>.</td></tr>
+      <tr><th scope="row">Implementation</th><td class="plain">Where is the code?</td><td>A program that runs, kept in <a href="git.html">Git</a>.</td></tr>
+      <tr><th scope="row">Testing</th><td class="plain">Did we get what we wanted?</td><td>The results of <a href="testing.html">tests</a> and repaired bugs.</td></tr>
+      <tr><th scope="row">Deployment</th><td class="plain">How does it reach the users?</td><td>Software running on a server, users trained.</td></tr>
+      <tr><th scope="row">Maintenance</th><td class="plain">What if the rules change tomorrow?</td><td>Repairing, changing, adding new parts. Most software spends most of its life here.</td></tr>
+    </tbody>
+  </table>
+  <p>Some books have five steps, some seven. Some count planning separately, some put it inside requirement. The order is the same.</p>
+  <h3>Two kinds of requirement</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">What it says</th><th scope="col">In the library</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Functional</th><td class="plain"><strong>What</strong> the system will do</td><td>You can search for books. If you are late, the fine is worked out.</td></tr>
+      <tr><th scope="row">Non-functional</th><td class="plain"><strong>How well</strong> it will do it</td><td>Search results come in two seconds. Passwords are kept as a <a href="password.html">hash</a>.</td></tr>
+    </tbody>
+  </table>
+  <p>The list must be checked before any code is written, which is called <strong>requirement validation</strong>. Four questions: do the users really want this? Is something missing? Do two requirements contradict each other? Can it be measured later? “It will be fast” cannot be measured, “in two seconds” can.</p>
+</section>
+
+<section id="run">
+  <h2>The same twelve weeks, three orders</h2>
+  <p>The library software has three parts. Each part has four kinds of work, one week each: <strong>R</strong> requirement, <strong>D</strong> design, <strong>C</strong> code, <strong>T</strong> test. Twelve weeks in all, in every model. See when the users get what:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a model"></div>
+    <div class="weeks" id="weeks"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">In users’ hands <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The work ends on the same day. But the users get the first part after twelve weeks with waterfall, six with incremental, and four with agile. Until they have it in hand, nobody can say, “but this is not what I wanted.”</p>
+  <p>The picture is simplified. In real life the jobs are not equally long, and in an agile team the four kinds of work also go on side by side.</p>
+</section>
+
+<section id="change">
+  <h2>If the requirement changes halfway</h2>
+  <p>The users say that one part must be different. Suppose all the work already done on that part must be done again. How much is wasted in each model?</p>
+  <figure class="mem">
+    <div class="picks words" id="parts" role="group" aria-label="Which part changes"></div>
+    <label class="range"><output id="whenout" for="when"></output><input type="range" id="when" min="1" max="12" step="1" value="8" aria-label="After which week the change was asked for"></label>
+    <div class="bars models" id="lost"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Now choose “Search books”. With a change in week eight even agile wastes the whole work, more than waterfall. Then where is the gain? The gain is that the complaint should not come so late. The users had already tried that part in week four.</p>
+</section>
+
+<section id="maintenance">
+  <h2>After it is released</h2>
+  <p>The library software is running. The work is not over. What comes now is called <strong>maintenance</strong>, and there are four kinds:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">Why the code is touched</th><th scope="col">In the library</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Corrective</strong></th><td class="plain" data-in="Why the code is touched:">Something is wrong</td><td class="plain" data-in="In the library:">The fine is one day too many. Repair it</td></tr>
+      <tr><th scope="row"><strong>Adaptive</strong></th><td class="plain" data-in="Why the code is touched:">The world around it has changed</td><td class="plain" data-in="In the library:">A new version of the database, a new tax rule</td></tr>
+      <tr><th scope="row"><strong>Perfective</strong></th><td class="plain" data-in="Why the code is touched:">The users want it better</td><td class="plain" data-in="In the library:">Search by the writer’s name too, make it faster</td></tr>
+      <tr><th scope="row"><strong>Preventive</strong></th><td class="plain" data-in="Why the code is touched:">Nothing is wrong yet, but it soon may be</td><td class="plain" data-in="In the library:">Clean up tangled code, change an old library in time</td></tr>
+    </tbody>
+  </table>
+  <p>People think maintenance means repairing. In fact most of it is usually adding and adapting. That is why code should be written so that someone else can understand it five years later.</p>
+</section>
+
+<section id="models">
+  <h2>The models side by side</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Model</th><th scope="col">How it goes</th><th scope="col">When it is good, where it is weak</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Waterfall</th><td class="plain">One step is fully finished, then the next step.</td><td>Good when the requirements are fixed and clear. Easy to keep account of, but a change halfway is costly.</td></tr>
+      <tr><th scope="row">V-model</th><td class="plain">Waterfall too, but each step has its own test planned with it. The partner of requirement is the acceptance test.</td><td>For work like medical machines, where every requirement needs proof. Changing is as painful as in waterfall.</td></tr>
+      <tr><th scope="row">Incremental</th><td class="plain">Built and released part by part. Each time a new part is added.</td><td>Good when the main part is needed first. If the basic design is not good, later parts will not fit.</td></tr>
+      <tr><th scope="row">Iterative</th><td class="plain">First a rough form of the whole, then the same thing made better in each round.</td><td>Good when you understand what is wanted only as you see it. It is hard to decide when to stop.</td></tr>
+      <tr><th scope="row">Spiral</th><td class="plain">In each round first measure the risk, make a prototype if needed, then build.</td><td>Good for big, costly, unfamiliar work. Too expensive for small work, and it needs people who know how to measure risk.</td></tr>
+      <tr><th scope="row">Agile</th><td class="plain">Small rounds, each ending with software that runs and the users’ opinion.</td><td>Good when the requirements keep changing. The users must give time regularly, and it is hard to tell the final cost in advance.</td></tr>
+    </tbody>
+  </table>
+  <p>People mix up incremental and iterative. Think of a drawing. <strong>Incremental:</strong> first draw the head completely, then the arms, then the legs. <strong>Iterative:</strong> first a light outline of the whole person, then rub and redraw until it is clear. Agile does both at once.</p>
+</section>
+
+<section id="choose">
+  <h2>Which model for which work</h2>
+  <p>Ask two questions. <strong>How well are the requirements known? How much harm does a mistake do?</strong></p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Choose a model">
+      <button type="button" data-v="waterfall">Waterfall</button>
+      <button type="button" data-v="incremental">Incremental</button>
+      <button type="button" data-v="spiral">Spiral</button>
+      <button type="button" data-v="agile">Agile</button>
+    </div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+  <p>In real life there is not always one answer. Two people can choose two models and both be right, if <strong>the reason fits the work</strong>.</p>
+</section>
+
+<section id="scrum">
+  <h2>Agile and Scrum</h2>
+  <p>In 2001 seventeen software developers wrote the <strong>Agile Manifesto</strong>. It has four preferences:</p>
+  <ul>
+    <li><strong>People and conversations</strong> over rules and tools.</li>
+    <li><strong>Software that works</strong> over thick documents.</li>
+    <li><strong>Working together with the customer</strong> over bargaining about the contract.</li>
+    <li><strong>Responding to change</strong> over holding on to a plan.</li>
+  </ul>
+  <p>They themselves wrote that the things on the other side have value too, only the ones in bold have more. So agile does not mean dropping plans or documents.</p>
+  <p>Agile is a way of thinking. The best-known frame for using it is <strong>Scrum</strong>. There a round is called a <strong>sprint</strong>, at most a month long, two weeks in many teams:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">What</th><th scope="col">In the library team</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Product Owner</th><td class="plain">Decides which work comes first</td><td>“Lending first, fines later.”</td></tr>
+      <tr><th scope="row">Scrum Master</th><td class="plain">Removes what blocks the team, explains the rules</td><td>The test server is down? They get it running.</td></tr>
+      <tr><th scope="row">Developers</th><td class="plain">Finish the work of the sprint</td><td>Design, code, tests, all of it.</td></tr>
+      <tr><th scope="row">Product backlog</th><td class="plain">The ordered list of all the work</td><td>The most needed is at the top.</td></tr>
+      <tr><th scope="row">Daily Scrum</th><td class="plain">15 minutes every day</td><td>What do we do today to reach the goal?</td></tr>
+      <tr><th scope="row">Sprint Review</th><td class="plain">Showing the work and taking opinions</td><td>The librarian lends a book with their own hands.</td></tr>
+      <tr><th scope="row">Retrospective</th><td class="plain">The team thinks about its own way of working</td><td>“Tests pile up on the last day, let us start earlier.”</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Comparing in Python</h2>
+  <h3>Two loops, turn them round and it is another model</h3>
+  <p>Let us arrange the twelve pieces above in Python. The only difference between waterfall and agile is which loop is outside and which is inside:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PARTS = ["search", "borrow", "fine"]
+WORK = ["requirement", "design", "code", "test"]
+
+waterfall = [(p, w) for w in WORK for p in PARTS]      # one kind of work, for all parts
+agile = [(p, w) for p in PARTS for w in WORK]          # one part, all kinds of work
+incremental = waterfall[:3] + [(p, w) for p in PARTS for w in WORK[1:]]
+
+def seen(plan, part):
+    return plan.index((part, "test")) + 1              # to the users as soon as its test is done
+
+print("waterfall  ", {p: len(waterfall) for p in PARTS})    # all together, at the end
+print("incremental", {p: seen(incremental, p) for p in PARTS})
+print("agile      ", {p: seen(agile, p) for p in PARTS})
+print(sorted(waterfall) == sorted(agile) == sorted(incremental))</code></pre><pre class="out" aria-label="Output">waterfall   {'search': 12, 'borrow': 12, 'fine': 12}
+incremental {'search': 6, 'borrow': 9, 'fine': 12}
+agile       {'search': 4, 'borrow': 8, 'fine': 12}
+True</pre></div>
+  <p>The <code>True</code> in the last line says that the work is exactly the same in all three. Only the order differs.</p>
+  <h3>The price of a change</h3>
+  <p>If one part changes at the end of some week, it is enough to count all the earlier work of that part:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PARTS = ["search", "borrow", "fine"]
+WORK = ["requirement", "design", "code", "test"]
+waterfall = [(p, w) for w in WORK for p in PARTS]
+agile = [(p, w) for p in PARTS for w in WORK]
+
+def lost(plan, part, week):
+    return sum(p == part for p, work in plan[:week])
+
+for part in PARTS:
+    print(part, [lost(waterfall, part, w) for w in range(1, 13)],
+                [lost(agile, part, w) for w in range(1, 13)])</code></pre><pre class="out" aria-label="Output">search [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4] [1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+borrow [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4] [0, 0, 0, 0, 1, 2, 3, 4, 4, 4, 4, 4]
+fine [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4] [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4]</pre></div>
+  <p>In each row waterfall is on the left and agile on the right. Look at the <code>fine</code> row: zero in agile up to week eight, but one in waterfall already from week three.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SDLC means waterfall</th><td class="plain" data-in="Right:">Waterfall is one model</td><td>SDLC is the name of the whole journey. Agile is another road for the same journey.</td></tr>
+      <tr><th scope="row">Agile means no planning</th><td class="plain" data-in="Right:">A new plan in every sprint</td><td>Not once in a big way, but again and again in a small way.</td></tr>
+      <tr><th scope="row">Agile and Scrum are the same</th><td class="plain" data-in="Right:">Scrum is one frame for agile</td><td>There are other ways too, like Kanban.</td></tr>
+      <tr><th scope="row">Waterfall is always bad</th><td class="plain" data-in="Right:">It works well when the requirements are fixed</td><td>Where no change will come, showing it again and again is an extra cost.</td></tr>
+      <tr><th scope="row">“The system will be fast”</th><td class="plain" data-in="Right:">“Results come in two seconds”</td><td>What cannot be measured cannot be tested.</td></tr>
+      <tr><th scope="row">Once released, the work is over</th><td class="plain" data-in="Right:">Now comes maintenance</td><td>Bugs will appear, rules will change, new parts will be needed.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>The steps of the SDLC: requirement, design, implementation, testing, deployment, maintenance.</li>
+    <li>Functional says what it will do, non-functional says how well.</li>
+    <li>Waterfall goes step by step, incremental and agile go part by part.</li>
+    <li>Waterfall when the requirements are fixed, spiral when the risk is big, agile when the requirements change.</li>
+    <li>The sooner the users have it in hand, the sooner and cheaper a mistake is caught.</li>
+  </ul>
+  <p><strong>Practise:</strong> think of software for publishing your college’s results. Write three functional requirements, and three non-functional ones that can be measured. Then choose a model and give the reason in two lines.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Use-case Diagram</strong>. The very first step is requirement. How do you catch who wants what in a one-page picture?</p>
+    <a href="use-case.html">Read Use-case Diagram</a>
+    <a class="also" href="oop.html">Read OOP again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="sdlc.js"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kernel · CSE Foundations</title>
+<meta name="description" content="What a kernel is, user mode and kernel mode, system calls, monolithic, microkernel and hybrid kernels compared, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/kernel.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Kernel</h1>
+    <p>You have seen the scheduler, memory, file system and drivers. But where do they live? And why can one bad driver stop the whole computer?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Reading one file</a>
+  <a href="#crash">Who falls when who falls</a>
+  <a href="#compare">The three kinds compared</a>
+  <a href="#syscall">The ways in</a>
+  <a href="#python">The kernel in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Customers cannot walk into a restaurant’s kitchen. The fire, the knives and the stores are all in there. If you want something, you ask at the window. The people inside make it and pass it out through the same window.</p>
+  <p>The <strong>kernel</strong> is that kitchen: the centre of the operating system, the part that runs the CPU, memory and disk directly. It stays in memory from the moment the computer starts until it is switched off. And the window is called a <strong>system call</strong>.</p>
+  <p>The wall is not just a way of speaking. The CPU itself guards it. It has two states:</p>
+  <ul>
+    <li><strong>User mode:</strong> ordinary programs run here. If one tries to touch the disk or read someone else’s memory, the CPU stops it.</li>
+    <li><strong>Kernel mode:</strong> every power is open. So there is nobody to stop a mistake made here.</li>
+  </ul>
+  <p>Now the real question: who should be let into the kitchen? With everyone in one room the work is fast, but if one starts a fire, all are finished. Keep only the stove inside and put the rest in separate rooms, and it is safe, but every word must be sent as a note. The kinds of kernel are simply different answers to this one question.</p>
+</section>
+
+<section id="run">
+  <h2>Reading one file</h2>
+  <p>The same job in three kinds of kernel. See who sits on which side, and how many times the wall must be crossed:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Kind of kernel"></div>
+    <div class="zones" id="zones"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Wall crossed <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>In a monolithic kernel, once you are inside, the rest is ordinary function calls, a few ns each. In a microkernel every step sends a message through the kernel, with a <a href="process.html">context switch</a> as well. So the same job costs more. A real system has more steps, and if the data is already in memory it never needs to go to the disk.</p>
+</section>
+
+<section id="crash">
+  <h2>Who falls when who falls</h2>
+  <p>Now the other side of it. Cause a fault in one part:</p>
+  <figure class="mem">
+    <p class="pick-title">Kind of kernel</p>
+    <div class="picks words" id="types" role="group" aria-label="Kind of kernel"></div>
+    <p class="pick-title">Where is the fault</p>
+    <div class="picks words" id="faults" role="group" aria-label="Where is the fault"></div>
+    <ul class="fates" id="fates"></ul>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>There is one rule: <strong>a fault in kernel mode puts everyone in danger, a fault in user mode only the one who made it.</strong> On Linux, stopping like this is called a <strong>kernel panic</strong>. On Windows it is the famous <strong>blue screen</strong>. Not every kernel fault stops the computer at once. But nobody knows which data inside was damaged, so stopping is often the safer choice.</p>
+</section>
+
+<section id="compare">
+  <h2>The three kinds compared</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Monolithic</th><th scope="col">Microkernel</th><th scope="col">Hybrid</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">In kernel mode</th><td class="plain" data-in="Monolithic:">Almost everything: scheduler, memory, file system, drivers, network</td><td class="plain" data-in="Microkernel:">Only scheduling, basic memory work and passing messages</td><td class="plain" data-in="Hybrid:">Most of it, but some services and drivers are outside</td></tr>
+      <tr><th scope="row">How parts talk</th><td class="plain" data-in="Monolithic:">Function call</td><td class="plain" data-in="Microkernel:">Messages (IPC)</td><td class="plain" data-in="Hybrid:">Both</td></tr>
+      <tr><th scope="row">Speed</th><td class="plain" data-in="Monolithic:">Fast</td><td class="plain" data-in="Microkernel:">Messages cost extra</td><td class="plain" data-in="Hybrid:">Close to monolithic</td></tr>
+      <tr><th scope="row">A fault in a driver</th><td class="plain" data-in="Monolithic:">The whole system may stop</td><td class="plain" data-in="Microkernel:">Only the driver starts again</td><td class="plain" data-in="Hybrid:">Depends on which side the driver is</td></tr>
+      <tr><th scope="row">Size of the kernel</th><td class="plain" data-in="Monolithic:">Large</td><td class="plain" data-in="Microkernel:">Small, so easier to check</td><td class="plain" data-in="Hybrid:">Large</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="Monolithic:">Linux, old Unix, FreeBSD</td><td class="plain" data-in="Microkernel:">MINIX 3, QNX, seL4</td><td class="plain" data-in="Hybrid:">Windows (NT), macOS (XNU)</td></tr>
+    </tbody>
+  </table>
+  <p>QNX runs in cars and machines, where stopping is not allowed. Linux runs on servers and phones, where speed matters most. People argue about the word “hybrid”. Many say it is really a tidy monolithic kernel.</p>
+
+  <h3>Modules do not make a microkernel</h3>
+  <p>Linux can add a new driver while it is running, without a restart. This is called a <strong>loadable kernel module</strong>. But once added it runs in kernel mode, in the same room as everyone else. So Linux is still monolithic, only with parts you can put in and take out.</p>
+
+  <h3>Two more names</h3>
+  <ul>
+    <li><strong>Exokernel:</strong> the kernel only decides who gets which hardware. The program does the rest in its own way. Mostly a research idea.</li>
+    <li><strong>Nanokernel:</strong> even smaller than a microkernel, handling little more than interrupts and time. Different people use the name for different things.</li>
+  </ul>
+</section>
+
+<section id="syscall">
+  <h2>Three ways in</h2>
+  <p>There are only three doors from user mode to kernel mode:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Door</th><th scope="col">When</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">System call</th><td class="plain">The program asks</td><td>Opening a file, a new process</td></tr>
+      <tr><th scope="row">Exception</th><td class="plain">Something went wrong while running</td><td>Dividing by zero, a <a href="paging.html">page fault</a></td></tr>
+      <tr><th scope="row">Interrupt</th><td class="plain">The hardware calls</td><td>A key press, a finished disk job, a clock tick</td></tr>
+    </tbody>
+  </table>
+  <p>The clock tick matters. Even if a program is stuck in an endless loop, the clock interrupt comes and gives the CPU back to the kernel. <a href="cpu-scheduling.html">Round Robin</a> works because of it.</p>
+
+  <h3>Kinds of system call</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Task</th><th scope="col">Name on Linux</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Process</th><td>fork, execve, wait4, exit</td><td>Create, run, wait for, end</td></tr>
+      <tr><th scope="row">File</th><td>openat, read, write, close</td><td>Open, read, write, close</td></tr>
+      <tr><th scope="row">Device</th><td>ioctl</td><td>Special instructions to a device such as a terminal or a printer</td></tr>
+      <tr><th scope="row">Information</th><td>getpid, uname</td><td>Who am I, which system am I on</td></tr>
+      <tr><th scope="row">Communication</th><td>pipe, socket</td><td>Talk to another process or another computer</td></tr>
+    </tbody>
+  </table>
+  <p>When you write <code>open()</code> or <code>print()</code> in Python, these are what run in the end. The library goes to the window for you.</p>
+</section>
+
+<section id="python">
+  <h2>From Python to the kernel</h2>
+  <h3>Almost a direct system call</h3>
+  <p>These functions in <code>os</code> sit very close to the kernel’s window:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import os, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "note.txt")
+
+fd = os.open(path, os.O_CREAT | os.O_WRONLY)    # fd: a number given by the kernel
+print("written", os.write(fd, b"hello kernel"), "bytes")
+os.close(fd)
+
+fd = os.open(path, os.O_RDONLY)
+print(os.read(fd, 5))                           # at most 5 bytes
+print(os.read(fd, 100))
+os.close(fd)</code></pre><pre class="out" aria-label="Output">written 12 bytes
+b'hello'
+b' kernel'</pre></div>
+  <h3>The driver died, the rest go on</h3>
+  <p>The microkernel’s trick, made small. The driver is a separate process, so when it dies we survive and start it again:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import subprocess, sys
+
+DRIVER = """
+import os, sys
+block, attempt = int(sys.argv[1]), int(sys.argv[2])
+if block == 2 and attempt == 1:
+    os._exit(1)                                 # sudden death
+print("data", block)
+"""
+
+def ask(block):
+    for attempt in range(1, 4):
+        run = subprocess.run([sys.executable, "-c", DRIVER, str(block), str(attempt)],
+                             capture_output=True, text=True)
+        if run.returncode == 0:
+            return run.stdout.strip()
+        print("the driver died, starting it again")
+
+for block in [1, 2, 3]:
+    print(ask(block))</code></pre><pre class="out" aria-label="Output">data 1
+the driver died, starting it again
+data 2
+data 3</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Going to the window for every little bit</h3>
+  <p>Each system call crosses the wall twice. Give a lot at once and one trip is enough.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+fd = os.open(os.devnull, os.O_WRONLY)
+calls = 0
+for letter in b"x" * 10000:
+    os.write(fd, bytes([letter]))
+    calls += 1
+os.close(fd)
+print(calls, "system calls")</code></pre><pre class="out" aria-label="Output">10000 system calls</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os
+
+fd = os.open(os.devnull, os.O_WRONLY)
+done, calls = 0, 0
+data = b"x" * 10000
+while done &lt; len(data):                         # if write wrote less, send the rest again
+    done += os.write(fd, data[done:])
+    calls += 1
+os.close(fd)
+print(calls, "system calls")</code></pre><pre class="out" aria-label="Output">1 system calls</pre></div>
+  <p>Python’s ordinary <code>open()</code> already collects your writes and sends them together.</p>
+  <h3>Forgetting that the kernel can say “no”</h3>
+  <p>No such file, no permission, no space. A system call does not always succeed.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+fd = os.open("/nei/khata.txt", os.O_RDONLY)
+print(os.read(fd, 100))</code></pre><pre class="out" aria-label="Output">FileNotFoundError: [Errno 2] No such file or directory: '/nei/khata.txt'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import errno, os
+
+try:
+    fd = os.open("/nei/khata.txt", os.O_RDONLY)
+    print(os.read(fd, 100))
+    os.close(fd)
+except OSError as error:
+    print("the kernel said:", errno.errorcode[error.errno])</code></pre><pre class="out" aria-label="Output">the kernel said: ENOENT</pre></div>
+  <p><code>ENOENT</code> means “no such entry”.</p>
+  <h3>Thinking the kernel and the operating system are the same</h3>
+  <p>The kernel is the centre, not the whole OS. The shell, the file window and the settings come with the OS but run in user mode. Linux by itself is a kernel. Ubuntu and Android both have Linux inside, yet as operating systems they are completely different.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>The kernel is the centre of the OS. It runs in kernel mode and looks after the hardware.</li>
+    <li>A program calls the kernel with a system call.</li>
+    <li>Monolithic: almost everything inside. Fast, but one fault can stop it all.</li>
+    <li>Microkernel: only the basic work inside. Safe, but messages cost time.</li>
+    <li>Hybrid: most of it inside, some outside.</li>
+    <li>Linux is monolithic, even with modules.</li>
+  </ul>
+  <div class="after">
+    <p>Next lesson: <strong>Boot: the story of starting up</strong>. The kernel looks after everything. But at the moment you press the power button, RAM is empty and the kernel is asleep on the disk. Who wakes it?</p>
+    <a href="boot.html">Read Boot: How a Computer Starts</a>
+    <a class="also" href="raid.html">Read RAID again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="kernel.js"></script>
+</body>
+</html>

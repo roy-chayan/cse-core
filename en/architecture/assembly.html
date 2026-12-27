@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Assembly · CSE Foundations</title>
+<meta name="description" content="What assembly and machine code are, ISA, RISC-V, registers, the assembly of if, loop and function, compiler, interpreter, JIT, RISC and CISC, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/assembly.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Assembly</h1>
+    <p>You write for and if, the CPU understands only add, fetch and jump. See the translation in between once, and code will never look the same again.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#beside">Side by side</a>
+  <a href="#bits">Instructions are numbers too</a>
+  <a href="#path">Who translates</a>
+  <a href="#python">Translating in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You go abroad and say, “Please make me a cup of tea.” The interpreter goes to the kitchen and says, “Take water. Put it on the stove. When it boils, add the leaves.” The message is the same, but the kitchen understands only small, plain sentences.</p>
+  <p>A <a href="cpu.html">CPU</a> is the same. All it understands is numbers, called <strong>machine code</strong>. Give those numbers names a person can read and you have <strong>assembly</strong>: add, load, jump. One line of assembly is about one instruction.</p>
+  <p>The list of instructions a CPU understands is its <strong>ISA</strong>, instruction set architecture. Phones usually have ARM, most laptops and servers x86. Here we use <strong>RISC-V</strong>, open to everyone and the cleanest one for learning.</p>
+</section>
+
+<section id="beside">
+  <h2>Side by side</h2>
+  <p>See how four familiar things are broken up. a0, a2, t0 are names of registers:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which code"></div>
+    <div class="duo sides">
+      <div><h4>Your code</h4><div class="lines" id="high"></div></div>
+      <div><h4>Assembly</h4><div class="lines" id="asm"></div></div>
+    </div>
+    <div class="regs" id="regs"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Instructions run <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Two things catch the eye:</p>
+  <ul>
+    <li><strong>The if turns round.</strong> You write “if it is larger, do this”. The CPU gets “if it is not larger, jump”.</li>
+    <li><strong>A function must remember where to go back.</strong> That is kept in ra. If a function calls another one inside, ra would be wiped out, so it is first put on the <a href="../data-structures/stack.html">stack</a>. The name call stack comes from here.</li>
+  </ul>
+</section>
+
+<section id="bits">
+  <h2>Instructions are numbers too</h2>
+  <p>An ordinary RISC-V instruction is exactly 32 <a href="binary.html">bits</a>. It is fixed in advance what each part is for. Go from one to another and see what changes:</p>
+  <figure class="mem">
+    <div class="picks" id="codes" role="group" aria-label="Which instruction"></div>
+    <div class="fields" id="fields"></div>
+    <p class="verdict" id="machine" aria-live="polite"></p>
+  </figure>
+  <p>x5 is register number five. The a0 or t0 above are nicknames for these. rd says where the result goes, rs1 and rs2 say where to take from. Each has five bits, so there are exactly 32 registers. From add to subtract only one bit changes.</p>
+</section>
+
+<section id="path">
+  <h2>Who translates</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Way</th><th scope="col">How</th><th scope="col">Such as</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Compiler</th><td class="plain">Translates everything into a file before running</td><td>C, C++, Rust, Go</td></tr>
+      <tr><th scope="row">Interpreter</th><td class="plain">Reads and does one line at a time while running</td><td>Python, which first makes its own <strong>bytecode</strong></td></tr>
+      <tr><th scope="row">JIT</th><td class="plain">While running, translates only the parts that are used again and again</td><td>JavaScript, Java</td></tr>
+    </tbody>
+  </table>
+  <p>A compiled file is made for one ISA, so an x86 app does not run directly on ARM. The same Python file runs everywhere, because each machine has its own interpreter. The price is speed.</p>
+  <h3>RISC and CISC</h3>
+  <p>In <strong>RISC</strong> the instructions are few, short, and all the same size, as in ARM and RISC-V. In <strong>CISC</strong> one instruction does a lot, and the sizes differ, as in x86. Today’s x86 CPUs, though, break large instructions into small pieces as soon as they come in, because small ones run better in a <a href="pipeline.html">pipeline</a>.</p>
+</section>
+
+<section id="python">
+  <h2>Translating in Python</h2>
+  <h3>What Python itself makes</h3>
+  <p><code>dis</code> shows Python’s bytecode. It is not the CPU’s language but that of Python’s own imaginary machine. The names differ a little between versions of Python, but LOAD and STORE are always there:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import dis
+
+names = [step.opname for step in dis.get_instructions("total = price * 2 + fee")]
+print([n for n in names if n.startswith(("LOAD_NAME", "STORE"))])</code></pre><pre class="out" aria-label="Output">['LOAD_NAME', 'LOAD_NAME', 'STORE_NAME']</pre></div>
+
+  <h3>A small compiler of your own</h3>
+  <p>Make a <a href="../data-structures/tree.html">tree</a> from a sum, and write instructions while climbing from the bottom up:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ast
+
+NAMES = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul"}
+
+def compile_line(text):
+    lines = []
+
+    def visit(node):
+        if isinstance(node, ast.Name):
+            return node.id                  # say the value is already in a register
+        left, right = visit(node.left), visit(node.right)
+        target = f"t{len(lines)}"
+        lines.append(f"{NAMES[type(node.op)]} {target}, {left}, {right}")
+        return target
+
+    visit(ast.parse(text, mode="eval").body)
+    return lines
+
+for line in compile_line("(a + b) * (a - c)"):
+    print(line)</code></pre><pre class="out" aria-label="Output">add t0, a, b
+sub t1, a, c
+mul t2, t0, t1</pre></div>
+
+  <h3>From instruction to number</h3>
+  <p>The same job as in the picture above, moving bits into their places:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def encode_add(rd, rs1, rs2):
+    return rs2 &lt;&lt; 20 | rs1 &lt;&lt; 15 | rd &lt;&lt; 7 | 0b0110011
+
+print(f"0x{encode_add(5, 6, 7):08X}")</code></pre><pre class="out" aria-label="Output">0x007302B3</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Thinking fewer lines means faster</h3>
+  <p>Under the <code>in</code> on one line a whole loop is hiding. The CPU does not count lines, it counts instructions.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>class Counted(int):
+    looks = 0
+    def __eq__(self, other):
+        Counted.looks += 1
+        return int(self) == int(other)
+    __hash__ = int.__hash__
+
+numbers = [Counted(n) for n in range(10_000)]
+print(9_999 in numbers, Counted.looks, "comparisons")</code></pre><pre class="out" aria-label="Output">True 10000 comparisons</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>class Counted(int):
+    looks = 0
+    def __eq__(self, other):
+        Counted.looks += 1
+        return int(self) == int(other)
+    __hash__ = int.__hash__
+
+numbers = {Counted(n) for n in range(10_000)}
+print(9_999 in numbers, Counted.looks, "comparisons")</code></pre><pre class="out" aria-label="Output">True 1 comparisons</pre></div>
+
+  <h3>Mixing up what comes before a shift</h3>
+  <p>Many write <code>&lt;&lt; 1</code> instead of multiplying by 2. But plus is stronger than shift, so 1 + 1 is done first. The compiler does this trick by itself, so just write <code>* 2</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>x = 5
+print(x &lt;&lt; 1 + 1)                           # we wanted 11</code></pre><pre class="out" aria-label="Output">20</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>x = 5
+print(x * 2 + 1)</code></pre><pre class="out" aria-label="Output">11</pre></div>
+
+  <h3>Thinking t0 stays the same after a function call</h3>
+  <p>By the rules of RISC-V, anyone may change registers that start with t. To keep a value, use a register that starts with s, or the stack. This rule is the <strong>calling convention</strong>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>registers = {"t0": 0, "s0": 0, "a0": 0}
+
+def double():                               # uses t0 for its own work
+    registers["t0"] = registers["a0"]
+    registers["a0"] += registers["t0"]
+
+registers["t0"] = 100                       # needed later
+registers["a0"] = 7
+double()
+print(registers["t0"] + registers["a0"])    # we wanted 114</code></pre><pre class="out" aria-label="Output">21</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>registers = {"t0": 0, "s0": 0, "a0": 0}
+
+def double():
+    registers["t0"] = registers["a0"]
+    registers["a0"] += registers["t0"]
+
+registers["s0"] = 100
+registers["a0"] = 7
+double()
+print(registers["s0"] + registers["a0"])</code></pre><pre class="out" aria-label="Output">114</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A CPU understands only machine code. Assembly is its readable form.</li>
+    <li>The ISA is the list of instructions that work.</li>
+    <li>An if or a loop breaks into comparing and jumping.</li>
+    <li>Calling a function means keeping the return address and jumping.</li>
+    <li>A compiler translates before running, an interpreter while running.</li>
+  </ul>
+  <p><strong>Practise:</strong> write a small C function on the site called Compiler Explorer and look at its assembly. You will not understand all of it, but you will recognise the loop and the if.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Types of Processor and Addressing Mode</strong>. You have seen the language of instructions. But do all processors speak the same language? And where does an instruction find its data?</p>
+    <a href="processor-types.html">Read Processor Types and Addressing Modes</a>
+    <a class="also" href="cpu.html">Read CPU again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="assembly.js"></script>
+</body>
+</html>

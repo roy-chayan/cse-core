@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Errors and Debugging · CSE Foundations</title>
+<meta name="description" content="Python errors and exceptions, reading a traceback, try, except, else, finally, raise, assert, breakpoint and the rules of debugging. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/debugging.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Errors and Debugging</h1>
+    <p>Red text does not mean failure. The computer is telling you where to look.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#reading">Reading a traceback</a>
+  <a href="#names">Familiar names</a>
+  <a href="#steps">try, being ready for errors</a>
+  <a href="#method">Rules for finding bugs</a>
+  <a href="#python">Python’s tools</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A red light comes on in the car’s dashboard. Smashing the light does not repair the car. The light is not an enemy, it says where to look. An error message is the same. People who have written code for twenty years still get errors every day. The difference is that they read the message.</p>
+  <p>There are three kinds of mistakes:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">When you find out</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Syntax error</th><td class="plain">It does not even start</td><td>A missing bracket or <code>:</code></td></tr>
+      <tr><th scope="row">Exception</th><td class="plain">It stops in the middle</td><td>Dividing by zero, asking for the first item of an empty list</td></tr>
+      <tr><th scope="row">Logic error</th><td class="plain">Nobody tells you. The answer is just wrong</td><td>Multiplying where you should add</td></tr>
+    </tbody>
+  </table>
+  <p>The third is the scariest. The first two at least shout.</p>
+</section>
+
+<section id="reading">
+  <h2>Reading a traceback</h2>
+  <p>This pile of red text is called a <strong>traceback</strong>. It is really a picture of the <a href="recursion.html#steps">call stack</a>: which functions were open at the moment of the error. Press each part, starting <strong>from the very bottom</strong>:</p>
+  <figure class="mem">
+    <div class="read">
+      <div><h4>What appeared on the screen</h4><div id="trace" role="group" aria-label="Parts of the traceback"></div></div>
+      <div><h4>marks.py</h4><div class="lines" id="source"></div></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Notice that the error came up on line two, but the cause is on line eight. <strong>Where it is caught and where it is born are often two different places</strong>. Newer versions of Python even put <code>^^^^</code> under the exact part of the line that failed.</p>
+</section>
+
+<section id="names">
+  <h2>Familiar names</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">Meaning</th><th scope="col">For example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">NameError</th><td class="plain">Nothing has this name, maybe a spelling mistake</td><td><code>pric</code></td></tr>
+      <tr><th scope="row">TypeError</th><td class="plain">The thing is of the wrong type</td><td><code>"5" + 2</code></td></tr>
+      <tr><th scope="row">ValueError</th><td class="plain">The type is right, the value is wrong</td><td><code>int("abc")</code></td></tr>
+      <tr><th scope="row">IndexError</th><td class="plain">The list has no place with that number</td><td><code>[1, 2][5]</code></td></tr>
+      <tr><th scope="row">KeyError</th><td class="plain">The dict does not have this key</td><td><code>{"a": 1}["b"]</code></td></tr>
+      <tr><th scope="row">AttributeError</th><td class="plain">It knows no such action. Often you are holding None</td><td><code>None.upper()</code></td></tr>
+      <tr><th scope="row">SyntaxError</th><td class="plain">Python did not understand the sentence. Check the line before it too</td><td><code>if x</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="steps">
+  <h2>try, being ready for errors</h2>
+  <p>Some mistakes are out of your hands. A user will type a name where a number belongs, a file will be missing, the internet will drop. You can prepare for these. Change <code>text</code> and see which path is taken:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="The value of text"></div>
+    <div class="duo sides long">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Variable</h4><div class="regs" id="vars"></div><h4>Error right now</h4><p class="air" id="air"></p><h4>Output</h4><pre class="printed" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Steps <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Part</th><th scope="col">When it runs</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">try</th><td class="plain">Always, until an error comes up</td></tr>
+      <tr><th scope="row">except</th><td class="plain">Only when that kind of error comes up</td></tr>
+      <tr><th scope="row">else</th><td class="plain">When no error comes up</td></tr>
+      <tr><th scope="row">finally</th><td class="plain">Always, whatever happens. Useful for closing a file</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="method">
+  <h2>Rules for finding bugs</h2>
+  <p>Changing this and that at random is not debugging. Work like a detective:</p>
+  <ol>
+    <li><strong>Make it happen again.</strong> Exactly which input does it? What you can repeat, you can catch.</li>
+    <li><strong>Read the message.</strong> All of it, from the bottom.</li>
+    <li><strong>Cut it in half.</strong> Is the value right in the middle? If so the problem is in the second half, if not in the first. That is <a href="../algorithms/searching.html">Binary Search</a>!</li>
+    <li><strong>One change at a time.</strong> If three changes fix it, you will not know which one did.</li>
+    <li><strong>Leave a guard.</strong> Keep the input that broke it as a test.</li>
+  </ol>
+  <p>If you still cannot find it, explain the code to somebody line by line. If nobody is there, to a toy on your desk. Half the bugs come out while you explain. This is called <strong>rubber duck debugging</strong>.</p>
+</section>
+
+<section id="python">
+  <h2>Python’s tools</h2>
+  <h3>A peek in the middle</h3>
+  <p>With <code>=</code> in an f-string you see both the name and the value:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def average(marks):
+    total = sum(marks)
+    count = len(marks)
+    print(f"{total=} {count=}")             # remove this when you are done
+    return total / count
+
+print(average([70, 90]))</code></pre><pre class="out" aria-label="Output">total=160 count=2
+80.0</pre></div>
+
+  <p>If there is a lot to look at, write <code>breakpoint()</code> in place of that line. The program stops there, and you can type any name to see its value.</p>
+  <h3>Raising an error yourself</h3>
+  <p>It is better to stop at the start than to go on quietly with a wrong value. Then it is caught where it is born:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def set_age(age):
+    if age &lt; 0:
+        raise ValueError(f"age cannot be negative: {age}")
+    return age
+
+try:
+    set_age(-5)
+except ValueError as error:
+    print(error)</code></pre><pre class="out" aria-label="Output">age cannot be negative: -5</pre></div>
+
+  <h3>Guarding with assert</h3>
+  <p><code>assert</code> stops when its condition is false and says nothing when it is true. Lovely for small tests:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def average(marks):
+    return sum(marks) / len(marks) if marks else 0
+
+assert average([70, 90]) == 80
+assert average([50]) == 50
+assert average([]) == 0                     # this one broke it once
+print("All correct")</code></pre><pre class="out" aria-label="Output">All correct</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>except without a name</h3>
+  <p>It catches every error, even your own spelling mistakes. Below, <code>text</code> is misspelt as <code>txt</code>, and the user gets the blame.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def double(text):
+    try:
+        return int(txt) * 2
+    except:
+        return "Give a number"
+
+print(double("5"))</code></pre><pre class="out" aria-label="Output">Give a number</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def double(text):
+    try:
+        return int(text) * 2
+    except ValueError:
+        return "Give a number"
+
+print(double("5"))
+print(double("five"))</code></pre><pre class="out" aria-label="Output">10
+Give a number</pre></div>
+
+  <h3>Hiding the error</h3>
+  <p><code>pass</code> is smashing the light in the dashboard. The sum came out wrong and nobody knew. The second price is really <code>2O</code>, not zero but the letter O.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>total = 0
+for price in ["10", "2O", "30"]:
+    try:
+        total += int(price)
+    except ValueError:
+        pass
+print(total)</code></pre><pre class="out" aria-label="Output">40</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>total = 0
+for price in ["10", "2O", "30"]:
+    try:
+        total += int(price)
+    except ValueError:
+        print("Skipped:", price)
+print(total)</code></pre><pre class="out" aria-label="Output">Skipped: 2O
+40</pre></div>
+
+  <h3>Thinking that no error means correct</h3>
+  <p>No red text, and yet the average of 70 and 90 is 115! Check against an answer worked out by hand first, and trust it after that.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(70 + 90 / 2)</code></pre><pre class="out" aria-label="Output">115.0</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print((70 + 90) / 2)</code></pre><pre class="out" aria-label="Output">80.0</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Read a traceback from the bottom: first what, then where, then why.</li>
+    <li>The cause often comes before the place where the error appears.</li>
+    <li>Give except a definite name, and no silent <code>pass</code>.</li>
+    <li>One change at a time, and search by halves.</li>
+    <li>When you fix a bug, leave an assert behind for it.</li>
+  </ul>
+  <p><strong>Practise:</strong> take a program from any earlier lesson and break it on purpose in five ways: a spelling mistake, a missing bracket, a wrong index, a wrong type, a wrong calculation. Read the message each time. Which time was there no message at all?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Compiler and Interpreter</strong>. You have written all this code, yet the CPU does not understand a letter of it. So how does it run?</p>
+    <a href="compiler.html">Read Compiler and Interpreter</a>
+    <a class="also" href="recursion.html">Read Recursion again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="debugging.js"></script>
+</body>
+</html>

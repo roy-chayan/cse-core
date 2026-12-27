@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Email, File আর দূর থেকে Login · CSE ভিত্তি</title>
+<meta name="description" content="Email কীভাবে পৌঁছায় (SMTP, MX, POP3, IMAP), SPF, DKIM আর DMARC, FTP, FTPS আর SFTP, Telnet আর key দিয়ে SSH, চেনা port আর netstat। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/networking/email-ssh.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Email, File আর দূর থেকে Login</h1>
+    <p>চিঠি পাঠানো, file আনা, আরেক দেশের server-কে হুকুম দেওয়া: প্রত্যেকের নিজের ভাষা, নিজের দরজা।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#mail">একটি চিঠির পথ</a>
+  <a href="#files">File আনা-নেওয়া</a>
+  <a href="#ssh">দূর থেকে login: SSH</a>
+  <a href="#ports">কোন port?</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>Internet মানে শুধু web নয়। একেক কাজের একেক নিয়ম, একেক <strong>protocol</strong>: চিঠির, file-এর, দূরের computer-এ বসার। সবই চলে <a href="tcp-udp.html">TCP</a>-র ওপর, প্রত্যেকে নিজের port-এ।</p>
+  <p>ডাকঘর দিয়ে শুরু করি। চিঠি ফেলা যায় শহরের যেকোনো বাক্সে। কিন্তু নিজের চিঠি নিতে হলে নিজের বাক্স খুলতে হয়, নিজের চাবি দিয়ে। <strong>পাঠানো আর নেওয়া দুটি আলাদা কাজ</strong>, তাই email-এ protocol লাগে দুটি।</p>
+</section>
+
+<section id="mail">
+  <h2>একটি চিঠির পথ</h2>
+  <p>রিনা (a.example) লিখছে করিমকে (b.example):</p>
+  <div class="play">
+    <div class="diary" id="diary"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back">আগের</button>
+      <button class="reset" type="button" id="next">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SMTP</th><th scope="col">POP3</th><th scope="col">IMAP</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">পুরো নাম</th><td class="plain" data-in="SMTP:">Simple Mail Transfer Protocol</td><td class="plain" data-in="POP3:">Post Office Protocol, version 3</td><td class="plain" data-in="IMAP:">Internet Message Access Protocol</td></tr>
+      <tr><th scope="row">কাজ</th><td class="plain" data-in="SMTP:">পাঠানো</td><td class="plain" data-in="POP3:">আনা</td><td class="plain" data-in="IMAP:">আনা</td></tr>
+      <tr><th scope="row">চিঠি থাকে কোথায়</th><td class="plain" data-in="SMTP:">পথে</td><td class="plain" data-in="POP3:">সাধারণত নামিয়ে server থেকে মুছে ফেলা হয়</td><td class="plain" data-in="IMAP:">Server-এই</td></tr>
+      <tr><th scope="row">দুই phone, এক mailbox</th><td class="plain" data-in="SMTP:">এর কাজ নয়</td><td class="plain" data-in="POP3:">দুটিতে দুই রকম দেখায়</td><td class="plain" data-in="IMAP:">দুটিতেই এক</td></tr>
+      <tr><th scope="row">Internet ছাড়া</th><td class="plain" data-in="SMTP:">এর কাজ নয়</td><td class="plain" data-in="POP3:">পুরোনো চিঠি পড়া যায়</td><td class="plain" data-in="IMAP:">যা জমা ছিল শুধু তা</td></tr>
+      <tr><th scope="row">Port</th><td class="plain" data-in="SMTP:">Server থেকে server 25, app থেকে 587, TLS-সহ 465</td><td class="plain" data-in="POP3:">110, TLS-সহ 995</td><td class="plain" data-in="IMAP:">143, TLS-সহ 993</td></tr>
+    </tbody>
+  </table>
+  <h3>খামে কার নাম</h3>
+  <p>SMTP যখন তৈরি হয়, সবাই সবাইকে বিশ্বাস করত। তাই “From”-এ যে কেউ যেকোনো নাম লিখতে পারে। এখন DNS-এর তিনটি record যাচাইয়ে সাহায্য করে। <strong>SPF:</strong> এই domain-এর হয়ে কোন কোন server পাঠাতে পারে। <strong>DKIM:</strong> চিঠির গায়ে একটি <a href="../software-security/encryption.html">সই</a>। <strong>DMARC:</strong> এই দুটি “From”-এর নামেরই কি না, আর না হলে কী করতে হবে। ছবি বা file চিঠির ভেতরে যায় লেখা হয়ে, <strong>MIME</strong>-এর নিয়মে।</p>
+</section>
+
+<section id="files">
+  <h2>File আনা-নেওয়া</h2>
+  <p><strong>FTP</strong> (File Transfer Protocol) web-এর চেয়েও পুরোনো। এর অদ্ভুত অভ্যাস: খোলে <strong>দুটি</strong> connection। Port 21-এ যায় হুকুম, যেমন “তালিকা দেখাও”, “ওই file দাও”। File আসে আরেকটি connection-এ। <em>Active</em> নিয়মে server নিজে port 20 থেকে আপনাকে ডাকে, আর আপনার firewall প্রায়ই তা আটকায়। তাই এখন <em>passive</em>-ই চলে: দুটি ডাকই আপনার দিক থেকে।</p>
+  <p>FTP-র সবচেয়ে বড় দোষ: password আর file যায় খোলা অবস্থায়। এর দুটি ওষুধ, নাম গুলিয়ে যায়:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কী</th><th scope="col">Port</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">FTP</th><td class="plain" data-in="কী:">দুটি connection, কিছুই লুকানো নয়</td><td class="plain" data-in="Port:">21, 20</td></tr>
+      <tr><th scope="row"><strong>FTPS</strong></th><td class="plain" data-in="কী:">TLS-এর ভেতরে FTP, HTTPS-এর সেই তালা</td><td class="plain" data-in="Port:">21 বা 990</td></tr>
+      <tr><th scope="row"><strong>SFTP</strong></th><td class="plain" data-in="কী:">একদম আলাদা protocol, SSH-এর ভেতরে। Connection একটি</td><td class="plain" data-in="Port:">22</td></tr>
+      <tr><th scope="row">TFTP</th><td class="plain" data-in="কী:">খুব ছোট, UDP-তে, password নেই। Network-এর ভেতরে machine চালু করার জন্য</td><td class="plain" data-in="Port:">69</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ssh">
+  <h2>দূরের computer-এ বসা: SSH</h2>
+  <p>Server-এর সামনে পর্দা বা keyboard নেই, হয়তো সে আরেক দেশে। <strong>Telnet</strong> (port 23) দিয়ে তাকে লিখে হুকুম দেওয়া যেত, কিন্তু প্রতিটি অক্ষর, password-ও, যেত খোলা। <strong>SSH</strong> (Secure Shell, port 22) একই কাজ করে তালা দেওয়া pipe দিয়ে।</p>
+  <p>Password-এর চেয়ে ভালো <strong>একজোড়া key</strong>। Public-টি থাকে server-এ, private-টি আপনার computer কখনো ছাড়ে না:</p>
+  <ol>
+    <li>জোড়াটি একবার বানান: <code>ssh-keygen</code>।</li>
+    <li>Public key রাখুন server-এ, <code>~/.ssh/authorized_keys</code> file-এ।</li>
+    <li>যুক্ত হোন: <code>ssh rina@server</code>। আগে server নিজের key দিয়ে প্রমাণ করে সে কে। আপনার computer তাকে গতবার থেকে মনে রেখেছে।</li>
+    <li>আপনার computer শুধু এই connection-এর কিছু তথ্যে সই করে, আপনার private key দিয়ে।</li>
+    <li>Server সইটি মেলায় public key দিয়ে। মিললে ঢুকতে দেয়। গোপন কিছুই পথে যায়নি।</li>
+  </ol>
+  <p>আন্দাজ করার কিছু নেই, তাই সারা দিন password চেষ্টা করা হাজার হাজার robot কিছুই পায় না। Key চালু হলে password দিয়ে login বন্ধ করুন, আর <code>root</code>-কে সরাসরি ঢুকতে দেবেন না।</p>
+</section>
+
+<section id="ports">
+  <h2>কোন port?</h2>
+  <p>আপনি firewall-এর সামনে। একটি port খুলবেন, শুধু একটি:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Port"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+  <h3>কোন কোন দরজা খোলা, দেখা</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Command</th><th scope="col">কী দেখায়</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>netstat -an</code>, Linux-এ <code>ss -tuln</code></th><td class="plain" data-in="কী দেখায়:">খোলা connection, আর যে port-গুলো অপেক্ষায় আছে</td></tr>
+      <tr><th scope="row"><code>ipconfig</code>, Linux-এ <code>ip addr</code></th><td class="plain" data-in="কী দেখায়:">নিজের ঠিকানা, mask, gateway</td></tr>
+      <tr><th scope="row"><code>ping</code></th><td class="plain" data-in="কী দেখায়:">সাড়া দেয় কি না, কত দ্রুত</td></tr>
+      <tr><th scope="row"><code>tracert</code>, Linux-এ <code>traceroute</code></th><td class="plain" data-in="কী দেখায়:">পথের প্রতিটি router</td></tr>
+      <tr><th scope="row"><code>nslookup</code></th><td class="plain" data-in="কী দেখায়:">নামের পেছনের ঠিকানা</td></tr>
+      <tr><th scope="row"><code>arp -a</code></th><td class="plain" data-in="কী দেখায়:">কাছাকাছি কোন IP-র কোন MAC</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ</h2>
+  <h3>SMTP-র কথা শোনা</h3>
+  <p>একই computer-এ ছোট একটি ডাকঘর আর একটি app কথা বলছে। S হলো server, C হলো app। সবই সাধারণ কথা:</p>
+    <div class="code "><pre class="py" tabindex="0"><code>import smtplib, socket, threading
+from email.message import EmailMessage
+
+def post_office(door):                      # খুব ছোট একটি server
+    line, _ = door.accept()
+    talk = line.makefile("rw", newline="\r\n")
+    def say(text):
+        print("S:", text); talk.write(text + "\n"); talk.flush()
+    say("220 mail.b.example ready")
+    for got in talk:
+        got = got.strip(); print("C:", got)
+        if got.upper() == "DATA":
+            say("354 go on, end with a dot")
+            while talk.readline().strip() != ".":
+                pass
+            say("250 kept")
+        elif got.upper() == "QUIT":
+            say("221 bye"); break
+        else:
+            say("250 ok")
+
+door = socket.create_server(("127.0.0.1", 0))
+server = threading.Thread(target=post_office, args=(door,)); server.start()
+
+letter = EmailMessage()
+letter["From"], letter["To"] = "rina@a.example", "karim@b.example"
+letter["Subject"] = "Tomorrow"
+letter.set_content("The meeting is at ten.")
+with smtplib.SMTP(*door.getsockname(), local_hostname="a.example") as app:
+    app.send_message(letter)
+server.join()</code></pre><pre class="out" aria-label="Output">S: 220 mail.b.example ready
+C: ehlo a.example
+S: 250 ok
+C: mail FROM:&lt;rina@a.example>
+S: 250 ok
+C: rcpt TO:&lt;karim@b.example>
+S: 250 ok
+C: data
+S: 354 go on, end with a dot
+S: 250 kept
+C: QUIT
+S: 221 bye</pre></div>
+
+  <h3>দরজা কি খোলা?</h3>
+  <p>Firewall যাচাইয়ের যন্ত্র যা জিজ্ঞেস করে, এক লাইনে:</p>
+    <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+door = socket.create_server(("127.0.0.1", 0))      # 0: যেকোনো খালি port
+port = door.getsockname()[1]
+
+def is_open(port):
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+print(is_open(port))
+door.close()
+print(is_open(port))</code></pre><pre class="out" aria-label="Output">True
+False</pre></div>
+
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>“From”-এর নাম বিশ্বাস করা</h3>
+  <p>নামটি লিখেছে যে পাঠিয়েছে, সে নিজে। যে লাইনটির দাম আছে, তা যাচাই করে যোগ করেছে আপনার নিজের mail server। প্রতারক নিজের domain দিয়ে SPF আর DKIM পাস করিয়ে নিতে পারে। সেই domain “From”-এর নামের সঙ্গে মেলায় শুধু DMARC:</p>
+    <div class="code bad"><pre class="py" tabindex="0"><code>from email import message_from_string
+
+letter = message_from_string("""From: Bank &lt;help@bank.example>
+Authentication-Results: mx.b.example; spf=pass; dkim=pass; dmarc=fail
+Subject: Send your password
+
+Quick!""")
+if "bank.example" in letter["From"]:
+    print("It is from the bank")</code></pre><pre class="out" aria-label="Output">It is from the bank</pre></div>
+  <div class="code good"><pre class="py" tabindex="0"><code>from email import message_from_string
+
+letter = message_from_string("""From: Bank &lt;help@bank.example>
+Authentication-Results: mx.b.example; spf=pass; dkim=pass; dmarc=fail
+Subject: Send your password
+
+Quick!""")
+checks = letter["Authentication-Results"]   # লিখেছে আমাদের নিজের server
+if "dmarc=pass" in checks:
+    print("Really sent by bank.example")
+else:
+    print("Do not believe the name:", checks.split("; ", 1)[1])</code></pre><pre class="out" aria-label="Output">Do not believe the name: spf=pass; dkim=pass; dmarc=fail</pre></div>
+
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SMTP চিঠি আনে</th><td class="plain" data-in="ঠিক:">SMTP পাঠায়, আনে POP3 আর IMAP</td><td class="plain" data-in="কেন:">পাঠানো আর নেওয়া আলাদা কাজ।</td></tr>
+      <tr><th scope="row">SFTP মানে তালা দেওয়া FTP</th><td class="plain" data-in="ঠিক:">সেটি FTPS। SFTP হলো SSH-এর অংশ</td><td class="plain" data-in="কেন:">নাম কাছাকাছি, protocol নয়।</td></tr>
+      <tr><th scope="row">Server-এ private key পাঠানো</th><td class="plain" data-in="ঠিক:">শুধু public-টি</td><td class="plain" data-in="কেন:">Private key যার কাছে, সে-ই আপনি।</td></tr>
+      <tr><th scope="row">Port 22 সারা দুনিয়ার জন্য খোলা, password-সহ</th><td class="plain" data-in="ঠিক:">Key, আর শুধু চেনা ঠিকানা বা VPN থেকে</td><td class="plain" data-in="কেন:">কয়েক মিনিটেই robot চেষ্টা শুরু করে।</td></tr>
+      <tr><th scope="row">Phone আর laptop দুটিতেই POP3</th><td class="plain" data-in="ঠিক:">IMAP</td><td class="plain" data-in="কেন:">POP3 একটিতে চিঠি নামিয়ে নিলে আরেকটি তা আর দেখে না।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>SMTP চিঠি পাঠায়, POP3 আর IMAP আনে। কোথায় নিতে হবে বলে DNS-এর MX।</li>
+    <li>IMAP চিঠি server-এ রাখে, POP3 নামিয়ে নেয়।</li>
+    <li>“From”-এ যে কেউ যেকোনো নাম লিখতে পারে। যাচাইয়ে সাহায্য করে SPF, DKIM, DMARC।</li>
+    <li>FTP-তে connection দুটি, কিছুই লুকানো নয়। SFTP বা FTPS ব্যবহার করুন।</li>
+    <li>Telnet-এর জায়গায় SSH, password-এর জায়গায় key।</li>
+    <li>21 FTP, 22 SSH, 23 Telnet, 25 আর 587 SMTP, 110 POP3, 143 IMAP।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> পাওয়া একটি email খুলে “Show original” বা “View source” খুঁজুন। তাতে spf, dkim আর dmarc-এর লাইনগুলো বের করুন। কী লেখা আছে?</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Firewall ও Proxy</strong>। পথের লোক আর পড়তে পারে না। কিন্তু কে আপনার network-এ ঢুকবে, সেটি ঠিক করে কে?</p>
+    <a href="firewall-proxy.html">Firewall ও Proxy পড়ুন</a>
+    <a class="also" href="https.html">HTTPS আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="email-ssh.js"></script>
+</body>
+</html>

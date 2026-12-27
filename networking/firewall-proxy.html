@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Firewall ও Proxy · CSE ভিত্তি</title>
+<meta name="description" content="Firewall কীভাবে packet আটকায়, packet filter আর stateful firewall, forward ও reverse proxy, DMZ, NAT আর VPN-এর পার্থক্য, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/networking/firewall-proxy.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Firewall ও Proxy</h1>
+    <p>Bank-এর website সবার জন্য খোলা, অথচ পাশের database-টিতে কেউ ঢুকতে পারে না। দরজায় কে বসে, আর সে কী দেখে সিদ্ধান্ত নেয়?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Packet পাঠিয়ে দেখুন</a>
+  <a href="#kinds">কত গভীরে দেখে</a>
+  <a href="#proxy">Proxy কার হয়ে</a>
+  <a href="#dmz">DMZ</a>
+  <a href="#others">NAT আর VPN</a>
+  <a href="#python">Python-এ firewall</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি বড় অফিসের গেটে দারোয়ান বসে, হাতে একটি তালিকা। কে ঢুকবে, কে বেরোবে, তালিকা মিলিয়ে সে ছাড়ে বা ফেরায়। আর ভেতরে আছেন একজন সহকারী। আপনার চিঠি তিনি নিজের নামে বাইরে পাঠান, উত্তর এলে আপনাকে এনে দেন। বাইরের লোক চেনে শুধু তাঁকে।</p>
+  <ul>
+    <li><strong>Firewall</strong> হলো দারোয়ান। নিয়ম মিলিয়ে ঠিক করে packet যাবে, নাকি ফেলা হবে।</li>
+    <li><strong>Proxy</strong> হলো সহকারী। একজনের হয়ে আরেকজনের সঙ্গে কথা বলে, দুই পাশে আলাদা connection রেখে।</li>
+  </ul>
+  <p>এক কথায়, firewall <strong>আটকায়</strong>, proxy <strong>মাঝখানে দাঁড়ায়</strong>। মাঝখানে দাঁড়ালে আটকানোও যায়, তাই কিছু firewall আসলে proxy।</p>
+</section>
+
+<section id="run">
+  <h2>Packet পাঠিয়ে দেখুন</h2>
+  <p>অফিসের web server 10.0.0.5, আর একজন কর্মীর computer 10.0.0.20। Firewall নিয়মগুলো <strong>ওপর থেকে নিচে</strong> পড়ে, আর প্রথম যেটি মেলে সেটিই মানে। সহজ রাখতে এখানে NAT বাদ দেওয়া হয়েছে। একটি packet বেছে নিন:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Firewall-এর ধরন"></div>
+    <div class="presets" id="packets" role="group" aria-label="কোন packet"></div>
+    <p class="fromto" id="wire"></p>
+    <ol class="guard" id="guard"></ol>
+    <p class="known" id="known"></p>
+    <div class="presets"><button type="button" id="swap" aria-pressed="false">নিয়ম 1 আর 2 উল্টে দিন</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ফল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>তিনটি জিনিস করে দেখুন:</p>
+  <ol>
+    <li>“চেনা আক্রমণকারী” বেছে নিয়ম 1 আর 2 উল্টে দিন। নিয়ম একই, শুধু ক্রম বদলাল, অথচ সে ঢুকে গেল।</li>
+    <li>Packet filter-এ “উত্তরের ছদ্মবেশ” পাঠান। Port দেখে তাকে উত্তর মনে হয়, তাই সে ঢুকে যায়।</li>
+    <li>Stateful-এ একই packet পাঠান। এবার ধরা পড়ে, কারণ ভেতর থেকে কেউ তাকে কিছু জিজ্ঞেস করেনি।</li>
+  </ol>
+  <p>শেষ নিয়মটির নাম <strong>default deny</strong>: যা স্পষ্ট করে অনুমতি পায়নি, তা বন্ধ।</p>
+</section>
+
+<section id="kinds">
+  <h2>কত গভীরে দেখে</h2>
+  <p>দারোয়ান শুধু খামের ঠিকানা পড়তে পারে, আবার খাম খুলে চিঠিও পড়তে পারে। যত গভীরে দেখে, তত বেশি ধরে, তত বেশি সময়ও লাগে।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ধরন</th><th scope="col">কী দেখে</th><th scope="col">কেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Packet filter</th><td class="plain">IP address, port, protocol</td><td>প্রতিটি packet আলাদা করে দেখে, আগেরটি মনে রাখে না। দ্রুত আর সহজ।</td></tr>
+      <tr><th scope="row">Stateful</th><td class="plain">ওপরেরগুলো, সঙ্গে চলমান connection-এর খাতা</td><td>উত্তর আর ছদ্মবেশ আলাদা করতে পারে। এখনকার প্রায় সব firewall অন্তত এটুকু করে।</td></tr>
+      <tr><th scope="row">Circuit-level gateway</th><td class="plain">Connection ঠিকভাবে শুরু হলো কি না</td><td>মাঝখানে দাঁড়িয়ে connection জুড়ে দেয়, ভেতরের লেখা পড়ে না। উদাহরণ SOCKS proxy।</td></tr>
+      <tr><th scope="row">Application gateway</th><td class="plain">ভেতরের লেখা, যেমন HTTP-র URL</td><td>এটিই proxy firewall। অনেক কিছু ধরে, কিন্তু ধীর।</td></tr>
+      <tr><th scope="row">Next-generation</th><td class="plain">সব মিলিয়ে, কোন app চলছে তা-ও</td><td>একই যন্ত্রে stateful firewall, app চেনা আর আক্রমণ আটকানো।</td></tr>
+      <tr><th scope="row">WAF</th><td class="plain">শুধু web-এর request</td><td>Website-এর সামনে বসে SQL injection বা XSS-এর চেনা চেহারা খোঁজে।</td></tr>
+    </tbody>
+  </table>
+  <p>জায়গা ভেদেও দুই রকম। <strong>Network firewall</strong> পুরো network-এর মুখে বসে। <strong>Host firewall</strong> চলে একটি computer-এর ভেতরে, শুধু তাকেই পাহারা দেয়। দুটি একসঙ্গে রাখা ভালো।</p>
+
+  <h3>Firewall যা পারে না</h3>
+  <p>Port 443 খোলা মানে website-এর সব request ঢুকবে, খারাপগুলোও। সাধারণ firewall-এর চোখে <a href="../software-security/web-security.html">SQL injection</a> আর সাধারণ একটি খোঁজ দেখতে একই। কর্মী নিজে ক্ষতিকর file চালালে, বা আক্রমণ ভেতর থেকেই এলে, গেটের দারোয়ান তা দেখেই না।</p>
+
+  <h3>IDS আর IPS</h3>
+  <p><strong>IDS</strong> (Intrusion Detection System) সন্দেহজনক কিছু দেখলে <strong>জানায়</strong>, যেমন CCTV। <strong>IPS</strong> (Intrusion Prevention System) পথের ওপরই বসে, তাই সঙ্গে সঙ্গে <strong>আটকায়</strong>। IPS ভুল করলে ভালো লোকও আটকে যায়, তাই তার নিয়ম সাবধানে বসাতে হয়।</p>
+</section>
+
+<section id="proxy">
+  <h2>Proxy কার হয়ে কথা বলে</h2>
+  <p>দুই রকম proxy দেখতে একই, মাঝখানে একটি computer। পার্থক্য হলো সে <strong>কার লোক</strong>। Rina-র address 203.0.113.5। কে কাকে দেখছে, খেয়াল করুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="modes" role="group" aria-label="মাঝখানে কে"></div>
+    <div class="picks words" id="asks" role="group" aria-label="Rina কী চায়"></div>
+    <ol class="path" id="path"></ol>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Reverse proxy-তে “আমার হিসাব” কয়েকবার চাপুন, আর “ছবি” দুবার।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Forward proxy</th><th scope="col">Reverse proxy</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কার হয়ে</th><td class="plain" data-in="Forward:">যারা চায়, তাদের (client)</td><td class="plain" data-in="Reverse:">যে দেয়, তার (server)</td></tr>
+      <tr><th scope="row">কে বসায়</th><td class="plain" data-in="Forward:">অফিস, school, নিজে</td><td class="plain" data-in="Reverse:">Website-এর মালিক</td></tr>
+      <tr><th scope="row">কাকে আড়াল করে</th><td class="plain" data-in="Forward:">Client-কে, server-এর কাছ থেকে</td><td class="plain" data-in="Reverse:">Server-গুলোকে, client-এর কাছ থেকে</td></tr>
+      <tr><th scope="row">কী কাজে</th><td class="plain" data-in="Forward:">Site আটকানো, কে কোথায় যায় লিখে রাখা, address লুকানো</td><td class="plain" data-in="Reverse:">কাজ ভাগ করা, cache, TLS সামলানো, আক্রমণ ঠেকানো</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="Forward:">Squid</td><td class="plain" data-in="Reverse:">Nginx, HAProxy, CDN</td></tr>
+    </tbody>
+  </table>
+  <p>কাজ কয়েকটি server-এ ভাগ করে দেওয়ার নাম <strong>load balancing</strong>।</p>
+  <p><strong>HTTPS থাকলে?</strong> Forward proxy সাধারণত দেখে শুধু কোন site-এ যাচ্ছেন, ভেতরের লেখা নয়। <a href="https.html">TLS</a>-এর নলটি তার ভেতর দিয়ে সোজা চলে যায়। ভেতরে পড়তে হলে অফিসকে প্রতিটি computer-এ নিজের certificate বসাতে হয়। Reverse proxy-র বেলায় নলটি সাধারণত proxy-তেই শেষ হয়, তাই সে সব পড়তে পারে, cache-ও করতে পারে।</p>
+</section>
+
+<section id="dmz">
+  <h2>DMZ: মাঝের উঠান</h2>
+  <p>Website সবার জন্য খোলা, তাই সেটিই আগে আক্রান্ত হওয়ার ভয়। সেটি database-এর পাশে রাখলে একবার ঢুকলেই সব হাতে। তাই network-এ একটি আলাদা উঠান রাখা হয়, নাম <strong>DMZ</strong> (Demilitarized Zone)। বাইরের লোক উঠান পর্যন্ত আসে, ঘরে নয়।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কোথা থেকে</th><th scope="col">কোথায়</th><th scope="col">Firewall</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Internet</th><td class="plain">DMZ-এর web server, port 443</td><td class="plain" data-in="Firewall:">যাক</td></tr>
+      <tr><th scope="row">Internet</th><td class="plain">ভেতরের network</td><td class="plain" data-in="Firewall:">ফেলো</td></tr>
+      <tr><th scope="row">DMZ</th><td class="plain">ভেতরের database, শুধু তার port</td><td class="plain" data-in="Firewall:">যাক</td></tr>
+      <tr><th scope="row">DMZ</th><td class="plain">ভেতরের বাকি সব</td><td class="plain" data-in="Firewall:">ফেলো</td></tr>
+    </tbody>
+  </table>
+  <p>Web server দখল হয়ে গেলেও আক্রমণকারীর সামনে আরেকটি দেয়াল থাকে। Reverse proxy, mail server আর DNS server-ও সাধারণত এখানেই রাখা হয়।</p>
+</section>
+
+<section id="others">
+  <h2>NAT আর VPN কি একই জিনিস?</h2>
+  <p>Firewall আর proxy-র সঙ্গে <a href="ip-address.html#private">NAT</a> আর VPN-ও address বা পথ নিয়ে কাজ করে, তাই গুলিয়ে যায়। উদ্দেশ্য আলাদা:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">কী করে</th><th scope="col">কী করে না</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Firewall</th><td class="plain">নিয়ম মিলিয়ে packet ছাড়ে বা ফেলে</td><td>নিজে থেকে কারও address লুকায় না</td></tr>
+      <tr><th scope="row">NAT</th><td class="plain">Packet-এর address আর port বদলে দেয়</td><td>ভেতরের লেখা দেখে না, ভালো-মন্দ বিচার করে না</td></tr>
+      <tr><th scope="row">Proxy</th><td class="plain">আপনার হয়ে আলাদা একটি connection করে</td><td>যে app-এ বসানো শুধু তার কাজ করে, আর নিজে থেকে encrypt করে না</td></tr>
+      <tr><th scope="row">VPN</th><td class="plain">Computer থেকে VPN server পর্যন্ত তালা দেওয়া একটি নল</td><td>VPN server-এর পরের পথটুকু ঢাকে না</td></tr>
+    </tbody>
+  </table>
+  <p>বাড়ি থেকে অফিসের network-এ ঢুকতে তাই VPN লাগে। আর proxy বা VPN নিলে বিশ্বাসটি শুধু জায়গা বদলায়: আগে ISP দেখত কোথায় যাচ্ছেন, এখন দেখে proxy বা VPN-এর মালিক।</p>
+  <h3>দুই রকম VPN</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Remote access</th><th scope="col">Site-to-site</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কাকে জোড়ে</th><td class="plain" data-in="Remote access:">একজনের computer-কে অফিসের সঙ্গে</td><td class="plain" data-in="Site-to-site:">পুরো একটি অফিসকে আরেক অফিসের সঙ্গে</td></tr>
+      <tr><th scope="row">Pipe-এর দুই মাথা</th><td class="plain" data-in="Remote access:">Laptop-এর একটি app, আর VPN server</td><td class="plain" data-in="Site-to-site:">দুই অফিসের router বা firewall</td></tr>
+      <tr><th scope="row">কে চালু করে</th><td class="plain" data-in="Remote access:">মানুষটি, login করে</td><td class="plain" data-in="Site-to-site:">কেউ না, সবসময় চালু</td></tr>
+      <tr><th scope="row">ব্যবহারকারী কী টের পান</th><td class="plain" data-in="Remote access:">চালু করতে হয়</td><td class="plain" data-in="Site-to-site:">কিছুই না</td></tr>
+      <tr><th scope="row">প্রায়ই লাগে</th><td class="plain" data-in="Remote access:">TLS, WireGuard বা IPsec</td><td class="plain" data-in="Site-to-site:">IPsec</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="Remote access:">বাসা থেকে কাজ</td><td class="plain" data-in="Site-to-site:">শাখা আর প্রধান কার্যালয়</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ firewall আর proxy</h2>
+  <h3>নিয়ম মেলানো</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+RULES = [                                   # কোথা থেকে, কোন port, কী করব
+    ("203.0.113.9/32", None, "ফেলো"),       # None মানে যেকোনো port
+    ("0.0.0.0/0", 443, "যাক"),
+    ("198.51.100.7/32", 22, "যাক"),
+]
+
+def check(source, port):
+    for network, wanted, action in RULES:
+        if ip_address(source) in ip_network(network) and wanted in (None, port):
+            return action                   # প্রথম যেটি মেলে
+    return "ফেলো"                           # default deny
+
+print("গ্রাহক, 443:", check("192.0.2.10", 443))
+print("আক্রমণকারী, 443:", check("203.0.113.9", 443))
+print("অচেনা, 22:", check("192.0.2.10", 22))
+print("admin, 22:", check("198.51.100.7", 22))</code></pre><pre class="out" aria-label="Output">গ্রাহক, 443: যাক
+আক্রমণকারী, 443: ফেলো
+অচেনা, 22: ফেলো
+admin, 22: যাক</pre></div>
+  <h3>কে কাকে ডেকেছিল, মনে রাখা</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>known = set()
+
+def going_out(inside, outside):
+    known.add((inside, outside))
+
+def coming_in(outside, inside):
+    return "যাক" if (inside, outside) in known else "ফেলো"
+
+going_out("10.0.0.20:51000", "198.51.100.80:443")
+print("আসল উত্তর:", coming_in("198.51.100.80:443", "10.0.0.20:51000"))
+print("ছদ্মবেশ:", coming_in("192.0.2.66:443", "10.0.0.20:3389"))</code></pre><pre class="out" aria-label="Output">আসল উত্তর: যাক
+ছদ্মবেশ: ফেলো</pre></div>
+  <p>আসল firewall connection শেষ হলে, বা অনেকক্ষণ চুপ থাকলে, খাতা থেকে মুছে দেয়।</p>
+  <h3>ছোট একটি reverse proxy</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import cycle
+
+servers = cycle(["server-1", "server-2", "server-3"])
+cache = {}
+
+def handle(path):
+    if path in cache:
+        return f"{path}: cache থেকে"
+    server = next(servers)                  # পালা করে
+    if path.startswith("/photo"):           # সবার জন্য একই, তাই রাখা যায়
+        cache[path] = "ছবি"
+    return f"{path}: {server} থেকে"
+
+for path in ["/account", "/photo/1", "/photo/1", "/account"]:
+    print(handle(path))</code></pre><pre class="out" aria-label="Output">/account: server-1 থেকে
+/photo/1: server-2 থেকে
+/photo/1: cache থেকে
+/account: server-3 থেকে</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>ঢালাও নিয়মটি আগে লেখা</h3>
+  <p>প্রথম যেটি মেলে সেটিই চলে। তাই বিশেষ নিয়ম ওপরে, ঢালাও নিয়ম নিচে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>rules = [("সবাই", "যাক"), ("203.0.113.9", "ফেলো")]
+
+def check(source):
+    return next(action for who, action in rules if who in ("সবাই", source))
+
+print(check("203.0.113.9"))</code></pre><pre class="out" aria-label="Output">যাক</pre></div><div class="code good"><pre class="py" tabindex="0"><code>rules = [("203.0.113.9", "ফেলো"), ("সবাই", "যাক")]
+
+def check(source):
+    return next(action for who, action in rules if who in ("সবাই", source))
+
+print(check("203.0.113.9"))</code></pre><pre class="out" aria-label="Output">ফেলো</pre></div>
+  <h3>শুধু খারাপগুলোর তালিকা রাখা</h3>
+  <p>সব বিপদের নাম আগে থেকে জানা যায় না। কেউ নতুন একটি database চালু করল, আর সেটি নিজে থেকেই সবার জন্য খুলে গেল।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>blocked = {23, 3389}
+port = 5432                                 # নতুন database
+print("ফেলো" if port in blocked else "যাক")</code></pre><pre class="out" aria-label="Output">যাক</pre></div><div class="code good"><pre class="py" tabindex="0"><code>allowed = {443}
+port = 5432
+print("যাক" if port in allowed else "ফেলো")</code></pre><pre class="out" aria-label="Output">ফেলো</pre></div>
+  <h3>X-Forwarded-For চোখ বুজে বিশ্বাস করা</h3>
+  <p>Reverse proxy-র পেছনে server শুধু proxy-র address দেখে। তাই proxy আসল address-টি <code>X-Forwarded-For</code> header-এর <strong>শেষে</strong> জুড়ে দেয়। কিন্তু header-টি user আগেই বানিয়ে পাঠাতে পারে, তাই শুরুর অংশ মিথ্যা হতে পারে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>header = "10.0.0.1, 203.0.113.9"            # প্রথমটি user নিজে লিখেছে
+ip = header.split(",")[0].strip()
+print(ip, "ভেতরের লোক" if ip.startswith("10.") else "বাইরের লোক")</code></pre><pre class="out" aria-label="Output">10.0.0.1 ভেতরের লোক</pre></div><div class="code good"><pre class="py" tabindex="0"><code>header = "10.0.0.1, 203.0.113.9"
+ip = header.split(",")[-1].strip()          # আমাদের proxy যেটি লিখেছে
+print(ip, "ভেতরের লোক" if ip.startswith("10.") else "বাইরের লোক")</code></pre><pre class="out" aria-label="Output">203.0.113.9 বাইরের লোক</pre></div>
+  <p>এটি ঠিক থাকে সামনে নিজের একটিমাত্র proxy থাকলে, আর server শুধু তার কাছ থেকেই connection নিলে।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Firewall নিয়ম মিলিয়ে আটকায়। নিয়ম পড়া হয় ওপর থেকে, প্রথম মিলটিই চলে।</li>
+    <li>শেষে সব সময় default deny।</li>
+    <li>Packet filter প্রতিটি packet আলাদা দেখে, stateful firewall connection মনে রাখে।</li>
+    <li>Forward proxy client-এর হয়ে, reverse proxy server-এর হয়ে।</li>
+    <li>সবার জন্য খোলা server থাকে DMZ-তে, database ভেতরে।</li>
+    <li>Firewall একটি দেয়াল, একমাত্র দেয়াল নয়।</li>
+  </ul>
+  <div class="after">
+    <p>Networking শেষ। একটি বার্তাকে খামে ভরা থেকে শুরু করে address, router, TCP, DNS, HTTP আর তালা হয়ে গেটের দারোয়ান পর্যন্ত এলেন। এখন জানেন, একটি link-এ চাপ দিলে কী কী ঘটে। এর পরের বিষয়: <strong>Database</strong>। Server এত data রাখে কোথায়, আর এত দ্রুত খুঁজে পায় কীভাবে?</p>
+    <a href="../database/index.html">Database শুরু করুন</a>
+    <a class="also" href="email-ssh.html">Email, File আর দূর থেকে Login আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="firewall-proxy.js"></script>
+</body>
+</html>

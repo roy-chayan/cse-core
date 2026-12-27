@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reading C and Java · CSE Foundations</title>
+<meta name="description" content="Reading C and Java when you know Python: types, printf, i++ and ++i, integer division, switch, pointers, extends, @Override and interfaces. With ten small programs to guess and code that was really run.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/c-java.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Reading C and Java</h1>
+    <p>You know one language. Another one looks strange at first, but behind it are the same variables, the same loops and the same ideas.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#same">One program, three languages</a>
+  <a href="#guess">What will it print?</a>
+  <a href="#pointer">Pointers in C</a>
+  <a href="#java">Classes in Java</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You have learnt to drive one car. In another car the horn is somewhere else and the gear moves differently, but the road and the rules are the same. A second programming language is like that. You already know variables, conditions, loops and functions. Only the way of writing is new.</p>
+  <p>This lesson is for reading: you see a page of C or Java and can say what it will print. C stands close to the machine, and operating systems are written in it. Java runs on the <a href="compiler.html#between">JVM</a>, and much of the software in banks is written in it.</p>
+</section>
+
+<section id="same">
+  <h2>One program, three languages</h2>
+  <p>Add up the pays above 45. All three print <code>total 110</code>. Change the language and look for the same line:</p>
+  <figure class="mem">
+    <div class="picks words" id="langs" role="group" aria-label="Which language"></div>
+    <pre class="plain-code" id="lang-out" tabindex="0"></pre>
+    <p class="verdict" id="lang-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Python</th><th scope="col">C</th><th scope="col">Java</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A block</th><td class="plain" data-in="Python:">Spaces at the start</td><td class="plain" data-in="C:"><code>{ }</code></td><td class="plain" data-in="Java:"><code>{ }</code></td></tr>
+      <tr><th scope="row">End of a line</th><td class="plain" data-in="Python:">Nothing</td><td class="plain" data-in="C:"><code>;</code></td><td class="plain" data-in="Java:"><code>;</code></td></tr>
+      <tr><th scope="row">Making a variable</th><td class="plain" data-in="Python:"><code>n = 5</code></td><td class="plain" data-in="C:"><code>int n = 5;</code></td><td class="plain" data-in="Java:"><code>int n = 5;</code></td></tr>
+      <tr><th scope="row">And, or, not</th><td class="plain" data-in="Python:"><code>and or not</code></td><td class="plain" data-in="C:"><code>&amp;&amp; || !</code></td><td class="plain" data-in="Java:"><code>&amp;&amp; || !</code></td></tr>
+      <tr><th scope="row">True and false</th><td class="plain" data-in="Python:"><code>True False</code></td><td class="plain" data-in="C:">1 and 0</td><td class="plain" data-in="Java:"><code>true false</code></td></tr>
+      <tr><th scope="row">Text</th><td class="plain" data-in="Python:"><code>str</code></td><td class="plain" data-in="C:">An array of <code>char</code> ending in 0</td><td class="plain" data-in="Java:"><code>String</code></td></tr>
+      <tr><th scope="row">Comment</th><td class="plain" data-in="Python:"><code>#</code></td><td class="plain" data-in="C:"><code>//</code>, <code>/* */</code></td><td class="plain" data-in="Java:"><code>//</code>, <code>/* */</code></td></tr>
+      <tr><th scope="row">Past the end of an array</th><td class="plain" data-in="Python:">An error</td><td class="plain" data-in="C:">Nobody stops you. Anything may happen</td><td class="plain" data-in="Java:">An error</td></tr>
+    </tbody>
+  </table>
+  <p>In C and Java each name has a <strong>type</strong>, written once. <code>int</code> is a whole number, <code>double</code> one with a point, <code>char</code> one letter. After that you cannot put text into an <code>int</code>. The compiler stops you before the program even starts.</p>
+  <h3>printf</h3>
+  <p>In C the text has holes, and the values come after it, in order:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Hole</th><th scope="col">What goes in</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>%d</code></th><td class="plain" data-in="What goes in:">A whole number</td></tr>
+      <tr><th scope="row"><code>%f</code>, <code>%.2f</code></th><td class="plain" data-in="What goes in:">A number with a point, or with two places</td></tr>
+      <tr><th scope="row"><code>%c</code></th><td class="plain" data-in="What goes in:">One letter</td></tr>
+      <tr><th scope="row"><code>%s</code></th><td class="plain" data-in="What goes in:">Text</td></tr>
+      <tr><th scope="row"><code>%x</code>, <code>%o</code></th><td class="plain" data-in="What goes in:">A number in hexadecimal, or in octal</td></tr>
+      <tr><th scope="row"><code>\n</code></th><td class="plain" data-in="What goes in:">Not a hole: go to a new line</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="guess">
+  <h2>What will it print?</h2>
+  <p>Ten small programs. Work each out on paper first, one line at a time, then choose:</p>
+  <figure class="mem">
+    <p class="case" id="which"></p>
+    <pre class="plain-code" id="snippet" tabindex="0"></pre>
+    <div class="picks words" id="prints" role="group" aria-label="What will it print"></div>
+    <p class="verdict" id="reason" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+</section>
+
+<section id="pointer">
+  <h2>An address in the hand: pointers</h2>
+  <p>In C a function gets a <strong>copy</strong> of what you give it. So how can it change your variable? Do not give the value, give the <strong>address</strong>. A variable that holds an address is a <strong>pointer</strong>. <code>&amp;a</code> is “the address of a”. <code>*p</code> is “the thing at the address in p”. Two numbers are to change places:</p>
+  <div class="play">
+    <div class="duo-code">
+      <div class="listing" id="source"></div>
+      <div class="screen"><pre id="cells"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <p>The addresses here are made up. An array’s name works as the address of its first box, so <code>a[2]</code> and <code>*(a + 2)</code> are the same thing. And a pointer that shows nothing is <code>NULL</code>. Writing <code>*p</code> then usually crashes the program.</p>
+  <p>Java has no such signs. But a name of an object there also holds only the way to it, as in <a href="memory.html">Python</a>. The JVM throws unused objects away. In C, what you took with <code>malloc</code> you must give back with <code>free</code>.</p>
+</section>
+
+<section id="java">
+  <h2>A page of Java, word by word</h2>
+  <p>In Java every piece of code lives in a <a href="../software-security/oop.html">class</a>, and the program starts at <code>main</code>:</p>
+  <div class="code cpp"><pre class="py" tabindex="0"><code>interface Payable {
+    int pay();
+}
+
+class Person {
+    protected String name;
+    Person(String name) { this.name = name; }
+    String hello() { return "I am " + name; }
+}
+
+class Teacher extends Person implements Payable {
+    private int classes;
+    Teacher(String name, int classes) {
+        super(name);
+        this.classes = classes;
+    }
+    @Override
+    String hello() { return super.hello() + ", a teacher"; }
+    public int pay() { return classes * 500; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Teacher t = new Teacher("Rina", 12);
+        Person p = t;
+        System.out.println(p.hello());
+        System.out.println(t.pay());
+    }
+}</code></pre><pre class="out" aria-label="Output">I am Rina, a teacher
+6000</pre></div>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>public</code>, <code>private</code>, <code>protected</code></th><td class="plain" data-in="Meaning:">Who may use it: everybody, only this class, this class with its children and its package</td></tr>
+      <tr><th scope="row"><code>static</code></th><td class="plain" data-in="Meaning:">Belongs to the class, no object is needed. That is why <code>main</code> has it</td></tr>
+      <tr><th scope="row"><code>void</code></th><td class="plain" data-in="Meaning:">Gives nothing back</td></tr>
+      <tr><th scope="row"><code>new</code></th><td class="plain" data-in="Meaning:">Makes an object, and the constructor runs</td></tr>
+      <tr><th scope="row"><code>this</code>, <code>super</code></th><td class="plain" data-in="Meaning:">This object, and the parent’s part of it</td></tr>
+      <tr><th scope="row"><code>extends</code></th><td class="plain" data-in="Meaning:">Takes from one parent class</td></tr>
+      <tr><th scope="row"><code>implements</code></th><td class="plain" data-in="Meaning:">Promises to have the methods of an interface. There may be several</td></tr>
+      <tr><th scope="row"><code>@Override</code></th><td class="plain" data-in="Meaning:">“I am replacing the parent’s method.” If the name is misspelt, the compiler tells you</td></tr>
+      <tr><th scope="row"><code>final</code></th><td class="plain" data-in="Meaning:">Cannot change: a value, a method, or a class nobody may extend</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Overriding</strong> means the child writes the same method again. <strong>Overloading</strong> is another thing: one class has several methods of one name, but with different inputs.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>One = where two are needed</h3>
+  <p>In C, <code>n = 0</code> puts 0 into n, and the whole thing also counts as 0, that is, false. No error comes, and n is spoilt:</p>
+  <div class="code cpp bad"><pre class="py" tabindex="0"><code>#include &lt;stdio.h>
+
+int main(void) {
+    int n = 5;
+    if (n = 0)
+        printf("zero\n");
+    else
+        printf("not zero, n is %d\n", n);
+    return 0;
+}</code></pre><pre class="out" aria-label="Output">not zero, n is 0</pre></div>
+  <div class="code cpp good"><pre class="py" tabindex="0"><code>#include &lt;stdio.h>
+
+int main(void) {
+    int n = 5;
+    if (n == 0)
+        printf("zero\n");
+    else
+        printf("not zero, n is %d\n", n);
+    return 0;
+}</code></pre><pre class="out" aria-label="Output">not zero, n is 5</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>scanf("%d", n)</code></th><td class="plain" data-in="Right:"><code>scanf("%d", &amp;n)</code></td><td class="plain" data-in="Why:">scanf must write into n, so it needs the address.</td></tr>
+      <tr><th scope="row">No <code>break</code> in a <code>switch</code></th><td class="plain" data-in="Right:">A <code>break</code> after each case</td><td class="plain" data-in="Why:">Otherwise it falls into the next one.</td></tr>
+      <tr><th scope="row"><code>max = 0</code> to find the largest</th><td class="plain" data-in="Right:"><code>max = a[0]</code></td><td class="plain" data-in="Why:">If all are negative, the answer would be 0, which is not in the list.</td></tr>
+      <tr><th scope="row"><code>a == b</code> for a Java String</th><td class="plain" data-in="Right:"><code>a.equals(b)</code></td><td class="plain" data-in="Why:">== only asks whether it is the same object.</td></tr>
+      <tr><th scope="row"><code>double x = 7 / 2;</code></th><td class="plain" data-in="Right:"><code>7 / 2.0</code></td><td class="plain" data-in="Why:">The division is done first, with whole numbers. x gets 3.0.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Blocks in <code>{ }</code>, a <code>;</code> at the end, and a type for every name.</li>
+    <li>A whole number divided by a whole number gives a whole number.</li>
+    <li><code>i++</code> gives the old value, <code>++i</code> the new one.</li>
+    <li><code>&amp;a</code> is the address, <code>*p</code> is what lies there.</li>
+    <li>Java: <code>extends</code> one class, <code>implements</code> many interfaces, and the object decides which method runs.</li>
+    <li>To read code, take paper, write the names in a row, and walk line by line.</li>
+  </ul>
+  <p><strong>Practise:</strong> write the pointer program with <code>swap(int p, int q)</code>, without the stars. What does <code>main</code> print now, and why?</p>
+  <div class="after">
+    <p>Programming Basics is finished. You started with a variable and came through conditions, loops, functions, memory and recursion to finding your own mistakes. Now you have a full toolbox. The next subject: <strong>Data Structures</strong>. Instead of leaving thousands of facts in a heap, how do you arrange them so that you find any one in a blink?</p>
+    <a href="../data-structures/index.html">Start Data Structures</a>
+    <a class="also" href="compiler.html">Read Compiler and Interpreter again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="c-java.js"></script>
+</body>
+</html>

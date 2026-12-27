@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Queue · CSE Foundations</title>
+<meta name="description" content="What a queue is, the FIFO rule, enqueue and dequeue, circular queue, round robin, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/queue.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Queue</h1>
+    <p>Whoever comes first goes first. From the ticket line to the printer and the CPU, wherever there is waiting there is a queue.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#try">Run it yourself</a>
+  <a href="#use">The CPU’s turns</a>
+  <a href="#cost">What each task costs</a>
+  <a href="#python">Queue in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of the line at a ticket counter. A new person stands at the back, and the person at the front gets the ticket. Nobody is allowed to push into the middle.</p>
+  <p>A queue is the same. Things enter at one end, called the <strong>rear</strong>, and leave from the other end, called the <strong>front</strong>. Whoever enters first leaves first. This rule is <strong>FIFO</strong> (First In, First Out).</p>
+  <ul>
+    <li><strong>enqueue:</strong> add a new item at the rear</li>
+    <li><strong>dequeue:</strong> take the item at the front out</li>
+    <li><strong>peek:</strong> look at the front item without taking it out</li>
+  </ul>
+  <p>There is one difference from a stack. In a stack things enter and leave at the same end, in a queue at two different ends. So a stack reverses the order and a queue keeps it.</p>
+</section>
+
+<section id="try">
+  <h2>Run it yourself</h2>
+  <p>The queue below is kept in an array of 6 boxes. Dequeue and enqueue a few times, and see where the rear goes after the last box.</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 252" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Value <input id="value" inputmode="numeric" maxlength="2" value="25"></label>
+      <button class="go" type="submit">Enqueue</button>
+      <button class="go" type="button" id="dequeue">Dequeue</button>
+      <button class="go" type="button" id="peek">Peek</button>
+      <button class="reset" type="button" id="reset">Put it back</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Cost of this task <b id="opcost"></b></p>
+    </div>
+  </div>
+
+  <h3>After the last box, the first box again</h3>
+  <p>When the front one leaves, we do not move the others. Only front moves one box ahead. This makes dequeue O(1), but the boxes at the start stay empty.</p>
+  <p>To use those empty boxes again, the rear passes the last box and comes back to index 0, as if the two ends of the array were joined. This is a <strong>circular queue</strong>. The remainder (<code>%</code>) does the calculation:</p>
+  <p><code>(5 + 1) % 6 = 0</code></p>
+</section>
+
+<section id="use">
+  <h2>The CPU’s turns</h2>
+  <p>A CPU core runs only one process at a moment. Still, many apps seem to run together, because everyone gets short turns. One simple way is <strong>round robin</strong>: the process at the front runs for a little while, and if work is left it goes and stands at the rear again.</p>
+  <figure class="mem">
+    <div class="turns">
+      <div><p class="name">CPU</p><div class="jobs" id="cpu"></div></div>
+      <div><p class="name">Queue</p><div class="jobs" id="line"></div></div>
+      <div><p class="name">Order</p><div class="jobs"><b id="log"></b></div></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="next"></button>
+  </figure>
+  <p>Nobody can keep the CPU to themselves, and nobody is left out. There is more about scheduling in Operating System.</p>
+
+  <h3>Where else you find a queue</h3>
+  <ul>
+    <li><strong>Printer:</strong> the file sent first is printed first.</li>
+    <li><strong>Keyboard:</strong> letters appear in the order you press the keys.</li>
+    <li><strong>Breadth-First Search (BFS):</strong> a queue is needed to visit the nearest nodes of a graph first. It comes in the Graph lesson.</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>What each task costs</h2>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">enqueue</th><td>O(1)</td><td>We know where the rear is, so it goes straight there.</td></tr>
+      <tr><th scope="row">dequeue</th><td>O(1)</td><td>Only front moves ahead, nobody has to move.</td></tr>
+      <tr><th scope="row">peek</th><td>O(1)</td><td>We always know where the front is.</td></tr>
+      <tr><th scope="row">Search for a value</th><td>O(n)</td><td>You must look one by one.</td></tr>
+    </tbody>
+  </table>
+  <p>This O(1) does not come free. It has to be built the right way:</p>
+  <ul>
+    <li><strong>With a circular array:</strong> remember the front and the number of items, that is enough. When it is full you need a bigger array.</li>
+    <li><strong>With a linked list:</strong> let head be the front and tail the rear. You must remember the address of tail, or enqueue becomes O(n).</li>
+    <li><strong>Taking from the start of an ordinary array:</strong> everybody moves one box each time, and dequeue becomes O(n).</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Queue in Python</h2>
+  <p>For a queue use <code>deque</code>. Adding and removing at both ends is O(1):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque()
+queue.append(42)        # enqueue
+queue.append(17)
+queue.append(68)
+
+print(queue[0])         # peek, only look
+print(queue.popleft())  # dequeue, take out
+print(queue)</code></pre><pre class="out" aria-label="Output">42
+42
+deque([17, 68])</pre></div>
+  <h3>Writing a circular queue yourself</h3>
+  <p>The visual with 6 boxes above works like this code:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class CircularQueue:
+    def __init__(self, capacity):
+        self.data = [None] * capacity
+        self.front = 0
+        self.size = 0
+
+    def enqueue(self, value):
+        if self.size == len(self.data):
+            raise OverflowError("The queue is full")
+        spot = (self.front + self.size) % len(self.data)
+        self.data[spot] = value
+        self.size += 1
+
+    def dequeue(self):
+        if self.size == 0:
+            raise IndexError("The queue is empty")
+        value = self.data[self.front]
+        self.data[self.front] = None
+        self.front = (self.front + 1) % len(self.data)
+        self.size -= 1
+        return value
+
+q = CircularQueue(3)
+q.enqueue(42)
+q.enqueue(17)
+q.enqueue(68)
+print(q.dequeue())
+q.enqueue(25)       # goes to index 0
+print(q.data)</code></pre><pre class="out" aria-label="Output">42
+[25, 17, 68]</pre></div>
+  <h3>Code for round robin</h3>
+  <p>What you saw in the CPU visual takes only a few lines with <code>deque</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([("A", 3), ("B", 1), ("C", 2)])   # name, units of work
+order = []
+while queue:
+    name, left = queue.popleft()
+    order.append(name)                          # ran for one unit
+    if left > 1:
+        queue.append((name, left - 1))
+print(" ".join(order))</code></pre><pre class="out" aria-label="Output">A B C A C A</pre></div>
+  <h3>Two close relatives</h3>
+  <ul>
+    <li><strong>Deque</strong> (double-ended queue): things can enter and leave at both ends.</li>
+    <li><strong>Priority queue:</strong> it looks at who is more important, not at who came first, like the emergency ward of a hospital. Python has <code>heapq</code> for this.</li>
+  </ul>
+  <h3>A queue from two stacks</h3>
+  <p>A <a href="stack.html">stack</a> gives the last one first, and a queue wants the first one first. Pour one stack into another and the order is reversed, and that does the job:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>class TwoStackQueue:
+    def __init__(self):
+        self.inbox, self.outbox = [], []
+
+    def enqueue(self, item):
+        self.inbox.append(item)
+
+    def dequeue(self):
+        if not self.outbox:                          # pour only when it is empty
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        return self.outbox.pop()
+
+q = TwoStackQueue()
+for name in ["Rina", "Karim", "Mitu"]:
+    q.enqueue(name)
+print(q.dequeue(), q.inbox, q.outbox)
+q.enqueue("Sumon")
+print(q.dequeue(), q.dequeue(), q.dequeue())</code></pre><pre class="out" aria-label="Output">Rina [] ['Mitu', 'Karim']
+Karim Mitu Sumon</pre></div>
+  <p>One pouring is O(n), but every item is poured only once in its life. So on average each action is O(1).</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Running a queue with list.pop(0)</h3>
+  <p>The answers are right, so you do not notice the mistake. But everybody else has to move each time, so the program gets slower as the data grows.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>queue = [42, 17, 68]
+print(queue.pop(0))       # O(n)</code></pre><pre class="out" aria-label="Output">42</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([42, 17, 68])
+print(queue.popleft())    # O(1)</code></pre><pre class="out" aria-label="Output">42</pre></div>
+  <h3>pop() where popleft() belongs</h3>
+  <p><code>pop()</code> takes the last one. The queue quietly turns into a stack, without any error.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([42, 17, 68])
+print(queue.pop())</code></pre><pre class="out" aria-label="Output">68</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque([42, 17, 68])
+print(queue.popleft())</code></pre><pre class="out" aria-label="Output">42</pre></div>
+  <h3>Taking from an empty queue</h3>
+  <p>Before taking one out, check whether anyone is there.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque()
+queue.popleft()</code></pre><pre class="out" aria-label="Output">IndexError: pop from an empty deque</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+queue = deque()
+while queue:
+    print(queue.popleft())
+print("nobody left")</code></pre><pre class="out" aria-label="Output">nobody left</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A queue follows FIFO: first in, first out.</li>
+    <li>Enter at the rear, leave from the front. Built well, both are O(1).</li>
+    <li>In a circular queue the first box comes again after the last, so no space is wasted.</li>
+    <li>In Python use <code>deque</code>: <code>append()</code> to enqueue, <code>popleft()</code> to dequeue.</li>
+  </ul>
+  <p><strong>When to use a queue:</strong> when work piles up and must be done in the order it came. If the last one is needed first, use a stack.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Hash Table</strong>. There you do not search along a row. The key itself tells you where the data is.</p>
+    <a href="hash-table.html">Read Hash Table</a>
+    <a class="also" href="infix-postfix.html">Read Infix and Postfix again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="queue.js"></script>
+</body>
+</html>

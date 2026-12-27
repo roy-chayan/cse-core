@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAID · CSE ভিত্তি</title>
+<meta name="description" content="RAID কী, striping, mirroring আর parity, RAID 0, 1, 5, 6 ও 10-এর তুলনা, জায়গার হিসাব, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/operating-system/raid.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>RAID</h1>
+    <p>Disk একদিন নষ্ট হবেই। Bank-এর server কিন্তু তখনও চলতে থাকে, একটি হিসাবও হারায় না। কৌশলটি অনেকগুলো disk-কে একটি বানিয়ে ফেলা।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">Disk নষ্ট করে দেখুন</a>
+  <a href="#parity">Parity-র জাদু</a>
+  <a href="#levels">কোন level কেমন</a>
+  <a href="#backup">RAID backup নয়</a>
+  <a href="#python">Python-এ RAID</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>পরীক্ষার আগে চার বন্ধু মিলে একটি বই পড়বে। তিনভাবে ভাগ করা যায়। প্রত্যেকে আলাদা অধ্যায় পড়লে কাজ দ্রুত হয়, কিন্তু একজন না এলে তার অধ্যায় গেল। দুজন করে একই অধ্যায় পড়লে একজন না এলেও চলে, তবে পড়া হয় অর্ধেক। তৃতীয় উপায়টি চালাক: তিনজন পড়ে, চতুর্থজন রাখে এমন একটি সারাংশ, যা দিয়ে যেকোনো <strong>একজনের</strong> অংশ বের করে নেওয়া যায়।</p>
+  <p><strong>RAID</strong> (Redundant Array of Independent Disks) অনেকগুলো disk-কে একটি বড় disk হিসেবে দেখায়। ভেতরে চলে এই তিনটি কৌশলই:</p>
+  <ul>
+    <li><strong>Striping:</strong> data টুকরো করে সব disk-এ ছড়ানো। সবাই একসঙ্গে কাজ করে, তাই গতি বাড়ে।</li>
+    <li><strong>Mirroring:</strong> একই data দুই disk-এ। একটি গেলে অন্যটি আছে।</li>
+    <li><strong>Parity:</strong> বাকিদের থেকে হিসাব করা একটি বাড়তি টুকরো। কেউ হারালে উল্টো হিসাবে তাকে ফেরানো যায়।</li>
+  </ul>
+  <p>RAID-এর পাশের নম্বরটি বলে কোন কৌশলগুলো, কীভাবে মেশানো। একে বলে <strong>level</strong>। বড় নম্বর মানেই ভালো নয়।</p>
+</section>
+
+<section id="run">
+  <h2>Disk নষ্ট করে দেখুন</h2>
+  <p>প্রতিটি disk 2 TB। সংখ্যাগুলো data-র টুকরো, P আর Q হলো parity। যেকোনো disk-এ চাপ দিয়ে সেটি নষ্ট করুন, আবার চাপ দিলে ঠিক হবে। কোন level কয়টি পর্যন্ত সামলায়, খুঁজে বের করুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="RAID level বেছে নিন"></div>
+    <div class="drives" id="drives" role="group" aria-label="Disk-গুলো"></div>
+    <div class="controls"><button class="reset" type="button" id="reset">সব ঠিক করুন</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">কাজের জায়গা <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>RAID 10-এ দুবার চেষ্টা করুন: একবার Disk 1 আর 2, আরেকবার Disk 1 আর 3। দুবারই দুটি disk গেল, কিন্তু ফল আলাদা। আর RAID 5-এ দেখুন, P প্রতি সারিতে আলাদা disk-এ। সব parity এক disk-এ থাকলে প্রতিটি লেখায় সেটিতেই ভিড় জমত।</p>
+</section>
+
+<section id="parity">
+  <h2>Parity-র জাদু</h2>
+  <p>তিন disk-এর data থেকে একটিমাত্র বাড়তি disk দিয়ে কীভাবে যেকোনোটি ফেরে? হিসাবটি <a href="../architecture/logic-gate.html">XOR</a>। নিয়ম এক লাইনের: <strong>প্রতি কলামে 1-এর সংখ্যা জোড় হতে হবে।</strong> P সেই ঘাটতিটুকু পূরণ করে।</p>
+  <figure class="mem">
+    <div class="picks words" id="gone" role="group" aria-label="কোন disk নষ্ট"></div>
+    <div class="bits" id="bits"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Bit-এ চাপ দিয়ে data বদলান, P নিজে বদলে যাবে। তারপর একটি disk নষ্ট করুন। খেয়াল করুন, P হারালেও একই হিসাব চলে, তার জন্য আলাদা কোনো নিয়ম নেই।</p>
+  <p>দুটি disk একসঙ্গে গেলে এক কলামে দুটি অজানা, অথচ সমীকরণ একটি। তাই একটি parity একটির বেশি ফেরাতে পারে না। <strong>RAID 6</strong> রাখে দ্বিতীয় একটি হিসাব, Q। সেটি অন্য নিয়মে করা, তাই দুটি অজানাও বের করা যায়।</p>
+</section>
+
+<section id="levels">
+  <h2>কোন level কেমন</h2>
+  <p>n মানে disk-এর সংখ্যা, S মানে একটি disk-এর মাপ।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Level</th><th scope="col">কাজের জায়গা</th><th scope="col">কমপক্ষে</th><th scope="col">সামলায়</th><th scope="col">কেমন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RAID&nbsp;0</th><td data-in="জায়গা">n × S</td><td data-in="কমপক্ষে">2</td><td data-in="সামলায়">0</td><td>শুধু striping। সবচেয়ে দ্রুত, নিরাপত্তা শূন্য। একটি গেলেই সব শেষ।</td></tr>
+      <tr><th scope="row">RAID&nbsp;1</th><td data-in="জায়গা">S</td><td data-in="কমপক্ষে">2</td><td data-in="সামলায়">n − 1</td><td>শুধু mirroring। সহজ আর নিরাপদ, কিন্তু জায়গার দাম বেশি।</td></tr>
+      <tr><th scope="row">RAID&nbsp;5</th><td data-in="জায়গা">(n − 1) × S</td><td data-in="কমপক্ষে">3</td><td data-in="সামলায়">1</td><td>Striping আর এক parity। জায়গা কম নষ্ট, পড়া দ্রুত, ছোট ছোট লেখা ধীর।</td></tr>
+      <tr><th scope="row">RAID&nbsp;6</th><td data-in="জায়গা">(n − 2) × S</td><td data-in="কমপক্ষে">4</td><td data-in="সামলায়">2</td><td>দুই parity। অনেক বড় disk হলে ভালো, লেখা আরও ধীর।</td></tr>
+      <tr><th scope="row">RAID&nbsp;10</th><td data-in="জায়গা">n × S / 2</td><td data-in="কমপক্ষে">4</td><td data-in="সামলায়">1, কখনো বেশি</td><td>আগে জোড়া বানিয়ে mirror, তারপর জোড়াগুলোয় stripe। দ্রুত আর নিরাপদ, দাম বেশি।</td></tr>
+    </tbody>
+  </table>
+  <p>RAID 2, 3 আর 4 এখন প্রায় দেখাই যায় না। RAID 4 হলো RAID 5-ই, শুধু সব parity একটি নির্দিষ্ট disk-এ।</p>
+
+  <h3>RAID 5-এ লেখা ধীর কেন</h3>
+  <p>একটি ছোট টুকরো বদলালে P-ও বদলাতে হয়। কিন্তু নতুন P জানতে সব disk পড়তে হয় না। পুরোনো data-র প্রভাব মুছে নতুনটির প্রভাব যোগ করলেই চলে:</p>
+  <p class="formula">নতুন P = পুরোনো P ⊕ পুরোনো data ⊕ নতুন data</p>
+  <p>তবু কাজ চারটি: পুরোনো data পড়া, পুরোনো P পড়া, নতুন data লেখা, নতুন P লেখা। একে বলে <strong>write penalty</strong>।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Level</th><th scope="col">একটি ছোট লেখায় disk-এর কাজ</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RAID&nbsp;0</th><td data-in="কাজ">1</td><td>শুধু লেখা।</td></tr>
+      <tr><th scope="row">RAID&nbsp;1, 10</th><td data-in="কাজ">2</td><td>দুই কপিতেই লেখা, পাশাপাশি চলে।</td></tr>
+      <tr><th scope="row">RAID&nbsp;5</th><td data-in="কাজ">4</td><td>দুটি পড়া, দুটি লেখা।</td></tr>
+      <tr><th scope="row">RAID&nbsp;6</th><td data-in="কাজ">6</td><td>Data, P আর Q, তিনটিই পড়া আর লেখা।</td></tr>
+    </tbody>
+  </table>
+  <p>এ কারণেই যেখানে সারাক্ষণ ছোট ছোট লেখা চলে, যেমন bank-এর <a href="../database/transaction.html">transaction</a>, সেখানে অনেক সময় RAID 10 নেওয়া হয়।</p>
+</section>
+
+<section id="backup">
+  <h2>RAID কিন্তু backup নয়</h2>
+  <p>RAID বাঁচায় একটিমাত্র বিপদ থেকে: <strong>disk নষ্ট হওয়া</strong>। বাকিগুলোর সামনে সে অসহায়:</p>
+  <ul>
+    <li><strong>ভুল করে মোছা:</strong> মোছার কাজটিও সব disk-এ সঙ্গে সঙ্গে হয়।</li>
+    <li><strong><a href="../software-security/security-basics.html#ransomware">Ransomware</a>:</strong> file তালাবদ্ধ করলে দুটি কপিই তালাবদ্ধ।</li>
+    <li><strong>আগুন, পানি, চুরি:</strong> সব disk একই বাক্সে।</li>
+  </ul>
+  <p>তাই RAID রাখে কাজ <strong>চালু</strong>, আর backup রাখে পুরোনো কপি, আলাদা জায়গায়। দুটিই লাগে।</p>
+  <h3>নষ্ট হওয়ার পর</h3>
+  <p>নষ্ট disk বদলে নতুনটি দিলে RAID বাকিদের পড়ে তাকে ভরে তোলে। এর নাম <strong>rebuild</strong>। বড় disk-এ এতে অনেক ঘণ্টা, এমনকি দিনও লাগে, আর ততক্ষণ বাকিদের ওপর চাপ বেশি। RAID 5-এ ঠিক ওই সময়ে আরেকটি গেলে সব শেষ। বড় disk-এ RAID 6 নেওয়ার কারণ এটিই। অনেকে একটি খালি disk আগেই লাগিয়ে রাখেন, যাতে rebuild তখনই শুরু হয়। তার নাম <strong>hot spare</strong>।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ RAID</h2>
+  <h3>জায়গার হিসাব</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def usable(level, count, size):
+    return {
+        0: count * size,
+        1: size,
+        5: (count - 1) * size,
+        6: (count - 2) * size,
+        10: count * size // 2,
+    }[level]
+
+for level in [0, 5, 6, 10]:
+    print(f"RAID {level}: 6টি 4 TB disk-এ {usable(level, 6, 4)} TB")</code></pre><pre class="out" aria-label="Output">RAID 0: 6টি 4 TB disk-এ 24 TB
+RAID 5: 6টি 4 TB disk-এ 20 TB
+RAID 6: 6টি 4 TB disk-এ 16 TB
+RAID 10: 6টি 4 TB disk-এ 12 TB</pre></div>
+  <h3>হারানো disk ফেরানো</h3>
+  <p>Parity বানানো আর হারানোটি ফেরানো, দুটি একই function:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def xor(*blocks):
+    result = bytes(len(blocks[0]))          # সব 0 দিয়ে শুরু
+    for block in blocks:
+        result = bytes(a ^ b for a, b in zip(result, block))
+    return result
+
+d1, d2, d3 = b"RINA 500", b"KARIM 20", b"MITA 975"
+p = xor(d1, d2, d3)
+
+print(xor(d1, d3, p))                       # d2 নষ্ট, বাকি তিনটি থেকে</code></pre><pre class="out" aria-label="Output">b'KARIM 20'</pre></div>
+  <h3>ছোট একটি বদল</h3>
+  <p>d1 আর d3 না ছুঁয়েই নতুন parity:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def xor(*blocks):
+    result = bytes(len(blocks[0]))
+    for block in blocks:
+        result = bytes(a ^ b for a, b in zip(result, block))
+    return result
+
+d1, d2, d3 = b"RINA 500", b"KARIM 20", b"MITA 975"
+p = xor(d1, d2, d3)
+
+new_d2 = b"KARIM 95"
+new_p = xor(p, d2, new_d2)                  # পুরোনোটি বাদ, নতুনটি যোগ
+print(new_p == xor(d1, new_d2, d3))</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>অসমান disk সরাসরি যোগ করা</h3>
+  <p>প্রতি সারিতে সব disk সমান ভাগ পায়। তাই সাধারণ RAID-এ হিসাব হয় <strong>সবচেয়ে ছোটটি</strong> ধরে, বড়গুলোর বাড়তি জায়গা পড়ে থাকে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>disks = [4, 4, 4, 2]                        # TB, RAID 5
+print(sum(disks) - max(disks), "TB")</code></pre><pre class="out" aria-label="Output">10 TB</pre></div><div class="code good"><pre class="py" tabindex="0"><code>disks = [4, 4, 4, 2]
+print((len(disks) - 1) * min(disks), "TB")</code></pre><pre class="out" aria-label="Output">6 TB</pre></div>
+  <h3>RAID 10 সবসময় দুটি সামলায় ভাবা</h3>
+  <p>কোন দুটি গেল, তার ওপর নির্ভর করে। একই জোড়ার দুটি গেলে ওই অংশের আর কোনো কপি নেই।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>failed = {1, 2}                             # disk 1 আর 2 একই জোড়া
+print("data আছে" if len(failed) &lt;= 2 else "data শেষ")</code></pre><pre class="out" aria-label="Output">data আছে</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from itertools import combinations
+
+pairs = [{1, 2}, {3, 4}]
+
+def safe(failed):
+    return not any(pair &lt;= failed for pair in pairs)
+
+print("data আছে" if safe({1, 2}) else "data শেষ")
+ways = [set(two) for two in combinations([1, 2, 3, 4], 2)]
+print(sum(map(safe, ways)), "/", len(ways), "ক্ষেত্রে বেঁচে যায়")</code></pre><pre class="out" aria-label="Output">data শেষ
+4 / 6 ক্ষেত্রে বেঁচে যায়</pre></div>
+  <h3>Mirror আছে বলে backup না রাখা</h3>
+  <p>Mirror-এর দুটি কপি সবসময় এক। ভুলটিও দুটিতেই এক।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>disk1 = {"khata.txt": "হিসাব"}
+disk2 = dict(disk1)
+for disk in (disk1, disk2):                 # RAID 1: সব কাজ দুটিতেই
+    disk.pop("khata.txt")                   # ভুল করে মোছা
+print(disk2.get("khata.txt"))</code></pre><pre class="out" aria-label="Output">None</pre></div><div class="code good"><pre class="py" tabindex="0"><code>disk1 = {"khata.txt": "হিসাব"}
+disk2 = dict(disk1)
+backup = dict(disk1)                        # গতরাতের কপি, অন্য জায়গায়
+for disk in (disk1, disk2):
+    disk.pop("khata.txt")
+print(backup.get("khata.txt"))</code></pre><pre class="out" aria-label="Output">হিসাব</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>RAID অনেক disk-কে একটি দেখায়, গতি বা নিরাপত্তা বাড়াতে।</li>
+    <li>RAID 0 ছড়ায়, RAID 1 কপি রাখে, RAID 5 আর 6 parity রাখে, RAID 10 কপি করে ছড়ায়।</li>
+    <li>Parity হলো XOR। বাকি সবগুলো XOR করলেই হারানোটি ফেরে।</li>
+    <li>RAID 5 একটি, RAID 6 যেকোনো দুটি disk হারানো সামলায়।</li>
+    <li>RAID backup নয়।</li>
+  </ul>
+  <p><strong>কোনটি নেবেন:</strong> সাময়িক data আর গতি চাইলে 0। দুটি disk থাকলে 1। জায়গা বাঁচাতে 5, অনেক বা বড় disk হলে 6। ব্যস্ত database-এ 10।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Kernel</strong>। Scheduler, paging, file system, driver, সব অংশ আলাদা করে দেখা হলো। এরা একসঙ্গে থাকে কোথায়?</p>
+    <a href="kernel.html">Kernel পড়ুন</a>
+    <a class="also" href="file-system.html">File System আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="raid.js"></script>
+</body>
+</html>

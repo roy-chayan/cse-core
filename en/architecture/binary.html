@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Binary · CSE Foundations</title>
+<meta name="description" content="What binary is, bits and bytes, hexadecimal, two's complement, overflow, floating point, ASCII, Unicode, UTF-8, common mistakes, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/binary.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Binary</h1>
+    <p>A computer knows only two things, 0 and 1. With them it writes every number, every letter, every picture.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#switches">Eight switches, one number</a>
+  <a href="#hexadecimal">Hex, a shorter way to write</a>
+  <a href="#negative">Negative numbers</a>
+  <a href="#fraction-part">Why fractions do not match</a>
+  <a href="#text">Text</a>
+  <a href="#python">Bits in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A switch on the wall. It is either on or off. With one switch you can say two things, “I am here” and “I am not”. Two side by side say four things, three say eight. Every new switch doubles the number of things you can say.</p>
+  <p>Inside a computer there are only such switches. On is <strong>1</strong>, off is <strong>0</strong>. What one switch tells is a <strong>bit</strong>, and eight bits make a <strong>byte</strong>. Pictures, songs, and this very text are all that in the end.</p>
+  <p>Why two and not ten? Because it is easy to tell whether electricity is there or not. Telling ten levels apart would go wrong with the smallest disturbance.</p>
+</section>
+
+<section id="switches">
+  <h2>Eight switches, one number</h2>
+  <p>The 65 we know means six tens and five ones. Binary has the same rule, only the value of the boxes grows two times instead of ten. Press the bits:</p>
+  <div class="play">
+    <div class="presets" id="presets" role="group" aria-label="Ready numbers">
+      <button type="button" data-v="65">65</button>
+      <button type="button" data-v="127">127</button>
+      <button type="button" data-v="200">200</button>
+      <button type="button" data-v="255">255</button>
+    </div>
+    <div class="byte" id="byte" role="group" aria-label="Eight bits"></div>
+    <div class="controls">
+      <button class="go" type="button" id="plus">Add 1</button>
+      <button class="reset" type="button" id="flip">Flip all</button>
+    </div>
+    <div class="facts">
+      <p>Without sign <b id="plain"></b></p>
+      <p>With sign <b id="signed"></b></p>
+      <p>Hex <b id="hex"></b></p>
+      <p>As a letter <b id="letter"></b></p>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <p>The same eight bits give four meanings. The bits themselves do not know whether they are a number or a letter. The meaning is in how they are read.</p>
+</section>
+
+<section id="hexadecimal">
+  <h2>Hex, a shorter way to write</h2>
+  <p>Reading 01000001 tires the eyes. So four bits are written as one letter, 0 to 9, then A to F. This is called <strong>hexadecimal</strong>, with <code>0x</code> in front:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Decimal</th><th scope="col">Binary</th><th scope="col">Hex</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">5</th><td>0000 0101</td><td>05</td></tr>
+      <tr><th scope="row">10</th><td>0000 1010</td><td>0A</td></tr>
+      <tr><th scope="row">65</th><td>0100 0001</td><td>41</td></tr>
+      <tr><th scope="row">200</th><td>1100 1000</td><td>C8</td></tr>
+      <tr><th scope="row">255</th><td>1111 1111</td><td>FF</td></tr>
+    </tbody>
+  </table>
+  <p>The colour code <code>#2142C7</code>, the memory address <code>0x7ffe</code>, a <a href="../networking/network-model.html">MAC address</a>, all are written this way.</p>
+  <h3>Octal, and changing by hand</h3>
+  <p>Take three bits at a time and one letter goes from 0 to 7. This is <strong>octal</strong>, with <code>0o</code> in front in Python. The 755 of a <a href="../operating-system/permission.html">Linux permission</a> is written like this.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Task</th><th scope="col">How</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Decimal → any other</th><td class="plain" data-in="How:">Divide again and again, read the remainders <strong>from bottom to top</strong></td><td class="plain" data-in="Example:">156 ÷ 8 = 19 remainder <strong>4</strong>, 19 ÷ 8 = 2 remainder <strong>3</strong>, 2 ÷ 8 = 0 remainder <strong>2</strong> → 234</td></tr>
+      <tr><th scope="row">Any other → decimal</th><td class="plain" data-in="How:">Multiply by the value of each box and add</td><td class="plain" data-in="Example:">2 × 64 + 3 × 8 + 4 = 156</td></tr>
+      <tr><th scope="row">Binary → hex</th><td class="plain" data-in="How:">four at a time from the right</td><td class="plain" data-in="Example:">1001 1100 → 9C</td></tr>
+      <tr><th scope="row">Binary → octal</th><td class="plain" data-in="How:">three at a time from the right</td><td class="plain" data-in="Example:">10 011 100 → 234</td></tr>
+      <tr><th scope="row">Hex → octal</th><td class="plain" data-in="How:">through binary</td><td class="plain" data-in="Example:">9C → 1001 1100 → 10 011 100 → 234</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="negative">
+  <h2>Negative numbers</h2>
+  <p>There is no separate switch for a minus sign. The clever idea is to count the leftmost box as <strong>-128</strong> instead of 128. Then 1111 1111 means -128 + 127, that is, -1. This is called <strong>two's complement</strong>.</p>
+  <p>To make a number negative, flip all the bits and add 1. Choose 65 above, press “Flip all”, then “Add 1”, and the box with sign shows -65.</p>
+  <p>The real gain is that 5 - 3 needs no separate machine. Do 5 + (-3) with the same adding machine. Eight bits with a sign hold -128 to 127. And n bits without a sign hold 0 to 2ⁿ - 1.</p>
+</section>
+
+<section id="fraction-part">
+  <h2>Why fractions do not match</h2>
+  <p>After the point the value of the boxes halves: ½, ¼, ⅛. 0.625 is ½ + ⅛, exactly. But 0.1 never ends this way, just as ⅓ never ends in decimal. Add bits and see:</p>
+  <figure class="mem">
+    <div class="picks" id="values" role="group" aria-label="Which number"></div>
+    <label class="range"><output id="placesout" for="places"></output><input type="range" id="places" min="1" max="24" value="8" aria-label="How many bits after the point"></label>
+    <p class="digits" id="digits"></p>
+    <p class="verdict" id="fraction" aria-live="polite"></p>
+  </figure>
+  <p>Python’s <code>float</code> has 64 bits in all. 1 is the sign, 11 tell where the point goes, and 52 hold the digits. The point moves, so it is called <strong>floating point</strong>. The difference is very small, but not zero.</p>
+  <h3>Changing a fraction by hand</h3>
+  <p><strong>From decimal to binary:</strong> multiply the part after the point by 2 again and again. What comes before the point each time (0 or 1) is the next bit. This time you read <strong>from top to bottom</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Multiply</th><th scope="col">Result</th><th scope="col">Bit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0.625 × 2</th><td class="plain" data-in="Result:">1.25</td><td class="plain" data-in="Bit:"><strong>1</strong></td></tr>
+      <tr><th scope="row">0.25 × 2</th><td class="plain" data-in="Result:">0.5</td><td class="plain" data-in="Bit:"><strong>0</strong></td></tr>
+      <tr><th scope="row">0.5 × 2</th><td class="plain" data-in="Result:">1.0</td><td class="plain" data-in="Bit:"><strong>1</strong></td></tr>
+    </tbody>
+  </table>
+  <p>So 0.625 = 0.101. <strong>The other way</strong>, add the values of the boxes: 10010.101 = 16 + 2 + ½ + ⅛ = 18.625.</p>
+</section>
+
+<section id="text">
+  <h2>Text</h2>
+  <p>For letters you only need a list saying which number is which letter. The old list is <strong>ASCII</strong>, with English and a few signs. Today’s list is <strong>Unicode</strong>, with almost every script in the world, and emoji too. The most common rule for putting those numbers into bytes is <strong>UTF-8</strong>. An English letter takes 1 byte, a Bangla letter 3, an emoji usually 4.</p>
+</section>
+
+<section id="python">
+  <h2>Bits in Python</h2>
+  <h3>From one form to another</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>print(bin(65), hex(65), chr(65))
+print(int("01000001", 2), int("41", 16), ord("A"))
+print(f"{200:08b}")                         # eight boxes, filled with 0 in front</code></pre><pre class="out" aria-label="Output">0b1000001 0x41 A
+65 65 65
+11001000</pre></div>
+
+  <h3>Binary by hand</h3>
+  <p>Keep dividing by two, and the remainders read backwards are the binary:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def to_binary(n):
+    digits = ""
+    while n > 0:
+        digits = str(n % 2) + digits
+        n //= 2
+    return digits or "0"
+
+print(to_binary(65), to_binary(200), to_binary(0))</code></pre><pre class="out" aria-label="Output">1000001 11001000 0</pre></div>
+
+  <h3>Keeping it within eight bits</h3>
+  <p>Python’s <code>int</code> grows as large as you like, so there is no overflow. But in a file, a network or C the size is fixed. <code>&amp; 255</code> keeps the last eight bits and drops the rest:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def as_signed(byte):
+    return byte - 256 if byte > 127 else byte
+
+print((255 + 1) &amp; 255)
+print(as_signed((127 + 1) &amp; 255))
+print(as_signed((~65 + 1) &amp; 255))           # flip and add 1</code></pre><pre class="out" aria-label="Output">0
+-128
+-65</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>An equals sign with fractions</h3>
+  <p>With money it is even more dangerous. Allow a small difference when comparing, and keep money in poisha, as whole numbers.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(0.1 + 0.2 == 0.3)
+print(0.1 + 0.2)</code></pre><pre class="out" aria-label="Output">False
+0.30000000000000004</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import math
+
+print(math.isclose(0.1 + 0.2, 0.3))
+print(10 + 20 == 30)                        # in poisha</code></pre><pre class="out" aria-label="Output">True
+True</pre></div>
+
+  <h3>^ for a power</h3>
+  <p>In Python <code>^</code> means XOR: it compares the bits of two numbers and gives 1 where they differ. There is no error, only a wrong answer.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(2 ^ 8)</code></pre><pre class="out" aria-label="Output">10</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>print(2 ** 8)</code></pre><pre class="out" aria-label="Output">256</pre></div>
+
+  <h3>Counting letters as bytes</h3>
+  <p>In plain English the two are equal, so the mistake shows up only when a letter from another script arrives.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>name = "café"
+print("space needed", len(name), "byte")</code></pre><pre class="out" aria-label="Output">space needed 4 byte</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>name = "café"
+print("space needed", len(name.encode("utf-8")), "byte")</code></pre><pre class="out" aria-label="Output">space needed 5 byte</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A bit is 0 or 1, eight make a byte. Every new bit doubles what fits.</li>
+    <li>One hex letter is four bits.</li>
+    <li>Negative numbers are kept in two's complement: flip all, add 1.</li>
+    <li>When the boxes run out there is overflow, and the number goes round.</li>
+    <li>0.1 cannot be written exactly in binary, so do not use an equals sign with floats.</li>
+    <li>The same bits can be a number, a letter or a colour. The reader gives the meaning.</li>
+  </ul>
+  <p><strong>Practise:</strong> learn the powers of 2 up to 1024 by heart. They will help you in almost every lesson after this.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Diode, DAC and Protection</strong>. 0 and 1 are only on paper. Inside a chip they are electricity. Who keeps that electricity under control?</p>
+    <a href="electronics.html">Read Diode, DAC and Protection</a>
+    <a class="also" href="../algorithms/big-o.html">Read Big-O again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="binary.js"></script>
+</body>
+</html>

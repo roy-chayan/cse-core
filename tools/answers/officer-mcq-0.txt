@@ -1,0 +1,60 @@
+1|A|OOP মানে class আর object দিয়ে program সাজানো।|OOP means building a program out of classes and objects.
+2|B|DoS মানে Denial of Service: এত traffic পাঠানো যে server আর কাউকে সেবা দিতে পারে না।|DoS is Denial of Service: so much traffic that the server can serve nobody.
+3|B|HTTPS হলো TLS দিয়ে encrypt করা HTTP, তাই মাঝপথে কেউ পড়তে পারে না।|HTTPS is HTTP encrypted with TLS, so nobody in the middle can read it.
+4|B|Firewall নিয়ম মেনে network traffic দেখে, আর কোনটি যাবে, কোনটি আটকাবে তা ঠিক করে।|A firewall watches network traffic and lets it through or blocks it by rules.
+5|C|Waterfall-এ একটি ধাপ শেষ হলে তবেই পরেরটি শুরু, সোজা এক লাইনে।|In Waterfall each phase starts only when the one before it ends, in one straight line.
+6|C|যখন যতটুকু দরকার, internet দিয়ে ততটুকু resource ভাড়া নেওয়াই cloud।|Cloud means renting as much resource as you need, when you need it, over the internet.
+7|B|FTP মানে File Transfer Protocol। SMTP email পাঠায়, SNMP যন্ত্রের খবর রাখে, TELNET দূর থেকে login।|FTP is File Transfer Protocol. SMTP sends email, SNMP watches devices, TELNET is remote login.
+8|B|IPv4 address-এ ৪টি অংশ, প্রতিটি ৮ bit: ৪ × ৮ = ৩২। IPv6 হলো ১২৮ bit।|An IPv4 address has 4 parts of 8 bits: 4 × 8 = 32. IPv6 has 128 bits.
+9|A|Network layer (layer 3) IP address দেখে packet-এর পথ ঠিক করে।|The network layer (layer 3) chooses a packet's path by its IP address.
+10|A|Git code-এর প্রতিটি বদলের ইতিহাস রাখে। Jenkins, Docker আর Maven অন্য কাজের।|Git keeps the history of every change to the code. Jenkins, Docker and Maven do other jobs.
+11|D|Cache CPU-র একদম কাছে, SRAM দিয়ে তৈরি, তাই সবচেয়ে দ্রুত।|Cache sits right beside the CPU and is made of SRAM, so it is the fastest.
+12|B|সব নির্দেশ CPU-ই চালায় আর হিসাব করে।|The CPU carries out every instruction and does the calculations.
+13|B|GUI মানে Graphical User Interface: ছবি, button আর window দিয়ে computer চালানো।|GUI is Graphical User Interface: using a computer through pictures, buttons and windows.
+14|C|HTTPS web page আনা-নেওয়া করে encrypt করে।|HTTPS carries web pages in encrypted form.
+15|B|IP address-এ পৌঁছানো যাচ্ছে, তাই internet চালু। শুধু নাম থেকে IP পাওয়া যাচ্ছে না, আর সেটি DNS-এর কাজ।|The IP address can be reached, so the internet works. Only the name cannot be turned into an IP, and that is the job of DNS.
+16|B|File থাকে provider-এর server-এ, আপনি internet দিয়ে তা পান।|The files stay on the provider's servers and you reach them over the internet.
+17|C|Non-repudiation মানে পরে অস্বীকার করার উপায় না থাকা; digital signature এটি দেয়।|Non-repudiation means no way to deny it later; a digital signature gives this.
+18|A|ipconfig এই computer-এর IP address, subnet mask আর gateway দেখায়।|ipconfig shows this computer's IP address, subnet mask and gateway.
+19|B|Phishing মানে ভুয়া email বা page দিয়ে password বের করে নেওয়া।|Phishing means tricking people out of their passwords with fake emails or pages.
+20|B|১ AND ০ = ০, ১ AND ১ = ১। শেষে ০ OR ১ = ১।|1 AND 0 = 0, and 1 AND 1 = 1. Then 0 OR 1 = 1.
+21|C|Agile ছোট ছোট পর্বে কাজ করে, আর প্রতি পর্বে customer-এর মত নেয়।|Agile works in short rounds and asks the customer's opinion in each round.
+22|B|Social engineering মানুষকে ঠকায়, যন্ত্রকে নয়। তাই মানুষকে শেখানোই সেরা প্রতিরোধ।|Social engineering fools people, not machines, so teaching people is the best defence.
+23|A|১৯২ = 11000000, ১৬৮ = 10101000, ১ = 00000001।|192 = 11000000, 168 = 10101000 and 1 = 00000001.
+24|B|Throughput হলো সত্যি সত্যি কতটা data পৌঁছাল। তত্ত্বের সর্বোচ্চ গতি হলো bandwidth।|Throughput is how much data really arrived. The maximum in theory is the bandwidth.
+25|C|XOR দুটি input আলাদা হলে ১, একই হলে ০।|XOR gives 1 when the two inputs differ and 0 when they are the same.
+26|B|Training আর নিয়মনীতি administrative control। Guard physical; smart card আর encryption technical।|Training and policy are administrative controls. Guards are physical; smart cards and encryption are technical.
+27|A|SMTP-র port ২৫, আর client থেকে পাঠাতে এখন ৫৮৭। ১১০ হলো POP3, ১৪৩ হলো IMAP।|SMTP uses port 25, and clients now send through 587. 110 is POP3 and 143 is IMAP.
+28|C|Private key আন্দাজ করা প্রায় অসম্ভব, আর তা network দিয়ে যায়ও না।|A private key is almost impossible to guess, and it never travels over the network.
+29|A|তালিকার শব্দ একে একে চেষ্টা করা। সব সম্ভাব্য অক্ষর মিলিয়ে দেখা হলো brute force।|It tries the words of a list one by one. Trying every possible mix of characters is brute force.
+30|B|বাইরের মানুষ যে server ব্যবহার করে, তা DMZ-তে থাকে। সেটি ভাঙলেও ভেতরের network আলাদা থাকে।|Servers used by outsiders sit in the DMZ. If one is broken into, the inside network is still separate.
+31|A|শেষে খোলা bracket আগে বন্ধ হয়, অর্থাৎ LIFO। এটিই stack।|The bracket opened last must close first. That is LIFO, a stack.
+32|B|Hash table বাড়তি খালি ঘর রাখে, যাতে গড়ে O(1)-এ খোঁজা যায়।|A hash table keeps extra empty slots so that a search takes O(1) on average.
+33|D|Bottom-up সবচেয়ে ছোট অংশ থেকে শুরু করে বড়টির দিকে ওঠে। Top-down উল্টো।|Bottom-up starts from the smallest parts and climbs to the big one. Top-down goes the other way.
+34|B|SMTP TCP ব্যবহার করে, কারণ email-এর কোনো অংশ হারালে চলবে না। DNS বড় উত্তরের সময় TCP নেয়, তবে সাধারণত UDP।|SMTP uses TCP, because no part of an email may be lost. DNS uses TCP for large answers, but normally UDP.
+35|B|SSH-এর port ২২। ২১ হলো FTP, ২৩ হলো Telnet।|SSH uses port 22. 21 is FTP and 23 is Telnet.
+36|D|Program চলার সময় object তৈরি হয় RAM-এর heap অংশে।|While a program runs, its objects are made in the heap, a part of RAM.
+37|B|Atomicity, Consistency, Isolation, Durability: transaction-এর চারটি গুণ।|Atomicity, Consistency, Isolation and Durability: the four properties of a transaction.
+38|A|প্রতিটি call তার জায়গা stack-এ রাখে, আর শেষ call আগে ফেরে।|Each call keeps its place on the stack, and the last call returns first.
+39|B|HTML-এ ছবি বসায় <img>, যা image-এর ছোট রূপ। বাকি তিনটি নামে কোনো tag নেই।|HTML places a picture with <img>, short for image. The other three are not real tags.
+40|C|CSS মানে Cascading Style Sheets, যা page-এর চেহারা ঠিক করে।|CSS is Cascading Style Sheets, which decides how a page looks.
+41|B|ROM non-volatile, বিদ্যুৎ গেলেও লেখা থাকে। বাকি তিনটি মুছে যায়।|ROM is non-volatile and keeps its contents without power. The other three lose them.
+42|A|HAVING কাজ করে group তৈরির পরে, তাই তাতে SUM বা COUNT চলে। WHERE চলে আগে।|HAVING works after the groups are made, so it can use SUM or COUNT. WHERE runs before that.
+43|A|traceroute পথের প্রতিটি router দেখায়। Windows-এ এর নাম tracert।|traceroute lists every router on the way. On Windows it is called tracert.
+44|B|Data আর তার কাজকে এক class-এ বেঁধে রাখাই encapsulation।|Encapsulation binds data and the work done on it into one class.
+45|C|Controller request নেয়, Model থেকে data আনে, তারপর View-কে দেখাতে বলে।|The Controller takes the request, gets data from the Model, and tells the View to show it.
+46|C|পুরোনো software-কে নতুন রূপ দেওয়ার ধাপ এগুলো: code অন্য ভাষায় নেওয়া, module-এ ভাগ করা, data সাজানো।|These are steps of giving old software a new form: moving the code to another language, splitting it into modules, tidying the data.
+47|B|প্রতিটি thread-এর stack আলাদা, কারণ প্রত্যেকে আলাদা function চালায়। বাকিগুলো process-এর সব thread ভাগ করে নেয়।|Each thread has its own stack, because each runs its own functions. All threads of the process share the rest.
+48|D|Public IP সারা internet-এ একটিই, আর সব router তা চেনে।|A public IP is the only one of its kind on the whole internet, and routers everywhere can reach it.
+49|C|HTTP-র port ৮০, HTTPS-এর ৪৪৩।|HTTP uses port 80 and HTTPS uses 443.
+50|B|SQL দিয়ে database-এ data রাখা, খোঁজা আর বদলানো হয়।|SQL is used to store, find and change data in a database.
+51|B|DROP table-টিকেই সরায়। DELETE আর TRUNCATE শুধু row সরায়, table থেকে যায়।|DROP removes the table itself. DELETE and TRUNCATE remove only the rows, and the table stays.
+52|C|HTML হলো markup language: page-এর গঠন লেখে, হিসাব বা loop করে না।|HTML is a markup language: it describes a page and does no calculation or loops.
+53|A|netstat চালু connection আর কোন port শুনছে, তা দেখায়।|netstat shows the open connections and the ports that are listening.
+54|C|৪ + ২ + ১ = ৭।|4 + 2 + 1 = 7.
+55|B|chmod অনুমতি বদলায়, chown মালিক বদলায়, chgrp group বদলায়।|chmod changes permissions, chown changes the owner, chgrp changes the group.
+56|C|Error-এর খবর log file-এ লেখা হয়, যাতে পরে কারণ খোঁজা যায়।|The error is written to a log file so that the cause can be found later.
+57|A|একজন ভেতরে থাকলে বাকিরা বাইরে: এটিই mutual exclusion।|While one is inside, the others stay out: that is mutual exclusion.
+58|C|ছোট কাজ আগে গেলে সবার অপেক্ষা কমে। তাই SJF-এর গড় অপেক্ষা সবচেয়ে কম।|When short jobs go first, everyone waits less, so SJF has the lowest average waiting time.
+59|C|CPU এক process ছেড়ে আরেকটি ধরার সময় আগেরটির অবস্থা তুলে রাখে। এটিই context switch।|When the CPU leaves one process for another, it saves the state of the first. That is a context switch.
+60|C|GPT-র মতো LLM Transformer দিয়ে তৈরি; GPT-র T মানেই Transformer।|LLMs such as GPT are built on the Transformer; it is the T in GPT.

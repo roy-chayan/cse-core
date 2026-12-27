@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Machine Learning · CSE Foundations</title>
+<meta name="description" content="What machine learning is, supervised, unsupervised and reinforcement learning, training and test data, overfitting, accuracy, precision and recall. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../ai/machine-learning.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Artificial Intelligence</a></p>
+    <h1>Machine Learning</h1>
+    <p>It is hard to write down rules for telling a ripe mango. It is easy to teach it by showing a hundred mangoes.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#learn">Three kinds of learning</a>
+  <a href="#which">Which one where</a>
+  <a href="#exam">Learning by heart or understanding</a>
+  <a href="#score">How good is it</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Grandmother presses a mango and says it is ripe. How? She never read a book of rules. For many years she pressed mangoes, cut them open to see, and little by little her guesses became right.</p>
+  <p>In an ordinary program people <strong>write the rules</strong>. In <strong>machine learning</strong> people give <strong>examples</strong>, and the program finds the rule itself. The rule it finds is called a <strong>model</strong>.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">What we give</th><th scope="col">What we get</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ordinary program</th><td class="plain" data-in="What we give:">Rules + data</td><td class="plain" data-in="What we get:">Answer</td></tr>
+      <tr><th scope="row">Machine learning</th><td class="plain" data-in="What we give:">Data + answers (examples)</td><td class="plain" data-in="What we get:">The rules, that is, a model</td></tr>
+    </tbody>
+  </table>
+  <p>The three names sit one inside another: <strong>Artificial Intelligence</strong> is the biggest idea, making a machine do work that needs intelligence. One way to it is machine learning. And one way to that is <a href="deep-learning.html">deep learning</a>.</p>
+</section>
+
+<section id="learn">
+  <h2>Three kinds of learning</h2>
+  <p>Is somebody telling it the answers? This one question splits learning into three. All three are really learning here:</p>
+  <div class="play">
+    <div class="tabs" id="ways" role="group" aria-label="Which kind of learning"></div>
+    <svg class="plot" id="plot" viewBox="0 0 440 250" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost"><span id="what"></span> <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Supervised</th><th scope="col">Unsupervised</th><th scope="col">Reinforcement</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it gets</th><td class="plain" data-in="Supervised:">Questions <strong>and answers</strong></td><td class="plain" data-in="Unsupervised:">Only questions</td><td class="plain" data-in="Reinforcement:">A reward or a punishment after the act</td></tr>
+      <tr><th scope="row">What it learns</th><td class="plain" data-in="Supervised:">Answers to new questions</td><td class="plain" data-in="Unsupervised:">Who belongs together</td><td class="plain" data-in="Reinforcement:">What pays off in which situation</td></tr>
+      <tr><th scope="row">Task</th><td class="plain" data-in="Supervised:">Catching spam, the price of a house, whether a loan will be paid back</td><td class="plain" data-in="Unsupervised:">Grouping customers, unusual transactions</td><td class="plain" data-in="Reinforcement:">Games, robots, choosing a route</td></tr>
+      <tr><th scope="row">Algorithm</th><td class="plain" data-in="Supervised:">Linear regression, decision tree, k-NN</td><td class="plain" data-in="Unsupervised:">k-means, PCA</td><td class="plain" data-in="Reinforcement:">Q-learning</td></tr>
+    </tbody>
+  </table>
+  <p>Supervised is again of two kinds. If the answer is a <strong>name</strong>, it is <strong>classification</strong> (spam, or not spam). If the answer is a <strong>number</strong>, it is <strong>regression</strong> (how much it costs).</p>
+</section>
+
+<section id="which">
+  <h2>Which one for which job</h2>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Which kind"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+</section>
+
+<section id="exam">
+  <h2>Learning by heart or understanding: overfitting</h2>
+  <p>A student learns last year’s answers by heart, word for word. On the old questions they get a hundred out of a hundred, on new questions they fail. A model does this too, and it is called <strong>overfitting</strong>. The opposite is <strong>underfitting</strong>: so simple that it cannot do even the old questions.</p>
+  <p>Drag the slider below. The dots are examples for learning, the empty circles are new questions the model has not seen:</p>
+  <figure class="mem">
+    <div class="range"><label for="degree">How complex the model is</label><input id="degree" type="range" min="0" max="7" value="1"><output id="degree-out"></output></div>
+    <svg class="plot light" id="fit" viewBox="0 0 440 220" aria-hidden="true"></svg>
+    <p class="verdict" id="fit-say" aria-live="polite"></p>
+  </figure>
+  <p>So the data is divided beforehand:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Part</th><th scope="col">How much</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Training</strong></th><td class="plain" data-in="How much:">About 70%</td><td class="plain" data-in="Task:">It learns by looking at this</td></tr>
+      <tr><th scope="row"><strong>Validation</strong></th><td class="plain" data-in="How much:">About 15%</td><td class="plain" data-in="Task:">For choosing which model, or how complex</td></tr>
+      <tr><th scope="row"><strong>Test</strong></th><td class="plain" data-in="How much:">About 15%</td><td class="plain" data-in="Task:">Once, at the very end, to learn the real mark</td></tr>
+    </tbody>
+  </table>
+  <p>The whole path of learning: collect data → clean it → divide it → train → check → put to use → <strong>keep watching</strong>, because when the world changes, old learning no longer works.</p>
+</section>
+
+<section id="score">
+  <h2>How to measure how good it is</h2>
+  <p>10 of 1000 transactions are fraud. A model called 12 of them fraud, and 8 of those really are:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Model said fraud</th><th scope="col">Model said fine</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Really fraud (10)</th><td class="plain" data-in="Model said fraud:">8 (True Positive)</td><td class="plain" data-in="Model said fine:">2 (False Negative)</td></tr>
+      <tr><th scope="row">Really fine (990)</th><td class="plain" data-in="Model said fraud:">4 (False Positive)</td><td class="plain" data-in="Model said fine:">986 (True Negative)</td></tr>
+      <tr><th scope="row">Measure</th><td class="plain" data-in="Model said fraud:">Calculation</td><td class="plain" data-in="Model said fine:">The question</td></tr>
+      <tr><th scope="row"><strong>Accuracy</strong></th><td class="plain" data-in="Model said fraud:">(8 + 986) ÷ 1000 = 99.4%</td><td class="plain" data-in="Model said fine:">How many were right in all?</td></tr>
+      <tr><th scope="row"><strong>Precision</strong></th><td class="plain" data-in="Model said fraud:">8 ÷ 12 = 67%</td><td class="plain" data-in="Model said fine:">If we called it fraud, is it really fraud?</td></tr>
+      <tr><th scope="row"><strong>Recall</strong></th><td class="plain" data-in="Model said fraud:">8 ÷ 10 = 80%</td><td class="plain" data-in="Model said fine:">Did we catch all the fraud?</td></tr>
+      <tr><th scope="row"><strong>F1</strong></th><td class="plain" data-in="Model said fraud:">2 × 0.67 × 0.8 ÷ (0.67 + 0.8) = 73%</td><td class="plain" data-in="Model said fine:">Both together in one number</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <p>The simplest model is <strong>k-NN</strong>: look at the few mangoes nearest to the new one, and whatever most of them are, so is this one.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import Counter
+
+mangoes = [((2, 1), "raw"), ((3, 2), "raw"), ((1, 3), "raw"),
+           ((7, 8), "ripe"), ((8, 6), "ripe"), ((9, 9), "ripe")]     # (how soft, how yellow)
+
+def predict(new, k=3):
+    def far(item):
+        (x, y), _ = item
+        return (x - new[0]) ** 2 + (y - new[1]) ** 2
+    near = sorted(mangoes, key=far)[:k]
+    return Counter(name for _, name in near).most_common(1)[0][0]
+
+print(predict((8, 7)), predict((2, 3)))</code></pre><pre class="out" aria-label="Output">ripe raw</pre></div>
+  <h3>Learning a straight line</h3>
+  <p>Each time, look how big the error is and which way to move to make it smaller, then move a little. This is called <strong>gradient descent</strong>, and nearly all big models learn this way:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>size = [1, 2, 3, 4, 5]                     # thousand square feet
+price = [32, 49, 72, 88, 109]              # hundred thousand taka
+
+w, b = 0.0, 0.0
+for step in range(5001):
+    wrong = [w * x + b - y for x, y in zip(size, price)]
+    if step in (0, 10, 100, 5000):
+        print(step, "price =", round(w, 1), "× size +", round(b, 1), " mean error²", round(sum(e * e for e in wrong) / 5, 1))
+    w -= 0.05 * sum(e * x for e, x in zip(wrong, size)) / 5
+    b -= 0.05 * sum(wrong) / 5</code></pre><pre class="out" aria-label="Output">0 price = 0.0 × size + 0.0  mean error² 5646.8
+10 price = 20.9 × size + 6.3  mean error² 7.9
+100 price = 20.0 × size + 9.4  mean error² 3.1
+5000 price = 19.3 × size + 12.1  mean error² 1.8</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Looking only at accuracy</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>real = [1] * 10 + [0] * 990               # 10 frauds in 1000 transactions
+guess = [0] * 1000                        # the model tells everyone "it is fine"
+print("accuracy", sum(r == g for r, g in zip(real, guess)) / 1000)</code></pre><pre class="out" aria-label="Output">accuracy 0.99</pre></div><div class="code good"><pre class="py" tabindex="0"><code>real = [1] * 10 + [0] * 990
+guess = [0] * 1000
+caught = sum(r and g for r, g in zip(real, guess))
+print("accuracy", sum(r == g for r, g in zip(real, guess)) / 1000, " recall", caught / sum(real))</code></pre><pre class="out" aria-label="Output">accuracy 0.99  recall 0.0</pre></div>
+  <p>Accuracy is 99%, yet it did not catch a single fraud. If what you look for is rare, look at precision and recall.</p>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Marking it on the same data it learned from</th><td class="plain" data-in="Right:">Separate test data</td><td class="plain" data-in="Why:">It would get a hundred even by learning by heart.</td></tr>
+      <tr><th scope="row">A more complex model is always better</th><td class="plain" data-in="Right:">As much as needed</td><td class="plain" data-in="Why:">Extra complexity learns even random marks by heart.</td></tr>
+      <tr><th scope="row">More data is all you need</th><td class="plain" data-in="Right:">Clean data, from everyone</td><td class="plain" data-in="Why:">If there is an old bias in it, that is what the model learns.</td></tr>
+      <tr><th scope="row">Two things grow together, so one causes the other</th><td class="plain" data-in="Right:">A model only sees that they go together</td><td class="plain" data-in="Why:">In summer both ice cream and fans sell more.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Machine learning means finding the rules from examples instead of writing them.</li>
+    <li>In supervised the answers are given, in unsupervised they are not, in reinforcement there is a reward or a punishment.</li>
+    <li>Keep the data for learning and the data for testing apart.</li>
+    <li>Overfitting is learning by heart, underfitting is learning nothing.</li>
+    <li>If you look for rare things, not accuracy but precision and recall.</li>
+  </ul>
+  <p><strong>Practise:</strong> in the k-NN above, run <code>predict((8, 7))</code> with <code>k=6</code>. Does the answer change? What happens if the two groups get equal votes, and why is k usually an odd number?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Deep Learning and Generative AI</strong>. We can tell a mango now. But pictures, voices, a whole language? For that, many small models must be arranged layer upon layer.</p>
+    <a href="deep-learning.html">Read Deep Learning and Generative AI</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="machine-learning.js"></script>
+</body>
+</html>

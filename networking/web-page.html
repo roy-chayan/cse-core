@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Web Page কীভাবে তৈরি · CSE ভিত্তি</title>
+<meta name="description" content="HTML, CSS আর JavaScript, একেকটি স্তর ধরে, দরকারি tag, box model, browser কীভাবে পাতা আঁকে (DOM, layout, paint), আর server-এ MVC। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/networking/web-page.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Web Page কীভাবে তৈরি</h1>
+    <p>Server পাঠায় শুধু লেখা। অথচ পর্দায় আসে রং, ছবি আর সাড়া দেওয়া বোতাম।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">একেকটি স্তর</a>
+  <a href="#tags">HTML: অংশের নাম দেওয়া</a>
+  <a href="#box">CSS: সব কিছুই বাক্স</a>
+  <a href="#draw">লেখা থেকে ছবি</a>
+  <a href="#mvc">MVC: server-এ কে কী করে</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি বাড়ির কথা ভাবুন। আগে দেয়াল আর ঘর: কোথায় কী। তারপর রং আর আসবাব: দেখতে কেমন। শেষে বিদ্যুৎ: switch চাপলে কিছু ঘটে। Web page-এও এই তিনটি স্তর, প্রতিটির নিজের ভাষা:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভাষা</th><th scope="col">পুরো নাম</th><th scope="col">কী বলে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>HTML</strong></th><td class="plain" data-in="পুরো নাম:">HyperText Markup Language</td><td class="plain" data-in="কী বলে:">পাতায় কী আছে: শিরোনাম, ছবি, বোতাম</td></tr>
+      <tr><th scope="row"><strong>CSS</strong></th><td class="plain" data-in="পুরো নাম:">Cascading Style Sheets</td><td class="plain" data-in="কী বলে:">দেখতে কেমন: রং, মাপ, জায়গা</td></tr>
+      <tr><th scope="row"><strong>JavaScript</strong></th><td class="plain" data-in="পুরো নাম:">কিছুর সংক্ষেপ নয়, Java-ও নয়</td><td class="plain" data-in="কী বলে:">কেউ কিছু করলে কী ঘটবে</td></tr>
+    </tbody>
+  </table>
+  <p>Server এগুলো সাধারণ লেখা হিসেবে <a href="http.html">HTTP</a> দিয়ে পাঠায়। সেখান থেকে পাতাটি বানায় browser।</p>
+</section>
+
+<section id="run">
+  <h2>একেকটি স্তর</h2>
+  <p>একই ছোট পাতা, নিচে সত্যিই চলছে। একটি একটি করে স্তর যোগ করুন, আর প্রতিবার “Order tea” চাপুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="layers" role="group" aria-label="কোন কোন স্তর"></div>
+    <iframe class="tiny-page" id="tiny" sandbox="allow-scripts" title="ছোট পাতাটি"></iframe>
+    <pre class="plain-code" id="layer-code" tabindex="0"></pre>
+    <p class="verdict" id="layer-say" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="tags">
+  <h2>HTML: অংশের নাম দেওয়া</h2>
+  <p>একটি <strong>tag</strong> খোলে আর বন্ধ হয়: <code>&lt;p>লেখা&lt;/p></code>। তার ভেতরের বাড়তি কথাগুলো <strong>attribute</strong>, যেমন <code>href</code>। এক tag-এর ভেতরে আরও tag থাকে, তাই পুরো পাতাটি একটি <a href="../data-structures/tree.html">tree</a>।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Tag</th><th scope="col">কী</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>&lt;h1></code> … <code>&lt;h6></code></th><td class="plain" data-in="কী:">শিরোনাম, বড় থেকে ছোট</td></tr>
+      <tr><th scope="row"><code>&lt;p></code></th><td class="plain" data-in="কী:">একটি অনুচ্ছেদ</td></tr>
+      <tr><th scope="row"><code>&lt;a href="…"></code></th><td class="plain" data-in="কী:">Link</td></tr>
+      <tr><th scope="row"><code>&lt;img src="…" alt="…"></code></th><td class="plain" data-in="কী:">ছবি, আর যিনি দেখতে পান না তাঁর জন্য কথা। এর বন্ধ করার tag নেই</td></tr>
+      <tr><th scope="row"><code>&lt;ul></code>, <code>&lt;ol></code>, <code>&lt;li></code></th><td class="plain" data-in="কী:">ফোঁটার তালিকা, নম্বরের তালিকা, একটি জিনিস</td></tr>
+      <tr><th scope="row"><code>&lt;table></code>, <code>&lt;tr></code>, <code>&lt;td></code></th><td class="plain" data-in="কী:">Table, একটি সারি, একটি ঘর</td></tr>
+      <tr><th scope="row"><code>&lt;form></code>, <code>&lt;input></code>, <code>&lt;button></code></th><td class="plain" data-in="কী:">ব্যবহারকারী যা ভরে পাঠায়</td></tr>
+      <tr><th scope="row"><code>&lt;div></code>, <code>&lt;span></code></th><td class="plain" data-in="কী:">নিজের কোনো মানে নেই এমন বাক্স: একটি block, আর লাইনের ভেতরে</td></tr>
+      <tr><th scope="row"><code>&lt;header></code>, <code>&lt;nav></code>, <code>&lt;main></code>, <code>&lt;footer></code></th><td class="plain" data-in="কী:">মানে আছে এমন বাক্স। এনেছে HTML5</td></tr>
+    </tbody>
+  </table>
+  <p>Search engine, বা যিনি চোখে দেখেন না তাঁর screen reader, শুধু tag দেখে, চেহারা নয়। তাই যা বলতে চান, সেই মানের tag-ই দিন।</p>
+</section>
+
+<section id="box">
+  <h2>CSS: সব কিছুই বাক্স</h2>
+  <p>CSS-এর নিয়মের দুটি অংশ: কাকে, আর কী। <code>.soft { color: gray; }</code> মানে “যাদের class soft, সবাই ধূসর”। কয়েকটি নিয়ম একসঙ্গে লাগলে যেটি বেশি নির্দিষ্ট, সেটি জেতে: <code>#id</code> হারায় <code>.class</code>-কে, <code>.class</code> হারায় tag-এর নামকে। সমান হলে পরেরটি।</p>
+  <p>প্রতিটি অংশ ঘিরে কয়েকটি স্তর থাকে, বাঁধানো ছবির মতো: ভেতরের জিনিস, <strong>padding</strong>, <strong>border</strong>, আর তার বাইরে <strong>margin</strong>। <code>width: 200px</code> দিয়ে দেখুন আসলে কতটা জায়গা লাগে:</p>
+  <figure class="mem">
+    <div class="range"><label for="padding">padding</label><input type="range" id="padding" min="0" max="30" value="16"></div>
+    <div class="range"><label for="border">border</label><input type="range" id="border" min="0" max="12" value="4"></div>
+    <div class="range"><label for="margin">margin</label><input type="range" id="margin" min="0" max="30" value="10"></div>
+    <div class="box-room"><div id="box-out"><div id="box-in">200px</div></div></div>
+    <p class="verdict" id="box-say" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="draw">
+  <h2>লেখা থেকে ছবি</h2>
+  <p>পাওয়া লেখা নিয়ে browser যা করে:</p>
+  <ol>
+    <li>HTML পড়ে memory-তে একটি tree বানায়, যার নাম <strong>DOM</strong> (Document Object Model)।</li>
+    <li>CSS পড়ে ঠিক করে, কোন নিয়ম কার ওপর।</li>
+    <li>দুটি মেলায়, লুকানো অংশ বাদ দেয়।</li>
+    <li><strong>Layout:</strong> কোন বাক্স কত চওড়া, কোথায় বসবে।</li>
+    <li><strong>Paint:</strong> রং আর অক্ষর পর্দায় বসায়।</li>
+  </ol>
+  <p>JavaScript server-এর পাঠানো লেখা ছোঁয় না। সে DOM বদলায়, আর browser আবার আঁকে। মাঝখানে <code>&lt;script></code> থাকলে তা চলা শেষ না হওয়া পর্যন্ত পাতা পড়া থেমে থাকে। তাই script রাখা হয় শেষে, বা সঙ্গে <code>defer</code> লেখা হয়।</p>
+</section>
+
+<section id="mvc">
+  <h2>MVC: server-এ কে কী করে</h2>
+  <p>দাম বদলালেই দোকানের পাতা হাতে লেখা যায় না। Server-এ একটি program HTML বানায়। সব এক file-এ থাকলে কিছুদিন পরে কেউ কিছু খুঁজে পায় না। তাই কাজ ভাগ করা হয় তিনজনের মধ্যে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অংশ</th><th scope="col">কাজ</th><th scope="col">Restaurant-এ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Model</strong></th><td class="plain" data-in="কাজ:">তথ্য আর তার নিয়ম। Database-এর সঙ্গে কথা বলে</td><td class="plain" data-in="Restaurant-এ:">রান্নাঘর আর ভাঁড়ার</td></tr>
+      <tr><th scope="row"><strong>View</strong></th><td class="plain" data-in="কাজ:">তথ্যকে HTML বানায়। নিজে কিছু ঠিক করে না</td><td class="plain" data-in="Restaurant-এ:">সাজানো প্লেট</td></tr>
+      <tr><th scope="row"><strong>Controller</strong></th><td class="plain" data-in="কাজ:">Request (GET, POST) নেয়, model-কে জিজ্ঞেস করে, view বাছে</td><td class="plain" data-in="Restaurant-এ:">Waiter</td></tr>
+    </tbody>
+  </table>
+  <figure class="mem">
+    <svg class="sketch" id="parts" viewBox="0 0 460 210" role="img" aria-label="Browser request পাঠায় controller-কে। Controller জিজ্ঞেস করে model-কে, model জিজ্ঞেস করে database-কে। Controller তথ্য দেয় view-কে, আর view যে HTML বানায় তা ফিরে যায়।"></svg>
+  </figure>
+  <p>লাভ: তথ্য না ছুঁয়েই চেহারা বদলানো যায়, আর browser ছাড়াই নিয়মগুলো <a href="../software-security/testing.html">test</a> করা যায়। Django, Laravel, Spring, ASP.NET সবাই এই চিন্তা মানে, নামে একটু হেরফের আছে।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ</h2>
+  <p>কয়েক লাইনে পুরো একটি MVC:</p>
+    <div class="code "><pre class="py" tabindex="0"><code>import html
+
+class Model:                                 # তথ্য আর তার নিয়ম
+    def __init__(self):
+        self.names = ["Rina"]
+    def add(self, name):
+        self.names.append(name)
+
+def view(names):                             # শুধু চেহারা
+    return "&lt;ul>" + "".join(f"&lt;li>{html.escape(n)}&lt;/li>" for n in names) + "&lt;/ul>"
+
+def controller(model, method, form=None):    # কে কী চাইল
+    if method == "POST":
+        if not form.get("name"):
+            return "400 a name is needed"
+        model.add(form["name"])
+    return view(model.names)
+
+guests = Model()
+print(controller(guests, "GET"))
+print(controller(guests, "POST", {"name": "Karim &amp; Co"}))
+print(controller(guests, "POST", {"name": ""}))</code></pre><pre class="out" aria-label="Output">&lt;ul>&lt;li>Rina&lt;/li>&lt;/ul>
+&lt;ul>&lt;li>Rina&lt;/li>&lt;li>Karim &amp;amp; Co&lt;/li>&lt;/ul>
+400 a name is needed</pre></div>
+
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>ব্যবহারকারীর কথা সোজা HTML-এ বসানো</h3>
+  <p>ব্যবহারকারী যা-ই লেখে, তা পাতার অংশ হয়ে যায়। আজ মোটা অক্ষর, কাল login চুরি করা script। এর নাম <a href="../software-security/web-security.html">XSS</a>:</p>
+    <div class="code bad"><pre class="py" tabindex="0"><code>def page(name):
+    return f"&lt;p>Hello {name}&lt;/p>"
+
+print(page("&lt;b>Rina"))</code></pre><pre class="out" aria-label="Output">&lt;p>Hello &lt;b>Rina&lt;/p></pre></div>
+  <div class="code good"><pre class="py" tabindex="0"><code>import html
+
+def page(name):
+    return f"&lt;p>Hello {html.escape(name)}&lt;/p>"
+
+print(page("&lt;b>Rina"))</code></pre><pre class="out" aria-label="Output">&lt;p>Hello &amp;lt;b&amp;gt;Rina&lt;/p></pre></div>
+
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Form শুধু JavaScript দিয়ে যাচাই</th><td class="plain" data-in="ঠিক:">Server-এও যাচাই</td><td class="plain" data-in="কেন:">যে কেউ JavaScript বন্ধ রাখতে পারে, browser ছাড়াও request পাঠাতে পারে।</td></tr>
+      <tr><th scope="row">বোতাম হিসেবে <code>&lt;div onclick></code></th><td class="plain" data-in="ঠিক:"><code>&lt;button></code></td><td class="plain" data-in="কেন:">Keyboard দিয়েও চলে, screen reader-ও চেনে।</td></tr>
+      <tr><th scope="row">একই <code>id</code> দুই জায়গায়</th><td class="plain" data-in="ঠিক:">অনেকের জন্য <code>class</code>, একজনের জন্য <code>id</code></td><td class="plain" data-in="কেন:">id একটি অংশের নিজের নাম।</td></tr>
+      <tr><th scope="row"><code>alt</code> ছাড়া <code>&lt;img></code></th><td class="plain" data-in="ঠিক:">ছবিটি নিয়ে দু-চার কথা</td><td class="plain" data-in="কেন:">ছবি না এলে, বা দেখা না গেলে, কথাটুকু থাকে।</td></tr>
+      <tr><th scope="row">View-এর ভেতরে SQL</th><td class="plain" data-in="ঠিক:">Model-এ</td><td class="plain" data-in="কেন:">নইলে চেহারা বদলাতে গিয়ে তথ্য ভাঙে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>HTML বলে কী আছে, CSS দেখতে কেমন, JavaScript কী ঘটবে।</li>
+    <li>Browser একটি tree বানায়, DOM। তারপর জায়গা ঠিক করে আঁকে।</li>
+    <li>একটি বাক্স: ভেতরের জিনিস, padding, border, margin।</li>
+    <li>কোন নিয়ম জেতে: আগে id, তারপর class, তারপর tag।</li>
+    <li>MVC: model তথ্য রাখে, view দেখায়, controller request নেয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> চায়ের দোকানটি <code>shop.html</code> নামে একটি file-এ লিখে browser-এ খুলুন। আরেকটি বোতাম দিন, “Cancel”, যা কাপ 0 করে দেবে।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Cookie ও Web Cache</strong>। HTTP ভুলোমনা, প্রতিবার আপনাকে নতুন লোক ভাবে। তাহলে login একবার করলেই চলে কীভাবে?</p>
+    <a href="cookie-cache.html">Cookie ও Web Cache পড়ুন</a>
+    <a class="also" href="http.html">HTTP আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="web-page.js"></script>
+</body>
+</html>

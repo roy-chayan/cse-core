@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Users and Permissions · CSE Foundations</title>
+<meta name="description" content="User, group and permission, explicit allow and explicit deny, rwx and chmod on Linux, setting up an account for a new employee, and Active Directory. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/permission.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Users and Permissions</h1>
+    <p>Who may read a file, who may change it, and who may not come in at all. And if two rules say opposite things, which one wins?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#check">When rules disagree</a>
+  <a href="#linux">rwx on Linux</a>
+  <a href="#account">A new employee</a>
+  <a href="#directory">Active Directory</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A cupboard in an office. A paper on its door says: “Accounts may read. Officers may write. <strong>Karim may not write</strong>.” But Karim is also an officer. So may Karim write?</p>
+  <p>Common sense says no. When somebody has taken the trouble to write “no”, there is a reason. An operating system thinks the same way: <strong>a clear “no” comes before everything</strong>.</p>
+  <p>Three words: a <strong>user</strong> is one person or program, a <strong>group</strong> is several who do the same work, and a <strong>permission</strong> is who may do what with a thing.</p>
+</section>
+
+<section id="check">
+  <h2>When rules disagree</h2>
+  <p>User X is in Group A and in Group B. The folder carries three rules. Choose a request and see how the system decides:</p>
+  <div class="play">
+    <div class="tabs" id="asks" role="group" aria-label="What do you want to do"></div>
+    <div class="rules-list" id="entries"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Decision <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>In Windows NTFS, such a list of rules is called an <strong>ACL</strong> (Access Control List). The order is this:</p>
+  <ol>
+    <li><strong>Explicit deny:</strong> a “no” written on this very folder. If found, it is over.</li>
+    <li><strong>Explicit allow:</strong> a “yes” written on this very folder.</li>
+    <li><strong>Inherited deny:</strong> a “no” that came down from the folder above.</li>
+    <li><strong>Inherited allow:</strong> a “yes” that came down from the folder above.</li>
+  </ol>
+  <p>If nothing is found anywhere, the answer is <strong>“no”</strong>. This is called implicit deny. And when several allows match, they <strong>add up</strong>: one group gives Read, another gives Write, so you have both.</p>
+  <p>The less you use deny, the better. Six months later it is hard to find out who is blocked and why. Usually it is enough not to give allow.</p>
+</section>
+
+<section id="linux">
+  <h2>Three classes, three letters on Linux</h2>
+  <p>Linux puts everybody in three classes: <strong>owner</strong>, <strong>group</strong> and <strong>others</strong>. Each has three permissions: <strong>r</strong> to read, <strong>w</strong> to write, <strong>x</strong> to run (for a folder, to enter). Press the boxes:</p>
+  <figure class="mem">
+    <div class="bits3" id="bits3" role="group" aria-label="Press to change a permission"></div>
+    <p class="formula" id="mode"></p>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>r = 4, w = 2, x = 1. Add the three and you get one digit. So <code>chmod 640 file</code> means owner 6 (rw-), group 4 (r--), others 0 (---). This is really <a href="../architecture/binary.html">binary</a>: 110 100 000.</p>
+  <p>Linux looks only at the <strong>first class you belong to</strong>. If you are the owner and gave yourself no r, you cannot read, even if the group has r.</p>
+</section>
+
+<section id="account">
+  <h2>An account for a new employee</h2>
+  <p>A new officer has joined. Step by step:</p>
+  <ol>
+    <li><strong>Approval:</strong> no account without a written request from HR or the department.</li>
+    <li><strong>One user in their own name:</strong> no shared accounts, or nobody will know who did what.</li>
+    <li><strong>Add to a group:</strong> permissions go to the group for the post, not straight to the person. When they move to another post, you only change the group.</li>
+    <li><strong>Only as much as needed</strong> (least privilege): not Administrator.</li>
+    <li><strong>A temporary password:</strong> must be changed at the first login, must be long, and must not be an old one.</li>
+    <li><strong>MFA</strong> on, lock after a few wrong tries, screen lock when nobody touches it.</li>
+    <li>Keep a <strong>log</strong>, and when they leave the job, close the account <strong>the same day</strong>.</li>
+  </ol>
+  <p><a href="../software-security/password.html">How passwords are stored</a> and <a href="../software-security/security-basics.html">the difference between authentication and authorization</a> have their own lessons.</p>
+</section>
+
+<section id="directory">
+  <h2>100 computers, one list</h2>
+  <p>With 3 computers you can go to each and make the user. With 100? When someone leaves, will you delete in 100 places?</p>
+  <p><strong>Active Directory</strong> (AD) is Microsoft’s central list: all users, computers and groups in one place. The server that runs it is called a <strong>domain controller</strong>. Every computer asks it at login.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Part</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Domain</th><td class="plain" data-in="Task:">All computers and users under the same list</td></tr>
+      <tr><th scope="row">OU (Organizational Unit)</th><td class="plain" data-in="Task:">Arranged by department, such as accounts, loans, HR</td></tr>
+      <tr><th scope="row">Group Policy</th><td class="plain" data-in="Task:">Write once, and it applies to every computer: password rules, USB off</td></tr>
+      <tr><th scope="row">Kerberos</th><td class="plain" data-in="Task:">Log in once, get a ticket, and use it to enter everywhere (single sign-on)</td></tr>
+      <tr><th scope="row">LDAP</th><td class="plain" data-in="Task:">The language for asking the list a question</td></tr>
+    </tbody>
+  </table>
+  <p>An office with three departments, where people share computers. Does it need AD? Almost always <strong>yes</strong>: anyone can log in with their own name on any computer and get their own department’s folder, not another’s. A shop of two or three people does not need it. You can get the same without buying AD, from a cloud service or with Samba on Linux.</p>
+  <h3>When the office grows</h3>
+  <p>Domains that share a name, such as <code>office.com</code> and <code>dhaka.office.com</code>, make a <strong>tree</strong>. One or more trees together make a <strong>forest</strong>, the outermost wall. Between domains there is a <strong>trust</strong>, so that a user of one can enter the other. Keep at least two domain controllers. They copy the list to each other (<strong>replication</strong>), so if one stops, people can still log in.</p>
+  <h3>What happens at login</h3>
+  <ol>
+    <li>Rina types her name and password on any computer of the domain.</li>
+    <li>The computer asks <a href="../networking/dns.html">DNS</a> where the domain controller is.</li>
+    <li>The domain controller checks her and gives a <strong>ticket</strong>. The password itself does not travel over the network.</li>
+    <li>Group Policy comes down: the rules for her and for this computer.</li>
+    <li>She opens the accounts folder. With the first ticket the computer asks for a second one, just for that file server.</li>
+    <li>The file server sees her groups in the ticket and compares them with the folder’s permissions.</li>
+  </ol>
+</section>
+
+<section id="python">
+  <h2>The deciding rule in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>def can(user, groups, action, rules):
+    mine = [r for r in rules if r["who"] in {user, *groups} and r["do"] == action]
+    for inherited in (False, True):                       # this folder first, then the one above
+        for kind in ("deny", "allow"):                    # no first, then yes
+            if any(r["kind"] == kind and r.get("inherited", False) == inherited for r in mine):
+                return kind == "allow"
+    return False                                          # if nothing is found, no
+
+folder = [{"who": "A", "do": "read", "kind": "allow"},
+          {"who": "B", "do": "write", "kind": "deny"},
+          {"who": "X", "do": "write", "kind": "allow"}]
+
+for action in ("read", "write", "delete"):
+    print(action, can("X", ["A", "B"], action, folder))</code></pre><pre class="out" aria-label="Output">read True
+write False
+delete False</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>def letters(mode):
+    return "".join("rwx"[i % 3] if mode >> (8 - i) &amp; 1 else "-" for i in range(9))
+
+for mode in (0o755, 0o640, 0o600, 0o777):
+    print(oct(mode)[2:], letters(mode))</code></pre><pre class="out" aria-label="Output">755 rwxr-xr-x
+640 rw-r-----
+600 rw-------
+777 rwxrwxrwx</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>777 for every problem</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, stat, tempfile
+path = tempfile.mkstemp()[1]
+os.chmod(path, 0o777)                    # “Not working? Open everything”
+print(stat.filemode(os.stat(path).st_mode), "everyone can write")
+os.remove(path)</code></pre><pre class="out" aria-label="Output">-rwxrwxrwx everyone can write</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, stat, tempfile
+path = tempfile.mkstemp()[1]
+os.chmod(path, 0o640)                    # I write, my group reads, the rest get nothing
+print(stat.filemode(os.stat(path).st_mode))
+os.remove(path)</code></pre><pre class="out" aria-label="Output">-rw-r-----</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">I have an allow in my own name, so the group’s deny does not apply</th><td class="plain" data-in="Right:">Deny wins</td><td class="plain" data-in="Why:">User rules and group rules have the same rank, and deny is checked first.</td></tr>
+      <tr><th scope="row">If nothing is written, it is allowed</th><td class="plain" data-in="Right:">No</td><td class="plain" data-in="Why:">Implicit deny.</td></tr>
+      <tr><th scope="row">Daily work as Admin</th><td class="plain" data-in="Right:">With an ordinary account</td><td class="plain" data-in="Why:">If a virus gets in, it gets your powers too.</td></tr>
+      <tr><th scope="row">x on a folder means to run it</th><td class="plain" data-in="Right:">To enter it</td><td class="plain" data-in="Why:">You cannot run a folder, you can go into it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Give permissions to groups, not to people.</li>
+    <li>The order: explicit deny, explicit allow, inherited deny, inherited allow. If there is nothing, no.</li>
+    <li>On Linux r = 4, w = 2, x = 1, and three classes: owner, group, others.</li>
+    <li>Only as much as needed, and closed the same day someone leaves.</li>
+    <li>Active Directory keeps all users and rules in one place.</li>
+  </ul>
+  <p><strong>Practise:</strong> a folder has inherited “Group B: write deny” from above, and carries “X: write allow” itself. May X write? Write down your answer first, then put <code>"inherited": True</code> in one rule in the code and check.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Virtualization and Cloud</strong>. One kernel runs many processes. But can many kernels run on one computer at the same time?</p>
+    <a href="virtualization.html">Read Virtualization and Cloud</a>
+    <a class="also" href="boot.html">Read Boot: How a Computer Starts again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="permission.js"></script>
+</body>
+</html>

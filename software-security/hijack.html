@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>মাঝখানের লোক ও Session চুরি · CSE ভিত্তি</title>
+<meta name="description" content="Diffie-Hellman-এ man-in-the-middle, session hijacking, চুরি যাওয়া TLS private key, iframe ও same-origin policy, আর দশটি পরিচিত cyber attack এক জায়গায়। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/software-security/hijack.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>মাঝখানের লোক ও Session চুরি</h1>
+    <p>তালা না ভেঙেও ঢোকা যায়: মাঝখানে বসে, বা কারও টোকেন তুলে নিয়ে। দুটিই কীভাবে হয়, আর কীভাবে আটকায়।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#middle">মাঝখানের লোক</a>
+  <a href="#session">Session চুরি</a>
+  <a href="#key">চাবি চুরি গেলে</a>
+  <a href="#frames">এক পাতায় দুই site</a>
+  <a href="#ten">দশটি আক্রমণ</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>দুই বন্ধু চিঠি লেখে, মাঝে <strong>পিয়ন</strong>। একদিন পিয়ন দুষ্টু হয়ে গেল। সে রহিমের চিঠি খুলে পড়ে, নিজের হাতে নকল লিখে করিমকে দেয়, আর করিমের উত্তরেও তা-ই করে। দুজনই ভাবে, তারা সরাসরি কথা বলছে।</p>
+  <p>এই পিয়নের নাম <strong>man-in-the-middle</strong> (MITM)। আর যে পিয়নগিরি না করে শুধু আপনার <strong>সিনেমার টিকিটটি</strong> তুলে নিয়ে আপনার আসনে বসে পড়ে, সে করে <strong>session hijacking</strong>। দুজনের কেউই তালা ভাঙে না। দুজনই <strong>পরিচয়ের ফাঁক</strong> কাজে লাগায়।</p>
+</section>
+
+<section id="middle">
+  <h2>গোপন key বানানোর মাঝখানে</h2>
+  <p><a href="../networking/https.html">Diffie–Hellman</a> দিয়ে দুজন সবার সামনে কথা বলেও একটি গোপন key বানাতে পারে। যে শুধু <strong>শোনে</strong>, সে কিছুই পায় না। কিন্তু যে <strong>মাঝে বসে বদলাতে পারে</strong>? p = 23, g = 5 দিয়ে দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="scenes" role="group" aria-label="মাঝখানে কে"></div>
+    <div class="middleman" id="middleman"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Mallory জানে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>অঙ্কে কোনো ভুল নেই। ফাঁকটি হলো, Diffie–Hellman বলে না <strong>ওপাশে কে</strong>। তাই একা এটি যথেষ্ট নয়। Public সংখ্যাটির সঙ্গে চাই <strong>signature</strong>, আর সেই signature-এর key যে আসল জনের, তার প্রমাণ <strong>certificate</strong>। HTTPS ঠিক এ জন্যই দুটি একসঙ্গে ব্যবহার করে।</p>
+</section>
+
+<section id="session">
+  <h2>টিকিট তুলে নেওয়া</h2>
+  <p>Login-এর পরে server আপনাকে চেনে শুধু <a href="../networking/cookie-cache.html">session cookie</a> দিয়ে। সেটি যার হাতে, server-এর চোখে সে-ই আপনি। Password-ও লাগে না, MFA-ও পার।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কীভাবে নেয়</th><th scope="col">কীভাবে আটকান</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">খোলা Wi-Fi-তে HTTP-র cookie <a href="security-basics.html#attacks">শুনে</a> নেয়</th><td class="plain" data-in="কীভাবে আটকান:">সবখানে HTTPS, cookie-তে <code>Secure</code></td></tr>
+      <tr><th scope="row"><a href="web-security.html">XSS</a> দিয়ে script চালিয়ে cookie পড়ে</th><td class="plain" data-in="কীভাবে আটকান:">লেখা escape করা, cookie-তে <code>HttpOnly</code></td></tr>
+      <tr><th scope="row">ছোট বা ক্রমিক session id আন্দাজ করে</th><td class="plain" data-in="কীভাবে আটকান:">লম্বা random id, যেমন ১২৮ bit</td></tr>
+      <tr><th scope="row">নিজের জানা একটি id আগে থেকে আপনাকে ধরিয়ে দেয় (<strong>session fixation</strong>)</th><td class="plain" data-in="কীভাবে আটকান:">Login হতেই নতুন id</td></tr>
+      <tr><th scope="row">আপনার computer-এর malware browser থেকে cookie তোলে</th><td class="plain" data-in="কীভাবে আটকান:">অল্প মেয়াদ, আর টাকা পাঠাতে আবার password</td></tr>
+    </tbody>
+  </table>
+  <p>কতক্ষণ খোলা থাকবে, সেটিও জরুরি। কিছুক্ষণ কাজ না করলে logout, আর logout করলে server-এর খাতা থেকেও মোছা।</p>
+</section>
+
+<section id="key">
+  <h2>Website-এর private key চুরি গেলে</h2>
+  <p>কারও হাতে একটি site-এর TLS <strong>private key</strong> এলে সে কী কী পারে?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">পারে?</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Site-টি সেজে বসতে</th><td class="plain" data-in="পারে?:">হ্যাঁ, যদি আপনাকে তার server-এ আনতে পারে</td><td class="plain" data-in="কেন:">Certificate তো সবার কাছেই আছে, প্রমাণ করতে লাগত শুধু এই key</td></tr>
+      <tr><th scope="row">আগের জমানো কথা পড়তে</th><td class="plain" data-in="পারে?:">না, যদি <strong>forward secrecy</strong> থাকে</td><td class="plain" data-in="কেন:">প্রতিবার নতুন Diffie–Hellman key, private key দিয়ে শুধু signature। TLS 1.3-এ সব সময় এমন</td></tr>
+      <tr><th scope="row">পুরোনো RSA key exchange হলে</th><td class="plain" data-in="পারে?:">হ্যাঁ, আগেরগুলোও</td><td class="plain" data-in="কেন:">সেখানে এই key দিয়েই গোপন key পাঠানো হতো</td></tr>
+      <tr><th scope="row">Site-এর database পড়তে</th><td class="plain" data-in="পারে?:">না</td><td class="plain" data-in="কেন:">Key server-এর ভেতরে ঢোকার চাবি নয়</td></tr>
+    </tbody>
+  </table>
+  <p>করণীয়: <strong>certificate revoke</strong> করা, নতুন key আর certificate নেওয়া, তারপর খোঁজা কীভাবে গেল।</p>
+</section>
+
+<section id="frames">
+  <h2>এক পাতায় দুই site</h2>
+  <p>একটি page-এর ভেতরে আরেকটি site বসানো যায়, নাম <strong>iframe</strong>। তাহলে কি বাইরের page ভেতরের ব্যাংকের page পড়তে পারে? না। Browser-এর নিয়ম <strong>same-origin policy</strong>: scheme, host আর port, তিনটিই এক না হলে একজন আরেকজনের ভেতরটা পড়তে পারে না।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">তুলনা <code>https://bank.com</code>-এর সঙ্গে</th><th scope="col">Same origin?</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>https://bank.com/loan</code></th><td class="plain" data-in="Same origin?:">হ্যাঁ, শুধু পথ আলাদা</td></tr>
+      <tr><th scope="row"><code>http://bank.com</code></th><td class="plain" data-in="Same origin?:">না, scheme আলাদা</td></tr>
+      <tr><th scope="row"><code>https://api.bank.com</code></th><td class="plain" data-in="Same origin?:">না, host আলাদা</td></tr>
+      <tr><th scope="row"><code>https://bank.com:8443</code></th><td class="plain" data-in="Same origin?:">না, port আলাদা</td></tr>
+    </tbody>
+  </table>
+  <p>পড়তে না পারলেও একটি কাজ পারে: <strong>অন্য ঠিকানায় পাঠাতে</strong> (navigate)। একটি frame তার <strong>নিজের ভেতরের</strong> frame-কে অন্য ঠিকানায় নিতে পারে, ভেতরের frame-এর ভেতরেরটিকেও। পাশের অচেনা frame-কে পারে না, নইলে পাশের বিজ্ঞাপনটি login-এর ঘরটি বদলে নকল বসাত।</p>
+  <p>ব্যাংক চায় না তার page কারও ভেতরে বসুক। কারণ স্বচ্ছ করে ওপরে বসিয়ে আপনাকে দিয়ে অজান্তে button চাপানো যায়, নাম <strong>clickjacking</strong>। তাই server বলে দেয় <code>Content-Security-Policy: frame-ancestors 'none'</code>।</p>
+</section>
+
+<section id="ten">
+  <h2>দশটি পরিচিত আক্রমণ</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">আক্রমণ</th><th scope="col">এক কথায়</th><th scope="col">প্রথম দেয়াল</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Phishing</th><td class="plain" data-in="এক কথায়:">চেনা কেউ সেজে গোপন তথ্য চাওয়া</td><td class="plain" data-in="প্রথম দেয়াল:">প্রশিক্ষণ, MFA</td></tr>
+      <tr><th scope="row">Malware, ransomware</th><td class="plain" data-in="এক কথায়:">খারাপ program, data আটকে টাকা চাওয়া</td><td class="plain" data-in="প্রথম দেয়াল:">Update, আলাদা জায়গায় backup</td></tr>
+      <tr><th scope="row">DoS, DDoS</th><td class="plain" data-in="এক কথায়:">ভিড় দিয়ে সেবা অচল</td><td class="plain" data-in="প্রথম দেয়াল:">ভিড় ছেঁকে দেওয়া, গতি সীমা</td></tr>
+      <tr><th scope="row">Man-in-the-middle</th><td class="plain" data-in="এক কথায়:">মাঝে বসে পড়া, বদলানো</td><td class="plain" data-in="প্রথম দেয়াল:">HTTPS, certificate মেলানো</td></tr>
+      <tr><th scope="row"><a href="web-security.html">SQL injection</a></th><td class="plain" data-in="এক কথায়:">লেখার ঘরে SQL ঢোকানো</td><td class="plain" data-in="প্রথম দেয়াল:"><code>?</code> দিয়ে আলাদা মান</td></tr>
+      <tr><th scope="row"><a href="web-security.html">XSS</a></th><td class="plain" data-in="এক কথায়:">অন্যের browser-এ script চালানো</td><td class="plain" data-in="প্রথম দেয়াল:">Escape, CSP</td></tr>
+      <tr><th scope="row">Password আক্রমণ</th><td class="plain" data-in="এক কথায়:">আন্দাজ, বা অন্য site-এর ফাঁস হওয়া password</td><td class="plain" data-in="প্রথম দেয়াল:">লম্বা password, কয়েকবার ভুলে lock</td></tr>
+      <tr><th scope="row">Session hijacking</th><td class="plain" data-in="এক কথায়:">Cookie তুলে নেওয়া</td><td class="plain" data-in="প্রথম দেয়াল:"><code>HttpOnly</code>, <code>Secure</code>, অল্প মেয়াদ</td></tr>
+      <tr><th scope="row"><a href="security-basics.html">Zero-day</a></th><td class="plain" data-in="এক কথায়:">যার patch এখনও নেই</td><td class="plain" data-in="প্রথম দেয়াল:">কয়েক স্তরের দেয়াল, নজরদারি</td></tr>
+      <tr><th scope="row">Insider</th><td class="plain" data-in="এক কথায়:">ভেতরের লোকের অপব্যবহার</td><td class="plain" data-in="প্রথম দেয়াল:">কম অনুমতি, log, দুজনের সই</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Python-এ দেখা</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>p, g = 23, 5
+
+def public(secret): return pow(g, secret, p)
+def shared(other, secret): return pow(other, secret, p)
+
+rahim, karim, mallory = 6, 15, 13
+A, B, M = public(rahim), public(karim), public(mallory)
+
+print("honest:", shared(B, rahim), "=", shared(A, karim))
+
+# মাঝখানের লোক দুই দিকেই A আর B-র বদলে M দেয়
+print("rahim side:", shared(M, rahim), "=", shared(A, mallory))
+print("karim side:", shared(M, karim), "=", shared(B, mallory))</code></pre><pre class="out" aria-label="Output">honest: 2 = 2
+rahim side: 18 = 18
+karim side: 7 = 7</pre></div>
+  <p>এবার signature দিলে কী হয়। এখানে আগে থেকে জানা একটি key দিয়ে মোহর, বাস্তবে সেই কাজ করে certificate:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib, hmac
+
+def seal(number, key): return hmac.new(key, str(number).encode(), hashlib.sha256).hexdigest()[:12]
+
+key = b"known only to rahim and karim"
+sent = (8, seal(8, key))
+changed = (21, sent[1])                       # Mallory সংখ্যা বদলাল, মোহর বানাতে পারল না
+
+for number, mark in (sent, changed):
+    print(number, "ok" if hmac.compare_digest(mark, seal(number, key)) else "বদলানো! কথা বন্ধ।")</code></pre><pre class="out" aria-label="Output">8 ok
+21 বদলানো! কথা বন্ধ।</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>আন্দাজ করা যায় এমন session id</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>last = 1041
+def new_session():
+    global last
+    last += 1
+    return last
+
+print(new_session(), new_session(), "পরেরটি কত হবে?")</code></pre><pre class="out" aria-label="Output">1042 1043 পরেরটি কত হবে?</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import secrets
+print(len(secrets.token_hex(16)) * 4, "bit, আন্দাজ করতে গড়ে 2^127 বার চেষ্টা")</code></pre><pre class="out" aria-label="Output">128 bit, আন্দাজ করতে গড়ে 2^127 বার চেষ্টা</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Encryption থাকলেই MITM অসম্ভব</th><td class="plain" data-in="ঠিক:">পরিচয়ও যাচাই চাই</td><td class="plain" data-in="কেন:">চোরের সঙ্গেও encrypted কথা বলা যায়।</td></tr>
+      <tr><th scope="row">MFA থাকলে session চুরি হয় না</th><td class="plain" data-in="ঠিক:">হয়</td><td class="plain" data-in="কেন:">MFA login-এর সময়, cookie তার পরে।</td></tr>
+      <tr><th scope="row">Certificate-এর warning পার হয়ে যাওয়া</th><td class="plain" data-in="ঠিক:">থামুন</td><td class="plain" data-in="কেন:">ওটিই মাঝখানের লোকের একমাত্র চিহ্ন হতে পারে।</td></tr>
+      <tr><th scope="row">Public Wi-Fi-তে HTTPS-ও অনিরাপদ</th><td class="plain" data-in="ঠিক:">HTTPS ঠিক থাকলে পড়া যায় না</td><td class="plain" data-in="কেন:">কোন site-এ গেছেন, সেটুকু বোঝা যেতে পারে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>MITM দুই দিকে দুটি আলাদা key বানায়, দুজন টের পায় না।</li>
+    <li>Diffie–Hellman গোপনীয়তা দেয়, পরিচয় দেয় না। পরিচয় দেয় signature আর certificate।</li>
+    <li>Session cookie যার হাতে, সে-ই আপনি। তাই <code>HttpOnly</code>, <code>Secure</code>, নতুন id, অল্প মেয়াদ।</li>
+    <li>Forward secrecy থাকলে private key চুরি গেলেও পুরোনো কথা নিরাপদ।</li>
+    <li>Same-origin policy অন্য site-এর ভেতরটা পড়তে দেয় না।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নিজের তিনটি জরুরি account-এ ঢুকে “active sessions” বা “logged in devices” তালিকা দেখুন। অচেনা কিছু আছে? পুরোনোগুলো বন্ধ করুন, আর ভাবুন server সেই মুহূর্তে কী মুছল।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Backup ও Disaster Recovery</strong>। সব দেয়ালের পরেও একদিন কিছু একটা ভাঙবে। সেদিনের জন্য আজ কী তৈরি রাখবেন?</p>
+    <a href="recovery.html">Backup ও Disaster Recovery পড়ুন</a>
+    <a class="also" href="web-security.html">Web Security আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="hijack.js"></script>
+</body>
+</html>

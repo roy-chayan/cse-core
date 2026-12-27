@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SQL · CSE Foundations</title>
+<meta name="description" content="What SQL is, SELECT, WHERE, GROUP BY, HAVING, ORDER BY, the order a query runs in, NULL, SQL injection, and Python sqlite3 code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/sql.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>SQL</h1>
+    <p>Do not say how to search, only say what you want. A question of four or five lines, and the database goes through millions of rows and brings the answer.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Inside one query</a>
+  <a href="#order">No order unless you ask</a>
+  <a href="#inside">A question inside a question</a>
+  <a href="#null">The strange sums of NULL</a>
+  <a href="#python">SQL from Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>In a restaurant you say, “Two khichuri, not too hot.” You do not go into the kitchen and say which pot to take down and how long to stir. You said what you want. How it is done is for the cook to think about.</p>
+  <p><strong>SQL</strong> is the same. In Python you would write loops, ifs and lists. In SQL you only describe what the answer should look like. The database decides by itself which way is fastest. Such a language is called <strong>declarative</strong>.</p>
+  <p>There are four everyday jobs:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Task</th><th scope="col">Write</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Read</th><td>SELECT</td><td><code>SELECT item FROM sales WHERE city = 'Dhaka'</code></td></tr>
+      <tr><th scope="row">Add</th><td>INSERT</td><td><code>INSERT INTO sales (city, item) VALUES (…)</code></td></tr>
+      <tr><th scope="row">Change</th><td>UPDATE</td><td><code>UPDATE sales SET amount = 90 WHERE id = 3</code></td></tr>
+      <tr><th scope="row">Delete</th><td>DELETE</td><td><code>DELETE FROM sales WHERE id = 3</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="run">
+  <h2>Inside one query</h2>
+  <p>SQL does not run in the order it is written. SELECT is written first, but it is really one of the last things done. Watch it step by step:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which question">
+      <button type="button" data-op="0">Which city sells most</button>
+      <button type="button" data-op="1">Dhaka’s biggest two</button>
+    </div>
+    <div class="side">
+      <div class="query" id="query"></div>
+      <div class="sheets" id="stage"></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Rows in hand <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Know this order, and two puzzles are solved:</p>
+  <ul>
+    <li><strong>Why are WHERE and HAVING separate?</strong> WHERE works before the groups are made, on one row at a time. HAVING works after, on a whole group. So <code>SUM</code> works only in HAVING.</li>
+    <li><strong>Why does WHERE not know a name given in SELECT?</strong> Because when WHERE runs, that name has not been made yet. ORDER BY knows it, since it comes later.</li>
+  </ul>
+  <p>This is the order for understanding the meaning. Inside, the database may take a cleverer way, as long as the answer is the same.</p>
+</section>
+
+<section id="order">
+  <h2>No order unless you ask</h2>
+  <p>If you do not write ORDER BY, there is no promise about the order of the rows. They came by id today, but that does not mean they will tomorrow. Using a <a href="../data-structures/hash-table.html">hash table</a> or some other way is enough to change it.</p>
+  <p>In the same way, LIMIT 10 without ORDER BY means “any ten”. If you want the first ten, you must say first by what.</p>
+</section>
+
+<section id="inside">
+  <h2>A question inside a question</h2>
+  <p>Who is paid more than the average? You cannot answer until you know the average. So two questions are needed, and the small one goes inside the big one, in brackets. It is called a <strong>subquery</strong>, or nested query. The table is <code>staff</code>, with five people:</p>
+  <figure class="mem">
+    <div class="picks words" id="subs" role="group" aria-label="Which question"></div>
+    <pre class="plain-code" id="sub-out" tabindex="0"></pre>
+    <p class="verdict" id="sub-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">What the inner one gives</th><th scope="col">How you use it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">One value</th><td class="plain" data-in="How you use it:"><code>=</code>, <code>&lt;</code>, <code>&gt;</code></td></tr>
+      <tr><th scope="row">A list</th><td class="plain" data-in="How you use it:"><code>IN</code>, <code>NOT IN</code>, <code>&gt; ALL</code>, <code>&gt; ANY</code></td></tr>
+      <tr><th scope="row">A whole table</th><td class="plain" data-in="How you use it:">In <code>FROM</code>, with a name of its own</td></tr>
+      <tr><th scope="row">Only whether there is something</th><td class="plain" data-in="How you use it:"><code>EXISTS</code>, <code>NOT EXISTS</code></td></tr>
+    </tbody>
+  </table>
+  <p>In the last example the inner query uses <code>s.dept</code>, a column of the outer one. So by its meaning it must run again for every row. That is a <strong>correlated subquery</strong>, and on a big table it can be slow. A <a href="join.html">JOIN</a> often says the same thing.</p>
+  <p>And the third highest, or the ninth? Take the different values from the top and skip:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+    CREATE TABLE staff (name TEXT, dept TEXT, pay INTEGER);
+    INSERT INTO staff VALUES ('Rina','IT',60), ('Karim','IT',45),
+        ('Mita','Loan',50), ('Tareq','Loan',40), ('Sumi','HR',35);
+""")
+
+def nth_highest(n):
+    row = db.execute("""SELECT DISTINCT pay FROM staff
+                        ORDER BY pay DESC LIMIT 1 OFFSET ?""", (n - 1,)).fetchone()
+    return row[0] if row else None
+
+print([nth_highest(n) for n in (1, 2, 3, 9)])
+print(db.execute("SELECT 'found' WHERE 1 NOT IN (SELECT NULL UNION SELECT 2)").fetchall())</code></pre><pre class="out" aria-label="Output">[60, 50, 45, None]
+[]</pre></div>
+  <p>Look at the last line. 1 is not in the list, still nothing was found! The list has a NULL, and nobody knows whether that is 1. So with <code>NOT IN</code>, leave the NULLs out, or use <code>NOT EXISTS</code>.</p>
+</section>
+
+<section id="null">
+  <h2>The strange sums of NULL</h2>
+  <p>Karim’s phone is NULL, not known. “Is Karim’s phone 017?” The answer is not yes and not no, it is <strong>I do not know</strong>. So besides true and false, SQL has a third value. WHERE keeps only what is true:</p>
+  <figure class="mem">
+    <div class="picks" id="conditions" role="group" aria-label="Condition"></div>
+    <div class="sheets" id="nulls"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>So you must look for NULL with <code>IS NULL</code>. <code>SUM</code> and <code>AVG</code> leave the NULLs out. <code>COUNT(phone)</code> counts only those who have a phone, and <code>COUNT(*)</code> counts every row.</p>
+</section>
+
+<section id="python">
+  <h2>SQL from Python</h2>
+  <h3>Calculating by groups</h3>
+  <p>The first query from above:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales (id INTEGER PRIMARY KEY, "
+           "city TEXT, item TEXT, amount INTEGER)")
+db.executemany("INSERT INTO sales (city, item, amount) VALUES (?, ?, ?)", [
+    ("Dhaka", "pen", 120), ("Dhaka", "book", 450), ("Khulna", "pen", 80),
+    ("Khulna", "bag", 900), ("Sylhet", "pen", 60), ("Dhaka", "bag", 700),
+    ("Sylhet", "book", 300), ("Khulna", "book", 250),
+])
+
+for row in db.execute("""
+    SELECT city, SUM(amount) AS total
+    FROM sales
+    WHERE amount >= 100
+    GROUP BY city
+    HAVING SUM(amount) > 500
+    ORDER BY total DESC
+"""):
+    print(row)</code></pre><pre class="out" aria-label="Output">('Dhaka', 1270)
+('Khulna', 1150)</pre></div>
+
+  <h3>Putting in values from outside</h3>
+  <p>The value takes the place of the question mark. Value and instruction stay apart, so whatever is in it, it is only text:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales (id INTEGER PRIMARY KEY, "
+           "city TEXT, item TEXT, amount INTEGER)")
+db.executemany("INSERT INTO sales (city, item, amount) VALUES (?, ?, ?)", [
+    ("Dhaka", "pen", 120), ("Dhaka", "book", 450), ("Khulna", "pen", 80),
+    ("Khulna", "bag", 900), ("Sylhet", "pen", 60), ("Dhaka", "bag", 700),
+    ("Sylhet", "book", 300), ("Khulna", "book", 250),
+])
+
+def biggest(city, count):
+    return db.execute(
+        "SELECT item, amount FROM sales WHERE city = ? ORDER BY amount DESC LIMIT ?",
+        (city, count),
+    ).fetchall()
+
+print(biggest("Dhaka", 2))
+print(biggest("Khulna", 1))</code></pre><pre class="out" aria-label="Output">[('bag', 700), ('book', 450)]
+[('bag', 900)]</pre></div>
+
+  <h3>Changing and deleting</h3>
+  <p><code>rowcount</code> tells you how many rows were touched. If the number surprises you, stop:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE sales (id INTEGER PRIMARY KEY, "
+           "city TEXT, item TEXT, amount INTEGER)")
+db.executemany("INSERT INTO sales (city, item, amount) VALUES (?, ?, ?)", [
+    ("Dhaka", "pen", 120), ("Dhaka", "book", 450), ("Khulna", "pen", 80),
+    ("Khulna", "bag", 900), ("Sylhet", "pen", 60), ("Dhaka", "bag", 700),
+    ("Sylhet", "book", 300), ("Khulna", "book", 250),
+])
+
+changed = db.execute("UPDATE sales SET amount = amount + 10 WHERE item = 'pen'")
+print("changed", changed.rowcount)
+gone = db.execute("DELETE FROM sales WHERE amount &lt; 100")
+print("deleted", gone.rowcount)
+print(db.execute("SELECT COUNT(*) FROM sales").fetchone()[0], "remaining")</code></pre><pre class="out" aria-label="Output">changed 3
+deleted 2
+6 remaining</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Building SQL by joining text</h3>
+  <p>This is the most useful thing in this lesson. If somebody writes SQL in the name field, the database takes it for an instruction and runs it. This is called <strong>SQL injection</strong>, and all the data of many sites has been stolen this way.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+typed = "x' OR '1'='1"                      # someone writes this in the form
+found = db.execute(f"SELECT name FROM person WHERE name = '{typed}'")
+print(found.fetchall())                     # everyone's name came out</code></pre><pre class="out" aria-label="Output">[('Rina',), ('Karim',), ('Mita',)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+typed = "x' OR '1'='1"
+found = db.execute("SELECT name FROM person WHERE name = ?", (typed,))
+print(found.fetchall())                     # nobody has this name</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+
+  <h3>Forgetting WHERE</h3>
+  <p>An UPDATE or DELETE without WHERE means every row. First run a SELECT with the same condition and look.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+db.execute("UPDATE person SET phone = '019'")            # whose?
+print(db.execute("SELECT * FROM person").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', '019'), ('Karim', '019'), ('Mita', '019')]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+db.execute("UPDATE person SET phone = '019' WHERE name = 'Karim'")
+print(db.execute("SELECT * FROM person").fetchall())</code></pre><pre class="out" aria-label="Output">[('Rina', '017'), ('Karim', '019'), ('Mita', '018')]</pre></div>
+
+  <h3>Looking for NULL with an equals sign</h3>
+  <p>There is no error, only an empty answer. So the mistake is easy to miss.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+print(db.execute("SELECT name FROM person WHERE phone = NULL").fetchall())</code></pre><pre class="out" aria-label="Output">[]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE person (name TEXT, phone TEXT)")
+db.execute("INSERT INTO person VALUES ('Rina', '017'), ('Karim', NULL), ('Mita', '018')")
+
+print(db.execute("SELECT name FROM person WHERE phone IS NULL").fetchall())</code></pre><pre class="out" aria-label="Output">[('Karim',)]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>In SQL you say what you want, and the database decides how to find it.</li>
+    <li>The running order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.</li>
+    <li>WHERE picks rows, HAVING picks groups.</li>
+    <li>Comparing anything with NULL gives “I do not know”. You need IS NULL.</li>
+    <li>Always put outside values in with <code>?</code>, never by joining text.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> before every UPDATE and DELETE, run a SELECT with the same WHERE.</p>
+  <div class="after">
+    <p>Next lesson: <strong>SQL Commands and Data Types</strong>. With SELECT you only read. But who makes the tables, who changes them, and who is allowed to?</p>
+    <a href="commands.html">Read SQL Commands and Data Types</a>
+    <a class="also" href="table-and-key.html">Read Tables and Keys again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="sql.js"></script>
+</body>
+</html>

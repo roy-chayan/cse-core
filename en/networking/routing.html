@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Routing · CSE Foundations</title>
+<meta name="description" content="What routing is, routing table, longest prefix match, default route, OSPF, BGP, TTL and traceroute, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/routing.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Routing</h1>
+    <p>Nobody decides in advance which way your packet will go. Each router knows only the next step, and that is enough to reach the other side of the world.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Cut a road and see</a>
+  <a href="#match">Which rule applies</a>
+  <a href="#learn">How the table is made</a>
+  <a href="#ttl">So that no packet goes round forever</a>
+  <a href="#fault">The internet is gone. Where is the fault?</a>
+  <a href="#python">Routing in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You are driving in a place you do not know, without a map. But every crossing has a sign: “Dhaka, right”. You turn right, and at the next crossing there is another sign. Nobody told you the whole way, yet you got there.</p>
+  <p>A router is that crossing, and the sign is its <strong>routing table</strong>. It says which router comes next for which network. A router does not plan the whole way, only the <strong>next step</strong>. Going from one router to the next is called one <strong>hop</strong>.</p>
+  <p>Tell two jobs apart. Looking at the table and passing the packet on is <strong>forwarding</strong>. It happens for every packet, very fast. Making that table is <strong>routing</strong>, and it goes on in the background.</p>
+</section>
+
+<section id="run">
+  <h2>Cut a road and see</h2>
+  <p>Six routers, with the cost written on each road. The packet goes from A to F. Press the number on a road to cut it, and see how the way changes. Press a router to see its table:</p>
+  <div class="play">
+    <svg id="arr" class="round compact" viewBox="0 0 480 320" role="group" aria-label="Six routers and the roads between them"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="send">Send a packet</button>
+      <button class="reset" type="button" id="reset">Repair all roads</button>
+    </div>
+    <p class="lane" id="whose"></p>
+    <div class="facts" id="table"></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Total cost <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>There is a direct road from A to C, at cost 4. A does not take it, because going round by B costs 2. The cost usually follows the speed of the road: a fast link costs less.</p>
+</section>
+
+<section id="match">
+  <h2>Which rule applies</h2>
+  <p>The internet has billions of addresses. A separate line for each is impossible, so the table holds <a href="ip-address.html">networks</a>. One address can match several lines. Then the longest prefix wins, the one that says it most exactly. This is called <strong>longest prefix match</strong>.</p>
+  <figure class="mem">
+    <div class="picks" id="targets" role="group" aria-label="Destination"></div>
+    <div class="rules" id="rules"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p><code>0.0.0.0/0</code> matches everything, but with prefix 0 it wins only as the very last. This is the <strong>default route</strong>: if nothing else matches, go this way. The table in your home router holds little more than this.</p>
+</section>
+
+<section id="learn">
+  <h2>How the table is made</h2>
+  <p>In a small network a person can write it by hand, <strong>static routing</strong>. But nobody will get up at three in the morning to change tables when a road is cut. So routers talk among themselves:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Way</th><th scope="col">Example</th><th scope="col">How</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Distance vector</th><td>RIP</td><td>Tells its neighbours, “this is where I can go, and at what cost”. Everyone learns by listening</td></tr>
+      <tr><th scope="row">Link state</th><td>OSPF</td><td>Everyone knows the whole map and runs <a href="../algorithms/shortest-path.html">Dijkstra</a> to find the way</td></tr>
+      <tr><th scope="row">Path vector</th><td>BGP</td><td>Between the networks of big organisations. Announces the list of the whole path</td></tr>
+    </tbody>
+  </table>
+  <p>The internet is really a union of tens of thousands of separate networks. Each is called an <strong>autonomous system</strong>, for example an ISP or a big company. Inside they run something like OSPF, and between them they run <strong>BGP</strong>. There the shortest path does not always win, contracts and money count too.</p>
+</section>
+
+<section id="ttl">
+  <h2>So that no packet goes round forever</h2>
+  <p>While roads are changing, the tables may not agree for a while. A says go to B, B says go to A. The packet would then go back and forth between them.</p>
+  <p>So every packet carries a number, the <strong>TTL</strong>, usually 64 at first. Each router lowers it by one. At zero the packet is thrown away, and the sender is told.</p>
+  <p><code>traceroute</code> uses exactly this message. First it sends with TTL 1, and the first router says “it ended here”. Then 2, then 3. In this way the routers along the path show themselves.</p>
+</section>
+
+<section id="fault">
+  <h2>The internet is gone. Where is the fault?</h2>
+  <p>Do not guess. Start from yourself and go outward one step at a time. <strong>The first step that fails is where the fault is.</strong> Choose a fault and see:</p>
+  <figure class="mem">
+    <div class="picks words" id="faults" role="group" aria-label="Which fault"></div>
+    <div class="plots" id="fault-steps"></div>
+    <p class="verdict" id="fault-say" aria-live="polite"></p>
+  </figure>
+  <p>Some machines are told not to answer <code>ping</code>. So one failed ping is a hint, not proof. Try a second address too. And ask first: is it only me, or everybody? If it is everybody, do not begin with your own cable. After repairing, write down what it was.</p>
+</section>
+
+<section id="python">
+  <h2>Routing in Python</h2>
+  <h3>The longest prefix</h3>
+  <p>Among those that match, the one with the largest <code>prefixlen</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+table = {
+    ip_network("0.0.0.0/0"): "ISP",
+    ip_network("10.0.0.0/8"): "Router A",
+    ip_network("10.1.0.0/16"): "Router B",
+    ip_network("10.1.2.0/24"): "Router C",
+}
+
+def next_hop(ip):
+    matches = [net for net in table if ip_address(ip) in net]
+    return table[max(matches, key=lambda net: net.prefixlen)]
+
+for ip in ["10.1.2.7", "10.1.9.9", "10.200.0.1", "8.8.8.8"]:
+    print(ip, "->", next_hop(ip))</code></pre><pre class="out" aria-label="Output">10.1.2.7 -> Router C
+10.1.9.9 -> Router B
+10.200.0.1 -> Router A
+8.8.8.8 -> ISP</pre></div>
+
+  <h3>Learning by listening</h3>
+  <p>Distance vector. The six routers above. At first each knows only itself. In every round all of them hear their neighbours’ tables, and note down a way if it is cheaper:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>links = {"AB": 1, "AC": 4, "BC": 1, "BD": 5, "CE": 2, "DE": 1, "DF": 2, "EF": 5}
+table = {r: {r: (0, r)} for r in "ABCDEF"}  # destination: (cost, next router)
+
+rounds, changed = 0, True
+while changed:
+    changed = False
+    heard = {r: dict(table[r]) for r in table}
+    for (a, b), cost in links.items():
+        for me, other in [(a, b), (b, a)]:
+            for target, (far, _) in heard[other].items():
+                if target not in table[me] or cost + far &lt; table[me][target][0]:
+                    table[me][target] = (cost + far, other)
+                    changed = True
+    rounds += changed
+
+print(rounds, "rounds later, A's table:")
+for target, (cost, via) in sorted(table["A"].items()):
+    print(target, cost, via)</code></pre><pre class="out" aria-label="Output">5 rounds later, A's table:
+A 0 A
+B 1 B
+C 2 B
+D 5 B
+E 4 B
+F 7 B</pre></div>
+
+  <h3>TTL and traceroute</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>next_hop = {"A": "B", "B": "C", "C": "E", "E": "D", "D": "F"}
+
+def send(ttl, at="A", target="F"):
+    while at != target:
+        at = next_hop[at]
+        ttl -= 1
+        if ttl == 0:
+            return at                       # it ended here, a message was sent
+    return at
+
+for ttl in range(1, 6):
+    print(ttl, send(ttl))
+
+next_hop["C"] = "A"                         # wrong tables: A, B, C go round
+print("thrown away after 64 hops", send(64))</code></pre><pre class="out" aria-label="Output">1 B
+2 C
+3 E
+4 D
+5 F
+thrown away after 64 hops B</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Taking the first one that matches</h3>
+  <p>It does not matter which is written first in the table. The most exact one wins.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+table = [("10.0.0.0/8", "Router A"), ("10.1.2.0/24", "Router C")]
+
+def next_hop(ip):
+    for net, via in table:
+        if ip_address(ip) in ip_network(net):
+            return via
+
+print(next_hop("10.1.2.7"))</code></pre><pre class="out" aria-label="Output">Router A</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+table = [("10.0.0.0/8", "Router A"), ("10.1.2.0/24", "Router C")]
+
+def next_hop(ip):
+    matches = [(ip_network(net).prefixlen, via) for net, via in table
+               if ip_address(ip) in ip_network(net)]
+    return max(matches)[1]
+
+print(next_hop("10.1.2.7"))</code></pre><pre class="out" aria-label="Output">Router C</pre></div>
+
+  <h3>Thinking fewer hops means faster</h3>
+  <p>One slow road can take longer than three fast ones. Count the cost, not the crossings.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>paths = {"direct": [90], "going round": [10, 15, 10]}        # ms for each hop
+
+best = min(paths, key=lambda name: len(paths[name]))
+print(best, sum(paths[best]), "ms")</code></pre><pre class="out" aria-label="Output">direct 90 ms</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>paths = {"direct": [90], "going round": [10, 15, 10]}        # ms for each hop
+
+best = min(paths, key=lambda name: sum(paths[name]))
+print(best, sum(paths[best]), "ms")</code></pre><pre class="out" aria-label="Output">going round 35 ms</pre></div>
+
+  <h3>No default route</h3>
+  <p>Everything works inside your own network, but the internet does not. When this happens, first check the default gateway.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>table = {"192.168.1.0/24": "direct"}
+print(table.get("8.8.8.0/24", "no way is known"))</code></pre><pre class="out" aria-label="Output">no way is known</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>table = {"192.168.1.0/24": "direct", "0.0.0.0/0": "192.168.1.1"}
+print(table.get("8.8.8.0/24", table["0.0.0.0/0"]))</code></pre><pre class="out" aria-label="Output">192.168.1.1</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A router decides only the next hop, not the whole way.</li>
+    <li>If several lines match, the longest prefix wins. If none does, the default route.</li>
+    <li>Routers make their tables by talking among themselves, so when a road is cut the way changes by itself.</li>
+    <li>Something like OSPF inside an organisation, BGP between organisations.</li>
+    <li>Thanks to TTL, no packet goes round forever.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> use <code>traceroute</code> (<code>tracert</code> on Windows) to see the way to a site you like, and look for the place where the time suddenly jumps.</p>
+  <div class="after">
+    <p>Next lesson: <strong>TCP and UDP</strong>. Routers can lose packets and change their order. Then how does a file arrive in one piece?</p>
+    <a href="tcp-udp.html">Read TCP and UDP</a>
+    <a class="also" href="devices.html">Read Hub, Switch and Router again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="routing.js"></script>
+</body>
+</html>

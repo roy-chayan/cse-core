@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Assistant Programmer: লিখিত প্রশ্ন · CSE ভিত্তি</title>
+<meta name="description" content="Assistant Programmer: লিখিত প্রশ্ন, ৭টি পরীক্ষা থেকে।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/questions/assistant-programmer-written.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">আগের বছরের প্রশ্ন</a></p>
+    <h1>Assistant Programmer: লিখিত প্রশ্ন</h1>
+    <p>৭টি পরীক্ষার ৭৫টি প্রশ্ন, নতুনটি আগে। প্রশ্নগুলো ছোট করে, নিজের ভাষায় লেখা। উত্তরগুলো English-এ: প্রশ্নের নিচে “উত্তর দেখুন” চাপুন, অথবা “সব উত্তর দেখুন”। প্রশ্ন বা উত্তর কোনোটিই official নয়, তাই ভুল থাকতে পারে।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই পাতায়">
+  <a href="#p-2026-10-31">৩১ অক্টোবর ২০২৬</a>
+  <a href="#p-2026-06-27">২৭ জুন ২০২৬</a>
+  <a href="#p-2026-01-17">১৭ জানুয়ারি ২০২৬</a>
+  <a href="#p-2024-02-09">৯ ফেব্রুয়ারি ২০২৪</a>
+  <a href="#p-2023-02-03">৩ ফেব্রুয়ারি ২০২৩</a>
+  <a href="#p-2023-02-03-2">৩ ফেব্রুয়ারি ২০২৩</a>
+  <a href="#p-2019-10-25">২৫ অক্টোবর ২০১৯</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="p-2026-10-31">
+  <h2>৩১ অক্টোবর ২০২৬</h2>
+  <p class="paper"><strong>Combined Bank, Job ID 25106</strong> · Computer-এর ১৫টি প্রশ্নের সবগুলো, typed copy থেকে; আসল প্রশ্নপত্রের ছবি আমরা দেখিনি। উৎস: <a href="https://it.jobqns.com/combined-bank-assistant-programmer-2026-3/">jobqns</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li><small>Networking</small><p>The OSI reference model and the functions of its seven layers.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Function</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row">7 Application</th><td>Gives network services to the user's program</td><td>HTTP, DNS, SMTP</td></tr><tr><th scope="row">6 Presentation</th><td>Changes the form of data, encrypts, compresses</td><td>TLS, JPEG</td></tr><tr><th scope="row">5 Session</th><td>Starts, keeps and ends a conversation</td><td>NetBIOS, RPC</td></tr><tr><th scope="row">4 Transport</th><td>Delivers from program to program, ports, sends again after errors</td><td>TCP, UDP</td></tr><tr><th scope="row">3 Network</th><td>Chooses the path by IP address</td><td>IP, ICMP, router</td></tr><tr><th scope="row">2 Data Link</th><td>Sends frames to the next device, MAC address, finds errors</td><td>Ethernet, switch</td></tr><tr><th scope="row">1 Physical</th><td>Turns bits into signals on the wire</td><td>Cable, hub</td></tr></tbody></table></div><p>When sending, data goes from top to bottom and each layer adds its own header. When receiving, the reverse.</p><p class="more">Lesson: <a href="../networking/network-model.html" lang="bn">Network Model</a></p></details></li>
+    <li><small>Operating system</small><p>What is deadlock? Its necessary conditions, and the methods of handling it.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>deadlock</strong> is a state where two or more processes wait for each other for ever. Each holds something another one needs, so none can move. For example, P1 holds the printer and wants the scanner, and P2 holds the scanner and wants the printer.</p><p><strong>Four necessary conditions, all together:</strong></p><ol><li><strong>Mutual exclusion:</strong> only one process can use the resource at a time.</li><li><strong>Hold and wait:</strong> a process holds one resource and waits for another.</li><li><strong>No preemption:</strong> a resource cannot be taken away by force.</li><li><strong>Circular wait:</strong> P1 waits for P2, P2 for P3, and so on back to P1.</li></ol><p><strong>Methods of handling it:</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">How</th><th scope="col">Cost</th></tr></thead><tbody><tr><th scope="row">Prevention</th><td>Make one of the four conditions impossible, for example everyone asks for resources in the same fixed order</td><td>Resources are used less well</td></tr><tr><th scope="row">Avoidance</th><td>Before giving a resource, check that the system stays in a safe state (Banker's algorithm)</td><td>The largest needs must be known in advance</td></tr><tr><th scope="row">Detection and recovery</th><td>Let it happen, find the circle in the wait-for graph, then stop a process or take back a resource</td><td>Work is lost</td></tr><tr><th scope="row">Ignoring</th><td>Do nothing and restart if it happens (ostrich algorithm)</td><td>Fine only when it is rare; most desktop systems do this</td></tr></tbody></table></div><p class="more">Lesson: <a href="../operating-system/deadlock.html" lang="bn">Deadlock</a></p></details></li>
+    <li><small>SQL and database</small><p>Explain the ACID properties of a transaction.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A transaction is several steps that belong together. For example, taking 500 taka from A and adding 500 to B.</p><ul><li><strong>Atomicity:</strong> all of it happens or none of it. If the power fails halfway, it rolls back and no money is lost. The undo log does this.</li><li><strong>Consistency:</strong> it goes from one valid state to another. For example, the total stays the same and no balance is negative. Constraints and the program's rules do this.</li><li><strong>Isolation:</strong> transactions running together do not see each other's unfinished work. The result is as if they ran one after another. Locks or MVCC do this.</li><li><strong>Durability:</strong> once committed it is never lost, even if the server goes down. The write-ahead log does this.</li></ul><p class="more">Lesson: <a href="../database/transaction.html" lang="bn">Transaction</a></p></details></li>
+    <li><small>AI</small><p>What is Natural Language Processing (NLP)? Its major techniques and applications.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>NLP (Natural Language Processing)</strong> is the part of AI that lets a computer read, understand and write human language, such as Bangla or English.</p><p><strong>Major techniques:</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Technique</th><th scope="col">What it does</th><th scope="col">Example</th></tr></thead><tbody><tr><th scope="row">Tokenization</th><td>Cuts text into words or pieces</td><td>"I am here" becomes I, am, here</td></tr><tr><th scope="row">Stop word removal</th><td>Drops very common words</td><td>the, is, of</td></tr><tr><th scope="row">Stemming, lemmatization</th><td>Brings a word to its base form</td><td>running, ran become run</td></tr><tr><th scope="row">POS tagging</th><td>Marks the part of speech</td><td>book: noun or verb?</td></tr><tr><th scope="row">Named entity recognition</th><td>Finds names, places, dates, amounts</td><td>"Dhaka" is a place</td></tr><tr><th scope="row">Parsing</th><td>Finds how the words of a sentence are connected</td><td>Who did what</td></tr><tr><th scope="row">Word embedding</th><td>Turns words into numbers, similar meanings close together</td><td>king is near queen</td></tr><tr><th scope="row">Transformer models</th><td>Look at the whole sentence together with attention</td><td>BERT, GPT</td></tr></tbody></table></div><p><strong>Applications:</strong></p><ul><li>Machine translation, such as Google Translate.</li><li>Chatbots and voice assistants.</li><li>Sentiment analysis: are customers pleased or angry?</li><li>Spam filters, summaries and search.</li><li>In a bank: sorting complaints, answering customers, reading documents for KYC.</li></ul><p><strong>Why it is hard:</strong> one word has many meanings, people write in mixed Bangla and English, and there is less training data for Bangla.</p><p class="more">Lessons: <a href="../ai/agents.html" lang="bn">NLP, RAG ও AI Agent</a>, <a href="../ai/deep-learning.html" lang="bn">Deep Learning ও Generative AI</a></p></details></li>
+    <li><small>AI</small><p>What is generative AI? How do Large Language Models (LLMs) work? Their applications and challenges.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Generative AI</strong> makes new things: text, pictures, sound or code. It learns the patterns of a very large amount of data. Ordinary AI usually only sorts or predicts, such as "spam or not".</p><p><strong>How an LLM works:</strong> it does one job, which is to guess the next piece of text (token).</p><ol><li><strong>Tokens:</strong> the text is cut into small pieces.</li><li><strong>Embedding:</strong> each token becomes a list of numbers, together with its position.</li><li><strong>Transformer layers:</strong> by <strong>self-attention</strong>, each token looks at the others to see which ones matter for its meaning.</li><li><strong>Prediction:</strong> the model gives a probability to every possible next token.</li><li><strong>Repeat:</strong> one is picked and added to the text, and it starts again.</li></ol><pre tabindex="0" lang="en"><code>"The capital of Bangladesh is" -&gt; Dhaka 0.95, a 0.01, ...</code></pre><p><strong>How it is trained:</strong> first pre-training on a huge amount of text, then fine-tuning to follow instructions, then learning from people's preferences (RLHF).</p><p><strong>Applications:</strong> chatbots, writing and summarizing, translation, writing code, searching a bank's own rule papers.</p><p><strong>Challenges:</strong></p><ul><li><strong>Hallucination:</strong> it may say something false with confidence.</li><li><strong>Privacy:</strong> customer data must not be sent to an outside model.</li><li><strong>Bias:</strong> it repeats the unfairness in its data.</li><li><strong>Cost:</strong> training and running need many GPUs and much power.</li><li><strong>Old knowledge:</strong> it does not know what happened after its training. RAG helps with this.</li><li><strong>Copyright and misuse:</strong> such as false news and phishing letters.</li></ul><p class="more">Lesson: <a href="../ai/deep-learning.html" lang="bn">Deep Learning ও Generative AI</a></p></details></li>
+    <li><small>Programming</small><p>Compiler, interpreter and assembler: functions and differences.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>All three are translators that turn a program into a form the machine can run.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Compiler</th><th scope="col">Interpreter</th><th scope="col">Assembler</th></tr></thead><tbody><tr><th scope="row">Input</th><td>High-level language</td><td>High-level language</td><td>Assembly language</td></tr><tr><th scope="row">How it works</th><td>Translates the whole program first</td><td>Translates and runs piece by piece</td><td>Turns each instruction into machine code</td></tr><tr><th scope="row">Output</th><td>Machine code, or bytecode</td><td>No separate file, only the result</td><td>Object file (machine code)</td></tr><tr><th scope="row">Speed of running</th><td>Fast</td><td>Slower</td><td>Fast</td></tr><tr><th scope="row">Errors</th><td>Many are listed before running</td><td>Shown on reaching the line</td><td>Listed while assembling</td></tr><tr><th scope="row">Relation</th><td>One line may become many instructions</td><td>One line may become many actions</td><td>Usually one line, one machine instruction</td></tr><tr><th scope="row">Example</th><td>GCC for C</td><td>The Python shell, Bash</td><td>NASM, MASM</td></tr></tbody></table></div><p>They can work together: a C compiler makes assembly, the assembler makes the object file, and the linker makes the executable. Java mixes both: <code>javac</code> makes bytecode and the JVM runs it.</p><p class="more">Lessons: <a href="../programming/compiler.html" lang="bn">Compiler ও Interpreter</a>, <a href="../architecture/assembly.html" lang="bn">Assembly</a></p></details></li>
+    <li><small>Web</small><p>HTTP vs HTTPS. The HTTP request-response cycle and the common methods.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">HTTP</th><th scope="col">HTTPS</th></tr></thead><tbody><tr><th scope="row">Safety</th><td>Plain text, anyone on the way can read it</td><td>Encrypted with TLS</td></tr><tr><th scope="row">Port</th><td>80</td><td>443</td></tr><tr><th scope="row">Who is the server?</th><td>Not proved</td><td>Proved by a certificate from a CA</td></tr><tr><th scope="row">Changed on the way?</th><td>Cannot be noticed</td><td>It is noticed</td></tr><tr><th scope="row">Used for</th><td>Almost nothing now</td><td>Everything, above all login and payment</td></tr></tbody></table></div><p><strong>The request-response cycle:</strong></p><ol><li>The browser finds the IP address of the name by DNS.</li><li>It opens a TCP connection. For HTTPS a TLS handshake follows.</li><li>It sends a <strong>request</strong>: method, path, headers and perhaps a body.</li><li>The server does the work and sends a <strong>response</strong>: status code, headers and body.</li><li>The browser shows the page and asks for its pictures, CSS and scripts in the same way.</li></ol><pre tabindex="0" lang="en"><code>GET /balance HTTP/1.1          HTTP/1.1 200 OK
+Host: bank.example             Content-Type: application/json
+
+                               {"balance": 500}</code></pre><p>HTTP is <strong>stateless</strong>: the server does not remember the last request, so cookies are used for login.</p><p><strong>Common methods:</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Job</th></tr></thead><tbody><tr><th scope="row">GET</th><td>Asks for something, changes nothing</td></tr><tr><th scope="row">POST</th><td>Sends or makes something new</td></tr><tr><th scope="row">PUT</th><td>Replaces the whole thing</td></tr><tr><th scope="row">PATCH</th><td>Changes a part</td></tr><tr><th scope="row">DELETE</th><td>Deletes</td></tr></tbody></table></div><p class="more">Lessons: <a href="../networking/http.html" lang="bn">HTTP</a>, <a href="../networking/https.html" lang="bn">HTTPS</a></p></details></li>
+    <li><small>Security</small><p>A login page builds its SQL by joining the typed username and password into the query. Name the weakness, show with an example how someone gets in without a password, and say how to prevent it and how to store passwords safely.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The weakness is <strong>SQL injection</strong>. What the user types becomes a part of the SQL command itself.</p><pre tabindex="0" lang="en"><code>query = "SELECT * FROM users WHERE username = '" + u +
+        "' AND password = '" + p + "'"</code></pre><p><strong>How someone gets in:</strong> type <code>admin' --</code> as the username and anything as the password. The query becomes:</p><pre tabindex="0" lang="en"><code>SELECT * FROM users
+WHERE username = 'admin' --' AND password = 'anything'</code></pre><p>The quote ends the name, and <code>--</code> makes the rest a comment. The password is never checked, so the attacker is logged in as admin. Typing <code>' OR '1'='1</code> as the password also works, because that condition is always true.</p><p><strong>Prevention:</strong></p><ul><li><strong>Parameterized query (prepared statement):</strong> the most important. The values go separately and are never read as SQL.</li><li>Check the input, for example its length and allowed letters. This is an extra wall, not a replacement.</li><li>Give the application's database user only the rights it needs.</li><li>Do not show database errors to the user. Add a WAF, a limit on login attempts, and MFA.</li></ul><pre tabindex="0" lang="en"><code>cur.execute("SELECT pass_hash FROM users WHERE username = ?",
+            (u,))</code></pre><p><strong>Storing passwords:</strong> never as plain text, and not with plain MD5 or SHA-256, which are too fast. Use a slow password hash such as <strong>Argon2id</strong> or <strong>bcrypt</strong>, with a different random <strong>salt</strong> for each user. At login, hash the typed password in the same way and compare. Then a stolen table does not give the passwords directly.</p><p class="more">Lessons: <a href="../software-security/web-security.html" lang="bn">Web Security</a>, <a href="../software-security/password.html" lang="bn">Password ও Hashing</a></p></details></li>
+    <li><small>AI</small><p>What is an agentic AI system, and how does it work with outside tools and data? The roles of the Model Context Protocol (MCP) and an agent harness. Two common risks, and how to reduce each.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>An <strong>agentic AI system</strong> is given a goal, not just a question. It plans the steps, uses tools, looks at the result, and goes on until the goal is reached. A chatbot only answers; an agent acts.</p><p><strong>How it works with tools and data:</strong></p><pre tabindex="0" lang="en"><code>goal -&gt; LLM decides the next step
+          |            ^
+          v            |
+     tool call      result
+          |            |
+          +-&gt; API, database, files, search
+
+repeat until done, then give the answer</code></pre><p>The model does not run anything itself. It only writes which tool it wants and with what input. The program around it runs the tool and gives the result back to the model.</p><p><strong>MCP (Model Context Protocol)</strong> is an open standard for joining AI applications to tools and data. Without it, every application needs its own connection to every tool. With it, a tool is made once as an <strong>MCP server</strong>, and any application with an <strong>MCP client</strong> can use it. A server can offer tools, resources (data) and prompts. It is often called the USB-C of AI.</p><p><strong>Agent harness</strong> is the program around the model that makes it an agent. It:</p><ul><li>runs the loop and carries out the tool calls,</li><li>gives the model the right context and keeps its memory,</li><li>checks permissions and asks a person when needed,</li><li>sets limits on steps, time and cost, handles errors and keeps logs.</li></ul><p>In short, the model thinks, MCP connects, and the harness runs and controls.</p><p><strong>Two common risks:</strong></p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Risk</th><th scope="col">What happens</th><th scope="col">How to reduce it</th></tr></thead><tbody><tr><th scope="row">Prompt injection</th><td>A web page or email the agent reads has a hidden order, such as "send the customer list here", and the agent obeys</td><td>Treat outside text as data and not as orders, keep it away from secret data, allow only listed tools and addresses, filter what goes out</td></tr><tr><th scope="row">Wrong or too powerful actions</th><td>It misunderstands or hallucinates, and deletes data or sends money</td><td>Least privilege, read-only by default, a person approves risky steps, a sandbox, limits and an audit log</td></tr></tbody></table></div><p>No single step stops prompt injection fully, so several are used together.</p><p class="more">Lesson: <a href="../ai/agents.html" lang="bn">NLP, RAG ও AI Agent</a></p></details></li>
+    <li><small>AI</small><p>What is Retrieval-Augmented Generation (RAG)? The main steps of a RAG pipeline, the role of a vector database, and how RAG makes answers more accurate and relevant.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>RAG (Retrieval-Augmented Generation)</strong> means first finding the right pieces in your own documents, then giving them to the LLM together with the question. The model answers from them, not only from memory.</p><p><strong>Preparing, done in advance:</strong></p><ol><li><strong>Collect and clean</strong> the documents, such as circulars and policies.</li><li><strong>Chunk:</strong> cut them into small pieces, with a little overlap.</li><li><strong>Embed:</strong> turn each piece into a vector, a list of numbers that carries its meaning.</li><li><strong>Store</strong> the vectors in a vector database, with the text, source and date.</li></ol><p><strong>Answering, for every question:</strong></p><ol><li>Embed the question with the same model.</li><li><strong>Retrieve</strong> the few nearest pieces, and rerank them if needed.</li><li><strong>Augment:</strong> put the pieces and the question into one prompt.</li><li><strong>Generate</strong> the answer, with its sources. If nothing is found, say so.</li></ol><pre tabindex="0" lang="en"><code>documents -&gt; chunks -&gt; embedding -&gt; [ vector database ]
+                                          ^       |
+question  -&gt; embedding -------------------+       v
+                                            top pieces
+                                                  |
+          answer + sources &lt;- LLM &lt;- question + pieces</code></pre><p><strong>Role of the vector database:</strong> it keeps the vectors and quickly finds the ones nearest in <strong>meaning</strong>, not only in words. "Lost my card" can find a page titled "Blocking a debit card". It uses closeness such as cosine similarity and an approximate index such as HNSW, so millions of pieces can be searched quickly. Examples: Pinecone, Milvus, and pgvector for PostgreSQL.</p><p><strong>How RAG improves the answers:</strong></p><ul><li><strong>Accuracy:</strong> the answer rests on real text, so there is less hallucination.</li><li><strong>Fresh:</strong> change the documents, and there is no need to train the model again.</li><li><strong>Relevance:</strong> it uses the organization's own papers.</li><li><strong>Can be checked:</strong> the source is shown.</li></ul><p>But if the wrong pieces are found, the answer will be wrong too. So the search must be tested as well.</p><p class="more">Lessons: <a href="../ai/agents.html" lang="bn">NLP, RAG ও AI Agent</a>, <a href="../ai/deep-learning.html" lang="bn">Deep Learning ও Generative AI</a></p></details></li>
+    <li><small>Software engineering</small><p>A web application has 120,000 users, 20% of them active at peak. Each active user sends 5 requests a minute, and each request makes 2 database queries. An application server handles 800 requests a second and a database server 1,000 queries a second. How many of each are needed at least?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>Active users     = 120,000 x 20%        = 24,000
+Requests         = 24,000 x 5           = 120,000 per minute
+                 = 120,000 / 60         = 2,000 per second
+
+App servers      = 2,000 / 800          = 2.5  -&gt; 3
+
+Queries          = 2,000 x 2            = 4,000 per second
+Database servers = 4,000 / 1,000        = 4</code></pre><p>At least <strong>3 application servers</strong> and <strong>4 database servers</strong> are needed. Always round <strong>up</strong>, because 2 servers can handle only 1,600 requests a second.</p><p>The usual mistake is to forget that the requests are per minute and the servers' capacity is per second.</p><p>In real life one would add more. The 4 database servers would run at exactly 100%, and if any one stopped, the rest could not carry the load. This also assumes that the load is divided evenly, by a load balancer in front and replicas or shards for the database.</p><p class="more">Lesson: <a href="../database/scaling.html" lang="bn">Scaling</a></p></details></li>
+    <li><small>OOP</small><p>A ride-sharing app has cars, motorbikes and CNG auto-rickshaws, each with its own way of working out the fare. Design it with OOP principles and draw the UML class diagram.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>+--------------------+  1      +--------------------------+
+| Ride               |--------&gt;| Vehicle  &lt;&lt;abstract&gt;&gt;    |
++--------------------+         +--------------------------+
+| - km: float        |         | # plate: String          |
+| - minutes: float   |         +--------------------------+
++--------------------+         | + fare(km, min): float   |
+| + total(): float   |         +--------------------------+
++--------------------+                     /_\
+                                            |
+              +-----------------+-----------+-----+
+              |                 |                 |
+       +-------------+   +-------------+   +-------------+
+       | Car         |   | Motorbike   |   | CNG         |
+       +-------------+   +-------------+   +-------------+
+       | + fare()    |   | + fare()    |   | + fare()    |
+       +-------------+   +-------------+   +-------------+</code></pre><p>The hollow triangle means inheritance: a Car <strong>is a</strong> Vehicle. The plain arrow is an association: a Ride <strong>has a</strong> Vehicle.</p><p><strong>OOP principles used:</strong></p><ul><li><strong>Abstraction:</strong> Vehicle only says that every vehicle has a <code>fare()</code>. It does not say how.</li><li><strong>Inheritance:</strong> all three get what is common, such as the plate number, from Vehicle.</li><li><strong>Polymorphism:</strong> Ride calls <code>vehicle.fare()</code> and the right one runs. There is no if-else.</li><li><strong>Encapsulation:</strong> the plate and the rates stay inside the class.</li></ul><pre tabindex="0" lang="en"><code>class Vehicle(ABC):
+    def __init__(self, plate):
+        self._plate = plate
+
+    @abstractmethod
+    def fare(self, km, minutes): ...
+
+class Car(Vehicle):
+    def fare(self, km, minutes):
+        return 50 + 25 * km + 3 * minutes
+
+class Motorbike(Vehicle):
+    def fare(self, km, minutes):
+        return 25 + 12 * km + 1 * minutes
+
+class CNG(Vehicle):
+    def fare(self, km, minutes):
+        return max(40, 15 * km + 2 * minutes)
+
+class Ride:
+    def __init__(self, vehicle, km, minutes):
+        self.vehicle = vehicle
+        self.km, self.minutes = km, minutes
+
+    def total(self):
+        return self.vehicle.fare(self.km, self.minutes)</code></pre><p>The rates are made up. In Python, write <code>from abc import ABC, abstractmethod</code> at the top. For a new vehicle, just add a new class; nothing old changes (<strong>Open/Closed principle</strong>). If fares change often, for example at night, the fare rule can be a separate class (<strong>Strategy pattern</strong>).</p><p class="more">Lessons: <a href="../software-security/class-diagram.html" lang="bn">Class Diagram</a>, <a href="../software-security/oop.html" lang="bn">OOP</a></p></details></li>
+    <li><small>System administration</small><p>Full vs incremental vs differential backup. Recommend a strategy for a bank that must lose little data and recover quickly.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Full</th><th scope="col">Incremental</th><th scope="col">Differential</th></tr></thead><tbody><tr><th scope="row">What it copies</th><td>Everything</td><td>What changed since the <strong>last backup of any kind</strong></td><td>What changed since the <strong>last full</strong> backup</td></tr><tr><th scope="row">Time to make</th><td>Longest</td><td>Shortest</td><td>Grows every day</td></tr><tr><th scope="row">Space</th><td>Most</td><td>Least</td><td>In between</td></tr><tr><th scope="row">To restore you need</th><td>The last full one</td><td>The last full and <strong>every</strong> incremental after it</td><td>The last full and the <strong>last</strong> differential</td></tr><tr><th scope="row">Restoring</th><td>Simplest</td><td>Slowest, and one bad copy breaks the chain</td><td>Quick</td></tr></tbody></table></div><p><strong>Example:</strong> full on Friday, failure on Wednesday before that night's backup. Incremental needs Friday's full plus four more (Saturday to Tuesday). Differential needs Friday's full plus only Tuesday's.</p><p><strong>Recommendation for a bank:</strong> losing little data means a small <strong>RPO</strong>, and recovering quickly means a small <strong>RTO</strong>.</p><ol><li><strong>Weekly full</strong> backup, on a quiet day.</li><li><strong>Daily differential</strong>, so that a restore needs only two copies.</li><li><strong>Transaction log backup every few minutes</strong>, so only minutes of work can be lost.</li><li><strong>Replication to a disaster recovery site</strong>, so that work can move there quickly. Synchronous replication can bring the loss close to zero.</li><li><strong>3-2-1 rule:</strong> three copies, on two kinds of media, one in another place. Keep one offline or unchangeable against ransomware.</li><li>Encrypt the copies, and <strong>practise restoring</strong> regularly.</li></ol><p>Replication does not replace backup: a wrong delete is copied to the other side at once.</p><p class="more">Lesson: <a href="../software-security/recovery.html" lang="bn">Backup ও Disaster Recovery</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Build a BST by inserting 50, 30, 70, 20, 40, 60, 80, 35 in this order. Draw it and give the inorder, preorder and postorder traversals.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Smaller values go left and larger ones go right, starting from the root each time. The last one, 35: smaller than 50, larger than 30, smaller than 40, so it is the left child of 40.</p><pre tabindex="0" lang="en"><code>            50
+          /    \
+        30      70
+       /  \    /  \
+     20   40  60   80
+          /
+        35</code></pre><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Traversal</th><th scope="col">Order</th><th scope="col">Result</th></tr></thead><tbody><tr><th scope="row">Inorder</th><td>Left, root, right</td><td>20, 30, 35, 40, 50, 60, 70, 80</td></tr><tr><th scope="row">Preorder</th><td>Root, left, right</td><td>50, 30, 20, 40, 35, 70, 60, 80</td></tr><tr><th scope="row">Postorder</th><td>Left, right, root</td><td>20, 35, 40, 30, 60, 80, 70, 50</td></tr></tbody></table></div><p><strong>Check:</strong> the inorder of a BST always comes out sorted. If it does not, there is a mistake in the tree.</p><p class="more">Lesson: <a href="../data-structures/tree.html" lang="bn">Tree</a></p></details></li>
+    <li><small>Architecture</small><p>Cache hit ratio 90%, cache access time 5 ns, main memory access time 80 ns. On a miss, main memory is read after the cache lookup. What is the average memory access time?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>AMAT = hit time + miss rate x extra time on a miss
+     = 5 + (1 - 0.90) x 80
+     = 5 + 8
+     = 13 ns</code></pre><p>The average is <strong>13 ns</strong>. The cache is looked at every time, so the 5 ns is always there. Only 10% of the time are 80 ns more needed.</p><p>Another way gives the same: 0.9 × 5 + 0.1 × (5 + 80) = 4.5 + 8.5 = 13 ns. If the cache and memory were looked at together, a miss would take only 80 ns, but this question says memory comes <strong>after</strong> the cache lookup.</p><p class="more">Lesson: <a href="../architecture/cache.html" lang="bn">Cache</a></p></details></li>
+  </ol>
+</section>
+
+<section id="p-2026-06-27">
+  <h2>২৭ জুন ২০২৬</h2>
+  <p class="paper"><strong>ICB</strong> · পুরো প্রশ্নপত্র। উৎস: <a href="https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/">jobqns</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li><small>Programming</small><p>Move each letter of a string forward by one (a to b, z to a).</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>def shift(text):
+    result = ""
+    for ch in text:
+        if ch == 'z':
+            result += 'a'
+        elif ch == 'Z':
+            result += 'A'
+        elif ch.isascii() and ch.isalpha():
+            result += chr(ord(ch) + 1)
+        else:
+            result += ch            # digits and spaces stay
+    return result
+
+print(shift("Bank xyz 7"))     # Cbol yza 7</code></pre><p>Look at each letter in turn: z and Z go back to the start, the others grow by 1 in ASCII code. Time O(n). This is really a <strong>Caesar cipher</strong> with a shift of 1.</p><p class="more">Lesson: <a href="../software-security/encryption.html" lang="bn">Encryption</a></p></details></li>
+    <li><small>SQL and database</small><p>Student and Course tables: marks above 80, and passed students by department and subject.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>-- Student(sid, name, dept)   Course(sid, cid, cname, marks)
+
+-- a) marks above 80
+SELECT s.name, s.dept, c.cname, c.marks
+FROM Student s
+JOIN Course c ON c.sid = s.sid
+WHERE c.marks &gt; 80;
+
+-- b) marks not less than 30, by department and subject
+SELECT s.dept, c.cname, s.name, c.marks
+FROM Student s
+JOIN Course c ON c.sid = s.sid
+WHERE c.marks &gt;= 30
+ORDER BY s.dept, c.cname, s.name;
+
+-- b) if only the number of students is wanted
+SELECT s.dept, c.cname, COUNT(*) AS passed
+FROM Student s
+JOIN Course c ON c.sid = s.sid
+WHERE c.marks &gt;= 30
+GROUP BY s.dept, c.cname;</code></pre><p>"Not less than 30" means &gt;= 30, not just &gt; 30. For names, sort with ORDER BY; for numbers, use GROUP BY.</p><p class="more">Lesson: <a href="../database/join.html" lang="bn">JOIN</a></p></details></li>
+    <li><small>Cloud and virtualization</small><p>A system must grow from 10,000 to 80,000 users; engineers want the cloud, management objects on cost and data sovereignty. What do you propose?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Proposal: a private cloud in our own data centre, built so that we can move to a hybrid cloud later.</strong> The data stays in the country and in our hands, and there is no large cost all at once.</p><p><strong>What to do:</strong></p><ol><li><strong>Measure first:</strong> use load tests and monitoring to see where it gets stuck. Do not buy servers without measuring.</li><li><strong>Lighten the database:</strong> indexes, fixing slow queries, a connection pool, read replicas. This usually gives the most for the least money.</li><li><strong>Cache:</strong> keep data that is asked for often in Redis.</li><li><strong>Load balancer and horizontal scaling:</strong> make the app stateless and run it on several servers.</li><li><strong>Virtualization and containers:</strong> use the present servers well and start new copies when the load grows.</li><li><strong>Buy in steps:</strong> 10 thousand → 30 thousand → 80 thousand, with a test at each step.</li></ol><p><strong>Why management can agree:</strong></p><ul><li>Data sovereignty: secret data does not leave.</li><li>Cost: the old machines are used and the cost is spread out.</li><li>Future: if the rules change, the parts that are not secret (pictures, public pages) can go to a public cloud.</li></ul><p class="more">Lesson: <a href="../operating-system/virtualization.html" lang="bn">Virtualization ও Cloud</a></p></details></li>
+    <li><small>Subnetting</small><p>Split 192.198.10.0/22 for departments of 250, 125, 120, 250 and 60 hosts.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A /22 has 1024 addresses. 192.198.10.0 is really inside <strong>192.198.8.0/22</strong> (the step in the third octet is 4), so the whole range is 192.198.8.0 to 192.198.11.255. With VLSM, the largest goes first:</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Department</th><th scope="col">Needs</th><th scope="col">Network</th><th scope="col">Mask</th><th scope="col">Usable hosts</th></tr></thead><tbody><tr><th scope="row">Finance</th><td>250</td><td>192.198.8.0/24</td><td>255.255.255.0</td><td>192.198.8.1 – 8.254</td></tr><tr><th scope="row">Loan</th><td>250</td><td>192.198.9.0/24</td><td>255.255.255.0</td><td>192.198.9.1 – 9.254</td></tr><tr><th scope="row">Admin</th><td>125</td><td>192.198.10.0/25</td><td>255.255.255.128</td><td>192.198.10.1 – 10.126</td></tr><tr><th scope="row">IT</th><td>120</td><td>192.198.10.128/25</td><td>255.255.255.128</td><td>192.198.10.129 – 10.254</td></tr><tr><th scope="row">HR</th><td>60</td><td>192.198.11.0/26</td><td>255.255.255.192</td><td>192.198.11.1 – 11.62</td></tr></tbody></table></div><p><strong>Where the sizes come from:</strong> 2ʰ − 2 ≥ hosts. For 250, h = 8; for 125 and 120, h = 7 (126 hosts); for 60, h = 6 (62 hosts). 192.198.11.64 to 11.255 is left for the future.</p><p class="more">Lesson: <a href="../networking/ip-address.html" lang="bn">IP Address</a></p></details></li>
+    <li><small>Discrete maths</small><p>Is (P → Q) → (P' → Q') a tautology, contradiction or contingency?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>P Q | P-&gt;Q | P'-&gt;Q' | (P-&gt;Q) -&gt; (P'-&gt;Q')
+T T |  T   |   T    |   T
+T F |  F   |   T    |   T
+F T |  T   |   F    |   F
+F F |  T   |   T    |   T</code></pre><p>A <strong>contingency</strong>, because it is sometimes true and sometimes false. It is false only when P = F and Q = T.</p><p>The reason: P′ → Q′ is the inverse, which is not equal to the original. "If it rains, the ground gets wet" does not prove "if it does not rain, the ground is not wet". What is equal is the contrapositive, Q′ → P′; with that it would be a tautology.</p><p class="more">Lesson: <a href="../math/logic-set.html" lang="bn">Logic ও Set</a></p></details></li>
+    <li><small>Architecture</small><p>CPU and memory use are low but latency is high. What needs upgrading?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The CPU and RAM are idle, yet it is slow. So the CPU is waiting <strong>for I/O</strong>, most often a slow disk.</p><p><strong>The storage needs upgrading:</strong></p><ul><li><strong>NVMe SSDs</strong> instead of HDDs: hundreds to thousands of times faster for random access.</li><li><strong>RAID 10</strong> to spread the data; a better storage network under heavy load.</li></ul><p><strong>Make sure first:</strong> are <code>%util</code> and <code>await</code> high in <code>iostat -x</code>, and <code>wa</code> in <code>top</code>? If the disk is fine, look at the network, locks in the database, or waiting for an outside API.</p><p><strong>On the software side:</strong> the right indexes, a cache and async I/O mean fewer trips to the disk. If RAM is free, use it as a cache; that costs nothing.</p><p class="more">Lesson: <a href="../architecture/storage.html" lang="bn">RAM, Disk ও SSD</a></p></details></li>
+    <li><small>Security</small><p>A rushed patch and a zero-day attack on a financial system: what may happen?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>zero-day</strong> is an attack on a weakness that has no patch yet. If it comes during a rushed patch, there are two dangers at once: the team is busy and the system is half open.</p><p><strong>What may happen:</strong></p><ul><li><strong>Stolen money:</strong> transactions without permission, changed balances.</li><li><strong>Leaked data:</strong> accounts, cards and national IDs.</li><li><strong>Services down:</strong> ransomware, or the rushed patch itself breaks the system.</li><li><strong>A hidden door:</strong> the attacker leaves a backdoor and gets in even after the patch.</li><li><strong>Law and reputation:</strong> fines, and customers lose trust.</li></ul><p><strong>What should be done:</strong></p><ol><li>Isolate the affected part, and pause large transactions if needed.</li><li>Put a temporary rule in the WAF or IPS (a virtual patch).</li><li>Test the patch on a test server first, then roll it out in steps with a way back.</li><li>Keep the logs, investigate, and reconcile the transactions.</li><li>Tell Bangladesh Bank and BGD e-GOV CIRT.</li></ol><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
+    <li><small>Discrete maths</small><p>Server X takes 60% of requests, Y 40%, with high latency 2% and 4%. Total probability, and the chance a delayed request was handled by X.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>P(X) = 0.60    P(late | X) = 0.02
+P(Y) = 0.40    P(late | Y) = 0.04
+
+Total probability:
+P(late) = 0.60 x 0.02 + 0.40 x 0.04
+        = 0.012 + 0.016
+        = 0.028                          -&gt; 2.8%
+
+Bayes:
+P(X | late) = 0.012 / 0.028 = 3/7 = 0.4286   -&gt; about 42.9%</code></pre><p><strong>An easy way to see it:</strong> of 1000 requests, X gets 600 and 12 are late; Y gets 400 and 16 are late. 28 are late in all, 12 of them from X. So although X takes more requests, most late ones come from Y (16/28).</p><p class="more">Lesson: <a href="../math/probability.html" lang="bn">Probability ও গোনা</a></p></details></li>
+  </ol>
+</section>
+
+<section id="p-2026-01-17">
+  <h2>১৭ জানুয়ারি ২০২৬</h2>
+  <p class="paper"><strong>Combined Bank</strong> · পুরো প্রশ্নপত্র। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li><small>OOP</small><p>Explain inheritance and three common types.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>Single        Multilevel     Hierarchical     Multiple
+  A               A               A            A   B
+  |               |             / | \           \ /
+  B               B            B  C  D           C
+                  |
+                  C</code></pre><ul><li><strong>Single:</strong> one child, one parent. Savings ← Account.</li><li><strong>Multilevel:</strong> the child also has a child. Account → Savings → StudentSavings.</li><li><strong>Hierarchical:</strong> one parent with many children. Account → Savings, Current, Loan.</li><li><strong>Multiple:</strong> one child with more than one parent. C++ and Python allow it; Java allows it only with interfaces, not classes.</li><li><strong>Hybrid:</strong> a mix of these.</li></ul><p>In multiple inheritance, if both parents have a method with the same name, which one runs? This puzzle is the <strong>diamond problem</strong>.</p><p class="more">Lesson: <a href="../software-security/oop.html" lang="bn">OOP</a></p></details></li>
+    <li><small>Software engineering</small><p>SDLC and its phases.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>SDLC (Software Development Life Cycle)</strong> is the set of phases from the first idea of a software to its use and care.</p><ol><li><strong>Planning:</strong> what to build, the cost and time, and whether it is possible at all. Result: a project plan.</li><li><strong>Requirement analysis:</strong> what users really want. Result: the SRS.</li><li><strong>Design:</strong> structure, database, how the screens look. Result: a design document.</li><li><strong>Implementation:</strong> writing the code. Result: a working program.</li><li><strong>Testing:</strong> finding mistakes and checking the requirements. Result: a test report.</li><li><strong>Deployment:</strong> putting it into use and training people.</li><li><strong>Maintenance:</strong> fixing mistakes and adding new needs. The longest and most costly phase.</li></ol><p>Waterfall goes through the phases once; Agile repeats them in small cycles.</p><p class="more">Lesson: <a href="../software-security/sdlc.html" lang="bn">SDLC</a></p></details></li>
+    <li><small>Networking</small><p>How are packets delivered using IP addressing and OSPF?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>IP addressing says where to go; OSPF says which way.</strong></p><p><strong>OSPF</strong> is a link-state routing protocol used inside one organisation:</p><ol><li>Routers find their neighbours with Hello packets.</li><li>Each tells everyone about its links and their costs (LSA).</li><li>So all have the same map (LSDB).</li><li>Each uses <strong>Dijkstra</strong> to find the cheapest path and builds its routing table. Cost = reference bandwidth ÷ bandwidth of the link, so fast links are cheap.</li></ol><p><strong>The journey of one packet:</strong></p><pre tabindex="0" lang="en"><code>PC 10.0.1.5 -&gt; R1 -&gt; R3 -&gt; R2 -&gt; Server 10.0.9.7
+                \_ costly direct link _/
+
+1. PC:  10.0.9.7 is not in my network 10.0.1.0/24 -&gt; send to gateway R1
+2. R1:  longest match in the table is 10.0.9.0/24 -&gt; next hop R3
+3. R3:  the same lookup -&gt; next hop R2
+4. R2:  10.0.9.0/24 is directly connected -&gt; ARP -&gt; deliver to server</code></pre><p>On the way the IP addresses do not change, but the MAC addresses change at every hop and the TTL drops by 1. If a link breaks, a new LSA spreads and everyone works out new paths.</p><p class="more">Lesson: <a href="../networking/routing.html" lang="bn">Routing</a></p></details></li>
+    <li><small>Digital logic</small><p>What is a universal gate? Prove NAND is one.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>universal gate</strong> is one that can build any circuit by itself. There are two: <strong>NAND and NOR</strong>.</p><p><strong>Proof:</strong> every circuit can be made from AND, OR and NOT. So it is enough to make these three from NAND.</p><pre tabindex="0" lang="en"><code>NOT :  A --+--[NAND]-- (A.A)'  = A'
+           +--
+
+AND :  A --[NAND]--+--[NAND]--  ((A.B)')' = A.B
+       B --        +--
+
+OR  :  A,A --[NAND]-- A' --[NAND]--  (A'.B')' = A + B
+       B,B --[NAND]-- B' --
+
+A B | NAND | NOT A | AND | OR
+0 0 |  1   |   1   |  0  |  0
+0 1 |  1   |   1   |  0  |  1
+1 0 |  1   |   0   |  0  |  1
+1 1 |  0   |   0   |  1  |  1</code></pre><p>NOT needs 1 NAND, AND needs 2 and OR needs 3. OR comes from De Morgan's rule. All three can be made, so <strong>NAND is universal</strong>. (Proved)</p><p class="more">Lesson: <a href="../architecture/logic-gate.html" lang="bn">Logic Gate</a></p></details></li>
+    <li><small>Operating system</small><p>Process vs thread, and two advantages of threads.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>process</strong> is a running program with its own memory. A <strong>thread</strong> is one line of work inside a process.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Process</th><th scope="col">Thread</th></tr></thead><tbody><tr><th scope="row">Memory</th><td>Separate for each</td><td>Shared by all threads of the process</td></tr><tr><th scope="row">Has its own</th><td>Everything</td><td>Stack, registers, program counter</td></tr><tr><th scope="row">Creating and switching</th><td>Slow</td><td>Fast</td></tr><tr><th scope="row">Talking</th><td>Needs IPC</td><td>Directly through shared memory</td></tr><tr><th scope="row">If one crashes</th><td>The others go on</td><td>The whole process may stop</td></tr></tbody></table></div><p><strong>Two advantages of threads:</strong></p><ol><li><strong>Fast and light:</strong> less time to create and to switch, because the memory map does not change.</li><li><strong>Easy sharing of data:</strong> the same memory, so they talk without IPC. In a browser, one thread fetches pictures while another shows them, and the screen does not freeze.</li></ol><p>The price: changing the same data together causes race conditions, so locks are needed.</p><p class="more">Lesson: <a href="../operating-system/thread.html" lang="bn">Thread</a></p></details></li>
+    <li><small>Software engineering</small><p>What is version control? Commit vs push.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Version control</strong> keeps the history of every change to the code: who, when, what and why. Its benefits: you can go back, many people can work together, and you can try things safely on a branch. Git is the most popular.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Commit</th><th scope="col">Push</th></tr></thead><tbody><tr><th scope="row">What it does</th><td>Saves a snapshot of the change in the history</td><td>Sends the commits to the server</td></tr><tr><th scope="row">Where</th><td>Your own computer</td><td>The remote, such as GitHub</td></tr><tr><th scope="row">Internet</th><td>Not needed</td><td>Needed</td></tr><tr><th scope="row">Do others see it?</th><td>No</td><td>Yes</td></tr></tbody></table></div><pre tabindex="0" lang="en"><code>git add report.py            # choose what goes in
+git commit -m "Fix total"    # save it here
+git push origin main         # send it to everyone</code></pre><p>If the laptop breaks, commits that were not pushed are lost too.</p><p class="more">Lesson: <a href="../software-security/git.html" lang="bn">Git</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Binary search step by step. Why does it fail on an unsorted array?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><ol><li>low = first index, high = last index.</li><li>mid = (low + high) / 2.</li><li>If a[mid] matches, stop.</li><li>If the target is larger, low = mid + 1; if smaller, high = mid − 1.</li><li>If low &gt; high it is not there; otherwise go back to step 2.</li></ol><pre tabindex="0" lang="en"><code>Find 23 in  [4, 9, 15, 23, 42, 57, 68]     index 0..6
+
+low=0 high=6 mid=3 -&gt; a[3] = 23  found in 1 step
+
+Find 57:
+low=0 high=6 mid=3 -&gt; 23 &lt; 57 -&gt; low = 4
+low=4 high=6 mid=5 -&gt; 57       found in 2 steps</code></pre><p>Half is dropped each time, so O(log n): only 20 steps for a million numbers.</p><p><strong>Why does it fail when unsorted?</strong> Dropping half relies on "everything left of mid is smaller, everything right is larger". That is not true in an unsorted array.</p><pre tabindex="0" lang="en"><code>[42, 9, 68, 15, 4, 57, 23]    find 42
+mid = 15 -&gt; 42 is larger -&gt; look right -&gt; [4, 57, 23]
+42 is at index 0, but we threw that half away -&gt; "not found"  (wrong)</code></pre><p class="more">Lesson: <a href="../algorithms/searching.html" lang="bn">Searching</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Build a queue from two stacks.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A stack gives the last thing first (LIFO), a queue gives the first thing first (FIFO). Pouring one stack into another <strong>reverses the order</strong>, and that gives FIFO.</p><ul><li><strong>Enqueue:</strong> always push onto the stack <code>inbox</code>.</li><li><strong>Dequeue:</strong> if <code>outbox</code> is empty, pour everything from <code>inbox</code> into <code>outbox</code> one by one; then pop from <code>outbox</code>.</li></ul><pre tabindex="0" lang="en"><code>class QueueFromStacks:
+    def __init__(self):
+        self.inbox = []
+        self.outbox = []
+
+    def enqueue(self, x):
+        self.inbox.append(x)
+
+    def dequeue(self):
+        if not self.outbox:
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
+        if not self.outbox:
+            return None            # the queue is empty
+        return self.outbox.pop()
+
+enqueue 1, 2, 3 : inbox = [1, 2, 3]   outbox = []
+dequeue         : inbox = []          outbox = [3, 2]   gives 1
+enqueue 4       : inbox = [4]         outbox = [3, 2]
+dequeue         : gives 2   (order kept)</code></pre><p><strong>Do not make this mistake:</strong> never pour before <code>outbox</code> is empty, or the order breaks. Each item moves only once, so it is O(1) on average, though a single dequeue may be O(n).</p><p class="more">Lesson: <a href="../data-structures/queue.html" lang="bn">Queue</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Bubble sort logic. Why is it slow compared with merge sort?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Bubble sort:</strong> compare two neighbours and swap them if they are in the wrong order. After one full pass the largest is at the end. Repeat until there is no swap.</p><pre tabindex="0" lang="en"><code>[42, 9, 23, 4]
+pass 1 : 9 23 4 42      42 reaches its place
+pass 2 : 9 4 23 42
+pass 3 : 4 9 23 42      sorted
+
+n = 1,000,000
+Bubble : n^2 / 2     = 500,000,000,000 comparisons
+Merge  : n x log2(n) = about 20,000,000</code></pre><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Bubble sort</th><th scope="col">Merge sort</th></tr></thead><tbody><tr><th scope="row">Average and worst</th><td>O(n²)</td><td>O(n log n)</td></tr><tr><th scope="row">Best</th><td>O(n), if already sorted</td><td>O(n log n)</td></tr><tr><th scope="row">Extra memory</th><td>O(1)</td><td>O(n)</td></tr></tbody></table></div><p><strong>Why is it slow?</strong> Each swap moves an item only one place, so an item far from home needs many steps. Merge sort splits in halves (log n levels) and does only n work on each level.</p><p class="more">Lesson: <a href="../algorithms/simple-sorting.html" lang="bn">Simple Sorting</a></p></details></li>
+    <li><small>Software engineering</small><p>Flowchart for the largest of three numbers.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>            ( Start )
+                |
+          / Read A, B, C /
+                |
+            &lt; A &gt; B ? &gt;
+        yes /         \ no
+     &lt; A &gt; C ? &gt;    &lt; B &gt; C ? &gt;
+     yes |   | no   yes |   | no
+     /Print/ |      /Print/ |
+     /  A  / |      /  B  / |
+         |   \          |   /
+         |   / Print C /----
+         |       |      |
+         +-------+------+
+                 |
+              ( Stop )</code></pre><p>The shapes: rounded ends = start and stop, slanted box = input and output, diamond = decision. The question says the three numbers are distinct, so equal values need no thought.</p><p class="more">Lesson: <a href="../programming/flowchart.html" lang="bn">Flowchart ও Pseudocode</a></p></details></li>
+    <li><small>Operating system</small><p>The producer-consumer problem.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The producer makes data and puts it in a buffer of fixed size; the consumer takes it out. A print queue is an example.</p><p><strong>The problems to solve:</strong></p><ul><li><strong>Mutual exclusion:</strong> two changing the buffer together is a race condition.</li><li>If the buffer is <strong>full</strong>, the producer must wait.</li><li>If the buffer is <strong>empty</strong>, the consumer must wait.</li></ul><p>The solution uses three semaphores:</p><pre tabindex="0" lang="en"><code>mutex = 1      empty = N      full = 0
+
+Producer                    Consumer
+  wait(empty)                 wait(full)
+  wait(mutex)                 wait(mutex)
+  put item in buffer          take item from buffer
+  signal(mutex)               signal(mutex)
+  signal(full)                signal(empty)</code></pre><p><strong>The order matters:</strong> with <code>wait(mutex)</code> before <code>wait(empty)</code>, a producer facing a full buffer would hold the mutex and wait, and the consumer could not get in: a <strong>deadlock</strong>.</p><p class="more">Lesson: <a href="../operating-system/synchronization.html" lang="bn">Synchronization</a></p></details></li>
+    <li><small>SQL and database</small><p>Book and Borrower tables: 1-to-1, 1-to-many or many-to-many?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Many-to-many.</strong> Over time one borrower takes many books, and one book is taken by many borrowers.</p><p>A relational database cannot hold M:N directly, so a table in the middle (<strong>Loan</strong>) turns it into two 1:N relationships:</p><pre tabindex="0" lang="en"><code>Book (book_id, title, author)
+   1 |
+     | N
+Loan (loan_id, book_id FK, borrower_id FK, issue_date, due_date, return_date)
+     | N
+   1 |
+Borrower (borrower_id, name, phone)</code></pre><ul><li>The dates are in Loan because they describe the <strong>borrowing</strong>, not the book or the borrower.</li><li>The same person may take the same book again, so <code>loan_id</code> is a key of its own.</li><li>If we kept only who has the book <strong>now</strong>, it would be 1:N (a book is with one person at a time). But a library wants the history, so M:N.</li></ul><p class="more">Lesson: <a href="../database/er-diagram.html" lang="bn">ER Diagram</a></p></details></li>
+    <li><small>AI</small><p>Why can heuristic search (A*) be faster than blind search (BFS)?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>BFS</strong> does not know which way the goal is. It spreads equally in all directions: with b ways from each node and depth d, it looks at about bᵈ nodes.</p><p><strong>A&#42;</strong> uses a guess (a heuristic): <strong>f(n) = g(n) + h(n)</strong>, where g = the cost so far and h = the guess of what is left. It opens the node with the smallest f first, so it moves <strong>towards</strong> the goal.</p><p><strong>The argument, step by step:</strong></p><ol><li>The time grows with the number of nodes opened.</li><li>A good h raises the f of nodes in the wrong direction, so they are not opened.</li><li>Fewer nodes opened means faster.</li></ol><p>On a map from Dhaka to Chattogram, BFS also searches towards Rajshahi, while A&#42; sees the straight-line distance and moves south-east.</p><p><strong>Is the best path found?</strong> If h never says more than the real cost (admissible), A&#42; does give the best path. If it says more, it can be even faster, but the path may not be the best. Often "good enough now" is more useful than "perfect much later". With h = 0, A&#42; becomes Dijkstra.</p><p class="more">Lesson: <a href="../algorithms/shortest-path.html" lang="bn">Shortest Path</a></p></details></li>
+    <li><small>Networking</small><p>What is a checksum, and how does it check a file transfer?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>checksum</strong> is a small number worked out from the data. If even one bit changes, the number normally changes.</p><p><strong>When sending a file:</strong></p><ol><li>The sender works out the checksum and gives it with the file.</li><li>The receiver does the same sum on the file it got.</li><li>If the two match, the file is good; if not, it is damaged and must be fetched again.</li></ol><pre tabindex="0" lang="en"><code>Simple example (8-bit sum):
+  data      : 72 + 105 + 33 = 210       -&gt; send 72 105 33 | 210
+  received  : 72 105 35                 -&gt; 212, not 210 -&gt; error
+
+For a real file:
+  sha256sum setup.iso      compare with the value on the website</code></pre><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">Where</th><th scope="col">Strength</th></tr></thead><tbody><tr><th scope="row">Internet checksum</th><td>IP, TCP, UDP</td><td>Fast but weak</td></tr><tr><th scope="row">CRC-32</th><td>Ethernet, ZIP</td><td>Very good for accidental errors</td></tr><tr><th scope="row">SHA-256</th><td>Checking downloads</td><td>Catches changes made on purpose too</td></tr></tbody></table></div><p>An attacker can work out a plain checksum again and replace it, so for security you need an HMAC or a digital signature.</p><p class="more">Lesson: <a href="../networking/error-control.html" lang="bn">ভুল ধরা ও আবার পাঠানো</a></p></details></li>
+    <li><small>AI</small><p>Supervised, unsupervised and reinforcement learning.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Machine learning</strong> means teaching a computer by showing examples instead of writing rules, so that it can decide about new data too.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Supervised</th><th scope="col">Unsupervised</th><th scope="col">Reinforcement</th></tr></thead><tbody><tr><th scope="row">Data</th><td>Examples with answers</td><td>Without answers</td><td>No data beforehand</td></tr><tr><th scope="row">Learns</th><td>From input to answer</td><td>Hidden groups or patterns</td><td>From trying, rewards and penalties</td></tr><tr><th scope="row">Job</th><td>Classification, regression</td><td>Clustering, reducing dimensions</td><td>A chain of decisions</td></tr><tr><th scope="row">Algorithm</th><td>Decision tree, linear regression</td><td>K-means, PCA</td><td>Q-learning</td></tr><tr><th scope="row">Example</th><td>Catching spam, will a loan be repaid</td><td>Grouping customers</td><td>Playing games, robots</td></tr></tbody></table></div><p class="more">Lesson: <a href="../ai/machine-learning.html" lang="bn">Machine Learning</a></p></details></li>
+  </ol>
+</section>
+
+<section id="p-2024-02-09">
+  <h2>৯ ফেব্রুয়ারি ২০২৪</h2>
+  <p class="paper"><strong>Combined 5 Bank, Job ID 10198</strong> · পুরো প্রশ্নপত্র। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li><small>Programming</small><p>Print the primes from 1 to n.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>#include &lt;stdio.h&gt;
+
+int main() {
+    int n;
+    printf("n: ");
+    scanf("%d", &amp;n);
+
+    for (int i = 2; i &lt;= n; i++) {
+        int prime = 1;
+        for (int j = 2; j * j &lt;= i; j++) {
+            if (i % j == 0) {
+                prime = 0;
+                break;
+            }
+        }
+        if (prime)
+            printf("%d ", i);
+    }
+    return 0;
+}
+
+n = 30 : 2 3 5 7 11 13 17 19 23 29</code></pre><p>1 is not prime, so it starts from 2. Checking up to √i is enough, because a larger divisor would have a smaller partner that is found first. For a very large n the Sieve of Eratosthenes is faster.</p><p class="more">Lesson: <a href="../programming/number-programs.html" lang="bn">ছোট ছোট Program</a></p></details></li>
+    <li><small>Programming</small><p>Sum of the series 1 + 2 + 4 + 7 + 11 and so on.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The differences are 1, 2, 3, 4 and so on, so adding i to a term gives the next.</p><pre tabindex="0" lang="en"><code>#include &lt;stdio.h&gt;
+
+int main() {
+    int n;
+    long long term = 1, sum = 0;
+    scanf("%d", &amp;n);
+
+    for (int i = 1; i &lt;= n; i++) {
+        sum += term;
+        term += i;
+    }
+    printf("Sum = %lld\n", sum);
+    return 0;
+}
+
+n = 5 : 1 + 2 + 4 + 7 + 11 = 25
+
+Formula: term k = 1 + k(k-1)/2
+         sum    = n + (n-1) n (n+1) / 6  = 5 + 4x5x6/6 = 25</code></pre><p>The loop is O(n); the formula is O(1).</p><p class="more">Lesson: <a href="../programming/number-programs.html" lang="bn">ছোট ছোট Program</a></p></details></li>
+    <li><small>Programming</small><p>Print Floyd's triangle of 0s and 1s.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>#include &lt;stdio.h&gt;
+
+int main() {
+    int n;
+    scanf("%d", &amp;n);
+
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = 1; j &lt;= i; j++)
+            printf("%d", (i + j) % 2 == 0 ? 1 : 0);
+        printf("\n");
+    }
+    return 0;
+}
+
+n = 5
+1
+01
+101
+0101
+10101</code></pre><p><strong>The key:</strong> if (row + column) is even print 1, otherwise 0. So the last digit of each row is always 1. The usual Floyd's triangle has the numbers 1, 2, 3 and so on; this is its 0-1 form.</p><p class="more">Lesson: <a href="../programming/number-programs.html" lang="bn">ছোট ছোট Program</a></p></details></li>
+    <li><small>Programming</small><p>Output of a recursive function with i-- and --i.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>void fun(int i) {
+    if (i &lt;= 0) return;
+    printf("%d, ", i--);     // print, then i goes down by 1
+    fun(--i);                // i goes down by 1 again, then call
+    printf("%d, ", i);
+}
+
+fun(5): prints 5, i = 3
+  fun(3): prints 3, i = 1
+    fun(1): prints 1, i = -1
+      fun(-1): returns
+    fun(1) prints -1
+  fun(3) prints 1
+fun(5) prints 3
+
+Output: 5, 3, 1, -1, 1, 3,</code></pre><ul><li><code>i--</code> uses the value and then lowers it; <code>--i</code> lowers it and then uses it. So i drops by 2 in each call.</li><li>Each call has its own i, so on the way back it prints −1, 1, 3.</li></ul><p class="more">Lesson: <a href="../programming/recursion.html" lang="bn">Recursion</a></p></details></li>
+    <li><small>SQL and database</small><p>Department and Employee tables: total salary, employees above the average, counts.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>-- Department(DeptCode, DeptName, Location)
+-- Employee(EmpCode, EmpFname, Salary, Commission, DeptCode)
+
+-- a) total salary = salary + commission
+SELECT EmpFname, Salary + COALESCE(Commission, 0) AS total_salary
+FROM Employee;
+
+-- b) above the average salary, with location
+SELECT e.EmpFname, d.Location
+FROM Employee e
+JOIN Department d ON d.DeptCode = e.DeptCode
+WHERE e.Salary &gt; (SELECT AVG(Salary) FROM Employee)
+ORDER BY e.EmpFname;
+
+-- c) number of employees for each name, smallest first
+SELECT EmpFname, COUNT(*) AS employees
+FROM Employee
+GROUP BY EmpFname
+ORDER BY employees ASC;</code></pre><ul><li><code>COALESCE</code> is needed because if the commission is NULL the sum becomes NULL too.</li><li><code>WHERE Salary &gt; AVG(Salary)</code> cannot be written directly, so a subquery.</li><li>Part (c) is unclear; the literal meaning was used. To count by department, GROUP BY <code>DeptName</code>.</li><li>Notice the mistake: DeptCode is varchar in Employee but int in Department. For a foreign key both must be the same type.</li></ul><p class="more">Lesson: <a href="../database/join.html" lang="bn">JOIN</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Stack vs queue, with two uses.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Stack</th><th scope="col">Queue</th></tr></thead><tbody><tr><th scope="row">Rule</th><td>LIFO: last in, first out</td><td>FIFO: first in, first out</td></tr><tr><th scope="row">Goes in</th><td>On top (push)</td><td>At the back (enqueue)</td></tr><tr><th scope="row">Comes out</th><td>From the top too (pop)</td><td>From the front (dequeue)</td></tr><tr><th scope="row">Pointers</th><td>One: top</td><td>Two: front, rear</td></tr><tr><th scope="row">Like</th><td>A pile of plates</td><td>A line at a bank</td></tr><tr><th scope="row">Time</th><td>Push and pop O(1)</td><td>Enqueue and dequeue O(1)</td></tr></tbody></table></div><p><strong>Uses of a stack:</strong> function calls and recursion; undo; working out expressions.</p><p><strong>Uses of a queue:</strong> CPU scheduling; the printer's waiting line; BFS.</p><p class="more">Lesson: <a href="../data-structures/stack.html" lang="bn">Stack</a></p></details></li>
+    <li><small>OOP</small><p>What is polymorphism? Its types.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Polymorphism</strong> means one name with many forms: the same method name does different work depending on the case.</p><ol><li><strong>Compile-time (static):</strong> <strong>method overloading</strong>. The same name with different parameters. The compiler decides. C++ also has operator overloading.</li><li><strong>Runtime (dynamic):</strong> <strong>method overriding</strong>. A subclass writes the parent's method in its own way. Which one runs is decided while running, by the real object.</li></ol><pre tabindex="0" lang="en"><code>class Account {
+    double interest() { return 0; }
+    void deposit(int taka) { }               // overloading:
+    void deposit(int taka, String note) { }  // same name, other parameters
+}
+class Savings extends Account {
+    @Override
+    double interest() { return 0.06; }       // overriding
+}
+
+Account a = new Savings();
+a.interest();     // 0.06: the object is Savings</code></pre><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Overloading</th><th scope="col">Overriding</th></tr></thead><tbody><tr><th scope="row">Where</th><td>Usually the same class</td><td>Parent and child class</td></tr><tr><th scope="row">Parameters</th><td>Must differ</td><td>The same</td></tr><tr><th scope="row">Decided</th><td>When compiling</td><td>While running</td></tr></tbody></table></div><p><strong>The gain:</strong> a new kind of account can be added without changing the old code.</p><p class="more">Lesson: <a href="../software-security/oop.html" lang="bn">OOP</a></p></details></li>
+    <li><small>SQL and database</small><p>Types of relationship in a DBMS.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Kind</th><th scope="col">Meaning</th><th scope="col">Example</th><th scope="col">In tables</th></tr></thead><tbody><tr><th scope="row">One-to-one (1:1)</th><td>One goes with only one</td><td>Person and passport</td><td>A foreign key on either side, with UNIQUE</td></tr><tr><th scope="row">One-to-many (1:N)</th><td>One goes with many</td><td>Department and employees</td><td>A foreign key on the "many" side</td></tr><tr><th scope="row">Many-to-many (M:N)</th><td>Many go with many</td><td>Students and courses</td><td>A separate table in between</td></tr></tbody></table></div><p>Many-to-one is just 1:N seen from the other side.</p><pre tabindex="0" lang="en"><code>Enrollment(student_id FK, course_id FK, grade)
+PRIMARY KEY (student_id, course_id)</code></pre><p><strong>Two more words:</strong> a <strong>recursive</strong> relationship is a table with itself (an employee and their manager). And <strong>participation</strong>: total means it must exist (every loan needs a customer), partial means it may not.</p><p class="more">Lesson: <a href="../database/er-diagram.html" lang="bn">ER Diagram</a></p></details></li>
+    <li><small>Software engineering</small><p>A real project you built: problems and how you solved them.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Write this answer about your own project; if it is true, the viva is easy too. Below is the shape and a <strong>sample</strong>, which you should not learn by heart.</p><p><strong>The shape:</strong> what we built and for whom → my part → 2 or 3 problems with their solutions → the result → what I learned.</p><p><strong>Sample: a website for booking a clinic's serials.</strong> A team of three; I wrote the backend and database.</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Problem</th><th scope="col">Solution</th></tr></thead><tbody><tr><th scope="row">The needs kept changing</th><td>Two-week sprints, with a demo and feedback at the end</td></tr><tr><th scope="row">Two people got the same time</th><td>A UNIQUE rule on (doctor, date, slot) and a transaction</td></tr><tr><th scope="row">A report took 8 seconds</th><td>Looked at <code>EXPLAIN</code> and added an index</td></tr><tr><th scope="row">One person's code broke another's</th><td>Git branches, code review, automatic tests</td></tr></tbody></table></div><p><strong>Result and lesson:</strong> two people no longer get the same slot. I learned to measure before changing, and to show the users from the start.</p><p class="more">Lesson: <a href="../software-security/sdlc.html" lang="bn">SDLC</a></p></details></li>
+  </ol>
+</section>
+
+<section id="p-2023-02-03">
+  <h2>৩ ফেব্রুয়ারি ২০২৩</h2>
+  <p class="paper"><strong>Bangladesh Bank</strong> · পুরো প্রশ্নপত্র। আরেকটি উৎসে তারিখ ৩ ফেব্রুয়ারি ২০২৪। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a>, <a href="https://it.jobqns.com/previous2021-2026-bank-assistant-programmer-qns/">jobqns</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li><small>Data structures and algorithms</small><p>Hash table of size 13 with linear probing, h(k) = k mod 13.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Linear probing:</strong> if the place is taken, try the next one, and the next, going round to 0 after 12.</p><pre tabindex="0" lang="en"><code>Key | k mod 13 | Tried        | Placed at
+10  |   10     | 10           | 10
+3   |    3     | 3            | 3
+5   |    5     | 5            | 5
+6   |    6     | 6            | 6
+16  |    3     | 3, 4         | 4
+17  |    4     | 4, 5, 6, 7   | 7
+19  |    6     | 6, 7, 8      | 8
+
+Index : 0  1  2  3  4   5  6  7   8   9  10  11  12
+Key   : -  -  -  3  16  5  6  17  19  -  10  -   -</code></pre><p>Places 3 to 8 are now one long block. This is <strong>primary clustering</strong>, the weakness of linear probing: any new key that falls in the block must walk to its end. The load factor is 7/13 = 0.54.</p><p class="more">Lesson: <a href="../data-structures/hash-table.html" lang="bn">Hash Table</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>Adjacency list and matrix of a 7-vertex complete binary tree.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>In a binary heap the children of node i are 2i and 2i + 1. Here each edge goes from parent to child.</p><pre tabindex="0" lang="en"><code>          1
+        /   \
+       2     3
+      / \   / \
+     4   5 6   7
+
+Adjacency list          Adjacency matrix
+1 -&gt; 2 -&gt; 3                  1 2 3 4 5 6 7
+2 -&gt; 4 -&gt; 5               1  0 1 1 0 0 0 0
+3 -&gt; 6 -&gt; 7               2  0 0 0 1 1 0 0
+4 -&gt; (none)               3  0 0 0 0 0 1 1
+5 -&gt; (none)               4  0 0 0 0 0 0 0
+6 -&gt; (none)               5  0 0 0 0 0 0 0
+7 -&gt; (none)               6  0 0 0 0 0 0 0
+                          7  0 0 0 0 0 0 0</code></pre><p>If the edges are taken as <strong>undirected</strong>, each child also lists its parent (2 → 1, 4, 5) and the matrix becomes symmetric, with 12 ones instead of 6. Write in the exam which one you chose.</p><p>The list needs O(V + E) space, the matrix O(V²).</p><p class="more">Lesson: <a href="../data-structures/graph.html" lang="bn">Graph</a></p></details></li>
+    <li><small>Programming</small><p>LCM of two integers.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>#include &lt;stdio.h&gt;
+
+int gcd(int a, int b) {
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+int main() {
+    int a, b;
+    scanf("%d %d", &amp;a, &amp;b);
+    if (a &lt;= 0 || b &lt;= 0) {
+        printf("Enter positive numbers\n");
+        return 1;
+    }
+    long long lcm = (long long) a / gcd(a, b) * b;
+    printf("LCM = %lld\n", lcm);
+    return 0;
+}
+
+12 18 : gcd = 6, LCM = 12 / 6 x 18 = 36</code></pre><p>The formula is <strong>LCM × GCD = a × b</strong>. The GCD comes from Euclid's method in O(log n) steps. Dividing before multiplying keeps the numbers small, so there is no overflow.</p><p class="more">Lesson: <a href="../programming/number-programs.html" lang="bn">ছোট ছোট Program</a></p></details></li>
+    <li><small>SQL and database</small><p>Count the romantic comedies from Movies, Genres and HasGenre.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A romantic comedy is a movie that has <strong>both</strong> genres, romance and comedy. So we keep the movies that match two genres.</p><pre tabindex="0" lang="en"><code>SELECT COUNT(*) AS romantic_comedies
+FROM (
+    SELECT hg.mid
+    FROM HasGenre hg
+    JOIN Genres g ON g.gid = hg.gid
+    WHERE g.genre IN ('Romance', 'Comedy')
+    GROUP BY hg.mid
+    HAVING COUNT(DISTINCT g.genre) = 2
+) AS both_genres;</code></pre><ul><li><code>WHERE genre = 'Romance' AND genre = 'Comedy'</code> always gives 0, because one row holds only one genre.</li><li>The Movies table is not needed, as HasGenre already has <code>mid</code>.</li><li>If the Genres table has one genre called "romantic comedy", this is enough:</li></ul><pre tabindex="0" lang="en"><code>SELECT COUNT(*)
+FROM HasGenre hg
+JOIN Genres g ON g.gid = hg.gid
+WHERE g.genre = 'romantic comedy';</code></pre><p class="more">Lesson: <a href="../database/join.html" lang="bn">JOIN</a></p></details></li>
+    <li><small>Software engineering</small><p>Class diagram of a token-ring LAN.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>+--------+ 1        2..* +------------------+
+|  LAN   |&lt;&gt;-------------|  Node (abstract) |&lt;---+
++--------+               +------------------+    | next
+                         | - name (unique)  |    | 1
+                         +------------------+----+
+                         | + send(p)        |
+                         +------------------+
+                                  ^
+                  +---------------+---------------+
+                  |               |               |
+          +-------------+  +------------+  +------------+
+          | Workstation |  |   Server   |  |  Printer   |
+          +-------------+  +------------+  +------------+
+          | originate() |  | receive()  |  | receive()  |
+          +-------------+  +------------+  +------------+
+
++-------------------+
+|      Packet       |  originator  * ---- 1  Workstation
++-------------------+
+| - content         |  destination * ---- 1  Node (Server or Printer)
++-------------------+</code></pre><ul><li><strong>Inheritance:</strong> Workstation, Server and Printer are kinds of Node.</li><li><strong>Self association <code>next</code>:</strong> each node points to exactly one next node. This makes the circle.</li><li><strong>Aggregation:</strong> a LAN is made of nodes.</li><li><strong>Packet</strong> has two associations: one originator and one destination.</li><li>That the nodes form one single ring cannot be shown by lines alone, so write it as a note: <code>{ following next from any node returns to it }</code>.</li></ul><p class="more">Lesson: <a href="../software-security/class-diagram.html" lang="bn">Class Diagram</a></p></details></li>
+    <li><small>OOP</small><p>Which methods overload, override or hide those of the superclass?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>Class A                      Class B extends A
+void m1()                    static void m1()
+void m2()                    void m2()
+void m3(int i)               void m3(int i)
+void m4(String i)            static void m4(String i)</code></pre><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Method</th><th scope="col">What it is</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">m1</th><td>Compile error</td><td>A static method cannot hide an instance method</td></tr><tr><th scope="row">m2</th><td>Override</td><td>Same name and parameters, both instance methods</td></tr><tr><th scope="row">m3</th><td>Override</td><td>Same name and parameters, both instance methods</td></tr><tr><th scope="row">m4</th><td>Compile error</td><td>Same as m1</td></tr></tbody></table></div><p><strong>Overloading:</strong> none here. It needs the same name with <strong>different</strong> parameters, such as <code>m3(int)</code> and <code>m3(String)</code>.</p><p><strong>Hiding</strong> happens only when the method is <code>static</code> in <strong>both</strong> classes. If m1 and m4 were static in A as well, B's would hide them. The question was probably meant that way, or some <code>static</code> words were lost in copying; the code as printed does not compile.</p><pre tabindex="0" lang="en"><code>Same parameters:
+  A instance, B instance  -&gt; override
+  A static,   B static    -&gt; hide
+  A instance, B static    -&gt; compile error
+  A static,   B instance  -&gt; compile error</code></pre><p class="more">Lesson: <a href="../software-security/oop.html" lang="bn">OOP</a></p></details></li>
+    <li><small>Security</small><p>How confidentiality, integrity and availability relate to falsification, interception, masquerade and denial of service.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>CIA</strong> is the three goals of security: only the right people can see the data (confidentiality), nobody changes it without permission (integrity), and it is there when needed (availability).</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Attack</th><th scope="col">What happens</th><th scope="col">Goal it breaks</th><th scope="col">Defence</th></tr></thead><tbody><tr><th scope="row">Interception</th><td>Someone listens or copies</td><td>Confidentiality</td><td>Encryption (TLS)</td></tr><tr><th scope="row">Falsification</th><td>Data is changed on the way</td><td>Integrity</td><td>HMAC, digital signature</td></tr><tr><th scope="row">Masquerade</th><td>Someone pretends to be another</td><td>Authenticity, and through it C and I</td><td>MFA, certificates</td></tr><tr><th scope="row">Denial of service</th><td>The system is flooded or stopped</td><td>Availability</td><td>Rate limits, DDoS protection, spare servers</td></tr></tbody></table></div><p><strong>Bank examples:</strong> reading a card number on open Wi-Fi is interception; changing 5,000 to 50,000 is falsification; a false bank website is masquerade; a mobile app that is flooded on salary day is denial of service.</p><p>Interception is <strong>passive</strong> and hard to notice, so we prevent it. The other three are <strong>active</strong>: easier to notice, harder to prevent.</p><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
+    <li><small>Networking</small><p>Which OSI layer suits adding end-to-end encryption, and why?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>The Transport layer, using TLS</strong>, is the best fit for these three points.</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Point</th><th scope="col">Why TLS suits it</th></tr></thead><tbody><tr><th scope="row">Development time</th><td>Ready libraries (OpenSSL) and servers; the app changes little</td></tr><tr><th scope="row">Maintainability</th><td>All encryption is in one place; security updates come with the library</td></tr><tr><th scope="row">Cost</th><td>Free certificates (Let's Encrypt); no new hardware</td></tr></tbody></table></div><p><strong>Why not the others?</strong></p><ul><li><strong>Application layer:</strong> every app must do its own encryption and key handling, which takes longer and invites mistakes.</li><li><strong>Network layer (IPsec):</strong> needs settings in the OS and network of both sides. Good for joining two offices.</li><li><strong>Data Link layer:</strong> protects one link only; every router opens the data, so it is not end-to-end.</li></ul><p><strong>But be careful:</strong> TLS ends at the server. If even the server must not read the data, as in WhatsApp chats, the encryption must be in the <strong>Application layer</strong>. Some answer books choose Application for this question for that reason. Either answer is good if you give the reason.</p><p class="more">Lesson: <a href="../networking/https.html" lang="bn">HTTPS</a></p></details></li>
+    <li><small>Security</small><p>A man-in-the-middle attack on Diffie-Hellman.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Diffie-Hellman lets two people make a shared secret over an open line. Its weakness is that it <strong>does not check who the other person is</strong>. Mallory, in the middle, makes two key pairs, one for each side.</p><pre tabindex="0" lang="en"><code>Public: p = 23, g = 5
+
+Alice  a = 6  : A  = 5^6  mod 23 = 8
+Bob    b = 15 : B  = 5^15 mod 23 = 19
+Mallory m1 = 3: M1 = 5^3  mod 23 = 10    (for Alice)
+        m2 = 7: M2 = 5^7  mod 23 = 17    (for Bob)
+
+Alice ---- 8 ----&gt; Mallory ---- 17 ----&gt; Bob
+Alice &lt;--- 10 ---- Mallory &lt;--- 19 ----- Bob
+
+Key Alice-Mallory : 10^6 mod 23 = 8^3  mod 23 = 6
+Key Bob-Mallory   : 17^15 mod 23 = 19^7 mod 23 = 15</code></pre><ol><li>Alice sends 8. Mallory keeps it and sends her own 17 to Bob.</li><li>Bob sends 19. Mallory keeps it and sends her own 10 to Alice.</li><li>Alice and Bob each think they share a key with the other, but both share one with Mallory.</li><li>Mallory opens each message, reads or changes it, locks it with the other key and passes it on. Nobody notices.</li></ol><p><strong>The solution is authentication:</strong> sign the public values with a digital signature or certificate, as TLS does (signed ephemeral Diffie-Hellman). Then Mallory cannot put in her own value.</p><p class="more">Lesson: <a href="../software-security/hijack.html" lang="bn">মাঝখানের লোক ও Session চুরি</a></p></details></li>
+  </ol>
+</section>
+
+<section id="p-2023-02-03-2">
+  <h2>৩ ফেব্রুয়ারি ২০২৩</h2>
+  <p class="paper"><strong>Combined 5 Bank</strong> · পুরো প্রশ্নপত্র। উৎস: <a href="https://duranta.app/storage/questionbank/1770185804.pdf">question bank PDF</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li><small>Data structures and algorithms</small><p>Show a max-heap after each insert and extract.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Insert:</strong> put it in the last place and swap upwards while it is larger than its parent. <strong>Extract:</strong> take the root, move the last one to the root, and swap downwards with the larger child.</p><pre tabindex="0" lang="en"><code>Step              Heap as an array      Returned
+a) Insert 5       [5]
+b) Insert 6       [6, 5]
+c) Insert 8       [8, 5, 6]
+d) Extract root   [6, 5]                8
+e) Insert 4       [6, 5, 4]
+f) Insert 11      [11, 6, 4, 5]
+g) Extract root   [6, 5, 4]             11
+h) Insert 7       [7, 6, 4, 5]
+i) Extract root   [6, 5, 4]             7
+j) Extract root   [5, 4]                6
+
+Step f as a tree:
+      6              6              11
+     / \            / \            /  \
+    5   4   -&gt;    11   4    -&gt;    6    4
+   /              /              /
+  11             5              5</code></pre><p>The values returned are <strong>8, 11, 7, 6</strong>. Each step takes O(log n). In the array, the children of index i are at 2i + 1 and 2i + 2.</p><p class="more">Lesson: <a href="../data-structures/heap.html" lang="bn">Heap ও Priority Queue</a></p></details></li>
+    <li><small>SQL and database</small><p>Join S, R, T, Q and U to list related sid and uid.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>R joins S with T, and Q joins T with U. The bridge is <strong>tid</strong>, so joining R and Q is enough.</p><pre tabindex="0" lang="en"><code>SELECT R.sid, Q.uid
+FROM R
+JOIN Q ON Q.tid = R.tid;</code></pre><p>S, T and U are not needed, because their keys are already in R and Q as foreign keys. With all five tables the result is the same:</p><pre tabindex="0" lang="en"><code>SELECT S.sid, U.uid
+FROM S
+JOIN R ON R.sid = S.sid
+JOIN T ON T.tid = R.tid
+JOIN Q ON Q.tid = T.tid
+JOIN U ON U.uid = Q.uid;</code></pre><p>If one sid and uid are linked through two different tids, the pair appears <strong>twice</strong>. That is what <code>SELECT</code> without <code>DISTINCT</code> gives, and it is what the question asks for.</p><p class="more">Lesson: <a href="../database/join.html" lang="bn">JOIN</a></p></details></li>
+    <li><small>Software engineering</small><p>Class diagram of a book made of parts, chapters and sections.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>+--------------------+
+|        Book        |
++--------------------+
+| - publisher        |
+| - publicationDate  |
+| - ISBN             |
++--------------------+
+         &lt;#&gt;  1
+          |
+          |   1..*
++--------------------+
+|        Part        |
++--------------------+
+| - title            |
+| - number           |
++--------------------+
+         &lt;#&gt;  1
+          |
+          |   1..*
++--------------------+
+|      Chapter       |
++--------------------+
+| - title            |
+| - number           |
+| - abstract         |
++--------------------+
+         &lt;#&gt;  1
+          |
+          |   1..*
++--------------------+
+|      Section       |
++--------------------+
+| - title            |
+| - number           |
++--------------------+
+
+&lt;#&gt; = filled diamond (composition)</code></pre><ul><li><strong>Composition</strong>, because the parts do not live without the whole: if the book goes, its parts, chapters and sections go too.</li><li>"Several" is written as <code>1..*</code>; <code>2..*</code> is also accepted.</li><li>Part, Chapter and Section all have a title and a number, so these could go in a parent class <code>BookElement</code>.</li></ul><p class="more">Lesson: <a href="../software-security/class-diagram.html" lang="bn">Class Diagram</a></p></details></li>
+    <li><small>Software engineering</small><p>Effort from 180 function points, value factor 0.87 and performance factor 4.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>Adjusted FP = unadjusted FP x value adjustment factor
+            = 180 x 0.87
+            = 156.6 FP
+
+Effort = adjusted FP / performance factor
+       = 156.6 / 4
+       = 39.15 person-days   (about 40)</code></pre><p>Here the performance factor is taken as <strong>productivity: 4 function points in one person-day</strong>. The paper does not say this clearly, so write the assumption. If it meant 4 person-days for each function point, the answer would be 156.6 × 4 = 626.4 person-days.</p><p>With 5 people, 39.15 person-days is about 8 working days. The value factor 0.87 = 0.65 + 0.01 × 22, where 22 is the total score of the 14 general questions.</p><p class="more">Lesson: <a href="../software-security/quality.html" lang="bn">Software-এর মান ও মাপ</a></p></details></li>
+    <li><small>Programming</small><p>Function for the smallest value in an array.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>#include &lt;stdio.h&gt;
+
+int smallest(const int a[], int n) {
+    int min = a[0];
+    for (int i = 1; i &lt; n; i++) {
+        if (a[i] &lt; min)
+            min = a[i];
+    }
+    return min;
+}
+
+int main() {
+    int a[] = {42, 17, 68, 9, 23};
+    int n = sizeof(a) / sizeof(a[0]);
+    printf("Smallest = %d\n", smallest(a, n));   // Smallest = 9
+    return 0;
+}</code></pre><ul><li>Start <code>min</code> with a[0], not 0; otherwise the answer is wrong when all numbers are positive.</li><li>In C an array does not carry its size into a function, so n is sent too. n must be at least 1.</li><li>Time O(n), extra space O(1).</li></ul><p class="more">Lesson: <a href="../data-structures/array.html" lang="bn">Array</a></p></details></li>
+    <li><small>Security</small><p>What can an attacker do with a website's stolen TLS private key?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>What the attacker can do:</strong></p><ul><li><strong>Pretend to be the website.</strong> With the stolen key and the public certificate, a false server looks real, with a lock and no warning.</li><li><strong>Man in the middle.</strong> If the attacker can also turn traffic their way (DNS spoofing, ARP spoofing, false Wi-Fi), they can read and change everything: passwords, cards, transfers.</li><li><strong>Read old recorded traffic</strong>, but only if the key exchange was <strong>RSA</strong>. Then the session keys can be opened with the private key.</li></ul><p><strong>What the attacker cannot do:</strong></p><ul><li>With <strong>ECDHE</strong> (always used in TLS 1.3) old traffic stays safe. Each session has its own temporary key, and the private key only signs. This is <strong>forward secrecy</strong>.</li><li>Just listening to new ECDHE traffic is not enough either; they must stand in the middle.</li><li>The key does not open the server or its database by itself.</li></ul><p><strong>When it is found out:</strong> revoke the certificate, make a new key pair and certificate, find how it was stolen, end all sessions and ask users to change passwords. Keep keys in an HSM and use certificates with a short life.</p><p class="more">Lesson: <a href="../networking/https.html" lang="bn">HTTPS</a></p></details></li>
+    <li><small>Data communication</small><p>Chance that CRC with generator 11101010111 detects a burst error of length 10.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>The probability is 1 (100%).</strong></p><pre tabindex="0" lang="en"><code>Generator 11101010111  -&gt; 11 bits -&gt; degree r = 10
+G(x) = x^10 + x^9 + x^8 + x^6 + x^4 + x^2 + x + 1
+
+Burst length 10 &lt;= r = 10  -&gt; always detected</code></pre><p><strong>Why?</strong> A burst of length 10 is E(x) = xⁱ · B(x), where B(x) has degree at most 9. The error is missed only if G(x) divides E(x). G(x) ends in 1, so it shares no factor with xⁱ; and it cannot divide B(x), whose degree is smaller. So the remainder is never 0.</p><div class="wide" tabindex="0"><table><thead><tr><th scope="col">Burst length</th><th scope="col">Chance of detection</th></tr></thead><tbody><tr><th scope="row">Up to 10</th><td>1</td></tr><tr><th scope="row">Exactly 11</th><td>1 − (1/2)⁹ = 0.998</td></tr><tr><th scope="row">More than 11</th><td>1 − (1/2)¹⁰ = 0.999</td></tr></tbody></table></div><p class="more">Lesson: <a href="../networking/error-control.html" lang="bn">ভুল ধরা ও আবার পাঠানো</a></p></details></li>
+    <li><small>Data structures and algorithms</small><p>One problem better solved with an adjacency list, one with a matrix.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Better with an adjacency list: visiting the whole graph (BFS or DFS).</strong> For each vertex we need all its neighbours. The list gives just those, so it is O(V + E). The matrix must read a whole row of V cells for each vertex, so it is O(V²).</p><p><strong>Better with an adjacency matrix: is there an edge from u to v?</strong> The matrix looks in one cell, <code>M[u][v]</code>, in O(1). The list must walk through the neighbours of u, O(degree of u), which is O(V) at worst.</p><pre tabindex="0" lang="en"><code>1000 vertices, 5000 edges, directed
+
+BFS       list 6,000 steps      matrix 1,000,000 steps
+u -&gt; v ?  list up to 999 steps  matrix 1 step
+Memory    list about 6,000      matrix 1,000,000 cells</code></pre><p>So a list for <strong>sparse</strong> graphs (few edges, such as roads or friends) and a matrix for <strong>dense</strong> graphs, or when edges are checked very often.</p><p class="more">Lesson: <a href="../data-structures/graph.html" lang="bn">Graph</a></p></details></li>
+    <li><small>Security</small><p>When may one browser frame navigate another from a different origin?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Because A gets no new power from it.</strong> B is drawn inside A's area, so A already controls every pixel there. A could:</p><ul><li>remove frame B and put another in its place,</li><li>draw its own content on top of B,</li><li>make a new frame showing any page it likes.</li></ul><p>So letting A send B to another address does nothing that A could not do already. Refusing it would add no safety and would break ordinary pages.</p><p><strong>What A still cannot do:</strong> read B's content, cookies or DOM, or run code in B. The <strong>same-origin policy</strong> stops that. Navigating replaces the page; it does not show its data to A.</p><p><strong>Why "contains" matters:</strong> if A could navigate a frame that is <strong>not</strong> inside it, it could change a login box in another site's page to a false one, and the user would trust the address bar of that site. That is <strong>frame hijacking</strong>, and this is why browsers use the <strong>descendant policy</strong>: a frame may navigate only the frames inside it.</p><p>The other way round, a site that does not want to be framed says so with <code>Content-Security-Policy: frame-ancestors</code> or <code>X-Frame-Options</code>. This stops clickjacking.</p><p class="more">Lesson: <a href="../software-security/hijack.html" lang="bn">মাঝখানের লোক ও Session চুরি</a></p></details></li>
+    <li><small>Operating system</small><p>Page faults for 12342341211314 with LRU and three frames.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>LRU</strong> removes the page that was not used for the longest time.</p><pre tabindex="0" lang="en"><code>Page  | Frames (oldest use -&gt; newest) | Result
+1     | 1                             | fault 1
+2     | 1 2                           | fault 2
+3     | 1 2 3                         | fault 3
+4     | 2 3 4                         | fault 4  (1 out)
+2     | 3 4 2                         | hit
+3     | 4 2 3                         | hit
+4     | 2 3 4                         | hit
+1     | 3 4 1                         | fault 5  (2 out)
+2     | 4 1 2                         | fault 6  (3 out)
+1     | 4 2 1                         | hit
+1     | 4 2 1                         | hit
+3     | 2 1 3                         | fault 7  (4 out)
+1     | 2 3 1                         | hit
+4     | 3 1 4                         | fault 8  (2 out)</code></pre><p><strong>8 page faults and 6 hits</strong> in 14 references. Fault rate = 8/14 = 57.1%.</p><p class="more">Lesson: <a href="../operating-system/paging.html" lang="bn">Paging</a></p></details></li>
+  </ol>
+</section>
+
+<section id="p-2019-10-25">
+  <h2>২৫ অক্টোবর ২০১৯</h2>
+  <p class="paper"><strong>Bangladesh Bank</strong> · লিখিত অংশ। উৎস: <a href="https://www.slideshare.net/slideshow/assistant-programmer-bangladesh-bank/255546901">SlideShare</a></p>
+  <p class="score" hidden><span></span><b><button type="button" class="restart">শুরু থেকে</button><button type="button" class="show"></button></b></p>
+  <ol class="qs" lang="en">
+    <li><small>Programming</small><p>C program for the highest price among 20 items.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><pre tabindex="0" lang="en"><code>#include &lt;stdio.h&gt;
+#define N 20
+
+int main() {
+    float price[N], highest;
+    int i, item = 0;
+
+    for (i = 0; i &lt; N; i++) {
+        printf("Price of item %d: ", i + 1);
+        scanf("%f", &amp;price[i]);
+    }
+
+    highest = price[0];
+    for (i = 1; i &lt; N; i++) {
+        if (price[i] &gt; highest) {
+            highest = price[i];
+            item = i;
+        }
+    }
+    printf("Highest price = %.2f (item %d)\n", highest, item + 1);
+    return 0;
+}</code></pre><p>Take the first price as the highest, then compare the other 19 with it and change it whenever a larger one comes. Time O(n).</p><p class="more">Lesson: <a href="../data-structures/array.html" lang="bn">Array</a></p></details></li>
+    <li><small>Discrete maths</small><p>A random 10-bit number: probability that at least one bit is zero.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>"At least one" is easiest from the other side: 1 minus "none at all".</p><pre tabindex="0" lang="en"><code>All 10-bit numbers         = 2^10 = 1024
+With no zero (1111111111)  = 1
+
+P(at least one zero) = 1 - 1/1024
+                     = 1023/1024
+                     = 0.99902</code></pre><p>This takes each bit as 0 or 1 with equal chance, and the first bit may be 0 too. If a 10-bit number <strong>must</strong> start with 1, there are 2⁹ = 512 numbers and the answer is 511/512.</p><p>Another source has this question the other way round, asking for the chance that <strong>every</strong> bit is 1. Then the answer is 1/1024.</p><p class="more">Lesson: <a href="../math/probability.html" lang="bn">Probability ও গোনা</a></p></details></li>
+    <li><small>Security</small><p>How do you protect your computer from malware?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>Malware</strong> is any harmful program: virus, worm, trojan, ransomware, spyware.</p><p><strong>How I protect the computer:</strong></p><ol><li><strong>Keep everything updated</strong>, the OS, browser and apps. Most attacks use old, known holes.</li><li><strong>Antivirus</strong> switched on and updated (Windows Defender is good enough), with regular scans.</li><li><strong>Firewall</strong> on.</li><li><strong>Be careful with email:</strong> do not open unknown links or attachments.</li><li><strong>Install only from trusted places.</strong> No pirated software.</li><li><strong>Scan USB drives</strong> and switch off autorun.</li><li><strong>Work from an ordinary account</strong>, not the administrator's.</li><li><strong>Backups, 3-2-1:</strong> three copies, on two kinds of storage, one of them elsewhere. This is what saves you from ransomware.</li><li>Strong passwords and MFA.</li></ol><p><strong>If it is infected:</strong> take it off the network, scan in safe mode, restore from a clean backup or reinstall, and change passwords from another computer.</p><p class="more">Lesson: <a href="../software-security/security-basics.html" lang="bn">Security-র মূল কথা</a></p></details></li>
+    <li><small>SQL and database</small><p>Duties of the key person for a DBMS.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The key person is the <strong>DBA (Database Administrator)</strong>. The duties:</p><ul><li><strong>Design and setup:</strong> installing the DBMS, defining the schema, choosing how data is stored.</li><li><strong>Users and rights:</strong> creating accounts, <code>GRANT</code> and <code>REVOKE</code>, giving each person only what they need.</li><li><strong>Backup and recovery:</strong> regular backups, and <strong>testing</strong> that they can be restored.</li><li><strong>Performance:</strong> watching slow queries, adding indexes, tuning settings.</li><li><strong>Integrity:</strong> constraints and rules that keep the data correct.</li><li><strong>Security:</strong> encryption, audit logs, patches.</li><li><strong>Availability:</strong> replicas and failover, so service continues.</li><li><strong>Planning:</strong> how much space and power will be needed next year; upgrades.</li><li><strong>Helping</strong> developers and users.</li></ul><p>In a bank the most important are backup, security and availability, because lost transactions mean lost money.</p><p class="more">Lesson: <a href="../database/commands.html" lang="bn">SQL Command ও Data Type</a></p></details></li>
+    <li><small>Architecture</small><p>Convert 12345 from decimal to octal.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>Divide by 8 again and again, then read the remainders from the bottom up.</p><pre tabindex="0" lang="en"><code>12345 / 8 = 1543   remainder 1
+ 1543 / 8 =  192   remainder 7
+  192 / 8 =   24   remainder 0
+   24 / 8 =    3   remainder 0
+    3 / 8 =    0   remainder 3
+
+(12345) base 10 = (30071) base 8
+
+Check: 3x4096 + 0x512 + 0x64 + 7x8 + 1 = 12288 + 56 + 1 = 12345</code></pre><p class="more">Lesson: <a href="../architecture/binary.html" lang="bn">Binary</a></p></details></li>
+    <li><small>Networking</small><p>Which two OSI layers handle flow control? Explain.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>The <strong>Data Link layer</strong> and the <strong>Transport layer</strong>.</p><p><strong>Flow control</strong> means a fast sender must not send more than a slow receiver can take, or its buffer fills up and data is lost.</p><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">Data Link layer</th><th scope="col">Transport layer</th></tr></thead><tbody><tr><th scope="row">Between</th><td>Two devices on one link</td><td>The two end computers</td></tr><tr><th scope="row">Unit</th><td>Frame</td><td>Segment</td></tr><tr><th scope="row">Method</th><td>Stop-and-Wait, Go-Back-N, Selective Repeat</td><td>TCP sliding window</td></tr><tr><th scope="row">How the limit is known</th><td>A fixed window size</td><td>The receiver sends its free space (window size) in each ACK</td></tr></tbody></table></div><p><strong>Why in both?</strong> Even if every link is safe, the last computer may be slow, or a router in between may drop packets. Only the Transport layer sees the whole path.</p><pre tabindex="0" lang="en"><code>TCP example:
+Receiver: ACK, window = 3000   -&gt; sender sends at most 3000 bytes
+Receiver: ACK, window = 0      -&gt; sender stops
+Receiver: window = 2000        -&gt; sender starts again</code></pre><p>Do not mix it up with <strong>congestion control</strong>: that protects the network, flow control protects the receiver.</p><p class="more">Lesson: <a href="../networking/network-model.html" lang="bn">Network Model</a></p></details></li>
+    <li><small>Security</small><p>What is a firewall? Draw a LAN showing where it sits.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>A <strong>firewall</strong> stands between a trusted network and an outside one. It checks each packet against rules, lets the good ones pass and stops the rest. It can be hardware, software or both.</p><pre tabindex="0" lang="en"><code>             Internet
+                |
+           [ Router ]
+                |
+          [ FIREWALL ]-------- DMZ: web server, mail server
+                |
+            [ Switch ]
+         ____/  |   \____
+        /       |        \
+      PC 1     PC 2    Server (database)
+        \_______|________/
+              LAN</code></pre><p><strong>Where it sits:</strong> between the router and the switch, so all traffic in and out must pass through it. Servers that the public uses go in the <strong>DMZ</strong>. If one of them is broken into, the attacker still does not reach the LAN.</p><p><strong>Kinds:</strong> packet filter (IP and port), stateful (remembers connections), proxy or application (reads the content), next-generation (with IPS).</p><p><strong>Its limits:</strong> it cannot stop attacks that do not pass through it, such as an infected USB drive or a dishonest employee.</p><p class="more">Lesson: <a href="../networking/firewall-proxy.html" lang="bn">Firewall ও Proxy</a></p></details></li>
+    <li><small>Web</small><p>What is SOAP?</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p><strong>SOAP (Simple Object Access Protocol)</strong> is a protocol for programs on different computers to talk to each other with <strong>XML</strong> messages. The languages and systems on the two sides may be different.</p><pre tabindex="0" lang="en"><code>&lt;soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope"&gt;
+  &lt;soap:Header&gt; login, signature (optional) &lt;/soap:Header&gt;
+  &lt;soap:Body&gt;
+    &lt;GetBalance&gt;
+      &lt;account&gt;1001&lt;/account&gt;
+    &lt;/GetBalance&gt;
+  &lt;/soap:Body&gt;
+&lt;/soap:Envelope&gt;</code></pre><ul><li><strong>Envelope:</strong> wraps the whole message. <strong>Header:</strong> extra information. <strong>Body:</strong> the request or answer. <strong>Fault:</strong> in the body, tells of an error.</li><li><strong>WSDL</strong> describes which services there are and how to call them.</li><li>It usually goes over HTTP, but SMTP and others work too.</li></ul><div class="wide" tabindex="0"><table><thead><tr><td></td><th scope="col">SOAP</th><th scope="col">REST</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A protocol with strict rules</td><td>A style</td></tr><tr><th scope="row">Format</th><td>Only XML</td><td>JSON, XML and others</td></tr><tr><th scope="row">Security</th><td>WS-Security, and HTTPS</td><td>HTTPS, OAuth</td></tr><tr><th scope="row">Weight</th><td>Heavy</td><td>Light</td></tr><tr><th scope="row">Used in</th><td>Banks, payments, old large systems</td><td>Web and mobile apps</td></tr></tbody></table></div><p class="more">Lesson: <a href="../networking/http.html" lang="bn">HTTP</a></p></details></li>
+    <li><small>OOP</small><p>An overdraft account class in Java that is safe with many threads.</p>
+      <details lang="en"><summary lang="bn">উত্তর দেখুন</summary><p>An overdraft account lets the balance go below zero, down to a limit. With many threads, checking and changing the balance must be <strong>one step</strong>; <code>synchronized</code> does that.</p><pre tabindex="0" lang="en"><code>public class OverdraftAccount {
+    private double balance;
+    private final double limit;          // how far below zero
+
+    public OverdraftAccount(double balance, double limit) {
+        if (limit &lt; 0)
+            throw new IllegalArgumentException("limit is negative");
+        this.balance = balance;
+        this.limit = limit;
+    }
+
+    public synchronized void deposit(double amount) {
+        if (amount &lt;= 0)
+            throw new IllegalArgumentException("amount must be positive");
+        balance += amount;
+    }
+
+    public synchronized boolean withdraw(double amount) {
+        if (amount &lt;= 0)
+            throw new IllegalArgumentException("amount must be positive");
+        if (balance - amount &lt; -limit)
+            return false;                // over the limit
+        balance -= amount;
+        return true;
+    }
+
+    public synchronized double getBalance() {
+        return balance;
+    }
+}
+
+balance 1000, limit 500
+withdraw(1200) -&gt; true    balance = -200
+withdraw(400)  -&gt; false   (-600 is below -500)</code></pre><p><strong>What goes wrong without it?</strong> Two threads both see 1000 and both withdraw 1200. The balance becomes −1400, far beyond the limit: a <strong>race condition</strong>.</p><ul><li><code>getBalance</code> is synchronized too, so that it never reads an old or half-written value.</li><li><code>balance</code> is private, so nobody can change it without the lock.</li><li>In a real bank, use <code>BigDecimal</code> instead of <code>double</code> for money.</li></ul><p class="more">Lesson: <a href="../operating-system/synchronization.html" lang="bn">Synchronization</a></p></details></li>
+  </ol>
+</section>
+
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../quiz.js"></script>
+</body>
+</html>

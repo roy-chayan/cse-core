@@ -1,0 +1,247 @@
+=== 1 architecture/multicore architecture/pipeline
+%e
+**Multiprocessor and multicomputer**
+
+| | Multiprocessor | Multicomputer |
+| What it is | One computer with several CPUs | Several whole computers joined by a network |
+| Memory | Shared by all the CPUs | Each has its own |
+| How they talk | Through the shared memory | By sending messages |
+| Operating system | One | One on each computer |
+| If one fails | The whole computer may stop | The others go on |
+| Growing | Limited, because the memory becomes the narrow place | Easy: add another computer |
+| Example | A server with two processors | A cluster in a data centre |
+
+**Pipelining** starts the next instruction before the last one is finished, as in a laundry where the second load goes into the washer while the first is in the dryer. The four stages:
+
+1. **Fetch (IF):** bring the instruction from memory.
+2. **Decode (ID):** find out what it says, and read the registers.
+3. **Execute (EX):** do the work in the ALU.
+4. **Write back (WB):** put the result in its register.
+%c
+Clock      1    2    3    4    5    6
+I1         IF   ID   EX   WB
+I2              IF   ID   EX   WB
+I3                   IF   ID   EX   WB
+%e
+Three instructions take 4 + 3 - 1 = **6** clocks. One by one they would take 12.
+
+**PPI (Programmable Peripheral Interface)** is a chip, the Intel 8255, that joins a processor to devices such as a keyboard, a display or a motor. It has **24 I/O lines in three ports** of 8 bits: A, B and C. The program writes a control word to say which port is input and which is output. It has three modes: mode 0 is simple input and output, mode 1 uses handshake signals, and mode 2 makes port A work both ways.
+=== 2 networking/network-model networking/firewall-proxy
+%e
+**The TCP/IP model**
+
+| Layer | Its work | Protocols | Devices and software |
+| Application | Serves the user's programs | HTTP, HTTPS, DNS, SMTP, FTP, SSH, DHCP | Browser, mail program, proxy, application firewall |
+| Transport | Carries data from program to program, by port | TCP, UDP | Stateful firewall, the operating system |
+| Internet | Finds the way between networks, by IP address | IP, ICMP, IPsec | Router, layer 3 switch |
+| Network access | Carries bits over one link, by MAC address | Ethernet, Wi-Fi, ARP | Switch, bridge, network card, hub, cable |
+
+**Types of network firewall**
+
+- **Packet filter:** looks at each packet alone, only its address, port and protocol.
+- **Stateful:** also remembers the open connections, so it can tell a true answer from a false one.
+- **Proxy (application gateway):** stands in between and reads the message itself.
+- **Next-generation (NGFW):** all of these together, with more checks.
+
+**What an NGFW does better**
+
+- It knows the **application**, not only the port. It can allow web pages and block a file-sharing program, though both use port 443.
+- It has an **intrusion prevention system (IPS)** that stops known attacks.
+- It can open TLS traffic and look inside, where this is allowed.
+- Its rules can name a **user or group**, not only an IP address.
+- It gets fresh news of threats, and one screen shows everything.
+=== 3 operating-system/process operating-system/kernel operating-system/paging operating-system/cpu-scheduling
+%e
+| Word | Meaning |
+| Socket | One end of a connection between two programs: an IP address, a port and a protocol |
+| Kernel | The heart of the operating system. It is always in memory and controls the CPU, memory and devices |
+| Program | A file of instructions on the disk. It does nothing by itself |
+| Process | A program that is running, with its own memory and state |
+| Multiprogramming | Several programs are kept in memory. When one waits for a device, the CPU takes another |
+| Context switching | Saving the state of one process and loading that of the next. No useful work is done meanwhile |
+
+**LRU (Least Recently Used)** sends away the page that has not been touched for the **longest time**. It works well, because what was used a moment ago is often used again. But the time of every touch must be recorded, which is costly.
+
+**NRU (Not Recently Used)** is a cheap way that is close to it. Each page has two bits: **R** (it was read or written lately) and **M** (it was modified). The OS clears R now and then. It sends away any page from the lowest class that has one:
+
+| Class | R | M | |
+| 0 | 0 | 0 | Not used, not changed: the best to send away |
+| 1 | 0 | 1 | Not used, but it must first be written to the disk |
+| 2 | 1 | 0 | Used lately |
+| 3 | 1 | 1 | Used lately and changed: the worst to send away |
+
+**Preemptive priority scheduling:** the most urgent process runs. If a more urgent one arrives, the running one is stopped. Here a smaller number is more urgent:
+
+| Process | Arrival | Burst | Priority | Finish | Waiting |
+| P1 | 0 | 5 | 3 | 10 | 5 |
+| P2 | 1 | 3 | 1 | 4 | 0 |
+| P3 | 2 | 2 | 2 | 6 | 2 |
+%c
+| P1 |    P2     |  P3   |       P1       |
+0    1           4       6                10
+%e
+Average waiting time = (5 + 0 + 2) / 3 = **2.33**. A process of low priority may starve. The cure is **aging**: the longer it waits, the more urgent it becomes.
+=== 4 software-security/blockchain
+%e
+ICT has turned the bank from a building with opening hours into a service that is open day and night. Ten innovations for online banking:
+
+1. **Core banking (CBS):** the accounts of all branches in one place, so any branch can serve any customer.
+2. **Internet banking and mobile apps:** seeing the balance, sending money and paying bills from home.
+3. **Mobile financial services:** accounts on a phone for people who live far from a branch.
+4. **ATM and cash recycling machines:** taking out and putting in cash at any hour.
+5. **Electronic transfer between banks:** NPSB and BD-RTGS at once, BEFTN in batches.
+6. **QR payment:** a small shop can take payments with a printed code.
+7. **e-KYC:** opening an account with the national ID card and a photo of the face, in minutes.
+8. **AI against fraud:** it notices a payment that does not look like this customer.
+9. **Chatbots:** simple questions are answered at midnight too.
+10. **Open APIs and cloud:** other companies can build services on the bank's system, with the customer's consent.
+
+**The gain:** less cost for each transaction, less travelling and queueing, banking for people who had none, and records that can be checked. **The price:** the danger of cyber attack, the need for power and internet all the time, and customers who must learn new ways. So security and training must grow with the technology.
+=== 5 software-security/recovery
+%e
+I would choose a **diesel generator**, with a UPS in front of it.
+
+| | Diesel | Natural gas | Petrol |
+| Fuel | Can be stored on the site for a day or more | Comes by pipe; if the pipe fails, so does the generator | Can be stored, but catches fire easily and goes bad soon |
+| Starting | About 10 seconds | Usually slower | Fast, but only small sizes |
+| Power for its size | High | Lower | Low |
+| Cost to buy | Medium | Higher | Low |
+| Cost to run | Higher | Lower | Highest |
+| Smoke and noise | More | Less | Medium |
+| Suits | Data centres | Places with sure gas and long running hours | Homes and small shops |
+
+**Why diesel:** it does not depend on anybody outside, it starts quickly, and it can carry the heavy load when the cooling motors start.
+
+**How I would plan it**
+
+- Add up the load: servers + cooling + lights, and take some 25% more for growth and for motors starting.
+- Take **N+1**: one generator more than needed, so one can fail or be under repair.
+- The **UPS** carries the servers until the generator has started. An automatic transfer switch changes over by itself.
+- Keep fuel for at least 24 hours, and have an agreement for more.
+- Run it with a real load every month.
+
+If the budget allows and the gas supply is sure, a gas generator is cheaper to run and cleaner. A generator that takes both fuels is a middle way.
+=== 6 software-security/password software-security/web-security
+%e
+An OTP by SMS or mail can be stolen: by a fake website, by a call from a false "bank officer", by copying the SIM, or by malware that reads messages. Without using biometrics, I would add these layers.
+
+**Prove who it is**
+
+- An **authenticator app or a hardware key** in place of SMS. A hardware key (FIDO2) does not work on a fake website at all.
+- **Device binding:** the app works only on a registered phone. A new phone needs a fresh check and a waiting time.
+- A separate **transaction PIN**, different from the login password.
+
+**Protect the transaction**
+
+- The message shows **the amount and the receiver**, and the code is good for that transfer only.
+- A new receiver can be paid only after some hours, and only a small amount at first.
+- Limits for each transfer and each day, which the customer can lower.
+
+**Watch**
+
+- Give every transfer a **risk score**: a new device, a strange place, an odd hour or an unusual amount means one more check or a stop.
+- An alert for every transaction, and a button to freeze the account at once.
+
+**Build it safely**
+
+- TLS with certificate pinning, short sessions, and locking after several wrong tries.
+- Regular penetration tests, and staff who may see only what their work needs.
+- Teach customers: **the bank never asks for an OTP or a PIN.**
+
+The idea is **defence in depth**: if one layer breaks, the next one still stands. The customer should feel the extra steps only when the risk is high.
+=== 7 architecture/logic-gate
+%e
+**First the value.** Put A = 1, B = 0, C = 1 into Q = (A'B + BC(B + C)')'.
+%c
+A'B        = 0 . 0            = 0
+B + C      = 0 + 1 = 1,  so (B + C)' = 0
+BC(B + C)' = 0 . 1 . 0        = 0
+
+Q = (0 + 0)' = 1
+%e
+So **Q = 1**.
+
+**The circuit**
+%c
+A --[NOT]--+
+           [AND]-- A'B -----------+
+B ---------+                      |
+                                  [NOR]-- Q
+B --+                             |
+    [AND]-- BC -----+             |
+C --+               [AND]---------+
+B --+               |
+    [NOR]-- (B+C)' -+
+C --+
+%e
+It needs one NOT, three AND and two NOR gates.
+
+**It can be made much smaller.** (B + C)' = B'C', so BC(B + C)' = BC·B'C' = 0. What is left is Q = (A'B)' = **A + B'**: one NOT and one OR gate. For (1, 0, 1) this gives 1 + 1 = 1, the same answer.
+=== 8 operating-system/virtualization software-security/recovery
+%e
+I would not move everything in one night. The plan has six steps.
+
+1. **Look and list.** Write down every application, its data, what depends on what, and how long it may stop. Ask the regulator's rules first: which customer data may leave the bank or the country?
+2. **Choose the kind of cloud.** For a bank a **hybrid cloud** fits best: core banking and customer data stay in a private cloud, while the website, testing, mail and reports go to a public one.
+3. **Choose a way for each application.**
+
+| Way | Meaning | For example |
+| Rehost | Move it as it is | Internal tools |
+| Replatform | Move it with small changes | A database to a managed one |
+| Refactor | Write it again for the cloud | The mobile banking backend |
+| Replace | Buy it as SaaS | Mail, HR |
+| Retain | Leave it where it is | Core banking, for now |
+| Retire | Switch it off | What nobody uses |
+
+4. **Prepare the ground.** Two separate lines to the cloud, VPN, user permissions, encryption with keys that the **bank** holds, logs and backups.
+5. **Move in waves.** Begin with something small and harmless. Copy the data, run old and new side by side, compare, and then change over at a weekend. Keep a **way back** at every step.
+6. **After the move.** Watch cost, speed and security, train the staff, practise disaster recovery, and only then close the old data centre.
+
+**The dangers:** a leak, being tied to one company, costs that grow unseen, and loss of the internet. The contract must say who is responsible for what, how much time it may be down, where the data lies, and how the bank gets it back if it leaves.
+=== 9 networking/firewall-proxy networking/https software-security/web-security
+%e
+The rule is to put several walls between the internet and the money.
+%c
+Internet -> [DDoS protection] -> [NGFW + IPS] -> DMZ: [WAF / load balancer] -> [web servers]
+                                                                                 |
+                                                                        [inner firewall]
+                                                                                 |
+                                                             [application servers] -> [database]
+%e
+| Need | Tools and technology |
+| Web server | Nginx or Apache on Linux, with only the needed services running and all patches in |
+| Secret on the way | TLS 1.2 or 1.3 with a certificate from a known CA, and HSTS |
+| Network | NGFW, a **DMZ** for the web servers, an inner firewall, separate VLANs |
+| Attacks on the site | A **WAF** against SQL injection and XSS, with parameterized queries in the code itself |
+| Many visitors | A load balancer and at least two web servers |
+| Users | Multi-factor login, short sessions, locking after wrong tries |
+| Staff | VPN, and a jump server with every action recorded |
+| Stored data | An encrypted database, with the keys in an HSM |
+| Watching | IDS/IPS and a SIEM that gathers all the logs, with people looking day and night |
+| Finding holes | Scanners such as Nessus or OWASP ZAP, and a penetration test every year |
+| If it fails | Backups that have been tested, and a second site |
+
+**Setting up the web server:** install only what is needed, close every port but 443 (80 only sends people on to 443), run it as a user without power, hide the version number, put in the certificate, set the security headers, send the logs to the SIEM, and test it before opening.
+
+Payment cards also bring the rules of **PCI DSS**.
+=== 10 software-security/security-basics
+%e
+| | Policy | Guideline | Procedure |
+| Answers | **What** and why | What is advised | **How**, step by step |
+| Must it be followed? | Yes | No, it is good advice | Yes |
+| Written by | Top management | Experts of the department | Those who do the work |
+| Changes | Seldom | Sometimes | Often |
+| Example | "Every user must have a strong password" | "A long sentence is easier to remember" | "1. Open Settings. 2. Press Change password…" |
+
+**Why should an auditor hold to controls as the policy says?** The policy is the measure. Without it, one auditor calls a thing good and the next calls it bad. With it, the auditor can compare what **is** done with what **should** be done, treat every branch alike, give proof for each finding, and show which law or rule is broken. Controls also stop mistakes and fraud before the audit comes.
+
+**Audit risk** is the danger that the auditor says all is well when it is not.
+
+| Kind | What it is | Example in a bank |
+| **Inherent risk** | The danger in the work itself, before any control | Online transfers attract thieves |
+| **Control risk** | The bank's own controls may not stop or find the mistake | One person both enters and approves a payment |
+| **Detection risk** | The auditor's tests may miss it | Only 20 of 10,000 payments were looked at |
+%c
+audit risk = inherent risk x control risk x detection risk
+%e
+The auditor cannot change the first two, only measure them. Where they are high, the auditor must bring **detection risk** down: more samples, more tests and more experienced people.

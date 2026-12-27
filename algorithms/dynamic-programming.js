@@ -1,4 +1,4 @@
-/* The two visuals of the Dynamic Programming lesson: the calls of fib(5), and filling a table. */
+/* The three visuals of the Dynamic Programming lesson: the calls of fib(5), filling a table, and the best run of days. */
 
 /* ---------- the calls of fib(5) ---------- */
 (function () {
@@ -121,4 +121,46 @@
     if (b && !b.disabled) { at = cells.indexOf(b); draw(); }
   });
   draw();
+})();
+
+/* ---------- the best run of days ---------- */
+(function () {
+  var SETS = [[3, -5, 4, -1, 2, 1, -8, 5], [-4, -2, -7, -1, -5, -3, -6, -9]], bn = Lesson.bn, set = 0, days, at, here, from, best;
+  function $(id) { return document.getElementById(id); }
+  function draw() {
+    var over = at === days.length - 1, v = days[at], old = here[at - 1];
+    [].forEach.call($("days").children, function (c, i) {
+      c.lastChild.textContent = i > at ? "" : here[i];
+      c.classList.toggle("today", i === at);
+      c.classList.toggle("seen", i < at && i >= from[at]);
+      c.classList.toggle("best", over && i >= from[best] && i <= best);
+    });
+    $("day-verdict").textContent = (at === 0 ? "প্রথম দিন, যোগফল " + v + "।"
+      : from[at] === at ? "আগের যোগফল " + old + ", ঋণাত্মক। তাই ফেলে দিয়ে আজকের " + v + " থেকে নতুন শুরু।"
+      : old + (v < 0 ? " − " + -v : " + " + v) + " = " + here[at] + ", সঙ্গে চলা হলো।") + " এ পর্যন্ত সেরা " + here[best] + "।"
+      + (over ? " শেষ। সেরা " + (from[best] === best ? "দিন " + bn(best + 1) + " নম্বর, একাই।" : bn(from[best] + 1) + " থেকে " + bn(best + 1) + " নম্বর দিন।") : "");
+    $("day-next").disabled = over;
+  }
+  // here: the best sum ending on each day. from: the day that run started. best: the day the best run ends.
+  function visit() {
+    at++;
+    var fresh = !at || here[at - 1] < 0;
+    here[at] = days[at] + (fresh ? 0 : here[at - 1]);
+    from[at] = fresh ? at : from[at - 1];
+    if (!at || here[at] > here[best]) best = at;
+    draw();
+  }
+  function start() {
+    days = SETS[set]; at = -1; here = []; from = []; best = 0;
+    document.querySelectorAll("#days-set button").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.dataset.v) === set); });
+    $("days").innerHTML = days.map(function (v) { return "<div><small>" + v + "</small><b></b></div>"; }).join("");
+    visit();
+  }
+  $("day-next").addEventListener("click", function () { if (at < days.length - 1) visit(); });
+  $("day-clear").addEventListener("click", start);
+  $("days-set").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (b) { set = Number(b.dataset.v); start(); }
+  });
+  start();
 })();

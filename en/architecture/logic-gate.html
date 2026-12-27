@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Logic Gate · CSE Foundations</title>
+<meta name="description" content="What a logic gate is, AND, OR, NOT, XOR, NAND, truth tables, full adder, ALU, latch and flip-flop, De Morgan's law, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/logic-gate.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Logic Gate</h1>
+    <p>One tiny rule: two bits go in, one comes out. Join a few of these and the machine learns to add, and even to remember.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#gates">Five gates</a>
+  <a href="#add">Adding with gates</a>
+  <a href="#remember">Remembering with gates</a>
+  <a href="#python">Gates in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of the light on a staircase. There is one switch at the bottom and one at the top. Press either and the light changes. If both switches are the same it is off, if they differ it is on. A rule is written in the way the wires are joined, and nobody has to think.</p>
+  <p>A <strong>logic gate</strong> is a small joint just like that. One or two <a href="binary.html">bits</a> go in, and by the rule one bit comes out. It is made of <strong>transistors</strong>, which are really switches worked by electricity. A CPU of today has billions of transistors.</p>
+</section>
+
+<section id="gates">
+  <h2>Five gates</h2>
+  <p>Choose a gate, then change A and B:</p>
+  <figure class="mem">
+    <div class="picks" id="kinds" role="group" aria-label="Which gate"></div>
+    <div class="gatebox">
+      <div>
+        <svg id="gate" viewBox="24 20 306 100" role="img" aria-label="A picture of the gate, the results are in the table below"></svg>
+        <div class="picks"><button type="button" id="a"></button><button type="button" id="b"></button></div>
+      </div>
+      <div class="sheets" id="truth"></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>This list of all the results is called a <strong>truth table</strong>. With two inputs it has four rows, with three it has eight.</p>
+  <p>The funny thing is that you can make every other gate from <strong>NAND</strong> alone. So it is called a <strong>universal gate</strong>.</p>
+</section>
+
+<section id="add">
+  <h2>Adding with gates</h2>
+  <p>When we add by hand, 7 + 5 = 12, we write 2 and carry 1. Binary is even easier, because one box has at most 1 + 1 + a carried 1. Change the bits of the two numbers, then play:</p>
+  <div class="play">
+    <div class="adder" id="adder"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Boxes added <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The machine for each box is a <strong>full adder</strong>, only five gates:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">What we want</th><th scope="col">How</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">the bit below</th><td class="plain">A XOR B XOR carry</td><td>an odd number of 1s</td></tr>
+      <tr><th scope="row">the next carry</th><td class="plain">(A AND B) OR (carry AND (A XOR B))</td><td>at least two 1s</td></tr>
+    </tbody>
+  </table>
+  <p>Join four for four bits, sixty-four for sixty-four bits. But notice that a box on the left must wait for the carry from the right. So a real CPU has extra gates that work out the carry ahead of time, called <strong>carry lookahead</strong>.</p>
+  <p>Adding, subtracting, comparing, AND, OR: put all such machines in one place and you have the CPU’s calculating room, the <strong>ALU</strong>.</p>
+</section>
+
+<section id="remember">
+  <h2>Remembering with gates</h2>
+  <p>So far, when the input goes, the result goes too. To remember, the result of a gate must be sent back to its own input. It is like two friends telling each other all the time, “we are 1 now”. Until somebody changes it from outside, the word stays.</p>
+  <p>Such a pair is a <strong>latch</strong>. Add the beat of a clock and it is a <strong>flip-flop</strong>, which takes a new value only at the beat. Sixty-four flip-flops side by side are a <strong>register</strong>. The beat comes from the <strong>clock</strong>, and 3 GHz means three billion beats a second.</p>
+</section>
+
+<section id="python">
+  <h2>Gates in Python</h2>
+  <h3>Everything from NAND alone</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def nand(a, b):
+    return 1 - (a &amp; b)
+
+def not_(a):
+    return nand(a, a)
+
+def and_(a, b):
+    return not_(nand(a, b))
+
+def or_(a, b):
+    return nand(not_(a), not_(b))
+
+def xor(a, b):
+    return and_(or_(a, b), nand(a, b))
+
+for a in (0, 1):
+    for b in (0, 1):
+        print(a, b, "|", and_(a, b), or_(a, b), xor(a, b))</code></pre><pre class="out" aria-label="Output">0 0 | 0 0 0
+0 1 | 0 1 1
+1 0 | 0 1 1
+1 1 | 1 1 0</pre></div>
+
+  <h3>Adder</h3>
+  <p>There is no <code>+</code> anywhere, only AND, OR and XOR on bits:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def full_adder(a, b, carry):
+    half = a ^ b
+    return half ^ carry, (a &amp; b) | (carry &amp; half)
+
+def add(x, y, size=8):
+    result, carry = 0, 0
+    for k in range(size):
+        bit, carry = full_adder(x >> k &amp; 1, y >> k &amp; 1, carry)
+        result |= bit &lt;&lt; k
+    return result
+
+print(add(6, 7), add(100, 55))
+print(add(200, 100))                        # does not fit in eight bits</code></pre><pre class="out" aria-label="Output">13 155
+44</pre></div>
+
+  <h3>A list made of bits</h3>
+  <p>A few yes-or-no answers can be kept in a single number. File permissions are kept this way. OR switches one on, AND looks at it:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>READ, WRITE, RUN = 4, 2, 1
+
+allowed = READ | WRITE
+print(allowed)
+print(bool(allowed &amp; WRITE), bool(allowed &amp; RUN))
+allowed &amp;= ~WRITE                           # WRITE is off
+print(allowed)</code></pre><pre class="out" aria-label="Output">6
+True False
+4</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Meaning two things with one comparison</h3>
+  <p>We say “if the day is Friday or Saturday”. Python reads (day == "Fri") or "Sat", and any text that is not empty is true.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>day = "Mon"
+if day == "Fri" or "Sat":
+    print(day, "holiday")</code></pre><pre class="out" aria-label="Output">Mon holiday</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>day = "Mon"
+if day == "Fri" or day == "Sat":
+    print(day, "holiday")
+else:
+    print(day, "class")</code></pre><pre class="out" aria-label="Output">Mon class</pre></div>
+
+  <h3>Taking NOT inside without changing AND and OR</h3>
+  <p>“No rain or storm” means no rain <strong>and</strong> no storm. The rule is called <strong>De Morgan's law</strong>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>rain, storm = True, False
+print("go to the field:", not rain or not storm)</code></pre><pre class="out" aria-label="Output">go to the field: True</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>rain, storm = True, False
+print("go to the field:", not rain and not storm)
+print("the same thing:", not (rain or storm))</code></pre><pre class="out" aria-label="Output">go to the field: False
+the same thing: False</pre></div>
+
+  <h3>&amp; in place of and</h3>
+  <p><code>and</code> does not even look at the right side if the left is false. <code>&amp;</code> works out both sides, so the guard does not work.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def average_is_high(total, count):
+    try:
+        return (count > 0) &amp; (total / count > 50)
+    except ZeroDivisionError:
+        return "division by zero"
+
+print(average_is_high(0, 0))</code></pre><pre class="out" aria-label="Output">division by zero</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def average_is_high(total, count):
+    return count > 0 and total / count > 50
+
+print(average_is_high(0, 0))</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A gate takes one or two bits and gives one bit by its rule.</li>
+    <li>AND: both. OR: at least one. XOR: exactly one. NOT: the opposite.</li>
+    <li>Everything can be made from NAND alone.</li>
+    <li>Five gates add one box, and joined in a row they add as many bits as you like.</li>
+    <li>Send the result back to its own input and a gate can remember. Registers come from there.</li>
+  </ul>
+  <p><strong>Practise:</strong> when you write a complicated <code>if</code>, make its truth table on paper. You will see with your own eyes what happens in each row.</p>
+  <div class="after">
+    <p>Next lesson: <strong>K-map and Multiplexer</strong>. You can write a rule from a truth table. But how do you do it with the fewest gates?</p>
+    <a href="k-map.html">Read K-map and Multiplexer</a>
+    <a class="also" href="electronics.html">Read Diode, DAC and Protection again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="logic-gate.js"></script>
+</body>
+</html>

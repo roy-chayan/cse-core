@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Simple Sorting · CSE Foundations</title>
+<meta name="description" content="How bubble, selection and insertion sort work, which one to use when, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/simple-sorting.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Simple Sorting</h1>
+    <p>Bubble, selection and insertion. All three are short and simple, and do the same job in three ways: they put mixed-up data in order from small to large.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#shape">What the data is like, what it costs</a>
+  <a href="#cost">What each one costs</a>
+  <a href="#stable">What stable means</a>
+  <a href="#python">Sorting in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You have a few cards in your hand to put in order from small to large. Each person does it in their own way:</p>
+  <ul>
+    <li><strong>Bubble sort:</strong> look at two that are side by side. If the left one is larger, swap them. Go to the end like this and the largest one reaches the right end. Then start from the beginning again.</li>
+    <li><strong>Selection sort:</strong> look through everything for the smallest one and put it first. Then the smallest of the rest.</li>
+    <li><strong>Insertion sort:</strong> take the cards one by one, and push each into its right place among the sorted cards on the left.</li>
+  </ul>
+  <p>A computer can compare only two numbers at a time. So the cost of sorting is measured by two things: how many <strong>comparisons</strong>, and how many <strong>moves</strong>.</p>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>Choose a method and play it, or go one step at a time. Yellow marks the ones being looked at, dark blue marks the sorted part.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a method">
+      <button type="button" data-op="bubble">Bubble</button>
+      <button type="button" data-op="selection">Selection</button>
+      <button type="button" data-op="insertion">Insertion</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 206" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Choose the data">
+      <button type="button" data-v="0">Mixed up</button>
+      <button type="button" data-v="1">Almost sorted</button>
+      <button type="button" data-v="2">Fully reversed</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost"><span id="unit"></span> <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Notice on which side the sorted part grows. In bubble from the right, in the other two from the left. But the sorted part of insertion is not final. A small number that comes later can still go into the middle of it.</p>
+</section>
+
+<section id="shape">
+  <h2>What the data is like, what it costs</h2>
+  <p>The cost of the same algorithm changes with how the data was at the start. Below is what each one needs to sort 50 numbers:</p>
+  <figure class="mem">
+    <div class="picks words" id="shapes" role="group" aria-label="What the data is like">
+      <button type="button" data-v="random">Mixed up</button>
+      <button type="button" data-v="nearly">Almost sorted</button>
+      <button type="button" data-v="sorted">Already sorted</button>
+      <button type="button" data-v="reverse">Fully reversed</button>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="cost">
+  <h2>What each one costs</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">Name</th><th scope="col">Best</th><th scope="col">Worst</th><th scope="col">Stable</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bubble</th><td data-in="Best">O(n)</td><td data-in="Worst">O(n²)</td><td data-in="Stable">Yes</td><td>It stops if one round makes no swap, so it is fast on sorted data.</td></tr>
+      <tr><th scope="row">Selection</th><td data-in="Best">O(n²)</td><td data-in="Worst">O(n²)</td><td data-in="Stable">No</td><td>To find the smallest it must look at all the rest every time.</td></tr>
+      <tr><th scope="row">Insertion</th><td data-in="Best">O(n)</td><td data-in="Worst">O(n²)</td><td data-in="Stable">Yes</td><td>The less each number moves, the less it costs.</td></tr>
+    </tbody>
+  </table>
+  <p>On mixed-up data all three are O(n²) on average. And all three sort inside the same list, with O(1) extra memory.</p>
+
+  <h3>Where does n² come from?</h3>
+  <p>Selection makes n − 1 comparisons the first time, n − 2 the next, and 1 at the end. Added up, that is n(n − 1)/2. Keep the largest part and it is O(n²). For 50 numbers it is 1,225 comparisons, but for one hundred thousand about 5 billion.</p>
+
+  <h3>Then why learn these?</h3>
+  <ul>
+    <li><strong>Insertion sort</strong> is really used. With little or almost sorted data it is very fast. Python’s own sort uses a form of it on small parts.</li>
+    <li><strong>Selection sort</strong> moves the least, at most n − 1 times. It is useful where writing is very expensive.</li>
+    <li><strong>Bubble sort</strong> is hardly used in practice, but it is an easy way into sorting.</li>
+  </ul>
+</section>
+
+<section id="stable">
+  <h2>What stable means</h2>
+  <p>Rima and Arif both got 80, and Rima comes first in the list. If Rima is still first after sorting by marks, the sort is <strong>stable</strong>. That is, equal ones keep the order they had.</p>
+  <p>Selection sort swaps two that are far apart, so one can jump over somebody in between:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def selection_by_marks(items):
+    for i in range(len(items) - 1):
+        smallest = i
+        for j in range(i + 1, len(items)):
+            if items[j][1] &lt; items[smallest][1]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+
+marks = [("rima", 80), ("arif", 80), ("tuli", 60)]
+print(sorted(marks, key=lambda m: m[1]))   # stable
+selection_by_marks(marks)
+print(marks)                               # arif came first</code></pre><pre class="out" aria-label="Output">[('tuli', 60), ('rima', 80), ('arif', 80)]
+[('tuli', 60), ('arif', 80), ('rima', 80)]</pre></div>
+</section>
+
+<section id="python">
+  <h2>Sorting in Python</h2>
+  <h3>Bubble sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def bubble_sort(items):
+    for end in range(len(items) - 1, 0, -1):
+        swapped = False
+        for i in range(end):
+            if items[i] > items[i + 1]:
+                items[i], items[i + 1] = items[i + 1], items[i]
+                swapped = True
+        if not swapped:                     # no swap, so it is sorted
+            break
+
+nums = [42, 17, 68, 9, 51, 25, 38]
+bubble_sort(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68]</pre></div>
+  <h3>Selection sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def selection_sort(items):
+    n = len(items)
+    for i in range(n - 1):
+        smallest = i
+        for j in range(i + 1, n):
+            if items[j] &lt; items[smallest]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+
+nums = [42, 17, 68, 9, 51, 25, 38]
+selection_sort(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68]</pre></div>
+  <h3>Insertion sort</h3>
+  <p>There is no swapping here. The larger ones move one box to the right, and the number is put down once at the end:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def insertion_sort(items):
+    for i in range(1, len(items)):
+        key = items[i]                      # the number in hand
+        j = i - 1
+        while j >= 0 and items[j] > key:
+            items[j + 1] = items[j]         # the larger one goes one box right
+            j -= 1
+        items[j + 1] = key
+
+nums = [42, 17, 68, 9, 51, 25, 38]
+insertion_sort(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 38, 42, 51, 68]</pre></div>
+  <h3>Sorted and reversed data compared</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def count_compares(items):
+    count = 0
+    for i in range(1, len(items)):
+        key = items[i]
+        j = i - 1
+        while j >= 0:
+            count += 1
+            if items[j] &lt;= key:
+                break
+            items[j + 1] = items[j]
+            j -= 1
+        items[j + 1] = key
+    return count
+
+print(count_compares(list(range(1000))))
+print(count_compares(list(range(1000, 0, -1))))</code></pre><pre class="out" aria-label="Output">999
+499500</pre></div>
+  <h3>In real work: sorted and sort</h3>
+  <p>In your own programs you do not write these by hand. Python’s sort is stable, and O(n log n) even in the worst case:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+print(sorted(nums))                 # gives a new list
+print(nums)                         # the old one is the same
+
+nums.sort(reverse=True)             # changes this very list
+print(nums)
+
+print(sorted(["tuli", "arif", "mim"], key=len))</code></pre><pre class="out" aria-label="Output">[17, 42, 68]
+[42, 17, 68]
+[68, 42, 17]
+['mim', 'tuli', 'arif']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Going one box too far in bubble</h3>
+  <p>It compares <code>i</code> with <code>i + 1</code>. So if <code>i</code> goes to the last index, there is nobody next to it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums)):
+    if nums[i] > nums[i + 1]:
+        nums[i], nums[i + 1] = nums[i + 1], nums[i]</code></pre><pre class="out" aria-label="Output">IndexError: list index out of range</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+for i in range(len(nums) - 1):
+    if nums[i] > nums[i + 1]:
+        nums[i], nums[i + 1] = nums[i + 1], nums[i]
+print(nums)</code></pre><pre class="out" aria-label="Output">[17, 42, 68]</pre></div>
+  <h3>Forgetting j &gt;= 0 in insertion</h3>
+  <p>Past the left end <code>j</code> becomes -1. In Python <code>items[-1]</code> means the last item, so there is no error at once. The list gets spoiled first.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17]
+key = nums[1]
+j = 0
+while nums[j] > key:
+    nums[j + 1] = nums[j]
+    j -= 1</code></pre><pre class="out" aria-label="Output">IndexError: list index out of range</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17]
+key = nums[1]
+j = 0
+while j >= 0 and nums[j] > key:
+    nums[j + 1] = nums[j]
+    j -= 1
+nums[j + 1] = key
+print(nums)</code></pre><pre class="out" aria-label="Output">[17, 42]</pre></div>
+  <h3>Keeping the result of sort() in a variable</h3>
+  <p><code>sort()</code> sorts the list itself and returns nothing. If you want to keep the result, use <code>sorted()</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+nums = nums.sort()
+print(nums)</code></pre><pre class="out" aria-label="Output">None</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42, 17, 68]
+nums = sorted(nums)
+print(nums)</code></pre><pre class="out" aria-label="Output">[17, 42, 68]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Bubble swaps neighbours, selection picks out the smallest, insertion pushes each into its right place.</li>
+    <li>In the worst case all three are O(n²). Double the data and the work becomes four times as much.</li>
+    <li>On sorted data bubble and insertion are O(n), but selection is still O(n²).</li>
+    <li>A stable sort keeps the earlier order of equal ones. Bubble and insertion are stable, selection is not.</li>
+  </ul>
+  <p><strong>Which one to use:</strong> insertion for little or almost sorted data. For real work, Python’s <code>sorted()</code>.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Fast Sorting</strong>. There you see how merge sort and quick sort break the wall of O(n²).</p>
+    <a href="fast-sorting.html">Read Fast Sorting</a>
+    <a class="also" href="searching.html">Read Searching again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="simple-sorting.js"></script>
+</body>
+</html>

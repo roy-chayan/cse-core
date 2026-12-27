@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deadlock · CSE Foundations</title>
+<meta name="description" content="What a deadlock is, the four conditions, dining philosophers, lock ordering, banker's algorithm, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/deadlock.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Deadlock</h1>
+    <p>Nobody’s code is wrong, there is no error, and the CPU is free. Yet the program has stopped forever, because everyone is waiting for someone else.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Five people, five spoons</a>
+  <a href="#four">Four conditions</a>
+  <a href="#bank">Being careful beforehand</a>
+  <a href="#cost">Ways to deal with it</a>
+  <a href="#python">Deadlock in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Two brothers want to draw. One has taken the paper, the other the colour pencils. Drawing needs both. The first says, “Give me the pencils, then I will give you the paper.” The second says exactly the same. Nobody lets go, and nobody draws.</p>
+  <p>In a program, the paper and pencils are <a href="synchronization.html">locks</a>, files or database rows. When several processes or threads <strong>wait for each other in a circle</strong>, and none can ever move by itself, that is a <strong>deadlock</strong>.</p>
+</section>
+
+<section id="run">
+  <h2>Five people, five spoons</h2>
+  <p>Five people, A to E, sit at a round table. There is one spoon between each pair, five in all. To eat, you need <strong>both</strong> spoons beside you. Press a person and they go one step forward: take one spoon, then the other, then eat and put both back. See if you can feed everyone, and then try to get them stuck.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which spoon to take first">
+      <button type="button" data-op="left">Left one first</button>
+      <button type="button" data-op="low">Lower number first</button>
+    </div>
+    <svg id="arr" class="round dine" viewBox="68 0 400 310" role="group" aria-label="Five people at a round table"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="all">All together</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Finished eating <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>With the first rule, if all pick up the left spoon together, each holds one and looks at the neighbour. The second rule changes what only one person does: E sits between 5 and 1, so E asks for 1 first. That is enough, the circle never closes.</p>
+  <p>This famous problem is called the <strong>dining philosophers</strong>.</p>
+</section>
+
+<section id="four">
+  <h2>Four conditions</h2>
+  <p>A deadlock needs four conditions <strong>at the same time</strong>. Break any one of them and it cannot happen.</p>
+  <table>
+    <thead><tr><th scope="col">Condition</th><th scope="col">Meaning</th><th scope="col">How to break it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Mutual exclusion</th><td class="plain">One thing, one user at a time</td><td>Make it shareable. For example, if all only read, no lock is needed. Not always possible.</td></tr>
+      <tr><th scope="row">Hold and wait</th><td class="plain">Holding one while asking for another</td><td>Ask for all at once. If you cannot have them all, hold none.</td></tr>
+      <tr><th scope="row">No preemption</th><td class="plain">It cannot be taken away by force</td><td>If it takes too long, let go of yours and try again later.</td></tr>
+      <tr><th scope="row">Circular wait</th><td class="plain">A circle of waiting</td><td>Fix one order for all locks, and let everyone take them in that order.</td></tr>
+    </tbody>
+  </table>
+  <p>In your own code the easiest and most useful way is the last one, <strong>lock ordering</strong>. The second rule at the table was exactly this.</p>
+</section>
+
+<section id="bank">
+  <h2>Being careful beforehand</h2>
+  <p>A banker has 12 lakh in all (1 lakh is 100,000). Three traders have said in advance the most they will need, and have already taken some. Given the rest, each finishes and returns everything. Without it, they are stuck. A full box means taken, an empty one means still needed. Let everyone finish:</p>
+  <figure class="mem">
+    <div class="picks words" id="cases" role="group" aria-label="Choose a state">
+      <button type="button" data-v="0">As it is now</button>
+      <button type="button" data-v="1">If C gets 1 more</button>
+    </div>
+    <div class="loans" id="loans"></div>
+    <div class="belt"><span>The bank has <b id="cash"></b> lakh</span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>If there is at least one order in which everyone can finish, it is a <strong>safe state</strong>. If not, it is unsafe: a deadlock is not certain, but it is possible. Before giving anything, the <strong>banker’s algorithm</strong> works out whether the state would stay safe. It would not have given C that extra 1. It would have made C wait a little.</p>
+</section>
+
+<section id="cost">
+  <h2>Ways to deal with it</h2>
+  <ul>
+    <li><strong>Prevention:</strong> keep one of the four conditions broken, so that it never happens. Lock ordering belongs here.</li>
+    <li><strong>Avoidance:</strong> work it out before each giving, as in the banker’s algorithm. But you must know in advance how much each will need, so an ordinary OS hardly uses it.</li>
+    <li><strong>Detection:</strong> let it happen, then find it and stop one of them. Databases do this: they cancel one transaction, and the rest move on.</li>
+    <li><strong>Do nothing:</strong> it sounds strange, but Windows and Linux do not worry about deadlocks in ordinary programs. They are very rare, and guarding all the time is costly. If a program gets stuck, you close it yourself.</li>
+  </ul>
+  <p>Finding a deadlock is really finding a cycle in a <a href="../data-structures/graph.html">graph</a>. Draw who is waiting for whom, and if you come round to where you started, it is a deadlock.</p>
+
+  <h3>Two problems close to this one</h3>
+  <ul>
+    <li><strong>Livelock:</strong> two people meet face to face in a corridor, and both step to the same side, again and again. They are moving, but getting nowhere.</li>
+    <li><strong>Starvation:</strong> the others move on, but one person’s turn never comes. We saw it in <a href="cpu-scheduling.html">CPU Scheduling</a>.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Deadlock in Python</h2>
+  <h3>Taking locks in order</h3>
+  <p>One sends money from A to B, the other from B to A, at the same time. Both locks are needed. Everyone first takes the lock of the one with the smaller <code>id</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+
+class Account:
+    def __init__(self, id, balance):
+        self.id, self.balance = id, balance
+        self.lock = threading.Lock()
+
+def transfer(source, target, amount):
+    first, second = sorted([source, target], key=lambda a: a.id)
+    with first.lock, second.lock:           # always in the same order
+        source.balance -= amount
+        target.balance += amount
+
+def many(source, target):
+    for _ in range(5000):
+        transfer(source, target, 1)
+
+a, b = Account(1, 1000), Account(2, 1000)
+team = [threading.Thread(target=many, args=(a, b)),
+        threading.Thread(target=many, args=(b, a))]
+for t in team: t.start()
+for t in team: t.join()
+print(a.balance, b.balance)</code></pre><pre class="out" aria-label="Output">1000 1000</pre></div>
+  <h3>Finding the cycle</h3>
+  <p><code>waits["A"] = "B"</code> means A is waiting for B. Walk along, and if you come back to one you have already seen, it is a cycle:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def find_deadlock(waits):
+    for start in waits:
+        path = [start]
+        while path[-1] in waits:
+            following = waits[path[-1]]
+            if following in path:
+                return path[path.index(following):]
+            path.append(following)
+    return None
+
+print(find_deadlock({"A": "B", "B": "C", "C": "B"}))
+print(find_deadlock({"A": "B", "B": "C"}))</code></pre><pre class="out" aria-label="Output">['B', 'C']
+None</pre></div>
+  <h3>Banker's algorithm</h3>
+  <p>Find someone who can finish now, take back all they have, and look again. Both states from above are here:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def safe_order(free, people):
+    left, order = dict(people), []
+    while left:
+        for name, (has, most) in left.items():
+            if most - has &lt;= free:          # this one can finish
+                free += has
+                order.append(name)
+                del left[name]
+                break
+        else:
+            return None                     # nobody can, unsafe
+    return order
+
+print(safe_order(3, {"A": (5, 10), "B": (2, 4), "C": (2, 9)}))
+print(safe_order(2, {"A": (5, 10), "B": (2, 4), "C": (3, 9)}))</code></pre><pre class="out" aria-label="Output">['B', 'A', 'C']
+None</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Taking locks in two orders in two places</h3>
+  <p>One takes a then b, the other b then a. A real deadlock would never end, so there is a <code>timeout</code> here. The <code>Barrier</code> makes sure both hold their first lock before asking for the second.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+a, b = threading.Lock(), threading.Lock()
+both = threading.Barrier(2)
+results = []
+
+def work(first, second):
+    with first:
+        both.wait()                         # both now hold one each
+        got = second.acquire(timeout=0.2)
+        results.append("got it" if got else "stuck")
+        both.wait()
+        if got:
+            second.release()
+
+team = [threading.Thread(target=work, args=(a, b)),
+        threading.Thread(target=work, args=(b, a))]
+for t in team: t.start()
+for t in team: t.join()
+print(results)</code></pre><pre class="out" aria-label="Output">['stuck', 'stuck']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+a, b = threading.Lock(), threading.Lock()
+results = []
+
+def work(first, second):
+    with first:
+        time.sleep(0.05)
+        got = second.acquire(timeout=0.2)
+        results.append("got it" if got else "stuck")
+        if got:
+            second.release()
+
+team = [threading.Thread(target=work, args=(a, b)),
+        threading.Thread(target=work, args=(a, b))]     # the same order
+for t in team: t.start()
+for t in team: t.join()
+print(results)</code></pre><pre class="out" aria-label="Output">['got it', 'got it']</pre></div>
+  <h3>Getting stuck on yourself</h3>
+  <p>Holding a lock and calling a function that asks for the same lock. One is enough, no second thread is needed. An <code>RLock</code> lets the same thread take it again.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+
+def save():
+    got = lock.acquire(timeout=0.1)
+    print("save got the lock:", got)
+
+with lock:
+    save()</code></pre><pre class="out" aria-label="Output">save got the lock: False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.RLock()
+
+def save():
+    with lock:
+        print("save got the lock: True")
+
+with lock:
+    save()</code></pre><pre class="out" aria-label="Output">save got the lock: True</pre></div>
+  <h3>Waiting for another while holding a lock</h3>
+  <p>If the one you are waiting for needs the very lock in your hand, you are both stuck.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+
+def work():
+    with lock:
+        pass
+
+t = threading.Thread(target=work)
+with lock:
+    t.start()
+    t.join(timeout=0.2)                     # forever without the timeout
+    print("not finished yet:", t.is_alive())</code></pre><pre class="out" aria-label="Output">not finished yet: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+lock = threading.Lock()
+
+def work():
+    with lock:
+        pass
+
+t = threading.Thread(target=work)
+with lock:
+    t.start()
+t.join()                                    # let go of the lock, then wait
+print("not finished yet:", t.is_alive())</code></pre><pre class="out" aria-label="Output">not finished yet: False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A deadlock is waiting for each other in a circle, and it does not clear by itself.</li>
+    <li>It needs four conditions together: mutual exclusion, hold and wait, no preemption, circular wait.</li>
+    <li>Breaking one is enough. The easiest is always to take all locks in the same order.</li>
+    <li>A safe state means there is an order in which everyone can finish.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> do not hold more than one lock at a time. If you must, keep to one order and let go as soon as you can.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Paging</strong>. We have seen how the CPU is shared, now it is memory’s turn. How does every process come to think it has the whole memory to itself?</p>
+    <a href="paging.html">Read Paging</a>
+    <a class="also" href="synchronization.html">Read Synchronization again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="deadlock.js"></script>
+</body>
+</html>

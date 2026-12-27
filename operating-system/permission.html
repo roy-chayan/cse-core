@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>User ও Permission · CSE ভিত্তি</title>
+<meta name="description" content="User, group ও permission, explicit allow ও explicit deny, Linux-এর rwx ও chmod, নতুন কর্মচারীর account বানানো, আর Active Directory। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/operating-system/permission.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>User ও Permission</h1>
+    <p>কে কোন file পড়বে, কে বদলাবে, কে ঢুকতেই পারবে না। আর দুটি নিয়ম উল্টো কথা বললে কারটি টিকবে?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#check">নিয়মে ঝগড়া</a>
+  <a href="#linux">Linux-এর rwx</a>
+  <a href="#account">নতুন কর্মচারী</a>
+  <a href="#directory">Active Directory</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>একটি অফিসের আলমারি। দরজায় কাগজ সাঁটা: “হিসাব বিভাগ পড়তে পারবে। Officer-রা লিখতে পারবে। <strong>Karim লিখতে পারবে না</strong>।” Karim আবার একজন officer। তাহলে তিনি লিখতে পারবেন?</p>
+  <p>সাধারণ বুদ্ধিতে, না। কারণ কেউ যখন আলাদা করে “না” লিখেছে, তার একটি কারণ আছে। Operating system-ও এভাবেই ভাবে: <strong>স্পষ্ট “না” সবার আগে</strong>।</p>
+  <p>তিনটি শব্দ: <strong>user</strong> একজন মানুষ বা program, <strong>group</strong> একই কাজের কয়েকজন, আর <strong>permission</strong> কোন জিনিসে কে কী করতে পারবে।</p>
+</section>
+
+<section id="check">
+  <h2>নিয়মে ঝগড়া হলে</h2>
+  <p>User X আছেন Group A আর Group B-তে। Folder-এর গায়ে তিনটি নিয়ম। একটি অনুরোধ বাছুন, আর দেখুন system কীভাবে সিদ্ধান্ত নেয়:</p>
+  <div class="play">
+    <div class="tabs" id="asks" role="group" aria-label="কী করতে চান"></div>
+    <div class="rules-list" id="entries"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">সিদ্ধান্ত <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Windows-এর NTFS-এ এমন নিয়মের তালিকার নাম <strong>ACL</strong> (Access Control List)। ক্রমটি এই:</p>
+  <ol>
+    <li><strong>Explicit deny:</strong> এই folder-এই লেখা “না”। পেলেই শেষ।</li>
+    <li><strong>Explicit allow:</strong> এই folder-এই লেখা “হ্যাঁ”।</li>
+    <li><strong>Inherited deny:</strong> ওপরের folder থেকে নেমে আসা “না”।</li>
+    <li><strong>Inherited allow:</strong> ওপরের folder থেকে নেমে আসা “হ্যাঁ”।</li>
+  </ol>
+  <p>কোথাও কিছু না পেলে উত্তর <strong>“না”</strong>। একে বলে implicit deny। আর কয়েকটি allow মিললে সব <strong>যোগ</strong> হয়: এক group দিলে Read, আরেকটি দিলে Write, তাহলে দুটিই।</p>
+  <p>Deny যত কম ব্যবহার করবেন, তত ভালো। ছয় মাস পরে কে কেন আটকে আছে, খুঁজে বের করা কঠিন। সাধারণত allow না দিলেই চলে।</p>
+</section>
+
+<section id="linux">
+  <h2>Linux-এ তিন দল, তিন অক্ষর</h2>
+  <p>Linux সবাইকে ভাগ করে তিন দলে: <strong>owner</strong>, <strong>group</strong> আর <strong>others</strong>। প্রতিটির জন্য তিনটি permission: <strong>r</strong> পড়া, <strong>w</strong> লেখা, <strong>x</strong> চালানো (folder হলে ঢোকা)। ঘরগুলোয় চাপ দিন:</p>
+  <figure class="mem">
+    <div class="bits3" id="bits3" role="group" aria-label="চাপ দিলে permission বদলায়"></div>
+    <p class="formula" id="mode"></p>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>r = 4, w = 2, x = 1। তিনটি যোগ করলে একটি অঙ্ক। তাই <code>chmod 640 file</code> মানে owner 6 (rw-), group 4 (r--), others 0 (---)। এ আসলে <a href="../architecture/binary.html">binary</a>: 110 100 000।</p>
+  <p>Linux তিন দলের <strong>প্রথম যেটিতে আপনি পড়েন</strong>, শুধু সেটিই দেখে। Owner হয়ে নিজের জন্য r না রাখলে group-এ r থাকলেও পড়তে পারবেন না।</p>
+</section>
+
+<section id="account">
+  <h2>নতুন কর্মচারীর account</h2>
+  <p>Officer পদে একজন যোগ দিলেন। ধাপে ধাপে:</p>
+  <ol>
+    <li><strong>অনুমোদন:</strong> HR বা বিভাগের লিখিত অনুরোধ ছাড়া account নয়।</li>
+    <li><strong>নিজের নামে একটি user:</strong> ভাগাভাগির account নয়, নইলে কে কী করল জানা যাবে না।</li>
+    <li><strong>Group-এ যোগ:</strong> permission সরাসরি মানুষকে নয়, পদের group-কে। বদলি হলে শুধু group বদলালেই চলে।</li>
+    <li><strong>যতটুকু দরকার, ততটুকুই</strong> (least privilege): Administrator নয়।</li>
+    <li><strong>সাময়িক password:</strong> প্রথম login-এ বদলাতে বাধ্য, লম্বা, পুরোনোটি আবার নয়।</li>
+    <li><strong>MFA</strong> চালু, কয়েকবার ভুলে lock, কিছুক্ষণ না ধরলে screen lock।</li>
+    <li><strong>Log</strong> রাখা, আর চাকরি ছাড়লে <strong>সেদিনই</strong> account বন্ধ।</li>
+  </ol>
+  <p><a href="../software-security/password.html">Password কীভাবে রাখা হয়</a>, আর <a href="../software-security/security-basics.html">authentication আর authorization-এর তফাত</a> আলাদা lesson-এ আছে।</p>
+</section>
+
+<section id="directory">
+  <h2>১০০ computer, এক তালিকা</h2>
+  <p>৩টি computer হলে প্রতিটিতে গিয়ে user বানানো চলে। ১০০টি হলে? একজন চাকরি ছাড়লে ১০০ জায়গায় মুছবেন?</p>
+  <p><strong>Active Directory</strong> (AD) হলো Microsoft-এর এক কেন্দ্রীয় তালিকা: সব user, computer, group এক জায়গায়। যে server এটি চালায়, তার নাম <strong>domain controller</strong>। সব computer login-এর সময় তাকে জিজ্ঞেস করে।</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">অংশ</th><th scope="col">কাজ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Domain</th><td class="plain" data-in="কাজ:">একই তালিকার অধীনে সব computer আর user</td></tr>
+      <tr><th scope="row">OU (Organizational Unit)</th><td class="plain" data-in="কাজ:">বিভাগ ধরে সাজানো, যেমন হিসাব, ঋণ, HR</td></tr>
+      <tr><th scope="row">Group Policy</th><td class="plain" data-in="কাজ:">এক জায়গায় লিখলে সব computer-এ খাটে: password-এর নিয়ম, USB বন্ধ</td></tr>
+      <tr><th scope="row">Kerberos</th><td class="plain" data-in="কাজ:">একবার login করে টিকিট, তা দিয়ে সব জায়গায় ঢোকা (single sign-on)</td></tr>
+      <tr><th scope="row">LDAP</th><td class="plain" data-in="কাজ:">তালিকাকে প্রশ্ন করার ভাষা</td></tr>
+    </tbody>
+  </table>
+  <p>তিন বিভাগের একটি অফিস, computer ভাগাভাগি করে ব্যবহার হয়। AD লাগবে? প্রায় সব সময় <strong>হ্যাঁ</strong>: যে কেউ যেকোনো computer-এ নিজের নামে ঢুকবে, নিজের বিভাগের folder পাবে, অন্যেরটি নয়। দুই-তিনজনের দোকানে লাগবে না। AD না কিনেও একই কাজ হয় cloud-এর সেবা বা Linux-এর Samba দিয়ে।</p>
+  <h3>অফিস বড় হলে</h3>
+  <p>যে domain-গুলোর নাম একই সুতোয় বাঁধা, যেমন <code>office.com</code> আর <code>dhaka.office.com</code>, তারা মিলে একটি <strong>tree</strong>। এক বা একাধিক tree মিলে <strong>forest</strong>, সবচেয়ে বাইরের দেয়াল। Domain-গুলোর মাঝে থাকে <strong>trust</strong>, যাতে একটির user আরেকটিতে ঢুকতে পারে। Domain controller অন্তত দুটি রাখুন। তারা তালিকাটি একে অন্যকে কপি করে (<strong>replication</strong>), তাই একটি বন্ধ হলেও login চলে।</p>
+  <h3>Login-এর সময় কী হয়</h3>
+  <ol>
+    <li>রিনা domain-এর যেকোনো computer-এ নাম আর password লিখল।</li>
+    <li>Computer <a href="../networking/dns.html">DNS</a>-কে জিজ্ঞেস করে, domain controller কোথায়।</li>
+    <li>Domain controller যাচাই করে একটি <strong>ticket</strong> দেয়। Password নিজে network দিয়ে যায় না।</li>
+    <li>Group Policy নেমে আসে: তার জন্য আর এই computer-এর জন্য যা নিয়ম।</li>
+    <li>সে হিসাব বিভাগের folder খুলল। প্রথম ticket দেখিয়ে computer আরেকটি চায়, শুধু ওই file server-এর জন্য।</li>
+    <li>File server ticket-এ তার group দেখে folder-এর permission-এর সঙ্গে মেলায়।</li>
+  </ol>
+</section>
+
+<section id="python">
+  <h2>Python-এ সিদ্ধান্তের নিয়ম</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>def can(user, groups, action, rules):
+    mine = [r for r in rules if r["who"] in {user, *groups} and r["do"] == action]
+    for inherited in (False, True):                       # আগে এই folder, পরে ওপরের
+        for kind in ("deny", "allow"):                    # আগে না, পরে হ্যাঁ
+            if any(r["kind"] == kind and r.get("inherited", False) == inherited for r in mine):
+                return kind == "allow"
+    return False                                          # কিছু না পেলে না
+
+folder = [{"who": "A", "do": "read", "kind": "allow"},
+          {"who": "B", "do": "write", "kind": "deny"},
+          {"who": "X", "do": "write", "kind": "allow"}]
+
+for action in ("read", "write", "delete"):
+    print(action, can("X", ["A", "B"], action, folder))</code></pre><pre class="out" aria-label="Output">read True
+write False
+delete False</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>def letters(mode):
+    return "".join("rwx"[i % 3] if mode >> (8 - i) &amp; 1 else "-" for i in range(9))
+
+for mode in (0o755, 0o640, 0o600, 0o777):
+    print(oct(mode)[2:], letters(mode))</code></pre><pre class="out" aria-label="Output">755 rwxr-xr-x
+640 rw-r-----
+600 rw-------
+777 rwxrwxrwx</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>সমস্যা হলেই 777</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, stat, tempfile
+path = tempfile.mkstemp()[1]
+os.chmod(path, 0o777)                    # “চলছে না? সব খুলে দাও”
+print(stat.filemode(os.stat(path).st_mode), "সবাই লিখতে পারে")
+os.remove(path)</code></pre><pre class="out" aria-label="Output">-rwxrwxrwx সবাই লিখতে পারে</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, stat, tempfile
+path = tempfile.mkstemp()[1]
+os.chmod(path, 0o640)                    # আমি লিখব, আমার দল পড়বে, বাকিরা নয়
+print(stat.filemode(os.stat(path).st_mode))
+os.remove(path)</code></pre><pre class="out" aria-label="Output">-rw-r-----</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">আমার নিজের নামে allow, তাই group-এর deny খাটে না</th><td class="plain" data-in="ঠিক:">Deny-ই জেতে</td><td class="plain" data-in="কেন:">User আর group-এর নিয়ম সমান মর্যাদার, আগে দেখা হয় deny।</td></tr>
+      <tr><th scope="row">কিছু লেখা না থাকলে অনুমতি আছে</th><td class="plain" data-in="ঠিক:">নেই</td><td class="plain" data-in="কেন:">Implicit deny।</td></tr>
+      <tr><th scope="row">Admin দিয়ে রোজকার কাজ</th><td class="plain" data-in="ঠিক:">সাধারণ account দিয়ে</td><td class="plain" data-in="কেন:">Virus ঢুকলে সে-ও আপনার ক্ষমতা পায়।</td></tr>
+      <tr><th scope="row">Folder-এ x মানে চালানো</th><td class="plain" data-in="ঠিক:">ঢোকা</td><td class="plain" data-in="কেন:">Folder চালানো যায় না, ভেতরে যাওয়া যায়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Permission দিন group-কে, মানুষকে নয়।</li>
+    <li>ক্রম: explicit deny, explicit allow, inherited deny, inherited allow। কিছুই না থাকলে না।</li>
+    <li>Linux-এ r = 4, w = 2, x = 1, তিন দল: owner, group, others।</li>
+    <li>যতটুকু দরকার, ততটুকুই, আর চাকরি ছাড়লে সেদিনই বন্ধ।</li>
+    <li>Active Directory সব user আর নিয়ম এক জায়গায় রাখে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> একটি folder ওপর থেকে পেয়েছে “Group B: write deny”, আর নিজের গায়ে আছে “X: write allow”। X কি লিখতে পারবে? আগে উত্তর লিখুন, তারপর code-এ একটি নিয়মে <code>"inherited": True</code> দিয়ে মিলিয়ে নিন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Virtualization ও Cloud</strong>। এক kernel অনেক process চালায়। কিন্তু একটি computer-এ একসঙ্গে অনেকগুলো kernel চালানো যায় কি?</p>
+    <a href="virtualization.html">Virtualization ও Cloud পড়ুন</a>
+    <a class="also" href="boot.html">Boot: চালু হওয়ার গল্প আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="permission.js"></script>
+</body>
+</html>

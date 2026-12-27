@@ -26,6 +26,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </a>
     <nav aria-label="প্রধান মেনু">
       <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/algorithms/shortest-path.html" hreflang="en" lang="en">English</a>
       <button type="button" id="theme"></button>
     </nav>
   </header>
@@ -106,6 +107,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <p class="verdict" id="verdict" aria-live="polite"></p>
   </figure>
   <p>নীলচে ঘরগুলো দেখা হয়েছে, হলুদটি পথ। Dijkstra চারদিকে সমানভাবে ছড়ায়, কারণ সে জানে না গন্তব্য কোন দিকে। <strong>A*</strong> (এ-স্টার) একটু আন্দাজ যোগ করে: এ পর্যন্ত দূরত্ব + গন্তব্য পর্যন্ত সোজা দূরত্ব। তাই সে আগে গন্তব্যের দিকে এগোয়। আন্দাজটি আসল দূরত্বের চেয়ে বেশি না হলে A*-ও সবচেয়ে ছোট পথই দেয়।</p>
+  <p>এই আন্দাজের নাম <strong>heuristic</strong>। BFS আর Dijkstra-র এমন কিছু নেই, তাই তাদের বলে <strong>blind</strong> (uninformed) search, আর A*-কে <strong>informed</strong>। Heuristic ভালো হলে A* অনেক কম ঘর দেখে। আন্দাজ সবখানে 0 হলে A* ঠিক Dijkstra হয়ে যায়।</p>
 </section>
 
 <section id="cost">
@@ -275,9 +277,9 @@ print(dist.get("X", "পথ নেই"))</code></pre><pre class="out" aria-label
   </ul>
   <p><strong>কোনটি নেবেন:</strong> সব রাস্তা সমান হলে BFS। Weight থাকলে Dijkstra। একটিই গন্তব্য আর আন্দাজ করা গেলে A*।</p>
   <div class="after">
-    <p>Algorithms শেষ। Big-O দিয়ে শুরু করে searching, sorting, greedy, dynamic programming হয়ে এখানে এলেন। এবার যেকোনো lesson আবার ঝালিয়ে নিন, অথবা অন্য বিষয় দেখুন।</p>
-    <a href="../index.html#subjects-h">সব বিষয় দেখুন</a>
-    <a class="also" href="dynamic-programming.html">Dynamic Programming আবার পড়ুন</a>
+    <p>এর পরের lesson: <strong>Minimum Spanning Tree</strong>। একটি পথ নয়, সবচেয়ে কম খরচে সবাইকে একসঙ্গে জোড়া।</p>
+    <a href="minimum-spanning-tree.html">Minimum Spanning Tree পড়ুন</a>
+    <a class="also" href="sequence-dp.html">Sequence DP আবার পড়ুন</a>
   </div>
 </section>
 </main>

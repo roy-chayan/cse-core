@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Searching · CSE Foundations</title>
+<meta name="description" content="How linear search and binary search work, which one to use when, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/searching.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Searching</h1>
+    <p>To find one item in a million, one needs a million steps and the other only 20. The difference is a single condition: whether the data is sorted.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#race">A race side by side</a>
+  <a href="#game">Guess the number</a>
+  <a href="#cost">What each task costs</a>
+  <a href="#python">Searching in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You look for the word “river” in a dictionary. Do you turn the pages one by one from the first? No, you open it somewhere in the middle. If you see M there, river comes after it. You need not look at the first half at all.</p>
+  <p>Both of these ways have names:</p>
+  <ul>
+    <li><strong>Linear search:</strong> look one by one from the start. It works however the data is arranged.</li>
+    <li><strong>Binary search:</strong> look at the middle one, then drop the half where it cannot be. Again and again. It has only one condition: the data must be <strong>sorted</strong>.</li>
+  </ul>
+  <p>If the words of a dictionary were in no order, opening the middle would tell you nothing. Because it is sorted, one look is enough to drop half.</p>
+</section>
+
+<section id="race">
+  <h2>A race side by side</h2>
+  <p>Both will search the same list together. Press any number, or type one and run it. Try one that is not in the list too.</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 226" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Search <input id="value" inputmode="numeric" maxlength="2" value="74"></label>
+      <button class="go" type="submit">Run</button>
+    </form>
+    <div class="presets" id="presets" role="group" aria-label="Choose an example">
+      <button type="button" data-v="92">The last one</button>
+      <button type="button" data-v="3">The first one</button>
+      <button type="button" data-v="40">Not in the list</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Linear / Binary <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>If you look for the first one, linear search wins, because it looks from the start. But you cannot count on luck. In the worst case linear takes 15 steps here, and binary never more than 4.</p>
+</section>
+
+<section id="game">
+  <h2>Guess the number</h2>
+  <p>The computer has thought of a number from 1 to 100. You say one, and it tells you whether the real one is larger or smaller. In how few tries can you get it?</p>
+  <figure class="mem">
+    <form class="guess" id="guess" autocomplete="off">
+      <input id="try" inputmode="numeric" maxlength="3" aria-label="Your number">
+      <button class="step" type="submit" id="ask">Guess</button>
+      <button class="plain" type="button" id="middle">Say the middle one</button>
+      <button class="plain" type="button" id="again">New number</button>
+    </form>
+    <div class="span" aria-hidden="true"><i id="left"></i></div>
+    <div class="ends" aria-hidden="true"><span>1</span><span>100</span></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="tries" id="tries"></p>
+  </figure>
+  <p>If you always say the middle one, you need at most <strong>7 tries</strong>, whatever the number is. Each time half is dropped: from 100 to 50, 25, 12, 6, 3, 1. This is binary search, and you have just run it in your own head.</p>
+</section>
+
+<section id="cost">
+  <h2>What each task costs</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">Case</th><th scope="col">Linear</th><th scope="col">Binary</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Best case</th><td data-in="Linear">O(1)</td><td data-in="Binary">O(1)</td><td>In linear at the very start, in binary exactly in the middle.</td></tr>
+      <tr><th scope="row">Worst case</th><td data-in="Linear">O(n)</td><td data-in="Binary">O(log n)</td><td>Each step, linear drops one item and binary drops half.</td></tr>
+      <tr><th scope="row">n = 1,000</th><td data-in="Linear">1,000</td><td data-in="Binary">10</td><td>Steps in the worst case.</td></tr>
+      <tr><th scope="row">n = one million</th><td data-in="Linear">1,000,000</td><td data-in="Binary">20</td><td>n grew a thousand times, binary grew by only 10 steps.</td></tr>
+      <tr><th scope="row">Extra memory</th><td data-in="Linear">O(1)</td><td data-in="Binary">O(1)</td><td>Remembering a few indexes is enough.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Then why do we need linear search?</h3>
+  <ul>
+    <li>Binary search does not work if the data is not sorted. And sorting itself takes O(n log n), more than one linear search.</li>
+    <li>With little data you do not notice the difference.</li>
+    <li>In a linked list you cannot jump to the middle node, so binary search loses its advantage.</li>
+  </ul>
+  <p>But if you search the same data <strong>again and again</strong>, it pays to sort it once. If you only want to know whether something is there, a <code>set</code> is a good way too, O(1) on average.</p>
+</section>
+
+<section id="python">
+  <h2>Searching in Python</h2>
+  <h3>Linear search</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def linear_search(items, target):
+    for i in range(len(items)):
+        if items[i] == target:
+            return i
+    return -1                   # not anywhere
+
+print(linear_search([42, 17, 68, 9], 68))
+print(linear_search([42, 17, 68, 9], 50))</code></pre><pre class="out" aria-label="Output">2
+-1</pre></div>
+  <h3>Binary search</h3>
+  <p><code>low</code> and <code>high</code> remember where the answer can still be. When they pass each other, we know it is not there:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            low = mid + 1       # drop the left half
+        else:
+            high = mid - 1      # drop the right half
+    return -1
+
+nums = [9, 17, 25, 42, 51, 68, 80]
+print(binary_search(nums, 68))
+print(binary_search(nums, 50))</code></pre><pre class="out" aria-label="Output">5
+-1</pre></div>
+  <h3>How many steps for a million?</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def count_steps(n, target):
+    low, high, steps = 0, n - 1, 0
+    while low &lt;= high:
+        steps += 1
+        mid = (low + high) // 2
+        if mid == target:
+            break
+        if mid &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return steps
+
+for n in [1000, 1000000, 1000000000]:
+    print(n, count_steps(n, n - 1))</code></pre><pre class="out" aria-label="Output">1000 10
+1000000 20
+1000000000 30</pre></div>
+  <p>Here the items are taken to be 0, 1, 2 and so on, so the value and the index are the same. Even among one billion it is only 30 steps!</p>
+
+  <h3>Ready made: bisect</h3>
+  <p>Instead of writing it yourself you can use the <code>bisect</code> module. It tells where the number would go without breaking the sorted order. It can also find how many times a number appears, in O(log n):</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from bisect import bisect_left, bisect_right
+
+nums = [9, 17, 42, 42, 42, 68]
+print(bisect_left(nums, 42))     # where the first 42 is
+print(bisect_right(nums, 42))    # just after the last 42
+print(bisect_right(nums, 42) - bisect_left(nums, 42))
+print(bisect_left(nums, 50))     # no 50, but it would go here</code></pre><pre class="out" aria-label="Output">2
+5
+3
+5</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Binary search without sorting</h3>
+  <p>There is no error, only a wrong answer. That makes the mistake hard to catch.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+nums = [42, 17, 68, 9, 25]
+print(binary_search(nums, 9))    # it is there, yet not found</code></pre><pre class="out" aria-label="Output">-1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def binary_search(items, target):
+    low = 0
+    high = len(items) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+nums = sorted([42, 17, 68, 9, 25])
+print(nums)
+print(binary_search(nums, 9))</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 68]
+0</pre></div>
+  <h3>Keeping mid in the range</h3>
+  <p><code>mid</code> has already been looked at, so it must be dropped too. If you write <code>low = mid</code>, at some point the range stops getting smaller and the loop never ends. That is why it is stopped by force after 5 steps below:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [9, 17]
+low, high = 0, 1
+for step in range(5):
+    mid = (low + high) // 2
+    if nums[mid] &lt; 17:
+        low = mid               # stuck in the same place
+    print(low, high, end=" | ")</code></pre><pre class="out" aria-label="Output">0 1 | 0 1 | 0 1 | 0 1 | 0 1 | </pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [9, 17]
+low, high = 0, 1
+while low &lt;= high:
+    mid = (low + high) // 2
+    if nums[mid] == 17:
+        print("found at index", mid)
+        break
+    if nums[mid] &lt; 17:
+        low = mid + 1
+    else:
+        high = mid - 1</code></pre><pre class="out" aria-label="Output">found at index 1</pre></div>
+  <h3>Writing &lt; instead of &lt;=</h3>
+  <p>When only one item is left, <code>low</code> and <code>high</code> are equal. With <code>&lt;</code> the loop ends without looking at it.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>nums = [42]
+low, high = 0, len(nums) - 1
+found = False
+while low &lt; high:               # 0 &lt; 0 is not true, so it never went in
+    mid = (low + high) // 2
+    if nums[mid] == 42:
+        found = True
+        break
+    low = mid + 1
+print(found)</code></pre><pre class="out" aria-label="Output">False</pre></div><div class="code good"><pre class="py" tabindex="0"><code>nums = [42]
+low, high = 0, len(nums) - 1
+found = False
+while low &lt;= high:
+    mid = (low + high) // 2
+    if nums[mid] == 42:
+        found = True
+        break
+    low = mid + 1
+print(found)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Linear search looks one by one, O(n). It works on any data.</li>
+    <li>Binary search drops half at each step, O(log n). The data must be sorted.</li>
+    <li>When dropping, drop <code>mid</code> too, and keep the loop going while <code>low &lt;= high</code>.</li>
+    <li>Python has <code>bisect</code> ready made.</li>
+  </ul>
+  <p><strong>Which one to use:</strong> linear if you search once or the data is in no order. Binary if you search sorted data again and again.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Simple Sorting</strong>. Binary search needs sorted data, and there you learn how to sort.</p>
+    <a href="simple-sorting.html">Read Simple Sorting</a>
+    <a class="also" href="big-o.html">Read Big-O again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="searching.js"></script>
+</body>
+</html>

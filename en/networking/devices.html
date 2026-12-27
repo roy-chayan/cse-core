@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hub, Switch and Router · CSE Foundations</title>
+<meta name="description" content="What a repeater, hub, bridge, switch, router and gateway do and how they differ, MAC table, collision domain and broadcast domain, ARP, VLAN. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/devices.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Hub, Switch and Router</h1>
+    <p>One only shouts, one knows faces, one reads addresses. That is the whole difference between the devices of a network.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#learn">Hub and switch</a>
+  <a href="#devices">The devices side by side</a>
+  <a href="#domains">How far a voice carries</a>
+  <a href="#arp">From IP to MAC</a>
+  <a href="#choose">Which one do you need</a>
+  <a href="#python">Building it in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Three kinds of people deliver letters in an office. The first stands at the door and <strong>reads the letter aloud to everyone</strong>, and whoever needs it will listen. The second <strong>knows every face</strong> in this office and puts it on the right desk. The third sits at the gate. If a letter is for another office, this one <strong>reads the address</strong> and sends it down the right road.</p>
+  <p>The first is a <strong>hub</strong>, the second a <strong>switch</strong>, the third a <strong>router</strong>. One simple question tells you how clever a device is: <strong>how much of the envelope does it read?</strong> Nothing, the MAC address on <a href="network-model.html">the outer envelope</a>, or the <a href="ip-address.html">IP address</a> on the inner one?</p>
+</section>
+
+<section id="learn">
+  <h2>The same four messages, two devices</h2>
+  <p>Four computers are plugged into one device. Four messages will go: A to C, C to A, B to C, and at the end D calls everyone. See what reaches whom:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which device"></div>
+    <svg class="lan" id="lan" viewBox="0 0 440 290" aria-hidden="true"></svg>
+    <div class="macs" id="macs"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Received for nothing <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>A switch knows nobody in advance. It learns from the <strong>sender’s</strong> MAC address: “A is on port 1”. If the receiver is unknown it sends to everyone, which is called <strong>flooding</strong>. One reply is enough for it to know that one too. So a switch works without any setting up.</p>
+  <p>A hub has two more weak points. Everyone can hear everyone, so <a href="../software-security/security-basics.html#attacks">sniffing</a> is easy. And if two speak together their words get mixed, which is called a <strong>collision</strong>. Then both must stop, wait for some random time, and speak again. In Ethernet this rule is called CSMA/CD.</p>
+</section>
+
+<section id="devices">
+  <h2>The devices side by side</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Device</th><th scope="col">What it looks at (OSI layer)</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Repeater</th><td class="plain">Only the signal (1)</td><td>Makes a signal that has grown weak in the wire fresh again and sends it on. Two ports. It adds distance and nothing else.</td></tr>
+      <tr><th scope="row">Hub</th><td class="plain">Only the signal (1)</td><td>A repeater with many ports. What comes in at one port goes out at all the others.</td></tr>
+      <tr><th scope="row">Bridge</th><td class="plain">MAC address (2)</td><td>Joins two parts, and does not let a message across if it is not needed there.</td></tr>
+      <tr><th scope="row">Switch</th><td class="plain">MAC address (2)</td><td>A bridge with many ports, fast because the work is done in hardware. Almost every wired network uses this today.</td></tr>
+      <tr><th scope="row">Router</th><td class="plain">IP address (3)</td><td>Joins <strong>separate</strong> networks, and decides <a href="routing.html">which way to go</a>.</td></tr>
+      <tr><th scope="row">Gateway</th><td class="plain">Every layer, if needed</td><td>An interpreter between two networks with different rules, for example from an internet phone to an ordinary phone.</td></tr>
+    </tbody>
+  </table>
+  <p>The word “gateway” has another meaning too. In a computer’s settings, the <strong>default gateway</strong> is the door to the outside, and that is a router.</p>
+  <p>You will meet three more names:</p>
+  <ul>
+    <li><strong>Access point:</strong> joins Wi-Fi devices to the wired network. This is layer 2 too.</li>
+    <li><strong>Modem:</strong> turns a computer’s bits into a signal that suits the line, and back again.</li>
+    <li><strong>NIC:</strong> the network card inside a computer. The MAC address belongs to it.</li>
+  </ul>
+  <p>The box at home that we call a router really has several devices inside: a router, a small switch, an access point, a <a href="firewall-proxy.html">firewall</a>, and sometimes a modem too.</p>
+  <h3>Switch and router</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Switch</th><th scope="col">Router</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it joins</th><td class="plain" data-in="Switch:">Devices on the same network</td><td class="plain" data-in="Router:">Separate networks</td></tr>
+      <tr><th scope="row">Which address</th><td class="plain" data-in="Switch:">MAC</td><td class="plain" data-in="Router:">IP</td></tr>
+      <tr><th scope="row">Table</th><td class="plain" data-in="Switch:">Which MAC is on which port, learned by watching</td><td class="plain" data-in="Router:">Which network is in which direction, written by hand or heard from other routers</td></tr>
+      <tr><th scope="row">If unknown</th><td class="plain" data-in="Switch:">Sends to everyone</td><td class="plain" data-in="Router:">To the default route, and if there is none, drops it</td></tr>
+      <tr><th scope="row">Broadcast</th><td class="plain" data-in="Switch:">Lets it go to everyone</td><td class="plain" data-in="Router:">Stops it</td></tr>
+      <tr><th scope="row">Envelope</th><td class="plain" data-in="Switch:">Goes out just as it came in</td><td class="plain" data-in="Router:">Changes the outer envelope, and lowers TTL by one</td></tr>
+    </tbody>
+  </table>
+  <p>One device can do both jobs. It is called a <strong>layer 3 switch</strong>, and sits between the networks inside a big office.</p>
+</section>
+
+<section id="domains">
+  <h2>How far each voice carries</h2>
+  <p>Learn to tell two areas apart:</p>
+  <ul>
+    <li><strong>Collision domain:</strong> where words get mixed if two speak together.</li>
+    <li><strong>Broadcast domain:</strong> how far “everyone, listen” reaches.</li>
+  </ul>
+  <p>Two rooms with two computers in each. Change the device between them. Each coloured part is one collision domain, each dashed border one broadcast domain:</p>
+  <figure class="mem">
+    <div class="picks words" id="joiners" role="group" aria-label="Which device in the middle"></div>
+    <svg class="areas" id="areas" viewBox="0 0 440 220" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>A rule to remember: <strong>a hub divides nothing. A switch or bridge divides the collision domain. A router divides both.</strong> Each port of a switch is a separate collision domain.</p>
+  <p>In today’s switches both directions of each wire run at the same time (<strong>full duplex</strong>), so collisions do not happen at all. The counting is mostly useful for understanding networks.</p>
+  <h3>VLAN</h3>
+  <p>When a broadcast domain is large, everyone hears everyone’s calls for nothing. Without buying a new switch, you can divide one into several separate networks: ports 1 to 8 for Accounts, the rest for guests. This is called a <strong>VLAN</strong>. A broadcast in one VLAN does not reach another, and to talk between them you need a router or a layer 3 switch.</p>
+</section>
+
+<section id="arp">
+  <h2>I know the IP, not the MAC</h2>
+  <p>You write an IP address, but a switch knows MAC addresses. <strong>ARP</strong> (Address Resolution Protocol) does the work in between:</p>
+  <ol>
+    <li>A asks everyone, “Whose is 10.0.0.3?” The question is a broadcast, sent to the address FF:FF:FF:FF:FF:FF.</li>
+    <li>Only C answers, “Mine, and here is my MAC.” The answer goes straight to A.</li>
+    <li>A remembers it for a while, in the <strong>ARP cache</strong>, so it need not ask again and again.</li>
+  </ol>
+  <p>What if the destination is <strong>on another network</strong>? Asking for its MAC is no use, the question does not cross the router. A then asks for the <strong>router’s</strong> MAC and hands the packet over to it. The inner envelope has the IP of the real destination, the outer one the MAC of the router.</p>
+  <p>ARP believes any answer. So someone bad can say “I am 10.0.0.1” and sit in the middle. This is called <strong>ARP spoofing</strong>.</p>
+</section>
+
+<section id="choose">
+  <h2>Which device for which job</h2>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Choose a device">
+      <button type="button" data-v="repeater">Repeater</button>
+      <button type="button" data-v="switch">Switch</button>
+      <button type="button" data-v="router">Router</button>
+      <button type="button" data-v="ap">Access point</button>
+    </div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+</section>
+
+<section id="python">
+  <h2>Building it in Python</h2>
+  <h3>A switch that learns</h3>
+  <p>All its cleverness is one dictionary. The same four messages as above:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PORTS = {"A": 1, "B": 2, "C": 3, "D": 4}
+MESSAGES = [("A", "C"), ("C", "A"), ("B", "C"), ("D", "everyone")]
+
+def switch(source, target, port, table):
+    table[source] = port                                # remember the sender
+    if target in table:
+        return [table[target]]
+    return [p for p in PORTS.values() if p != port]     # unknown, or a call to everyone
+
+table, wasted = {}, 0
+for source, target in MESSAGES:
+    out = switch(source, target, PORTS[source], table)
+    wasted += sum(target != "everyone" and p != PORTS[target] for p in out)
+    print(source, "->", target, "port", out, table)
+print("for nothing", wasted)</code></pre><pre class="out" aria-label="Output">A -> C port [2, 3, 4] {'A': 1}
+C -> A port [1] {'A': 1, 'C': 3}
+B -> C port [3] {'A': 1, 'C': 3, 'B': 2}
+D -> everyone port [1, 2, 3] {'A': 1, 'C': 3, 'B': 2, 'D': 4}
+for nothing 2</pre></div>
+  <h3>Counting domains</h3>
+  <p>At first every wire is alone. A device that does not stop messages brings all the wires on it into one group:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def count(links, joins):
+    groups = [{link} for link in links]
+    for box in joins:
+        touching = [g for g in groups if any(box in link for link in g)]
+        groups = [g for g in groups if g not in touching] + [set().union(*touching)]
+    return len(groups)
+
+rooms = [("pc1", "L"), ("pc2", "L"), ("pc3", "R"), ("pc4", "R")]
+middle = rooms + [("L", "M"), ("M", "R")]               # M is the device in the middle
+
+print("hub   ", count(middle, "LRM"), count(middle, "LRM"))
+print("bridge", count(middle, "LR"), count(middle, "LRM"))
+print("router", count(middle, "LR"), count(middle, "LR"))
+print("switch", count(rooms + [("L", "R")], ""), count(rooms + [("L", "R")], "LR"))</code></pre><pre class="out" aria-label="Output">hub    1 1
+bridge 2 1
+router 2 2
+switch 5 1</pre></div>
+  <p>In each line the collision domains come first, then the broadcast domains. In the last line the hubs in the two rooms are also changed to switches, so five wires give five collision domains.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Switches joined in a circle</h3>
+  <p>So that another wire remains if one breaks, each of four switches was joined to every other. Then one broadcast arrived. A switch’s envelope has no TTL, so the copies keep going round and keep growing. This is called a <strong>broadcast storm</strong>:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>links = {"A": "BCD", "B": "ACD", "C": "ABD", "D": "ABC"}
+
+flying = [("A", to) for to in links["A"]]
+for step in range(10):
+    flying = [(here, to) for source, here in flying for to in links[here] if to != source]
+print("still going round after 10 steps:", len(flying), "copies")</code></pre><pre class="out" aria-label="Output">still going round after 10 steps: 3072 copies</pre></div><div class="code good"><pre class="py" tabindex="0"><code>links = {"A": "BCD", "B": "A", "C": "A", "D": "A"}      # the extra wires are there, but closed
+
+flying = [("A", to) for to in links["A"]]
+for step in range(10):
+    flying = [(here, to) for source, here in flying for to in links[here] if to != source]
+print("still going round after 10 steps:", len(flying), "copies")</code></pre><pre class="out" aria-label="Output">still going round after 10 steps: 0 copies</pre></div>
+  <p>You do not have to unplug the extra wires. <strong>STP</strong> (Spanning Tree Protocol) lets the switches decide among themselves which wires stay closed, and opens them again if one breaks. The name comes from the <a href="../algorithms/minimum-spanning-tree.html">spanning tree</a>.</p>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A hub and a switch are the same</th><td class="plain" data-in="Right:">They look the same but work differently</td><td>A hub does not read the MAC at all, a switch reads and remembers it.</td></tr>
+      <tr><th scope="row">A switch learns from the receiver</th><td class="plain" data-in="Right:">It learns from the sender</td><td>The only proof of who is on which port is a message they sent themselves.</td></tr>
+      <tr><th scope="row">A switch stops broadcasts</th><td class="plain" data-in="Right:">A router or a VLAN stops them</td><td>A switch gives a message for everyone to everyone.</td></tr>
+      <tr><th scope="row">A repeater corrects wrong data</th><td class="plain" data-in="Right:">It only refreshes the signal</td><td>It does not know what the bits mean, and carefully passes the mistake on too.</td></tr>
+      <tr><th scope="row">You need the MAC of a far-away server</th><td class="plain" data-in="Right:">You need the MAC of the next router</td><td>A MAC works only as far as the neighbour, the IP is for the whole way.</td></tr>
+      <tr><th scope="row">A switch is enough for the internet</th><td class="plain" data-in="Right:">You need a router</td><td>The internet is another network, and a switch cannot take you there.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A repeater and a hub know signals, a bridge and a switch know MACs, a router knows IPs.</li>
+    <li>A switch learns from the sender, and sends to everyone if the receiver is unknown.</li>
+    <li>A switch works inside one network, a router between separate networks.</li>
+    <li>A switch divides the collision domain, a router divides the broadcast domain too.</li>
+    <li>ARP finds the MAC for a known IP, inside one network.</li>
+  </ul>
+  <p><strong>Practise:</strong> a router has a switch on each side, and each switch has 5 computers. How many collision domains, how many broadcast domains? Do not forget to count the router’s two wires. Then check with <code>count</code>.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Routing</strong>. The packet is in the router’s hands now. There are several roads ahead. Which one will it choose?</p>
+    <a href="routing.html">Read Routing</a>
+    <a class="also" href="ip-address.html">Read IP Address again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="devices.js"></script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kernel · CSE ভিত্তি</title>
+<meta name="description" content="Kernel কী, user mode আর kernel mode, system call, monolithic, microkernel ও hybrid kernel-এর তুলনা, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/operating-system/kernel.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Kernel</h1>
+    <p>Scheduler, memory, file system, driver, সবই তো দেখলেন। কিন্তু এরা থাকে কোথায়? আর একটি ভুল driver পুরো computer থামিয়ে দেয় কেন?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">একটি file পড়া</a>
+  <a href="#crash">কে মরলে কে মরে</a>
+  <a href="#compare">তিন ধরনের তুলনা</a>
+  <a href="#syscall">ভেতরে ঢোকার পথ</a>
+  <a href="#python">Python-এ kernel</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>রেস্তোরাঁর রান্নাঘরে গ্রাহক ঢুকতে পারেন না। আগুন, ছুরি, ভাঁড়ার, সব ভেতরে। কিছু চাইলে জানালায় গিয়ে বলতে হয়, ভেতরের লোক বানিয়ে জানালা দিয়েই বের করে দেয়।</p>
+  <p><strong>Kernel</strong> হলো সেই রান্নাঘর: operating system-এর কেন্দ্র, যে সরাসরি CPU, memory আর disk চালায়। Computer চালু হওয়া থেকে বন্ধ হওয়া পর্যন্ত সে memory-তেই থাকে। আর জানালাটির নাম <strong>system call</strong>।</p>
+  <p>দেয়ালটি শুধু কথার কথা নয়, CPU নিজে পাহারা দেয়। তার দুটি অবস্থা:</p>
+  <ul>
+    <li><strong>User mode:</strong> সাধারণ program চলে এখানে। Disk ছোঁয়া বা অন্যের memory পড়ার চেষ্টা করলে CPU আটকে দেয়।</li>
+    <li><strong>Kernel mode:</strong> সব ক্ষমতা খোলা। তাই এখানকার একটি ভুলেরও আটকানোর কেউ নেই।</li>
+  </ul>
+  <p>এখন আসল প্রশ্ন: রান্নাঘরে কাকে কাকে রাখব? সবাইকে এক ঘরে রাখলে কাজ দ্রুত, কিন্তু একজন আগুন লাগালে সবাই শেষ। শুধু চুলা ভেতরে রেখে বাকিদের আলাদা ঘরে বসালে নিরাপদ, কিন্তু প্রতিটি কথার জন্য চিরকুট পাঠাতে হয়। Kernel-এর ধরনগুলো এই এক প্রশ্নেরই আলাদা আলাদা উত্তর।</p>
+</section>
+
+<section id="run">
+  <h2>একটি file পড়া</h2>
+  <p>একই কাজ, তিন রকম kernel-এ। দেখুন কে কোন পাশে থাকে, আর দেয়ালটি কতবার পার হতে হয়:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Kernel-এর ধরন"></div>
+    <div class="zones" id="zones"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">দেয়াল পার <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Monolithic-এ ভেতরে ঢোকার পর বাকিটা সাধারণ function call, কয়েক ns-এর ব্যাপার। Microkernel-এ প্রতিটি ধাপে বার্তা যায় kernel হয়ে, সঙ্গে <a href="process.html">context switch</a>-ও লাগে। তাই একই কাজে তার খরচ বেশি। আসল system-এ ধাপ আরও থাকে, আর data আগে থেকেই memory-তে থাকলে disk পর্যন্ত যেতেই হয় না।</p>
+</section>
+
+<section id="crash">
+  <h2>কে মরলে কে মরে</h2>
+  <p>এবার উল্টো দিকটি। একটি অংশে ভুল ঘটান:</p>
+  <figure class="mem">
+    <p class="pick-title">Kernel-এর ধরন</p>
+    <div class="picks words" id="types" role="group" aria-label="Kernel-এর ধরন"></div>
+    <p class="pick-title">কোথায় ভুল</p>
+    <div class="picks words" id="faults" role="group" aria-label="কোথায় ভুল"></div>
+    <ul class="fates" id="fates"></ul>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>নিয়মটি একটিই: <strong>kernel mode-এ ভুল হলে সবাই বিপদে, user mode-এ হলে শুধু সে নিজে।</strong> Linux-এ এভাবে থেমে যাওয়ার নাম <strong>kernel panic</strong>, Windows-এ সেই বিখ্যাত <strong>blue screen</strong>। Kernel-এর সব ভুলেই যে computer সঙ্গে সঙ্গে থামে তা নয়, তবে ভেতরের কোন data নষ্ট হয়েছে জানা থাকে না বলে থেমে যাওয়াই অনেক সময় নিরাপদ।</p>
+</section>
+
+<section id="compare">
+  <h2>তিন ধরনের তুলনা</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Monolithic</th><th scope="col">Microkernel</th><th scope="col">Hybrid</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Kernel mode-এ</th><td class="plain" data-in="Monolithic:">প্রায় সব: scheduler, memory, file system, driver, network</td><td class="plain" data-in="Microkernel:">শুধু scheduling, memory-র মূল কাজ আর বার্তা পৌঁছানো</td><td class="plain" data-in="Hybrid:">বেশির ভাগ, তবে কিছু service আর driver বাইরে</td></tr>
+      <tr><th scope="row">ভেতরে কথা</th><td class="plain" data-in="Monolithic:">Function call</td><td class="plain" data-in="Microkernel:">বার্তা (IPC)</td><td class="plain" data-in="Hybrid:">দুটিই</td></tr>
+      <tr><th scope="row">গতি</th><td class="plain" data-in="Monolithic:">দ্রুত</td><td class="plain" data-in="Microkernel:">বার্তার বাড়তি খরচ আছে</td><td class="plain" data-in="Hybrid:">Monolithic-এর কাছাকাছি</td></tr>
+      <tr><th scope="row">Driver-এ ভুল</th><td class="plain" data-in="Monolithic:">পুরো system থামতে পারে</td><td class="plain" data-in="Microkernel:">শুধু driver-টি আবার চালু হয়</td><td class="plain" data-in="Hybrid:">Driver কোন পাশে, তার ওপর নির্ভর</td></tr>
+      <tr><th scope="row">Kernel-এর আকার</th><td class="plain" data-in="Monolithic:">বড়</td><td class="plain" data-in="Microkernel:">ছোট, তাই পরীক্ষা করা সহজ</td><td class="plain" data-in="Hybrid:">বড়</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="Monolithic:">Linux, পুরোনো Unix, FreeBSD</td><td class="plain" data-in="Microkernel:">MINIX 3, QNX, seL4</td><td class="plain" data-in="Hybrid:">Windows (NT), macOS (XNU)</td></tr>
+    </tbody>
+  </table>
+  <p>QNX চলে গাড়ি আর যন্ত্রপাতিতে, যেখানে থেমে যাওয়া চলে না। Linux চলে server আর phone-এ, যেখানে গতি বড় কথা। “Hybrid” শব্দটি নিয়ে তর্ক আছে, অনেকে বলেন এটি আসলে গোছানো monolithic।</p>
+
+  <h3>Module মানে microkernel নয়</h3>
+  <p>Linux চলতে চলতেই নতুন driver যোগ করতে পারে, computer বন্ধ না করে। এর নাম <strong>loadable kernel module</strong>। কিন্তু যোগ হওয়ার পর সেটি চলে kernel mode-এই, সবার সঙ্গে এক ঘরে। তাই Linux এখনও monolithic, শুধু অংশে অংশে খোলা-জোড়া যায়।</p>
+
+  <h3>আরও দুটি নাম</h3>
+  <ul>
+    <li><strong>Exokernel:</strong> kernel শুধু ভাগ করে দেয় কে কোন hardware পাবে। বাকিটা program নিজের মতো করে নেয়। মূলত গবেষণার জিনিস।</li>
+    <li><strong>Nanokernel:</strong> microkernel-এর চেয়েও ছোট, প্রায় শুধু interrupt আর সময় সামলায়। নামটি একেক জায়গায় একেক অর্থে চলে।</li>
+  </ul>
+</section>
+
+<section id="syscall">
+  <h2>ভেতরে ঢোকার তিন পথ</h2>
+  <p>User mode থেকে kernel mode-এ যাওয়ার দরজা মাত্র তিনটি:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">পথ</th><th scope="col">কখন</th><th scope="col">উদাহরণ</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">System call</th><td class="plain">Program নিজে চায়</td><td>File খোলা, নতুন process</td></tr>
+      <tr><th scope="row">Exception</th><td class="plain">চলতে গিয়ে গোলমাল</td><td>শূন্য দিয়ে ভাগ, <a href="paging.html">page fault</a></td></tr>
+      <tr><th scope="row">Interrupt</th><td class="plain">Hardware ডাকে</td><td>Key চাপা, disk-এর কাজ শেষ, ঘড়ির টিক</td></tr>
+    </tbody>
+  </table>
+  <p>ঘড়ির টিকটি জরুরি। একটি program অসীম loop-এ আটকে থাকলেও ঘড়ির interrupt এসে CPU-কে kernel-এর হাতে ফিরিয়ে দেয়। <a href="cpu-scheduling.html">Round Robin</a> চলে এর জোরেই।</p>
+
+  <h3>System call কত রকম</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">কাজ</th><th scope="col">Linux-এ নাম</th><th scope="col">কী করে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Process</th><td>fork, execve, wait4, exit</td><td>বানানো, চালানো, অপেক্ষা, শেষ করা</td></tr>
+      <tr><th scope="row">File</th><td>openat, read, write, close</td><td>খোলা, পড়া, লেখা, বন্ধ করা</td></tr>
+      <tr><th scope="row">যন্ত্র</th><td>ioctl</td><td>Terminal বা printer-এর মতো যন্ত্রকে বিশেষ নির্দেশ</td></tr>
+      <tr><th scope="row">তথ্য</th><td>getpid, uname</td><td>আমি কে, কোন system-এ চলছি</td></tr>
+      <tr><th scope="row">যোগাযোগ</th><td>pipe, socket</td><td>অন্য process বা অন্য computer-এর সঙ্গে কথা</td></tr>
+    </tbody>
+  </table>
+  <p>Python-এ <code>open()</code> বা <code>print()</code> লিখলে শেষ পর্যন্ত এগুলোই চলে। Library আপনার হয়ে জানালায় যায়।</p>
+</section>
+
+<section id="python">
+  <h2>Python থেকে kernel-এর কাছে</h2>
+  <h3>প্রায় সরাসরি system call</h3>
+  <p><code>os</code>-এর এই function-গুলো kernel-এর জানালার খুব কাছাকাছি:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import os, tempfile
+
+path = os.path.join(tempfile.mkdtemp(), "note.txt")
+
+fd = os.open(path, os.O_CREAT | os.O_WRONLY)    # fd: kernel-এর দেওয়া একটি নম্বর
+print("লেখা হলো", os.write(fd, b"hello kernel"), "byte")
+os.close(fd)
+
+fd = os.open(path, os.O_RDONLY)
+print(os.read(fd, 5))                           # সবচেয়ে বেশি 5 byte
+print(os.read(fd, 100))
+os.close(fd)</code></pre><pre class="out" aria-label="Output">লেখা হলো 12 byte
+b'hello'
+b' kernel'</pre></div>
+  <h3>Driver মরল, বাকিরা চলছে</h3>
+  <p>Microkernel-এর কৌশলটি ছোট করে। Driver আলাদা process, তাই সে মরলেও আমরা বেঁচে থাকি, আর নতুন করে চালু করি:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import subprocess, sys
+
+DRIVER = """
+import os, sys
+block, attempt = int(sys.argv[1]), int(sys.argv[2])
+if block == 2 and attempt == 1:
+    os._exit(1)                                 # হঠাৎ মৃত্যু
+print("data", block)
+"""
+
+def ask(block):
+    for attempt in range(1, 4):
+        run = subprocess.run([sys.executable, "-c", DRIVER, str(block), str(attempt)],
+                             capture_output=True, text=True)
+        if run.returncode == 0:
+            return run.stdout.strip()
+        print("driver মরেছে, আবার চালু করছি")
+
+for block in [1, 2, 3]:
+    print(ask(block))</code></pre><pre class="out" aria-label="Output">data 1
+driver মরেছে, আবার চালু করছি
+data 2
+data 3</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>একটু একটু করে জানালায় যাওয়া</h3>
+  <p>প্রতিটি system call-এ দেয়াল দুবার পার হতে হয়। একসঙ্গে অনেকটা দিলে একবারেই হয়।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+fd = os.open(os.devnull, os.O_WRONLY)
+calls = 0
+for letter in b"x" * 10000:
+    os.write(fd, bytes([letter]))
+    calls += 1
+os.close(fd)
+print(calls, "বার system call")</code></pre><pre class="out" aria-label="Output">10000 বার system call</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os
+
+fd = os.open(os.devnull, os.O_WRONLY)
+done, calls = 0, 0
+data = b"x" * 10000
+while done &lt; len(data):                         # write কম লিখলে বাকিটা আবার
+    done += os.write(fd, data[done:])
+    calls += 1
+os.close(fd)
+print(calls, "বার system call")</code></pre><pre class="out" aria-label="Output">1 বার system call</pre></div>
+  <p>Python-এর সাধারণ <code>open()</code> নিজেই লেখা জমিয়ে রেখে একসঙ্গে পাঠায়।</p>
+  <h3>Kernel “না” বলতে পারে, সেটি ভুলে যাওয়া</h3>
+  <p>File নেই, অনুমতি নেই, জায়গা নেই। System call সব সময় সফল হয় না।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os
+
+fd = os.open("/nei/khata.txt", os.O_RDONLY)
+print(os.read(fd, 100))</code></pre><pre class="out" aria-label="Output">FileNotFoundError: [Errno 2] No such file or directory: '/nei/khata.txt'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import errno, os
+
+try:
+    fd = os.open("/nei/khata.txt", os.O_RDONLY)
+    print(os.read(fd, 100))
+    os.close(fd)
+except OSError as error:
+    print("kernel বলল:", errno.errorcode[error.errno])</code></pre><pre class="out" aria-label="Output">kernel বলল: ENOENT</pre></div>
+  <p><code>ENOENT</code> মানে “এমন কিছু নেই”।</p>
+  <h3>Kernel আর operating system এক ভাবা</h3>
+  <p>Kernel হলো কেন্দ্র, পুরো OS নয়। Shell, file দেখার window, settings, এগুলো OS-এর সঙ্গে আসে, কিন্তু চলে user mode-এ। Linux নিজে একটি kernel। Ubuntu আর Android দুটিরই ভেতরে Linux, অথচ OS হিসেবে দুটি একেবারে আলাদা।</p>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Kernel হলো OS-এর কেন্দ্র, যে kernel mode-এ চলে আর hardware সামলায়।</li>
+    <li>Program kernel-কে ডাকে system call দিয়ে।</li>
+    <li>Monolithic: প্রায় সব ভেতরে। দ্রুত, কিন্তু একটি ভুলে সব থামতে পারে।</li>
+    <li>Microkernel: শুধু মূল কাজ ভেতরে। নিরাপদ, কিন্তু বার্তার খরচ আছে।</li>
+    <li>Hybrid: বেশির ভাগ ভেতরে, কিছু বাইরে।</li>
+    <li>Linux monolithic, module থাকলেও।</li>
+  </ul>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Boot: চালু হওয়ার গল্প</strong>। Kernel সব সামলায়। কিন্তু power button চাপার মুহূর্তে RAM ফাঁকা, kernel ঘুমিয়ে disk-এ। তাকে জাগায় কে?</p>
+    <a href="boot.html">Boot: চালু হওয়ার গল্প পড়ুন</a>
+    <a class="also" href="raid.html">RAID আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="kernel.js"></script>
+</body>
+</html>

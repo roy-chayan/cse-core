@@ -1,0 +1,212 @@
+=== 1 architecture/electronics
+%e
+Both cut the circuit when too much current flows, so that the wires do not overheat and catch fire.
+
+| | Fuse | MCB |
+| How it cuts | The wire inside melts | The switch trips by itself (by heat and magnetism) |
+| Starting again | Needs a new fuse | Just lift the switch |
+| Price | Low | Higher |
+| Speed | Very fast in a short circuit | Fast, usually a few milliseconds |
+
+**An MCB suits a modern office.** You switch it back on in a second, you can see which line has the fault, and nobody can fit a wire of the wrong size.
+=== 2 architecture/electronics
+%e
+Join P-type and N-type semiconductor and you have a **PN junction diode**. At the joint, electrons and holes combine and leave a **depletion layer**, which blocks current.
+%c
+ Anode (P) ----|>|---- Cathode (N)
+%e
+| | Forward bias | Reverse bias |
+| Connection | + to P, − to N | − to P, + to N |
+| Depletion layer | Becomes thin | Becomes wide |
+| Current | Flows well above about 0.7 V in silicon | Almost none, only a tiny leakage |
+| Acts like | A closed switch | An open switch |
+
+If the reverse voltage is too high, breakdown happens and a large current flows suddenly.
+=== 3 software-security/oop
+%e
+- **Inheritance:** one class gets the fields and methods of another. In Java we write `extends`. The same code is not written again.
+- **Polymorphism:** a method with one name does different work for different objects. Overloading is settled at compile time, overriding at run time.
+
+**Overriding** means the child class rewrites a parent's method with the same name and the same parameters.
+%c
+class Account {
+    double interest(double balance) { return 0; }
+}
+class Savings extends Account {
+    @Override
+    double interest(double balance) { return balance * 0.06; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Savings();
+        System.out.println(a.interest(1000));   // 60.0
+    }
+}
+%e
+The type of `a` is Account but the object is a Savings, so the method of Savings runs.
+=== 4 networking/http
+%e
+| | GET | POST |
+| Data goes in | The URL, `?id=5` | The body of the request |
+| Used for | Fetching; nothing changes on the server | Sending; the server may change something |
+| Cache, bookmark | Yes | Usually not |
+| Sending it again | No harm | The work may be done twice, such as paying twice |
+
+Never send a password by GET, because URLs stay in the history and in logs. But POST does not encrypt anything either; that is the job of HTTPS.
+=== 5 operating-system/virtualization
+%c
+CPU     : 32 / 4          = 8 VMs
+RAM     : 96 / 16         = 6 VMs   <- smallest
+Storage : 4000 / 500      = 8 VMs
+%e
+**At most 6 VMs**, because all three needs must be met and RAM runs out first. So **RAM is the limit**.
+
+With 6 VMs running, 8 cores and 1 TB of storage stay unused. For more VMs, add RAM: with 128 GB, 8 would fit.
+=== 6 database/commands
+%c
+CREATE TABLE student (
+    roll_no        INT PRIMARY KEY,
+    name           VARCHAR(100) NOT NULL,
+    department     VARCHAR(50),
+    email          VARCHAR(100) UNIQUE,
+    admission_date DATE
+);
+%e
+| Column | Type | Reason |
+| roll_no | INT | A number; small and quick to compare |
+| name | VARCHAR(100) | Names have different lengths |
+| department | VARCHAR(50) | Short text |
+| email | VARCHAR(100) | Text; UNIQUE, so no two are the same |
+| admission_date | DATE | Can be sorted and calculated as a date |
+
+**Primary key: roll_no.** It is different for everyone, never empty and never changes. An email can change and two people can share a name. If roll numbers have letters or leading zeros, use VARCHAR instead of INT.
+=== 7 networking/ip-address
+%e
+We need 4 subnets, and 2² = 4, so we borrow **2 bits** from the host part: /24 becomes **/26**, mask **255.255.255.192**. Each has 2⁶ = 64 addresses, 62 of them for hosts.
+%c
+Network            Hosts               Broadcast
+192.168.1.0/26     .1   to .62         192.168.1.63
+192.168.1.64/26    .65  to .126        192.168.1.127
+192.168.1.128/26   .129 to .190        192.168.1.191
+192.168.1.192/26   .193 to .254        192.168.1.255
+=== 8 software-security/security-basics
+%e
+| | Virus | Worm |
+| Where it lives | Inside another file or program | It is a whole program by itself |
+| How it spreads | When a person runs or shares the file | By itself, through weaknesses in the network |
+| How it copies | Attaches itself to other files | Sends itself to other computers |
+| Harm | Damages or changes files | Floods the network, and may carry something harmful |
+| Example | CIH | WannaCry, Code Red |
+
+In short, a virus needs a person's help and a worm does not, so worms spread much faster.
+=== 9 software-security/web-security
+%e
+**SQL injection:** if the user's text is glued straight into the SQL, that text becomes a command. Below, someone logs in without a password.
+%c
+input : ' OR '1'='1
+query : SELECT * FROM users WHERE name = '' OR '1'='1'
+
+safe  : cursor.execute("SELECT * FROM users WHERE name = ?", (name,))
+%e
+**Prevention:** parameterized queries (the most important), checking the input, and giving the database user few rights.
+
+**XSS (Cross-Site Scripting):** the attacker leaves a `<script>` in, say, a comment. When others open the page, the script runs in their browsers and may steal their cookies.
+
+**Prevention:** escape text before showing it (`<` becomes `&lt;`), a Content-Security-Policy, and HttpOnly cookies.
+
+The difference: SQL injection attacks the database, XSS attacks the browsers of other users.
+=== 10 architecture/logic-gate
+%e
+It takes 4 NAND gates.
+%c
+A --+--------------[2]--N2--+
+    |               |       |
+    +--\            |      [4]-- Y
+        [1]---N1----+       |
+    +--/            |       |
+    |               |       |
+B --+--------------[3]--N3--+
+
+[1] to [4] are NAND gates.
+
+N1 = NAND(A, B)     N2 = NAND(A, N1)
+N3 = NAND(B, N1)    Y  = NAND(N2, N3)
+
+A B | N1 N2 N3 | Y
+0 0 |  1  1  1 | 0
+0 1 |  1  1  0 | 1
+1 0 |  1  0  1 | 1
+1 1 |  0  1  1 | 0
+%e
+The two inputs of NAND 1 are A and B. Y is 1 only when A and B differ.
+=== 11 architecture/k-map
+%e
+| | Multiplexer (MUX) | Demultiplexer (DEMUX) |
+| Job | Picks one of many inputs for the output | Sends one input to one of many outputs |
+| Inputs and outputs | 2ⁿ inputs, 1 output | 1 input, 2ⁿ outputs |
+| Select lines | n | n |
+| In short | Data selector | Data distributor |
+| Use | Sending many phone calls over one wire | Separating them again at the other end |
+
+A 4-to-1 MUX: Y = S1′S0′D0 + S1′S0D1 + S1S0′D2 + S1S0D3.
+=== 12 database/commands
+%e
+**JDBC (Java Database Connectivity)** is the Java API that lets a Java program talk to any relational database. If the database changes, only the driver and the URL change.
+
+1. Add the MySQL driver (Connector/J) to the project.
+2. Open a connection with `DriverManager.getConnection`.
+3. Make a `PreparedStatement`.
+4. Run it: `executeQuery` to read, `executeUpdate` to change.
+5. Read the rows from the `ResultSet`.
+6. Close the connection (try-with-resources does it for you).
+%c
+import java.sql.*;
+
+public class Demo {
+    public static void main(String[] args) throws SQLException {
+        String url = "jdbc:mysql://localhost:3306/bank";
+        String sql = "SELECT name FROM account WHERE id = ?";
+        try (Connection con = DriverManager.getConnection(url, "user", "password");
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, 5);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) System.out.println(rs.getString("name"));
+            }
+        }
+    }
+}
+=== 13 networking/devices
+%e
+A **switch** joins the devices inside one network and sends a frame only to the right device. A **router** joins different networks and chooses the path for a packet.
+
+| | Switch | Router |
+| OSI layer | 2, Data Link | 3, Network |
+| Address | MAC address | IP address |
+| Joins | Devices of one LAN | Different networks, such as a LAN and the internet |
+| Table | MAC address table | Routing table |
+| Broadcast | Passes it to everyone | Stops it |
+=== 14 operating-system/cpu-scheduling
+%e
+In FCFS whoever comes first runs first, and runs until it finishes.
+%c
+|     P1      |   P2   |  P3 |
+0             5        8     10
+
+Process  Arrival  Burst  Finish  Turnaround  Waiting
+P1          0       5       5         5          0
+P2          1       3       8         7          4
+P3          2       2      10         8          6
+
+Average turnaround = (5 + 7 + 8) / 3 = 6.67
+Average waiting    = (0 + 4 + 6) / 3 = 3.33
+%e
+Turnaround = finish − arrival, and waiting = turnaround − burst.
+=== 15 software-security/sdlc
+%e
+**The incremental model** (Agile also fits, since it too delivers in small rounds and asks for feedback). First searching and lending books, then fines in the next phase, then online reservations, and so on.
+
+- **Useful early:** the library can use the first part before the whole system is ready.
+- **Feedback is used:** what is learned from each release goes into the next, so changes cost less.
+- Mistakes are found while the part is still small.
+
+Waterfall does not fit, because users see everything only at the very end.

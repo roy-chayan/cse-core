@@ -1,0 +1,112 @@
+=== 1 networking/http
+%e
+**All four are false.**
+
+1. **False:** the page has text and three images, so the client sends **4** requests and gets 4 responses. One request, one response.
+2. **False:** google.com and facebook.com are different servers, and one connection goes to one server. For two pages on the **same** server it would be true.
+3. **False:** with non-persistent connections every request has its own TCP connection, so one segment cannot carry two HTTP messages.
+4. **False:** the body can be empty, as in `304 Not Modified`, `204 No Content`, or the answer to a HEAD request.
+=== 2 = officer-written:4:5
+=== 3 architecture/storage
+%e
+The number of words is the same (16); only each word must grow from 4 to 8 bits. So we need (16 × 8) / (16 × 4) = **2 chips, side by side**.
+%c
+              A0-A3 (address, 16 words)
+               |
+       +-------+---------+
+       |                 |
+  +---------+       +---------+
+  | RAM 1   |       | RAM 2   |
+  | 16 x 4  |       | 16 x 4  |
+  +---------+       +---------+
+    |  CS, R/W go to both  |
+    |                      |
+  D0-D3                  D4-D7
+    \______ 8-bit data ____/
+%e
+- The address (A0 to A3), chip select and read/write go to **both alike**, so both open the same place together.
+- Only the data lines differ: one gives the lower 4 bits, the other the upper 4.
+- To get more words instead (such as 32 × 4), an extra address bit would choose the chip.
+=== 4 architecture/electronics
+%e
+The circuit is not in the source, so the value of Vout cannot be given. The question says 1 = 5 V and 0 = 0 V, so it is probably a **DAC made from a summing amplifier**. The formulas:
+%c
+Inverting      : Vout = -(Rf / Rin) x Vin
+Non-inverting  : Vout = (1 + Rf / R1) x Vin
+Summing        : Vout = -Rf x (V1/R1 + V2/R2 + V3/R3 + ...)
+
+Example: R1 = 1k, R2 = 2k, R3 = 4k, R4 = 8k, Rf = 0.8k, input 1010
+  Vout = -0.8 x (5/1 + 0/2 + 5/4 + 0/8) = -0.8 x 6.25 = -5 V
+%e
+**Everything comes from two rules:** the two inputs of the op-amp have the same voltage (virtual short), and no current enters the inputs. The output cannot go beyond the supply voltage.
+=== 5 database/join
+%c
+-- Employees(ename, street, city)   Works(ename, cname, salary, joindate)
+-- Company(cname, city)             Manages(ename, mname)
+
+-- i) work for First Corporation Bank and earn more than 3000
+SELECT e.ename, e.street, e.city
+FROM Employees e
+JOIN Works w ON w.ename = e.ename
+WHERE w.cname = 'First Corporation Bank' AND w.salary > 3000;
+
+-- ii) live in the same city as their company
+SELECT e.ename
+FROM Employees e
+JOIN Works w   ON w.ename = e.ename
+JOIN Company c ON c.cname = w.cname
+WHERE e.city = c.city;
+
+-- iii) 10 percent raise
+UPDATE Works
+SET salary = salary * 1.10
+WHERE cname = 'First Corporation Bank';
+
+-- iv) companies with a payroll under 100000
+SELECT cname, SUM(salary) AS payroll
+FROM Works
+GROUP BY cname
+HAVING SUM(salary) < 100000;
+%e
+Payroll means the sum of all salaries, so SUM; and the condition is on a group, so HAVING.
+=== 6 architecture/k-map
+%e
+Choosing one of 8 inputs needs 3 select lines (2³ = 8). When E = 0 the output is always 0.
+%c
+        +--------+
+ D0 ----|        |
+ D1 ----|        |
+  ...   |  8:1   |---- Y
+ D7 ----|  MUX   |
+ E  ----|        |
+        +--------+
+          |  |  |
+          S2 S1 S0
+
+Y = E ( S2'S1'S0' D0 + S2'S1'S0 D1 + S2'S1 S0' D2 + S2'S1 S0 D3
+      + S2 S1'S0' D4 + S2 S1'S0 D5 + S2 S1 S0' D6 + S2 S1 S0 D7 )
+%e
+Inside are 8 AND gates (one for each data line), 3 NOT gates and one OR gate at the end. Only one AND is open at a time. For example, with S2S1S0 = 101, Y = D5.
+=== 7 architecture/k-map
+%e
+The segment is on for 2, 3, 5, 6, 7, 8, 9. The values 10 to 15 never happen in BCD, so they are **don't care (X)**.
+%c
+SOP: F = A'B'CD' + A'B'CD + A'BC'D + A'BCD' + A'BCD
+       + AB'C'D' + AB'C'D
+
+         CD
+         00  01  11  10
+AB  00    0   0   1   1
+    01    0   1   1   1
+    11    X   X   X   X
+    10    1   1   X   X
+
+Bottom two rows (8)      -> A
+Right two columns (8)    -> C
+Middle: 5, 7, 13, 15 (4) -> B D
+
+F = A + C + B D
+%e
+The groups are this large because we took the don't cares as 1.
+
+Note: the real segment "a" is on for 0 as well. If the question included 0, the answer would be F = A + C + BD + B′D′.

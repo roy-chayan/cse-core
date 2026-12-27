@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Email, Files and Remote Login · CSE Foundations</title>
+<meta name="description" content="How an email travels (SMTP, MX, POP3, IMAP), SPF, DKIM and DMARC, FTP, FTPS and SFTP, Telnet and SSH with keys, well-known ports and netstat. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/email-ssh.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Email, Files and Remote Login</h1>
+    <p>Sending a letter, fetching a file, giving orders to a server in another country: each has its own language and its own door.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#mail">The road of a letter</a>
+  <a href="#files">Moving files</a>
+  <a href="#ssh">Remote login: SSH</a>
+  <a href="#ports">Which port?</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>The web is not the only thing on the internet. Every kind of work has its own set of rules, its own <strong>protocol</strong>: for letters, for files, for sitting at a computer far away. All of them run on top of <a href="tcp-udp.html">TCP</a>, each at its own port.</p>
+  <p>Begin with the post office. You can drop a letter in any box in the city. But to get your own letters, you must open your own box, with your key. <strong>Sending and collecting are two different jobs</strong>, so email needs two protocols.</p>
+</section>
+
+<section id="mail">
+  <h2>The road of a letter</h2>
+  <p>Rina (a.example) writes to Karim (b.example):</p>
+  <div class="play">
+    <div class="diary" id="diary"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SMTP</th><th scope="col">POP3</th><th scope="col">IMAP</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Full name</th><td class="plain" data-in="SMTP:">Simple Mail Transfer Protocol</td><td class="plain" data-in="POP3:">Post Office Protocol, version 3</td><td class="plain" data-in="IMAP:">Internet Message Access Protocol</td></tr>
+      <tr><th scope="row">Job</th><td class="plain" data-in="SMTP:">Sends</td><td class="plain" data-in="POP3:">Brings</td><td class="plain" data-in="IMAP:">Brings</td></tr>
+      <tr><th scope="row">Where the letters live</th><td class="plain" data-in="SMTP:">On the way</td><td class="plain" data-in="POP3:">Usually taken down and removed from the server</td><td class="plain" data-in="IMAP:">On the server</td></tr>
+      <tr><th scope="row">Two phones, one mailbox</th><td class="plain" data-in="SMTP:">Not its job</td><td class="plain" data-in="POP3:">Each sees different things</td><td class="plain" data-in="IMAP:">Both see the same</td></tr>
+      <tr><th scope="row">Without internet</th><td class="plain" data-in="SMTP:">Not its job</td><td class="plain" data-in="POP3:">Old letters can be read</td><td class="plain" data-in="IMAP:">Only what was saved</td></tr>
+      <tr><th scope="row">Port</th><td class="plain" data-in="SMTP:">25 between servers, 587 from an app, 465 with TLS</td><td class="plain" data-in="POP3:">110, with TLS 995</td><td class="plain" data-in="IMAP:">143, with TLS 993</td></tr>
+    </tbody>
+  </table>
+  <h3>Whose name is on the envelope</h3>
+  <p>When SMTP was made, everyone trusted everyone. So anybody can write any name under “From”. Today three records in DNS help the receiver check. <strong>SPF:</strong> which servers may send for this domain. <strong>DKIM:</strong> a <a href="../software-security/encryption.html">signature</a> on the letter. <strong>DMARC:</strong> do these two belong to the name in “From”, and what to do if not. A picture or a file travels inside the letter as text, by the rules of <strong>MIME</strong>.</p>
+</section>
+
+<section id="files">
+  <h2>Moving files</h2>
+  <p><strong>FTP</strong> (File Transfer Protocol) is older than the web. Its strange habit: it opens <strong>two</strong> connections. On port 21 the orders go, such as “show the list” or “give me that file”. The file itself comes on another connection. In <em>active</em> mode the server calls you from port 20, and your firewall often stops it. So today <em>passive</em> mode is usual: you make both calls.</p>
+  <p>FTP’s greatest fault: the password and the file go in open letters. Two cures, with names easily mixed up:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">What it is</th><th scope="col">Port</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">FTP</th><td class="plain" data-in="What it is:">Two connections, nothing hidden</td><td class="plain" data-in="Port:">21, 20</td></tr>
+      <tr><th scope="row"><strong>FTPS</strong></th><td class="plain" data-in="What it is:">FTP inside TLS, the lock of HTTPS</td><td class="plain" data-in="Port:">21 or 990</td></tr>
+      <tr><th scope="row"><strong>SFTP</strong></th><td class="plain" data-in="What it is:">Another protocol altogether, inside SSH. One connection</td><td class="plain" data-in="Port:">22</td></tr>
+      <tr><th scope="row">TFTP</th><td class="plain" data-in="What it is:">Very small, over UDP, no password. For starting machines inside a network</td><td class="plain" data-in="Port:">69</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ssh">
+  <h2>Sitting at a computer far away: SSH</h2>
+  <p>A server has no screen or keyboard, and it may be in another country. With <strong>Telnet</strong> (port 23) you could type to it, but every letter, the password too, went openly. <strong>SSH</strong> (Secure Shell, port 22) does the same through a locked pipe.</p>
+  <p>Better than a password is a <strong>pair of keys</strong>. The public one is kept on the server, the private one never leaves your computer:</p>
+  <ol>
+    <li>You make the pair once: <code>ssh-keygen</code>.</li>
+    <li>You put the public key on the server, in the file <code>~/.ssh/authorized_keys</code>.</li>
+    <li>You connect: <code>ssh rina@server</code>. First the server proves who it is with its own key. Your computer remembers it from last time.</li>
+    <li>Your computer signs some data that belongs only to this connection, with your private key.</li>
+    <li>The server checks the signature with the public key. It fits, and you are in. Nothing secret has travelled.</li>
+  </ol>
+  <p>There is nothing to guess, so the thousands of robots that try passwords all day get nowhere. After keys work, turn password login off, and do not let <code>root</code> in directly.</p>
+</section>
+
+<section id="ports">
+  <h2>Which port?</h2>
+  <p>You are at the firewall. Open one port, and only one:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Port"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+  <h3>Seeing which doors are open</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Command</th><th scope="col">What it shows</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>netstat -an</code>, on Linux <code>ss -tuln</code></th><td class="plain" data-in="What it shows:">Open connections, and the ports that are waiting</td></tr>
+      <tr><th scope="row"><code>ipconfig</code>, on Linux <code>ip addr</code></th><td class="plain" data-in="What it shows:">Your own address, mask and gateway</td></tr>
+      <tr><th scope="row"><code>ping</code></th><td class="plain" data-in="What it shows:">Does it answer, and how fast</td></tr>
+      <tr><th scope="row"><code>tracert</code>, on Linux <code>traceroute</code></th><td class="plain" data-in="What it shows:">Every router on the way</td></tr>
+      <tr><th scope="row"><code>nslookup</code></th><td class="plain" data-in="What it shows:">The address behind a name</td></tr>
+      <tr><th scope="row"><code>arp -a</code></th><td class="plain" data-in="What it shows:">Which IP has which MAC, nearby</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Listening to SMTP</h3>
+  <p>A tiny post office and an app talk on one computer. S is the server, C is the app. It is all plain words:</p>
+    <div class="code "><pre class="py" tabindex="0"><code>import smtplib, socket, threading
+from email.message import EmailMessage
+
+def post_office(door):                      # a very small server
+    line, _ = door.accept()
+    talk = line.makefile("rw", newline="\r\n")
+    def say(text):
+        print("S:", text); talk.write(text + "\n"); talk.flush()
+    say("220 mail.b.example ready")
+    for got in talk:
+        got = got.strip(); print("C:", got)
+        if got.upper() == "DATA":
+            say("354 go on, end with a dot")
+            while talk.readline().strip() != ".":
+                pass
+            say("250 kept")
+        elif got.upper() == "QUIT":
+            say("221 bye"); break
+        else:
+            say("250 ok")
+
+door = socket.create_server(("127.0.0.1", 0))
+server = threading.Thread(target=post_office, args=(door,)); server.start()
+
+letter = EmailMessage()
+letter["From"], letter["To"] = "rina@a.example", "karim@b.example"
+letter["Subject"] = "Tomorrow"
+letter.set_content("The meeting is at ten.")
+with smtplib.SMTP(*door.getsockname(), local_hostname="a.example") as app:
+    app.send_message(letter)
+server.join()</code></pre><pre class="out" aria-label="Output">S: 220 mail.b.example ready
+C: ehlo a.example
+S: 250 ok
+C: mail FROM:&lt;rina@a.example>
+S: 250 ok
+C: rcpt TO:&lt;karim@b.example>
+S: 250 ok
+C: data
+S: 354 go on, end with a dot
+S: 250 kept
+C: QUIT
+S: 221 bye</pre></div>
+
+  <h3>Is the door open?</h3>
+  <p>What netstat and firewall testers ask, in one line:</p>
+    <div class="code "><pre class="py" tabindex="0"><code>import socket
+
+door = socket.create_server(("127.0.0.1", 0))      # 0: any free port
+port = door.getsockname()[1]
+
+def is_open(port):
+    with socket.socket() as s:
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+print(is_open(port))
+door.close()
+print(is_open(port))</code></pre><pre class="out" aria-label="Output">True
+False</pre></div>
+
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Believing the name in “From”</h3>
+  <p>The name was written by whoever sent it. The line that counts is the one your own mail server added after checking. A cheat can pass SPF and DKIM with a domain of their own. Only DMARC compares that domain with the name in “From”:</p>
+    <div class="code bad"><pre class="py" tabindex="0"><code>from email import message_from_string
+
+letter = message_from_string("""From: Bank &lt;help@bank.example>
+Authentication-Results: mx.b.example; spf=pass; dkim=pass; dmarc=fail
+Subject: Send your password
+
+Quick!""")
+if "bank.example" in letter["From"]:
+    print("It is from the bank")</code></pre><pre class="out" aria-label="Output">It is from the bank</pre></div>
+  <div class="code good"><pre class="py" tabindex="0"><code>from email import message_from_string
+
+letter = message_from_string("""From: Bank &lt;help@bank.example>
+Authentication-Results: mx.b.example; spf=pass; dkim=pass; dmarc=fail
+Subject: Send your password
+
+Quick!""")
+checks = letter["Authentication-Results"]   # added by our own server
+if "dmarc=pass" in checks:
+    print("Really sent by bank.example")
+else:
+    print("Do not believe the name:", checks.split("; ", 1)[1])</code></pre><pre class="out" aria-label="Output">Do not believe the name: spf=pass; dkim=pass; dmarc=fail</pre></div>
+
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SMTP brings the letters</th><td class="plain" data-in="Right:">SMTP sends, POP3 and IMAP bring</td><td class="plain" data-in="Why:">Sending and collecting are separate jobs.</td></tr>
+      <tr><th scope="row">SFTP is FTP with a lock</th><td class="plain" data-in="Right:">That is FTPS. SFTP is a part of SSH</td><td class="plain" data-in="Why:">The names are alike, the protocols are not.</td></tr>
+      <tr><th scope="row">Sending the private key to the server</th><td class="plain" data-in="Right:">Only the public one</td><td class="plain" data-in="Why:">Whoever has the private key is you.</td></tr>
+      <tr><th scope="row">Port 22 open to the whole world, with passwords</th><td class="plain" data-in="Right:">Keys, and only from known addresses or a VPN</td><td class="plain" data-in="Why:">Robots begin to try within minutes.</td></tr>
+      <tr><th scope="row">POP3 on phone and laptop both</th><td class="plain" data-in="Right:">IMAP</td><td class="plain" data-in="Why:">POP3 may take the letter down on one, and the other never sees it.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>SMTP sends a letter, POP3 and IMAP bring it. MX in DNS says where to take it.</li>
+    <li>IMAP leaves the letters on the server, POP3 takes them down.</li>
+    <li>Anyone can write any name in “From”. SPF, DKIM and DMARC help to check.</li>
+    <li>FTP uses two connections and hides nothing. Use SFTP or FTPS.</li>
+    <li>SSH in place of Telnet, and keys in place of passwords.</li>
+    <li>21 FTP, 22 SSH, 23 Telnet, 25 and 587 SMTP, 110 POP3, 143 IMAP.</li>
+  </ul>
+  <p><strong>Practise:</strong> open an email you have received and look for “Show original” or “View source”. Find the lines spf, dkim and dmarc. What do they say?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Firewall and Proxy</strong>. The people on the way cannot read any more. But who decides who may enter your network?</p>
+    <a href="firewall-proxy.html">Read Firewall and Proxy</a>
+    <a class="also" href="https.html">Read HTTPS again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="email-ssh.js"></script>
+</body>
+</html>

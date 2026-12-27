@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Testing · CSE Foundations</title>
+<meta name="description" content="What software testing is, unit test, integration test, edge case, coverage, TDD, pytest, regression test and common mistakes. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/testing.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Testing</h1>
+    <p>“But it works on my computer!” Where is the proof?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#hunt">Bug hunting</a>
+  <a href="#steps">First the test, then the code</a>
+  <a href="#kinds">Small tests, big tests</a>
+  <a href="#enough">How many tests are enough</a>
+  <a href="#python">Tests in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Before a new bridge opens, trucks full of sand are parked on it to see. Nobody says, “I designed it myself, it will not break.” With code, that is often exactly what we say.</p>
+  <p>Running it once by hand is good, but if you change a line tomorrow, will you check it all by hand again? A tenth time? A <strong>test</strong> is that checking written down in code, so that one command does it in a few seconds, as often as you like.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fee(age):                               # free under 5, half under 12
+    if age &lt; 5:
+        return 0
+    elif age &lt; 12:
+        return 50
+    else:
+        return 100
+
+def test_fee():
+    assert fee(3) == 0
+    assert fee(8) == 50
+    assert fee(30) == 100
+
+test_fee()
+print("all passed")</code></pre><pre class="out" aria-label="Output">all passed</pre></div>
+
+  <p>Every test has three parts: <strong>arrange</strong> (what to give), <strong>act</strong> (whom to call), <strong>assert</strong> (what should come). The answer for the last one comes from your head, not from the code.</p>
+</section>
+
+<section id="hunt">
+  <h2>Bug hunting</h2>
+  <p>Somebody wrote the <code>fee</code> above with one wrong line each time, four different wrong versions. Your job is to choose ages that catch them all. Now there are the three tests from above:</p>
+  <figure class="mem">
+    <div class="picks" id="ages" role="group" aria-label="Which ages to test with"></div>
+    <ul class="bugs" id="bugs"></ul>
+    <div class="answer"><p><span>Caught</span><b id="caught"></b></p></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Together 3, 8 and 30 ran every line of <code>fee</code>, so the <strong>coverage</strong> is 100%. Even so two bugs were hiding. Coverage tells you which lines <em>ran</em>, not whether they ran correctly.</p>
+  <p>Which values should you check? Just before a limit, right on it, just after it. And the strange ones: zero, negative, empty text, an empty list, something very big. These are called <strong>edge cases</strong>.</p>
+</section>
+
+<section id="steps">
+  <h2>First the test, then the code</h2>
+  <p>Many people walk the other way. First they write the test, see it fail (red), then write just enough code to pass (green), then tidy up. It is called <strong>Test-Driven Development</strong>, TDD:</p>
+  <div class="play">
+    <div class="duo sides trio">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Test</h4><div class="tests" id="tests"></div></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">State <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>You do not always have to write this way. But in one place it is almost a rule: <strong>when you find a bug, first write a test for that bug, then repair it</strong>. Then it can never quietly come back.</p>
+</section>
+
+<section id="kinds">
+  <h2>Small tests, big tests</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">What it checks</th><th scope="col">What it is like</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Unit test</th><td class="plain">One function alone</td><td>A thousand run in a few seconds, and it shows at once where the mistake is</td></tr>
+      <tr><th scope="row">Integration test</th><td class="plain">Several parts together, for example code and database</td><td>A little slower, catches mistakes at the joints</td></tr>
+      <tr><th scope="row">End-to-end test</th><td class="plain">The whole path in a real browser</td><td>Slow and fragile, but it sees what the user sees</td></tr>
+    </tbody>
+  </table>
+  <p>So there are most of the small ones and only a few big ones. Drawn, it looks like a pyramid, and it is called the <strong>test pyramid</strong>. In a team they run by themselves at every <a href="git.html">push</a>. This is called <strong>continuous integration</strong>, CI.</p>
+  <h3>Who checks, and when</h3>
+  <p>Before it reaches people’s hands, software passes through four levels:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Level</th><th scope="col">Question</th><th scope="col">Who does it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Unit</strong></th><td class="plain" data-in="Question:">Is this function right?</td><td class="plain" data-in="Who does it:">Whoever wrote it</td></tr>
+      <tr><th scope="row"><strong>Integration</strong></th><td class="plain" data-in="Question:">Is it still right when joined?</td><td class="plain" data-in="Who does it:">Developer</td></tr>
+      <tr><th scope="row"><strong>System</strong></th><td class="plain" data-in="Question:">Does the whole thing meet the needs and carry the load?</td><td class="plain" data-in="Who does it:">The test team</td></tr>
+      <tr><th scope="row"><strong>Acceptance</strong></th><td class="plain" data-in="Question:">Is this what I wanted?</td><td class="plain" data-in="Who does it:">Whoever will take it</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Alpha</strong> and <strong>beta</strong> are both acceptance. Alpha happens in the maker’s office, beta with real users.</li>
+    <li><strong>Regression test:</strong> whether a new change broke something old. That is why old tests run every time.</li>
+    <li><strong>Black box:</strong> only input and output, without looking inside. <strong>White box:</strong> reading the code and touching every branch.</li>
+  </ul>
+</section>
+
+<section id="enough">
+  <h2>How many tests are enough</h2>
+  <p>A form takes ages from 18 to 60. You cannot try every number in the world. Two ideas help you choose:</p>
+  <ul>
+    <li><strong>Equivalence partitioning:</strong> divide the values into groups that should behave alike, and take one from each. Here three: 10 (too young), 30 (fine), 70 (too old).</li>
+    <li><strong>Boundary value analysis:</strong> mistakes gather at the edges, where someone wrote <code>&lt;</code> for <code>&lt;=</code>. So test 17, 18, 60 and 61.</li>
+  </ul>
+  <p>Both are black box: you need not see the code. If you can see it, count the paths. <strong>Cyclomatic complexity</strong> is the number of independent paths through a function. The easy way: count the decisions (<code>if</code>, <code>while</code>, <code>for</code>, <code>and</code>, <code>or</code>) and add 1. On a flow graph it is E − N + 2, edges minus nodes plus 2.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import ast
+
+code = """
+def fee(age, member):
+    if age &lt; 18 or age > 60:
+        return None
+    if member:
+        return 50
+    return 100
+"""
+
+# the decisions, plus 1
+paths = 1
+for part in ast.walk(ast.parse(code)):
+    if isinstance(part, (ast.If, ast.While, ast.For)):
+        paths += 1
+    if isinstance(part, ast.BoolOp):
+        paths += len(part.values) - 1
+print("cyclomatic complexity:", paths)</code></pre><pre class="out" aria-label="Output">cyclomatic complexity: 4</pre></div>
+  <p>Two <code>if</code>s and one <code>or</code> make 4, so at least 4 tests are needed to walk every independent path. Many teams stop at 10: above that, cut the function into smaller ones.</p>
+</section>
+
+<section id="python">
+  <h2>Tests in Python</h2>
+  <p>In practice everyone uses <strong>pytest</strong>. It finds and runs files and functions that start with <code>test_</code> by itself, and shows nicely what did not match and where. You write them just as above, only <code>assert</code>.</p>
+  <h3>Give from outside what changes every time</h3>
+  <p>If it looks at the clock inside, the test passes in the morning and fails at night. Making the hour a parameter solves it, the same trick as in <a href="design.html#python">the earlier lesson</a>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def greeting(hour):
+    return "Good morning" if hour &lt; 12 else "Good evening"
+
+assert greeting(8) == "Good morning"
+assert greeting(12) == "Good evening"
+print("both morning and night checked, right now")</code></pre><pre class="out" aria-label="Output">both morning and night checked, right now</pre></div>
+
+  <h3>When an error should come</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def withdraw(balance, amount):
+    if amount > balance:
+        raise ValueError("not enough money")
+    return balance - amount
+
+def fails(call):
+    try:
+        call()
+    except ValueError:
+        return True
+    return False
+
+assert withdraw(500, 500) == 0
+assert fails(lambda: withdraw(500, 501))
+print("all passed")</code></pre><pre class="out" aria-label="Output">all passed</pre></div>
+
+  <h3>A thousand tests without thinking of them</h3>
+  <p>If you know another way to check the answer, you can compare with a thousand random inputs. It also catches corners nobody would have thought of:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def my_sort(a):                             # insertion sort
+    a = a[:]
+    for i in range(1, len(a)):
+        while i > 0 and a[i - 1] > a[i]:
+            a[i - 1], a[i] = a[i], a[i - 1]
+            i -= 1
+    return a
+
+for _ in range(1000):
+    data = [random.randint(-9, 9) for _ in range(random.randint(0, 12))]
+    assert my_sort(data) == sorted(data), data
+print("matched 1000 times")</code></pre><pre class="out" aria-label="Output">matched 1000 times</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>A test that never fails</h3>
+  <p>The checking part is missing altogether. 2 is not zero, <a href="../programming/condition.html#truth-value">so it is true</a>, so it passes. And yet there is a minus in place of a plus.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def add(a, b):
+    return a - b
+
+assert add(5, 3)
+print("pass")</code></pre><pre class="out" aria-label="Output">pass</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def add(a, b):
+    return a - b
+
+try:
+    assert add(5, 3) == 8, f"should be 8, got {add(5, 3)}"
+    print("pass")
+except AssertionError as error:
+    print("fail:", error)</code></pre><pre class="out" aria-label="Output">fail: should be 8, got 2</pre></div>
+
+  <h3>Copying the code’s calculation into the test</h3>
+  <p>The rule was to add 15% VAT. If the same mistake is in both places, they are bound to agree. Work the answer out by hand: for 200 taka it should be 230.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def with_vat(price):
+    return price * 1.05
+
+assert with_vat(200) == 200 * 1.05
+print("pass")</code></pre><pre class="out" aria-label="Output">pass</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def with_vat(price):
+    return price * 1.05
+
+print("is it right?", round(with_vat(200), 2) == 230)</code></pre><pre class="out" aria-label="Output">is it right? False</pre></div>
+
+  <h3>== on decimal numbers</h3>
+  <p>A computer cannot <a href="../architecture/binary.html">keep 0.1 exactly</a>. With decimals, check for “nearly equal”.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(0.1 + 0.2 == 0.3)</code></pre><pre class="out" aria-label="Output">False</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import math
+print(math.isclose(0.1 + 0.2, 0.3))</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A test is “what should happen” written in code.</li>
+    <li>Bugs live at the limits and in strange inputs, so test there.</li>
+    <li>100% coverage does not mean zero bugs.</li>
+    <li>See a test fail once, or do not trust it.</li>
+    <li>Leave one test behind for every bug you repair.</li>
+  </ul>
+  <p>A test does not prove that there are no bugs, only that there are none in these places. Even so, people who have tests sleep better.</p>
+  <p><strong>Practise:</strong> for <code>is_leap(year)</code>, write the tests first, not the code. How many years do you need at least to catch all the rules? Start with 2024, 2023, 1900 and 2000.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Software Quality and Measures</strong>. The test told you where the mistake is. But does “good software” only mean no mistakes? And how many months does it take to make?</p>
+    <a href="quality.html">Read Software Quality and Size</a>
+    <a class="also" href="git.html">Read Git again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="testing.js"></script>
+</body>
+</html>

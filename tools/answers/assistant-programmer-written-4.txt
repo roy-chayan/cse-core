@@ -1,0 +1,194 @@
+=== 1 data-structures/hash-table
+%e
+**Linear probing:** if the place is taken, try the next one, and the next, going round to 0 after 12.
+%c
+Key | k mod 13 | Tried        | Placed at
+10  |   10     | 10           | 10
+3   |    3     | 3            | 3
+5   |    5     | 5            | 5
+6   |    6     | 6            | 6
+16  |    3     | 3, 4         | 4
+17  |    4     | 4, 5, 6, 7   | 7
+19  |    6     | 6, 7, 8      | 8
+
+Index : 0  1  2  3  4   5  6  7   8   9  10  11  12
+Key   : -  -  -  3  16  5  6  17  19  -  10  -   -
+%e
+Places 3 to 8 are now one long block. This is **primary clustering**, the weakness of linear probing: any new key that falls in the block must walk to its end. The load factor is 7/13 = 0.54.
+=== 2 data-structures/graph
+%e
+In a binary heap the children of node i are 2i and 2i + 1. Here each edge goes from parent to child.
+%c
+          1
+        /   \
+       2     3
+      / \   / \
+     4   5 6   7
+
+Adjacency list          Adjacency matrix
+1 -> 2 -> 3                  1 2 3 4 5 6 7
+2 -> 4 -> 5               1  0 1 1 0 0 0 0
+3 -> 6 -> 7               2  0 0 0 1 1 0 0
+4 -> (none)               3  0 0 0 0 0 1 1
+5 -> (none)               4  0 0 0 0 0 0 0
+6 -> (none)               5  0 0 0 0 0 0 0
+7 -> (none)               6  0 0 0 0 0 0 0
+                          7  0 0 0 0 0 0 0
+%e
+If the edges are taken as **undirected**, each child also lists its parent (2 → 1, 4, 5) and the matrix becomes symmetric, with 12 ones instead of 6. Write in the exam which one you chose.
+
+The list needs O(V + E) space, the matrix O(V²).
+=== 3 programming/number-programs
+%c
+#include <stdio.h>
+
+int gcd(int a, int b) {
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+int main() {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    if (a <= 0 || b <= 0) {
+        printf("Enter positive numbers\n");
+        return 1;
+    }
+    long long lcm = (long long) a / gcd(a, b) * b;
+    printf("LCM = %lld\n", lcm);
+    return 0;
+}
+
+12 18 : gcd = 6, LCM = 12 / 6 x 18 = 36
+%e
+The formula is **LCM × GCD = a × b**. The GCD comes from Euclid's method in O(log n) steps. Dividing before multiplying keeps the numbers small, so there is no overflow.
+=== 4 database/join
+%e
+A romantic comedy is a movie that has **both** genres, romance and comedy. So we keep the movies that match two genres.
+%c
+SELECT COUNT(*) AS romantic_comedies
+FROM (
+    SELECT hg.mid
+    FROM HasGenre hg
+    JOIN Genres g ON g.gid = hg.gid
+    WHERE g.genre IN ('Romance', 'Comedy')
+    GROUP BY hg.mid
+    HAVING COUNT(DISTINCT g.genre) = 2
+) AS both_genres;
+%e
+- `WHERE genre = 'Romance' AND genre = 'Comedy'` always gives 0, because one row holds only one genre.
+- The Movies table is not needed, as HasGenre already has `mid`.
+- If the Genres table has one genre called "romantic comedy", this is enough:
+%c
+SELECT COUNT(*)
+FROM HasGenre hg
+JOIN Genres g ON g.gid = hg.gid
+WHERE g.genre = 'romantic comedy';
+=== 5 software-security/class-diagram
+%c
++--------+ 1        2..* +------------------+
+|  LAN   |<>-------------|  Node (abstract) |<---+
++--------+               +------------------+    | next
+                         | - name (unique)  |    | 1
+                         +------------------+----+
+                         | + send(p)        |
+                         +------------------+
+                                  ^
+                  +---------------+---------------+
+                  |               |               |
+          +-------------+  +------------+  +------------+
+          | Workstation |  |   Server   |  |  Printer   |
+          +-------------+  +------------+  +------------+
+          | originate() |  | receive()  |  | receive()  |
+          +-------------+  +------------+  +------------+
+
++-------------------+
+|      Packet       |  originator  * ---- 1  Workstation
++-------------------+
+| - content         |  destination * ---- 1  Node (Server or Printer)
++-------------------+
+%e
+- **Inheritance:** Workstation, Server and Printer are kinds of Node.
+- **Self association `next`:** each node points to exactly one next node. This makes the circle.
+- **Aggregation:** a LAN is made of nodes.
+- **Packet** has two associations: one originator and one destination.
+- That the nodes form one single ring cannot be shown by lines alone, so write it as a note: `{ following next from any node returns to it }`.
+=== 6 software-security/oop
+%c
+Class A                      Class B extends A
+void m1()                    static void m1()
+void m2()                    void m2()
+void m3(int i)               void m3(int i)
+void m4(String i)            static void m4(String i)
+%e
+| Method | What it is | Why |
+| m1 | Compile error | A static method cannot hide an instance method |
+| m2 | Override | Same name and parameters, both instance methods |
+| m3 | Override | Same name and parameters, both instance methods |
+| m4 | Compile error | Same as m1 |
+
+**Overloading:** none here. It needs the same name with **different** parameters, such as `m3(int)` and `m3(String)`.
+
+**Hiding** happens only when the method is `static` in **both** classes. If m1 and m4 were static in A as well, B's would hide them. The question was probably meant that way, or some `static` words were lost in copying; the code as printed does not compile.
+%c
+Same parameters:
+  A instance, B instance  -> override
+  A static,   B static    -> hide
+  A instance, B static    -> compile error
+  A static,   B instance  -> compile error
+=== 7 software-security/security-basics
+%e
+**CIA** is the three goals of security: only the right people can see the data (confidentiality), nobody changes it without permission (integrity), and it is there when needed (availability).
+
+| Attack | What happens | Goal it breaks | Defence |
+| Interception | Someone listens or copies | Confidentiality | Encryption (TLS) |
+| Falsification | Data is changed on the way | Integrity | HMAC, digital signature |
+| Masquerade | Someone pretends to be another | Authenticity, and through it C and I | MFA, certificates |
+| Denial of service | The system is flooded or stopped | Availability | Rate limits, DDoS protection, spare servers |
+
+**Bank examples:** reading a card number on open Wi-Fi is interception; changing 5,000 to 50,000 is falsification; a false bank website is masquerade; a mobile app that is flooded on salary day is denial of service.
+
+Interception is **passive** and hard to notice, so we prevent it. The other three are **active**: easier to notice, harder to prevent.
+=== 8 networking/https
+%e
+**The Transport layer, using TLS**, is the best fit for these three points.
+
+| Point | Why TLS suits it |
+| Development time | Ready libraries (OpenSSL) and servers; the app changes little |
+| Maintainability | All encryption is in one place; security updates come with the library |
+| Cost | Free certificates (Let's Encrypt); no new hardware |
+
+**Why not the others?**
+
+- **Application layer:** every app must do its own encryption and key handling, which takes longer and invites mistakes.
+- **Network layer (IPsec):** needs settings in the OS and network of both sides. Good for joining two offices.
+- **Data Link layer:** protects one link only; every router opens the data, so it is not end-to-end.
+
+**But be careful:** TLS ends at the server. If even the server must not read the data, as in WhatsApp chats, the encryption must be in the **Application layer**. Some answer books choose Application for this question for that reason. Either answer is good if you give the reason.
+=== 9 software-security/hijack
+%e
+Diffie-Hellman lets two people make a shared secret over an open line. Its weakness is that it **does not check who the other person is**. Mallory, in the middle, makes two key pairs, one for each side.
+%c
+Public: p = 23, g = 5
+
+Alice  a = 6  : A  = 5^6  mod 23 = 8
+Bob    b = 15 : B  = 5^15 mod 23 = 19
+Mallory m1 = 3: M1 = 5^3  mod 23 = 10    (for Alice)
+        m2 = 7: M2 = 5^7  mod 23 = 17    (for Bob)
+
+Alice ---- 8 ----> Mallory ---- 17 ----> Bob
+Alice <--- 10 ---- Mallory <--- 19 ----- Bob
+
+Key Alice-Mallory : 10^6 mod 23 = 8^3  mod 23 = 6
+Key Bob-Mallory   : 17^15 mod 23 = 19^7 mod 23 = 15
+%e
+1. Alice sends 8. Mallory keeps it and sends her own 17 to Bob.
+2. Bob sends 19. Mallory keeps it and sends her own 10 to Alice.
+3. Alice and Bob each think they share a key with the other, but both share one with Mallory.
+4. Mallory opens each message, reads or changes it, locks it with the other key and passes it on. Nobody notices.
+
+**The solution is authentication:** sign the public values with a digital signature or certificate, as TLS does (signed ephemeral Diffie-Hellman). Then Mallory cannot put in her own value.

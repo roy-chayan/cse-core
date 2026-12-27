@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IP Address · CSE Foundations</title>
+<meta name="description" content="What an IP address is, network and host part, subnet mask, CIDR, VLSM, private address, NAT, IPv6, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/ip-address.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>IP Address</h1>
+    <p>192.168.1.10 is really one number, divided in two parts. The first part says which network, the last part which computer on that network.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">32 bits</a>
+  <a href="#same">The same network, or another</a>
+  <a href="#split">Dividing a network</a>
+  <a href="#sizes">A size for each</a>
+  <a href="#private">Your home address and NAT</a>
+  <a href="#v6">IPv6</a>
+  <a href="#python">IP addresses in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Someone’s address is “Rahimpur, house 12”. A postman far away does not need the house number. He looks only at the village and sends the letter to Rahimpur. The village postman finds the house. Without this division, every postman would have to know every house in the country.</p>
+  <p>An <strong>IP address</strong> is the same. Its first part is the <strong>network</strong>, and its last part is the <strong>host</strong>, one device on that network. Routers look only at the network part to choose the way.</p>
+  <p>Where it is divided is written at the end, after a <code>/</code>. <code>192.168.1.10/24</code> means the first 24 bits are the network. This number is called the <strong>prefix</strong>.</p>
+</section>
+
+<section id="run">
+  <h2>32 bits</h2>
+  <p>An IPv4 address is 32 bits. To make it easy to read, it is written in four groups of 8, so each number is 0 to 255. Drag the slider to move the dividing line, and press any bit to flip it:</p>
+  <div class="play">
+    <div class="presets" id="samples" role="group" aria-label="Choose an address"></div>
+    <div class="octets" id="octets"></div>
+    <label class="range"><output id="slash"></output><input id="prefix" type="range" min="8" max="30" value="24" aria-label="Prefix"></label>
+    <div class="legend"><span><i></i>network part</span><span><i class="host"></i>host part</span></div>
+    <div class="facts" id="facts"></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Host <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>In every network two addresses are given to nobody:</p>
+  <ul>
+    <li>When all host bits are 0, it is the <strong>network address</strong>, the name of the network itself.</li>
+    <li>When all are 1, it is the <strong>broadcast address</strong>, for calling everyone on that network at once.</li>
+  </ul>
+  <p>So with h bits in the host part, you can place 2<sup>h</sup> − 2 devices. If you write 1 for every bit of the network part and 0 for the rest, you get the <strong>subnet mask</strong>. <code>/24</code> and <code>255.255.255.0</code> say the same thing.</p>
+</section>
+
+<section id="same">
+  <h2>The same network, or another</h2>
+  <p>Before sending a packet, every computer asks itself this one question. Your address is 192.168.1.10, the router’s is 192.168.1.1. Choose whom to send to and what the prefix is:</p>
+  <figure class="mem">
+    <div class="picks" id="targets" role="group" aria-label="Sending to"></div>
+    <div class="picks" id="cuts" role="group" aria-label="Prefix"></div>
+    <div class="same" id="pair"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>The way to compare is simple: AND both addresses with the mask. The host part becomes 0, and only the network is left. If the two are equal, it is the same network.</p>
+  <p>On the same network the packet goes directly, but for that you need the other side’s <a href="network-model.html">MAC address</a>. So the computer asks everyone, “Whose is 192.168.1.77?” The owner replies with its MAC address. This rule is called <strong>ARP</strong>. If it is another network, the packet goes to the router, which the settings call the <strong>default gateway</strong>.</p>
+</section>
+
+<section id="split">
+  <h2>Dividing a network</h2>
+  <p>An office has 192.168.1.0/24. It wants to keep Accounts, Sales, guests and servers apart. Borrow 2 bits from the host part and you get four smaller networks, each a /26. This is called <strong>subnetting</strong>.</p>
+  <p>What does it gain? A broadcast from one group no longer reaches the others. A <a href="firewall-proxy.html">firewall</a> can stand between them, so guests cannot get to the servers. And when something breaks, the address tells you whose side it is on.</p>
+  <table>
+    <thead><tr><th scope="col">Prefix</th><th scope="col">Host</th><th scope="col">Subnet mask</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">/16</th><td>65,534</td><td>255.255.0.0</td></tr>
+      <tr><th scope="row">/24</th><td>254</td><td>255.255.255.0</td></tr>
+      <tr><th scope="row">/25</th><td>126</td><td>255.255.255.128</td></tr>
+      <tr><th scope="row">/26</th><td>62</td><td>255.255.255.192</td></tr>
+      <tr><th scope="row">/30</th><td>2</td><td>255.255.255.252</td></tr>
+    </tbody>
+  </table>
+  <p>When the prefix goes up by 1, the network is halved. A bigger prefix means a smaller network, which may feel upside down at first.</p>
+  <p>In old books you will find classes A, B and C, where the line could be only at /8, /16 and /24. That wasted many addresses. Since 1993 the line can be anywhere. This is called <strong>CIDR</strong>.</p>
+  <h3>Which network is this address in?</h3>
+  <p>When the line does not fall on a dot, you cannot see the network at a glance. Take <code>172.16.16.137/22</code>:</p>
+  <ol>
+    <li>Look in the mask for the number that is neither 255 nor 0. /22 is 255.255.<strong>252</strong>.0, so it is the third number.</li>
+    <li>Take it away from 256: 256 − 252 = <strong>4</strong>. This is the <strong>block size</strong>. In that place networks begin at 0, 4, 8, 12, 16, 20 and so on.</li>
+    <li>The address has 16 there, so its network is 172.16.16.0. The next network begins at 172.16.20.0, so the broadcast is the address just before it, 172.16.19.255.</li>
+  </ol>
+  <p>10 bits are left for the host, so 2<sup>10</sup> − 2 = 1,022 devices will fit.</p>
+</section>
+
+<section id="sizes">
+  <h2>A size for each</h2>
+  <p>Four equal parts do not suit everyone. Say Sales has 100 devices, guests 60, Accounts 25 and there are 10 servers. A /26 has room for 62. That is too few for Sales and far too many for the servers. So each gets its own prefix. This is called <strong>VLSM</strong> (variable length subnet mask).</p>
+  <p>There are two rules:</p>
+  <ul>
+    <li><strong>Size:</strong> the smallest power of 2 that holds the devices and the two addresses nobody gets. 100 devices need 102 addresses, so 128, which is a /25.</li>
+    <li><strong>Place:</strong> a block can begin only at a multiple of its own size. A block of 128 begins at 0 or at 128, never at 64.</li>
+  </ul>
+  <p>Now place them one after another in 192.168.1.0/24, and see what the order changes:</p>
+  <figure class="mem">
+    <div class="picks words" id="orders" role="group" aria-label="Order"></div>
+    <div class="street" id="street" aria-hidden="true"></div>
+    <div class="ends" aria-hidden="true"><span>.0</span><span>.128</span><span>.255</span></div>
+    <div class="plots" id="plots"></div>
+    <p class="verdict" id="fit" aria-live="polite"></p>
+  </figure>
+  <p>So <strong>the largest goes first</strong>. Every smaller power of 2 divides the larger ones evenly, so each block can begin exactly where the last one ended, and no holes are left.</p>
+</section>
+
+<section id="private">
+  <h2>Your home address and NAT</h2>
+  <p>Your phone’s address may be 192.168.0.5. So may a phone next door. There is no trouble, because some addresses are kept for use inside only and do not work on the internet:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Range</th><th scope="col">How many</th><th scope="col">Where you see it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">10.0.0.0/8</th><td>16,777,216</td><td>Big offices, campuses, cloud</td></tr>
+      <tr><th scope="row">172.16.0.0/12</th><td>1,048,576</td><td>Offices, Docker</td></tr>
+      <tr><th scope="row">192.168.0.0/16</th><td>65,536</td><td>Home Wi-Fi</td></tr>
+      <tr><th scope="row">127.0.0.0/8</th><td>16,777,216</td><td>Your own computer itself. Another name for 127.0.0.1 is localhost</td></tr>
+    </tbody>
+  </table>
+  <p>The first three are <strong>private addresses</strong>. Then how does the internet work with them? Your home router has one real, <strong>public address</strong>. When a packet goes out, the router replaces its address with its own, and writes in a table which port belongs to whom. When the answer comes, it looks in the table and passes it back. This is called <strong>NAT</strong>.</p>
+  <p>So from outside, ten devices at home look like one address. And if somebody outside sends a packet to your laptop on their own, the router usually throws it away, because the table says nothing about it. But do not take NAT for full protection. That is the job of a <a href="firewall-proxy.html">firewall</a>.</p>
+  <p>Who chooses your address when you join a network? Usually the router, with <strong>DHCP</strong>. It gives the address, the mask and the gateway all at once, for a limited time.</p>
+</section>
+
+<section id="v6">
+  <h2>IPv6</h2>
+  <p>With 32 bits there are 2<sup>32</sup> addresses, that is 4,294,967,296. That is fewer than the people on Earth. NAT helped for a long time, but the real answer is <strong>IPv6</strong>. It has 128 bits, written in hexadecimal:</p>
+  <p class="formula">2001:db8:0:0:0:0:0:1</p>
+  <p>Several 0s in a row can be shortened once with <code>::</code>, as in <code>2001:db8::1</code>. The rule for dividing is the same, only the numbers are bigger. An ordinary network gets a /64, so 64 bits just for hosts.</p>
+</section>
+
+<section id="python">
+  <h2>IP addresses in Python</h2>
+  <h3>Working it out by hand</h3>
+  <p>Turn the address into one number, and the rest is just bit work:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def to_number(ip):
+    total = 0
+    for part in ip.split("."):
+        total = total * 256 + int(part)
+    return total
+
+def to_ip(number):
+    return ".".join(str(number >> shift &amp; 255) for shift in (24, 16, 8, 0))
+
+prefix = 25
+hosts = 2 ** (32 - prefix) - 1              # all bits of the host part are 1
+mask = 2 ** 32 - 1 - hosts                  # all bits of the network part are 1
+
+number = to_number("192.168.1.130")
+print("number:   ", number)
+print("mask:     ", to_ip(mask))
+print("network:  ", to_ip(number &amp; mask))
+print("broadcast:", to_ip(number | hosts))</code></pre><pre class="out" aria-label="Output">number:    3232235906
+mask:      255.255.255.128
+network:   192.168.1.128
+broadcast: 192.168.1.255</pre></div>
+  <h3>With the ready-made module</h3>
+  <p>For real work use <code>ipaddress</code>. It understands IPv6 too:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+office = ip_network("192.168.1.0/24")
+print(office.num_addresses, office.netmask)
+print(ip_address("192.168.1.77") in office)
+print(ip_address("192.168.2.77") in office)
+
+for part in office.subnets(new_prefix=26):
+    print(part)
+
+print(ip_address("192.168.0.5").is_private, ip_address("8.8.8.8").is_private)
+print(ip_address("2001:db8:0:0:0:0:0:1"))</code></pre><pre class="out" aria-label="Output">256 255.255.255.0
+True
+False
+192.168.1.0/26
+192.168.1.64/26
+192.168.1.128/26
+192.168.1.192/26
+True False
+2001:db8::1</pre></div>
+  <h3>A size for each group</h3>
+  <p>The same two rules in code. The largest is placed first:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from ipaddress import ip_network
+
+def prefix_for(devices):
+    host_bits = 2
+    while 2 ** host_bits - 2 &lt; devices:
+        host_bits += 1
+    return 32 - host_bits
+
+def divide(office, needs):
+    start = office.network_address
+    for name, devices in sorted(needs.items(), key=lambda n: -n[1]):
+        part = ip_network(f"{start}/{prefix_for(devices)}")
+        print(part, part.broadcast_address, name)
+        start = part.broadcast_address + 1      # the next one begins right after
+
+divide(ip_network("192.168.1.0/24"),
+       {"Guests": 60, "Servers": 10, "Sales": 100, "Accounts": 25})</code></pre><pre class="out" aria-label="Output">192.168.1.0/25 192.168.1.127 Sales
+192.168.1.128/26 192.168.1.191 Guests
+192.168.1.192/27 192.168.1.223 Accounts
+192.168.1.224/28 192.168.1.239 Servers</pre></div>
+  <h3>A small NAT</h3>
+  <p>Two devices send from the same port. The router gives each a different port outside, so the answers do not get mixed up:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>PUBLIC = "203.0.113.7"
+table = {}                                  # port outside: address inside
+
+def leave(ip, port):
+    outside = 40000 + len(table)
+    table[outside] = (ip, port)
+    return PUBLIC, outside
+
+def arrive(port):
+    return table.get(port, "nobody asked for it, drop it")
+
+print(leave("192.168.0.5", 50512))
+print(leave("192.168.0.8", 50512))
+print(arrive(40001))
+print(arrive(40099))</code></pre><pre class="out" aria-label="Output">('203.0.113.7', 40000)
+('203.0.113.7', 40001)
+('192.168.0.8', 50512)
+nobody asked for it, drop it</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Sorting addresses as text</h3>
+  <p>Text is compared letter by letter, so “10” comes before “9”.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print(sorted(["10.0.0.9", "10.0.0.10", "10.0.0.2"]))</code></pre><pre class="out" aria-label="Output">['10.0.0.10', '10.0.0.2', '10.0.0.9']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_address
+
+print(sorted(["10.0.0.9", "10.0.0.10", "10.0.0.2"], key=ip_address))</code></pre><pre class="out" aria-label="Output">['10.0.0.2', '10.0.0.9', '10.0.0.10']</pre></div>
+  <h3>Recognising a network by how the text starts</h3>
+  <p>192.168.<strong>10</strong>.7 also starts with “192.168.1”, yet its network is different.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print("192.168.10.7".startswith("192.168.1"))</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_address, ip_network
+
+print(ip_address("192.168.10.7") in ip_network("192.168.1.0/24"))</code></pre><pre class="out" aria-label="Output">False</pre></div>
+  <h3>Beginning a block just anywhere</h3>
+  <p>If 0 to 63 is taken, it is tempting to put a /25 at 64. But a /25 is a block of 128, and it can begin only at 0 or 128.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from ipaddress import ip_network
+
+print(ip_network("192.168.1.64/25"))</code></pre><pre class="out" aria-label="Output">ValueError: 192.168.1.64/25 has host bits set</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from ipaddress import ip_network
+
+print(ip_network("192.168.1.128/25"))</code></pre><pre class="out" aria-label="Output">192.168.1.128/25</pre></div>
+  <h3>Forgetting to leave out two addresses</h3>
+  <p>If you take a /26 for 64 devices, you will be two places short.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>prefix = 26
+print("devices will fit", 2 ** (32 - prefix))</code></pre><pre class="out" aria-label="Output">devices will fit 64</pre></div><div class="code good"><pre class="py" tabindex="0"><code>prefix = 26
+print("devices will fit", 2 ** (32 - prefix) - 2)</code></pre><pre class="out" aria-label="Output">devices will fit 62</pre></div>
+  <p>One more thing that catches almost everyone once. If you run your own server on <code>127.0.0.1</code>, only your own computer can reach it. To see it from a phone on the same Wi-Fi, run it on <code>0.0.0.0</code>, which means listen on every side.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>An IPv4 address is 32 bits: the first part is the network, the rest is the host. The prefix says where the line is.</li>
+    <li>AND with the mask gives the network. If both have the same network, send directly, otherwise to the router.</li>
+    <li>With h host bits you can place 2<sup>h</sup> − 2 devices.</li>
+    <li>Block size = 256 − the mask number. When dividing into different sizes, place the largest first.</li>
+    <li>Private addresses work only inside, to go out you need NAT.</li>
+    <li>IPv6 has 128 bits, so there is no fear of running out of addresses.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> run <code>ip addr</code> or <code>ipconfig</code> on your computer, look at the address and prefix, and work out the network and broadcast yourself.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Hub, Switch and Router</strong>. You have the address now. But which device reads it on the way, and how much of it?</p>
+    <a href="devices.html">Read Hub, Switch and Router</a>
+    <a class="also" href="error-control.html">Read Catching Errors and Sending Again again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="ip-address.js"></script>
+</body>
+</html>

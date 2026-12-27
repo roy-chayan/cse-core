@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Variable · CSE Foundations</title>
+<meta name="description" content="What a Python variable is: names and values, assignment, int, float, str, bool, changing types, input, operators, good names, and common mistakes. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/variable.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Variable</h1>
+    <p>Every program starts here: keep a value, and give it a name you can call.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#labels">What a name points to</a>
+  <a href="#types">Types of values</a>
+  <a href="#naming">Good names</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You buy a sack at the market and stick a paper on it that says “rice”. After that you never open the sack to check, you just say the name. You can also peel the paper off and stick it on another sack. From then on, “rice” means the new one.</p>
+  <p>In a program, a <strong>variable</strong> is that paper: a <strong>name</strong>. The sack is the <strong>value</strong>: a number, some text, anything. <code>age = 20</code> means “I give 20 the name age”.</p>
+  <p>Do not mix this up with the equals sign in maths. Here <code>=</code> is an action: <strong>work out the right side first, then attach the name on the left to it</strong>. So <code>age = age + 1</code> is impossible in maths and an everyday line in code.</p>
+  <h3>Where to run code</h3>
+  <p>Download Python from python.org, write in a file called <code>hello.py</code>, then type <code>python3 hello.py</code> in a terminal (<code>python hello.py</code> on Windows). To start without installing anything, search for “online Python” in your browser. Type and run things as you read. There is no shorter way to learn.</p>
+</section>
+
+<section id="labels">
+  <h2>What a name points to</h2>
+  <p>Names on the left, values on the right. Run it line by line:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which code"></div>
+    <div class="duo sides short">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Names and values</h4><svg class="arrows" id="names" viewBox="0 0 340 160" role="img" aria-label="Which name points to which value, also written below"></svg></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Names so far <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The most useful point is in the first example. After <code>old = age</code>, changing age does not change old. The name moves, not the value. When a value has no name left, Python removes it by itself and frees the space.</p>
+</section>
+
+<section id="types">
+  <h2>Types of values</h2>
+  <p>Every value has a <strong>type</strong>. Four are enough to start with:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Type</th><th scope="col">Example</th><th scope="col">What it is</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">int</th><td>42, -7</td><td>A whole number</td></tr>
+      <tr><th scope="row">float</th><td>3.5, 2.0</td><td>A decimal number</td></tr>
+      <tr><th scope="row">str</th><td>"Dhaka", "42"</td><td>Text, always inside quotes</td></tr>
+      <tr><th scope="row">bool</th><td>True, False</td><td>True or false</td></tr>
+    </tbody>
+  </table>
+  <p>The same symbol does different work on different types. Before you press one, guess the answer:</p>
+  <figure class="mem">
+    <div class="picks" id="tries" role="group" aria-label="Which calculation"></div>
+    <div class="answer" id="answer"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Multiply and divide come first, add and subtract later, just as in maths. If in doubt, use brackets. The reader will thank you too.</p>
+</section>
+
+<section id="naming">
+  <h2>Good names</h2>
+  <p>A name can have letters, digits and <code>_</code>. It cannot start with a digit, have a space inside, or be one of Python’s own words such as <code>if</code> or <code>for</code>. <code>age</code> and <code>Age</code> are two different names.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Avoid</th><th scope="col">Write</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">x</th><td>price</td><td>In six months you will not remember what x was</td></tr>
+      <tr><th scope="row">pricePerKg</th><td>price_per_kg</td><td>Python people write small letters with _ between words</td></tr>
+      <tr><th scope="row">d</th><td>days_left</td><td>Saving a few letters gains nothing</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Calculate and show</h3>
+  <p><code>print</code> shows things on the screen. Put <code>f</code> before the quote and you can place names inside <code>{}</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>price = 60
+kilos = 2.5
+total = price * kilos
+print(total)
+print(f"{kilos} kg of rice costs {total} taka")</code></pre><pre class="out" aria-label="Output">150.0
+2.5 kg of rice costs 150.0 taka</pre></div>
+
+  <h3>Seeing and changing the type</h3>
+  <p>Whatever you take from the user with <code>input()</code> arrives as <strong>text</strong>. So change it before you calculate:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>typed = "19"                                # say this came from input()
+print(type(typed))
+age = int(typed)
+print(type(age), age + 1)
+print(float("3.5"), str(42) + "!")</code></pre><pre class="out" aria-label="Output">&lt;class 'str'>
+&lt;class 'int'> 20
+3.5 42!</pre></div>
+
+  <h3>A shorter way to write it</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>score = 10
+score += 5                                  # score = score + 5
+score *= 2
+print(score)</code></pre><pre class="out" aria-label="Output">30</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Treating text as a number</h3>
+  <p>No error appears, which makes this mistake more dangerous.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>first, second = "10", "20"                  # from input()
+print(first + second)</code></pre><pre class="out" aria-label="Output">1020</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>first, second = "10", "20"
+print(int(first) + int(second))</code></pre><pre class="out" aria-label="Output">30</pre></div>
+
+  <h3>Expecting one name to change when another does</h3>
+  <p>total was worked out with the old price. Code runs from top to bottom. It never goes back to fix anything.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>price = 50
+total = price * 3
+price = 60
+print(total)                                # we wanted 180</code></pre><pre class="out" aria-label="Output">150</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>price = 50
+price = 60
+total = price * 3
+print(total)</code></pre><pre class="out" aria-label="Output">180</pre></div>
+
+  <h3>Taking one of Python’s own names</h3>
+  <p>Once you make a variable called sum, the real <code>sum()</code> is gone.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>sum = 5 + 7
+try:
+    print(sum([1, 2, 3]))
+except TypeError as error:
+    print("Error:", error)</code></pre><pre class="out" aria-label="Output">Error: 'int' object is not callable</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>total = 5 + 7
+print(sum([1, 2, 3]))</code></pre><pre class="out" aria-label="Output">6</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A variable is a name that points to a value.</li>
+    <li><code>=</code> means work out the right side first, then attach the name.</li>
+    <li>Moving one name does nothing to other names.</li>
+    <li>The type belongs to the value, not to the name: int, float, str, bool.</li>
+    <li>input() always gives text. For a number, use int() or float().</li>
+  </ul>
+  <p><strong>Practise:</strong> keep your age in a variable, work out roughly how many days you have lived, and show it in a full sentence.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Condition</strong>. You can keep a value now. Next, look at a value and make a decision.</p>
+    <a href="condition.html">Read Condition</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="variable.js"></script>
+</body>
+</html>

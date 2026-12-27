@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How a Web Page Is Built · CSE Foundations</title>
+<meta name="description" content="HTML, CSS and JavaScript, one layer at a time, common tags, the box model, how a browser draws a page (DOM, layout, paint), and MVC on the server. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/web-page.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>How a Web Page Is Built</h1>
+    <p>The server sends only text. Yet a page appears, with colours, pictures and buttons that answer.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">One layer at a time</a>
+  <a href="#tags">HTML: naming the parts</a>
+  <a href="#box">CSS: every part is a box</a>
+  <a href="#draw">From text to picture</a>
+  <a href="#mvc">MVC: who does what on the server</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of a house. First the walls and rooms: what is where. Then the paint and furniture: how it looks. Last the electricity: press a switch and something happens. A web page has the same three layers, each with its own language:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Language</th><th scope="col">Full name</th><th scope="col">What it says</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>HTML</strong></th><td class="plain" data-in="Full name:">HyperText Markup Language</td><td class="plain" data-in="What it says:">What is on the page: a heading, a picture, a button</td></tr>
+      <tr><th scope="row"><strong>CSS</strong></th><td class="plain" data-in="Full name:">Cascading Style Sheets</td><td class="plain" data-in="What it says:">How it looks: colour, size, place</td></tr>
+      <tr><th scope="row"><strong>JavaScript</strong></th><td class="plain" data-in="Full name:">Not short for anything, and not Java</td><td class="plain" data-in="What it says:">What happens when somebody does something</td></tr>
+    </tbody>
+  </table>
+  <p>The server sends these as plain text over <a href="http.html">HTTP</a>. The browser makes the page out of them.</p>
+</section>
+
+<section id="run">
+  <h2>One layer at a time</h2>
+  <p>The same little page, really running below. Add the layers one by one, and press “Order tea” each time:</p>
+  <figure class="mem">
+    <div class="picks words" id="layers" role="group" aria-label="Which layers"></div>
+    <iframe class="tiny-page" id="tiny" sandbox="allow-scripts" title="The little page"></iframe>
+    <pre class="plain-code" id="layer-code" tabindex="0"></pre>
+    <p class="verdict" id="layer-say" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="tags">
+  <h2>HTML: naming the parts</h2>
+  <p>A <strong>tag</strong> opens and closes: <code>&lt;p>text&lt;/p></code>. Extra words inside it are <strong>attributes</strong>, such as <code>href</code>. A tag may hold other tags, so the page is a <a href="../data-structures/tree.html">tree</a>.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Tag</th><th scope="col">What it is</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>&lt;h1></code> … <code>&lt;h6></code></th><td class="plain" data-in="What it is:">Headings, from the biggest to the smallest</td></tr>
+      <tr><th scope="row"><code>&lt;p></code></th><td class="plain" data-in="What it is:">A paragraph</td></tr>
+      <tr><th scope="row"><code>&lt;a href="…"></code></th><td class="plain" data-in="What it is:">A link</td></tr>
+      <tr><th scope="row"><code>&lt;img src="…" alt="…"></code></th><td class="plain" data-in="What it is:">A picture, and words for those who cannot see it. It has no closing tag</td></tr>
+      <tr><th scope="row"><code>&lt;ul></code>, <code>&lt;ol></code>, <code>&lt;li></code></th><td class="plain" data-in="What it is:">A list with dots, a list with numbers, one item</td></tr>
+      <tr><th scope="row"><code>&lt;table></code>, <code>&lt;tr></code>, <code>&lt;td></code></th><td class="plain" data-in="What it is:">A table, one row, one box</td></tr>
+      <tr><th scope="row"><code>&lt;form></code>, <code>&lt;input></code>, <code>&lt;button></code></th><td class="plain" data-in="What it is:">What the user fills in and sends</td></tr>
+      <tr><th scope="row"><code>&lt;div></code>, <code>&lt;span></code></th><td class="plain" data-in="What it is:">A box with no meaning of its own: a block, and inside a line</td></tr>
+      <tr><th scope="row"><code>&lt;header></code>, <code>&lt;nav></code>, <code>&lt;main></code>, <code>&lt;footer></code></th><td class="plain" data-in="What it is:">Boxes with a meaning. HTML5 brought them</td></tr>
+    </tbody>
+  </table>
+  <p>A search engine, or a screen reader for a blind person, sees only the tags, not the look. So use the tag that means what you want to say.</p>
+</section>
+
+<section id="box">
+  <h2>CSS: every part is a box</h2>
+  <p>A CSS rule has two parts: whom, and what. <code>.soft { color: gray; }</code> says “everything with class soft, gray”. If several rules meet, the more exact one wins: <code>#id</code> beats <code>.class</code>, and <code>.class</code> beats a tag name. If they are equal, the later one wins.</p>
+  <p>Around each part there are layers, like a framed picture: the content, the <strong>padding</strong>, the <strong>border</strong>, and outside it the <strong>margin</strong>. Set <code>width: 200px</code> and see how much room it really takes:</p>
+  <figure class="mem">
+    <div class="range"><label for="padding">padding</label><input type="range" id="padding" min="0" max="30" value="16"></div>
+    <div class="range"><label for="border">border</label><input type="range" id="border" min="0" max="12" value="4"></div>
+    <div class="range"><label for="margin">margin</label><input type="range" id="margin" min="0" max="30" value="10"></div>
+    <div class="box-room"><div id="box-out"><div id="box-in">200px</div></div></div>
+    <p class="verdict" id="box-say" aria-live="polite"></p>
+  </figure>
+</section>
+
+<section id="draw">
+  <h2>From text to picture</h2>
+  <p>What the browser does with the text it received:</p>
+  <ol>
+    <li>Reads the HTML and makes a tree in memory, the <strong>DOM</strong> (Document Object Model).</li>
+    <li>Reads the CSS and works out which rule applies to which part.</li>
+    <li>Joins the two and leaves out what is hidden.</li>
+    <li><strong>Layout:</strong> how wide each box is, and where it stands.</li>
+    <li><strong>Paint:</strong> puts the colours and letters on the screen.</li>
+  </ol>
+  <p>JavaScript does not touch the text the server sent. It changes the DOM, and the browser paints again. A <code>&lt;script></code> in the middle stops the reading of the page until it has run. So scripts are put at the end, or given the word <code>defer</code>.</p>
+</section>
+
+<section id="mvc">
+  <h2>MVC: who does what on the server</h2>
+  <p>The shop’s page cannot be written by hand every time a price changes. A program on the server makes the HTML. If it all sits in one file, soon nobody can find anything. So the work is given to three:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Part</th><th scope="col">Its work</th><th scope="col">In a restaurant</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Model</strong></th><td class="plain" data-in="Its work:">The data and its rules. Talks to the database</td><td class="plain" data-in="In a restaurant:">The kitchen and the store</td></tr>
+      <tr><th scope="row"><strong>View</strong></th><td class="plain" data-in="Its work:">Turns the data into HTML. It decides nothing</td><td class="plain" data-in="In a restaurant:">The plate, nicely arranged</td></tr>
+      <tr><th scope="row"><strong>Controller</strong></th><td class="plain" data-in="Its work:">Receives the request (GET, POST), asks the model, chooses the view</td><td class="plain" data-in="In a restaurant:">The waiter</td></tr>
+    </tbody>
+  </table>
+  <figure class="mem">
+    <svg class="sketch" id="parts" viewBox="0 0 460 210" role="img" aria-label="The browser sends a request to the controller. The controller asks the model, the model asks the database. The controller gives the data to the view, and the view makes the HTML that goes back."></svg>
+  </figure>
+  <p>The gain: the look can change without touching the data, and the rules can be <a href="../software-security/testing.html">tested</a> without a browser. Django, Laravel, Spring and ASP.NET all follow this idea, with small differences in the names.</p>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <p>A whole MVC in a few lines:</p>
+    <div class="code "><pre class="py" tabindex="0"><code>import html
+
+class Model:                                 # the data and its rules
+    def __init__(self):
+        self.names = ["Rina"]
+    def add(self, name):
+        self.names.append(name)
+
+def view(names):                             # only the look
+    return "&lt;ul>" + "".join(f"&lt;li>{html.escape(n)}&lt;/li>" for n in names) + "&lt;/ul>"
+
+def controller(model, method, form=None):    # who asked for what
+    if method == "POST":
+        if not form.get("name"):
+            return "400 a name is needed"
+        model.add(form["name"])
+    return view(model.names)
+
+guests = Model()
+print(controller(guests, "GET"))
+print(controller(guests, "POST", {"name": "Karim &amp; Co"}))
+print(controller(guests, "POST", {"name": ""}))</code></pre><pre class="out" aria-label="Output">&lt;ul>&lt;li>Rina&lt;/li>&lt;/ul>
+&lt;ul>&lt;li>Rina&lt;/li>&lt;li>Karim &amp;amp; Co&lt;/li>&lt;/ul>
+400 a name is needed</pre></div>
+
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Putting a user’s words straight into HTML</h3>
+  <p>Whatever the user writes becomes part of the page. Today it is bold letters, tomorrow a script that steals the login. It is called <a href="../software-security/web-security.html">XSS</a>:</p>
+    <div class="code bad"><pre class="py" tabindex="0"><code>def page(name):
+    return f"&lt;p>Hello {name}&lt;/p>"
+
+print(page("&lt;b>Rina"))</code></pre><pre class="out" aria-label="Output">&lt;p>Hello &lt;b>Rina&lt;/p></pre></div>
+  <div class="code good"><pre class="py" tabindex="0"><code>import html
+
+def page(name):
+    return f"&lt;p>Hello {html.escape(name)}&lt;/p>"
+
+print(page("&lt;b>Rina"))</code></pre><pre class="out" aria-label="Output">&lt;p>Hello &amp;lt;b&amp;gt;Rina&lt;/p></pre></div>
+
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Checking a form only with JavaScript</th><td class="plain" data-in="Right:">Check on the server too</td><td class="plain" data-in="Why:">Anyone can turn JavaScript off, or send a request without a browser.</td></tr>
+      <tr><th scope="row"><code>&lt;div onclick></code> as a button</th><td class="plain" data-in="Right:"><code>&lt;button></code></td><td class="plain" data-in="Why:">It works from the keyboard, and a screen reader knows what it is.</td></tr>
+      <tr><th scope="row">The same <code>id</code> in two places</th><td class="plain" data-in="Right:"><code>class</code> for many, <code>id</code> for one</td><td class="plain" data-in="Why:">An id is one part’s own name.</td></tr>
+      <tr><th scope="row"><code>&lt;img></code> without <code>alt</code></th><td class="plain" data-in="Right:">A few words about the picture</td><td class="plain" data-in="Why:">If it does not load, or cannot be seen, the words remain.</td></tr>
+      <tr><th scope="row">SQL inside the view</th><td class="plain" data-in="Right:">In the model</td><td class="plain" data-in="Why:">Or changing the look breaks the data.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>HTML says what is there, CSS how it looks, JavaScript what happens.</li>
+    <li>The browser makes a tree, the DOM, then lays it out and paints it.</li>
+    <li>A box: content, padding, border, margin.</li>
+    <li>Which rule wins: id, then class, then tag.</li>
+    <li>MVC: the model keeps the data, the view shows it, the controller takes the request.</li>
+  </ul>
+  <p><strong>Practise:</strong> write the tea shop in a file <code>shop.html</code> and open it in a browser. Add a second button, “Cancel”, that makes the cups 0.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Cookie and Web Cache</strong>. HTTP is forgetful and thinks you are a new person every time. Then why is it enough to log in once?</p>
+    <a href="cookie-cache.html">Read Cookies and Web Cache</a>
+    <a class="also" href="http.html">Read HTTP again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="web-page.js"></script>
+</body>
+</html>

@@ -26,6 +26,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </a>
     <nav aria-label="প্রধান মেনু">
       <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/data-structures/tree.html" hreflang="en" lang="en">English</a>
       <button type="button" id="theme"></button>
     </nav>
   </header>
@@ -42,6 +43,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#idea">মূল ধারণা</a>
   <a href="#try">Binary Search Tree</a>
   <a href="#walk">Tree ঘুরে দেখা</a>
+  <a href="#rebuild">তালিকা থেকে tree</a>
   <a href="#cost">কোন কাজে কত খরচ</a>
   <a href="#python">Python-এ tree</a>
   <a href="#mistakes">সাধারণ ভুল</a>
@@ -122,6 +124,49 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     <li><strong>Postorder:</strong> child-দের কাজ আগে শেষ হয়। Folder মোছা বা folder-এর মোট মাপ বের করার মতো কাজে লাগে।</li>
     <li><strong>Level order:</strong> ওপর থেকে নিচে, এক তলা করে। এতে লাগে queue, যা আগের একটি lesson-এ পড়েছেন।</li>
   </ul>
+</section>
+
+<section id="rebuild">
+  <h2>তালিকা থেকে আবার tree</h2>
+  <p>শুধু preorder দেখে tree আঁকা যায় না, অনেক tree-র preorder একই হতে পারে। দুটি তালিকা লাগে:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">যা আছে</th><th scope="col">Tree কি একটিই?</th><th scope="col">কীভাবে</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Preorder + inorder</th><td class="plain" data-in="Tree কি একটিই?:">হ্যাঁ</td><td class="plain" data-in="কীভাবে:">Preorder-এর প্রথমটি root। Inorder-এ তার বাঁয়ে বাম শাখা, ডানে ডান শাখা</td></tr>
+      <tr><th scope="row">Postorder + inorder</th><td class="plain" data-in="Tree কি একটিই?:">হ্যাঁ</td><td class="plain" data-in="কীভাবে:">একই, তবে root থাকে postorder-এর শেষে</td></tr>
+      <tr><th scope="row">Preorder + postorder</th><td class="plain" data-in="Tree কি একটিই?:">শুধু তখনই, যখন প্রতিটি node-এর child হয় 0টি, নয় 2টি</td><td class="plain" data-in="কীভাবে:">Root-এর পরেরটি বাম child। Postorder-এ সে যেখানে, সে পর্যন্ত বাম শাখা</td></tr>
+      <tr><th scope="row">BST-র preorder একাই</th><td class="plain" data-in="Tree কি একটিই?:">হ্যাঁ</td><td class="plain" data-in="কীভাবে:">সাজালেই inorder পাওয়া যায়</td></tr>
+    </tbody>
+  </table>
+  <p>যেমন preorder 1 2 4 5 3 6 7 আর inorder 4 2 5 1 6 3 7। Root 1, বাঁয়ে 4 2 5, ডানে 6 3 7। তারপর প্রতিটি ভাগে একই কাজ:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def from_inorder(pre, ino):
+    if not pre:
+        return None
+    k = ino.index(pre[0])                            # বাঁয়ে k টি node
+    return (pre[0], from_inorder(pre[1:k + 1], ino[:k]), from_inorder(pre[k + 1:], ino[k + 1:]))
+
+def from_postorder(pre, post):                       # প্রতিটি node-এর child 0 বা 2টি
+    if len(pre) == 1:
+        return (pre[0], None, None)
+    k = post.index(pre[1]) + 1
+    return (pre[0], from_postorder(pre[1:k + 1], post[:k]), from_postorder(pre[k + 1:], post[k:-1]))
+
+def show(tree, depth=0):
+    if tree:
+        print("   " * depth + str(tree[0]))
+        show(tree[1], depth + 1)
+        show(tree[2], depth + 1)
+
+tree = from_inorder([1, 2, 4, 5, 3, 6, 7], [4, 2, 5, 1, 6, 3, 7])
+show(tree)
+print(tree == from_postorder([1, 2, 4, 5, 3, 6, 7], [4, 5, 2, 6, 7, 3, 1]))</code></pre><pre class="out" aria-label="Output">1
+   2
+      4
+      5
+   3
+      6
+      7
+True</pre></div>
 </section>
 
 <section id="cost">
@@ -299,8 +344,8 @@ print(is_bst(root))           # inorder: 17, 50, 42</code></pre><pre class="out"
   </ul>
   <p><strong>কখন tree নেবেন:</strong> যখন data নিজেই শাখা-প্রশাখায় সাজানো, অথবা দ্রুত খোঁজার সঙ্গে sorted ক্রমও দরকার। শুধু key ধরে খুঁজতে হলে hash table-ই যথেষ্ট।</p>
   <div class="after">
-    <p>এর পরের lesson: <strong>Graph</strong>। সেখানে root বলে কিছু নেই, যে কেউ যে কারও সঙ্গে যুক্ত হতে পারে।</p>
-    <a href="graph.html">Graph পড়ুন</a>
+    <p>এর পরের lesson: <strong>Heap ও Priority Queue</strong>। Search tree সবাইকে সাজিয়ে রাখে। কিন্তু যদি শুধু সবচেয়ে বড়টি দরকার হয়, এত গোছানোর কী দরকার?</p>
+    <a href="heap.html">Heap ও Priority Queue পড়ুন</a>
     <a class="also" href="hash-table.html">Hash Table আবার পড়ুন</a>
   </div>
 </section>

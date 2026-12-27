@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>More Sorting · CSE Foundations</title>
+<meta name="description" content="How heap sort, counting sort and radix sort work, sorting without comparison, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/more-sorting.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>More Sorting</h1>
+    <p>One sort always keeps the largest one at hand. The other two never compare one number with another.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run heap sort</a>
+  <a href="#count">Counting sort</a>
+  <a href="#radix">Radix sort</a>
+  <a href="#why">The wall of n log n</a>
+  <a href="#cost">What each one costs</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p><a href="simple-sorting.html">Selection sort</a> looks for the largest or smallest one each time, and to find it looks at all the rest. If only the finding were faster, the whole sort would be faster. <strong>Heap sort</strong> does exactly that.</p>
+  <p>A <strong>heap</strong> is a <a href="../data-structures/tree.html">binary tree</a> with one rule: <strong>everyone is larger than or equal to their children.</strong> So the largest is always at the peak. The rest are not fully sorted, only as much as needed.</p>
+  <p>It needs no separate nodes or pointers, an ordinary array is enough. The children of index i are at <code>2i + 1</code> and <code>2i + 2</code>.</p>
+  <ul>
+    <li><strong>First</strong> make the whole array a heap.</li>
+    <li><strong>Then</strong> swap the peak with the last one. The largest has got its place.</li>
+    <li>The new peak may be small. Swap it down with its larger child until the rule holds again. This is called <strong>sift down</strong>.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Run heap sort</h2>
+  <p>The tree above, the array below. <strong>They are the same thing</strong>, only drawn differently. Swap in one and it swaps in the other.</p>
+  <div class="play">
+    <svg id="arr" class="twin" viewBox="0 0 536 296" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Comparisons / swaps <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The dark blue ones have reached their final place and are no longer part of the heap. A number can sink at most as many steps as the height of the tree, that is, log n. There are n such numbers, so O(n log n).</p>
+</section>
+
+<section id="count">
+  <h2>Sorting without comparing</h2>
+  <p>You have to sort the marks of one hundred thousand papers, marks from 0 to 10. Will you compare them two by two? Better to count: how many got 0, how many got 1. At the end write each one down that many times. This is <strong>counting sort</strong>.</p>
+  <p>For marks 2, 0, 2, 1, 2 the count is: one 0, one 1, three 2s. Written out, 0, 1, 2, 2, 2. One reading, one writing.</p>
+  <p>The condition is that the numbers are whole and their range is small. For 0 to 10 you need 11 boxes. For phone numbers you would need billions of boxes, even for just five numbers.</p>
+</section>
+
+<section id="radix">
+  <h2>Radix sort: one digit at a time</h2>
+  <p>But even in a large number each digit is only 0 to 9. So you can look at one digit at a time and drop the numbers into ten buckets. <strong>Radix sort</strong> starts from the rightmost digit and moves left.</p>
+  <figure class="mem">
+    <div class="tray" id="tray" aria-hidden="true"></div>
+    <div class="buckets" id="buckets" aria-hidden="true"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess">
+      <button class="step" type="button" id="pass">Next</button>
+      <button class="plain" type="button" id="clear">Start again</button>
+    </div>
+  </figure>
+  <p>Why does it work from the right? Because each time they are picked up <strong>in the same order they were dropped</strong>. In the last round 170 and 175 fall in the same bucket, but the order from the earlier rounds is not lost. This quality is called <strong>stable</strong>. If it were not stable, radix sort would give wrong answers.</p>
+</section>
+
+<section id="why">
+  <h2>The wall of n log n</h2>
+  <p>If you sort only by comparing, it is <strong>impossible</strong> to do better than O(n log n) in the worst case. The argument is short. Three things can be in 6 orders, n things in n! orders. A comparison answers yes or no, so it can be sure to cut the possibilities only in half at best. Halving n! until one is left takes about n log n steps.</p>
+  <p>Counting and radix do not break this wall, they go round it. They never ask “which is larger”. They look at the number and work out its place directly.</p>
+</section>
+
+<section id="cost">
+  <h2>What each one costs</h2>
+  <p>k is the number of possible values, d is the number of digits.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Name</th><th scope="col">Worst</th><th scope="col">Memory</th><th scope="col">Stable</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Heap</th><td data-in="Worst">O(n log n)</td><td data-in="Memory">O(1)</td><td data-in="Stable">No</td><td>It works inside the same array, and is never O(n²).</td></tr>
+      <tr><th scope="row">Counting</th><td data-in="Worst">O(n + k)</td><td data-in="Memory">O(n + k)</td><td data-in="Stable">Yes</td><td>Great when k is small, useless when it is large.</td></tr>
+      <tr><th scope="row">Radix</th><td data-in="Worst">O(d × (n + 10))</td><td data-in="Memory">O(n + 10)</td><td data-in="Stable">Yes</td><td>One round per digit. 10 because there are ten digits.</td></tr>
+    </tbody>
+  </table>
+  <h3>Then why is quick sort so popular?</h3>
+  <p>Heap sort has a better worst case, yet quick sort is usually faster. A heap jumps to indexes far away, and the <a href="../architecture/cache.html">cache</a> cannot help with that. C++’s <code>std::sort</code> usually keeps both: it starts with quick sort, and if the parts get very uneven, heap sort does the rest.</p>
+  <h3>The heap itself is even more useful</h3>
+  <ul>
+    <li><strong>Priority queue:</strong> the more important one goes first. A newcomer finds its place in O(log n).</li>
+    <li><strong><a href="shortest-path.html">Dijkstra</a> and <a href="minimum-spanning-tree.html">Prim</a>:</strong> they need the cheapest one at every step.</li>
+    <li><strong>The best ten:</strong> to get the ten largest of millions of numbers you do not have to sort them all.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Heap sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def sift_down(a, i, size):
+    while 2 * i + 1 &lt; size:
+        child = 2 * i + 1
+        if child + 1 &lt; size and a[child + 1] > a[child]:
+            child += 1                      # the larger of the two children
+        if a[i] >= a[child]:
+            return
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+def heap_sort(a):
+    for i in range(len(a) // 2 - 1, -1, -1):    # build the heap from the bottom up
+        sift_down(a, i, len(a))
+    for end in range(len(a) - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]             # the largest goes to the end
+        sift_down(a, 0, end)
+
+numbers = [42, 17, 68, 9, 51, 25, 80]
+heap_sort(numbers)
+print(numbers)</code></pre><pre class="out" aria-label="Output">[9, 17, 25, 42, 51, 68, 80]</pre></div>
+  <h3>Counting sort</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def counting_sort(marks, top):
+    counts = [0] * (top + 1)
+    for m in marks:
+        counts[m] += 1
+    result = []
+    for mark, times in enumerate(counts):
+        result += [mark] * times
+    return result
+
+print(counting_sort([7, 3, 10, 7, 0, 3, 7, 9], 10))</code></pre><pre class="out" aria-label="Output">[0, 3, 3, 7, 7, 7, 9, 10]</pre></div>
+  <h3>Radix sort</h3>
+  <p><code>n // place % 10</code> takes out one digit: 802 // 10 % 10 = 0.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def radix_sort(numbers):
+    place = 1                               # ones, then tens, hundreds
+    while place &lt;= max(numbers):
+        buckets = [[] for _ in range(10)]
+        for n in numbers:
+            buckets[n // place % 10].append(n)
+        numbers = [n for bucket in buckets for n in bucket]
+        print(numbers)
+        place *= 10
+    return numbers
+
+radix_sort([170, 45, 175, 90, 802, 24, 2, 66])</code></pre><pre class="out" aria-label="Output">[170, 90, 802, 2, 24, 45, 175, 66]
+[802, 2, 24, 45, 66, 170, 175, 90]
+[2, 24, 45, 66, 90, 170, 175, 802]</pre></div>
+  <h3>A ready made heap: heapq</h3>
+  <p>In Python’s <code>heapq</code> the <strong>smallest</strong> is at the peak:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+waiting = []
+for item in [(3, "fever"), (1, "accident"), (2, "broken arm")]:
+    heapq.heappush(waiting, item)
+while waiting:
+    print(heapq.heappop(waiting))
+
+print(heapq.nlargest(3, [42, 17, 68, 9, 51, 25, 80]))</code></pre><pre class="out" aria-label="Output">(1, 'accident')
+(2, 'broken arm')
+(3, 'fever')
+[80, 68, 51]</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Counting the sorted part as heap</h3>
+  <p>The number sent to the end is no longer part of the heap. If you do not lower the limit, it climbs back to the peak.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def sift_down(a, i, size):
+    while 2 * i + 1 &lt; size:
+        child = 2 * i + 1
+        if child + 1 &lt; size and a[child + 1] > a[child]:
+            child += 1
+        if a[i] >= a[child]:
+            return
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+a = [9, 7, 8, 3]                            # already a heap
+for end in range(len(a) - 1, 0, -1):
+    a[0], a[end] = a[end], a[0]
+    sift_down(a, 0, len(a))
+print(a)</code></pre><pre class="out" aria-label="Output">[8, 9, 3, 7]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def sift_down(a, i, size):
+    while 2 * i + 1 &lt; size:
+        child = 2 * i + 1
+        if child + 1 &lt; size and a[child + 1] > a[child]:
+            child += 1
+        if a[i] >= a[child]:
+            return
+        a[i], a[child] = a[child], a[i]
+        i = child
+
+a = [9, 7, 8, 3]
+for end in range(len(a) - 1, 0, -1):
+    a[0], a[end] = a[end], a[0]
+    sift_down(a, 0, end)
+print(a)</code></pre><pre class="out" aria-label="Output">[3, 7, 8, 9]</pre></div>
+  <h3>Starting radix from the left</h3>
+  <p>The last round has the final word. So the most important digit must come last.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>numbers = [91, 25, 12]
+for place in [10, 1]:
+    numbers = sorted(numbers, key=lambda n: n // place % 10)
+print(numbers)</code></pre><pre class="out" aria-label="Output">[91, 12, 25]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>numbers = [91, 25, 12]
+for place in [1, 10]:
+    numbers = sorted(numbers, key=lambda n: n // place % 10)
+print(numbers)</code></pre><pre class="out" aria-label="Output">[12, 25, 91]</pre></div>
+  <h3>Negative numbers in counting</h3>
+  <p>In Python <code>counts[-1]</code> means the last box. So there is no error, and -1 quietly becomes 3. Shift everyone by the smallest one.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>temps = [3, -1, 2]
+counts = [0] * 4
+for t in temps:
+    counts[t] += 1
+print([t for t, times in enumerate(counts) for _ in range(times)])</code></pre><pre class="out" aria-label="Output">[2, 3, 3]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>temps = [3, -1, 2]
+low = min(temps)
+counts = [0] * (max(temps) - low + 1)
+for t in temps:
+    counts[t - low] += 1
+print([t + low for t, times in enumerate(counts) for _ in range(times)])</code></pre><pre class="out" aria-label="Output">[-1, 2, 3]</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>In a heap the largest is at the peak. Take them off one by one and you have a sort.</li>
+    <li>Heap sort is always O(n log n) with O(1) extra memory, but it is not stable.</li>
+    <li>Counting sort counts, it does not compare. The range of values must be small.</li>
+    <li>Radix sort sorts one digit at a time from the right, and every round must be stable.</li>
+    <li>With comparison alone you cannot go below O(n log n).</li>
+  </ul>
+  <p><strong>Which one to use:</strong> heap if memory is short and you need a sure time. Counting for whole numbers in a small range. Radix for many numbers with few digits. The rest of the time, <code>sorted()</code>.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Greedy</strong>. When taking the best one at each moment gives the right answer, and when it cheats you.</p>
+    <a href="greedy.html">Read Greedy</a>
+    <a class="also" href="fast-sorting.html">Read Fast Sorting again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="more-sorting.js"></script>
+</body>
+</html>

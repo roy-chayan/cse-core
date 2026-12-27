@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shortest Path · CSE Foundations</title>
+<meta name="description" content="Finding the shortest path with Dijkstra and A*, which one to use when, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/shortest-path.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Shortest Path</h1>
+    <p>Type a destination into a map and the shortest route appears in a moment. The idea working inside is called Dijkstra.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#why">Why it is never wrong</a>
+  <a href="#grid">Around the walls</a>
+  <a href="#cost">Which one when</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>If all roads are equally long, <a href="../data-structures/graph.html">BFS</a> is enough: the path with the fewest roads is the shortest. But in real life three short roads can be better than one long one. So every edge carries a number, called its <strong>weight</strong>. It can be kilometres, minutes or taka, any kind of cost.</p>
+  <p><strong>Dijkstra</strong> works like this:</p>
+  <ul>
+    <li>The distance of the start is 0, and everyone else has ∞, that is, not known yet.</li>
+    <li>Of those that are left, take the <strong>nearest one</strong>. Its distance is final.</li>
+    <li>See whether going through it makes the distance of its neighbours smaller. If so, change it. This is called <strong>relaxing</strong>.</li>
+    <li>Go on until everyone is final.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>We start from A. The number on a road is its length, and the one beside a node is the best distance known so far. Watch B: the direct road is 7, but that will not last.</p>
+  <div class="play">
+    <svg id="arr" class="round" viewBox="0 0 536 306" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="presets" id="goals" role="group" aria-label="Choose a destination"><span>Destination</span></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Final <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The fewest roads to G are A → C → F → G, only three, 14 in all. Dijkstra finds a path of five roads, 13 in all. <strong>Fewer roads do not mean less distance.</strong></p>
+  <p>Run it once and you know the distance from A to <strong>everyone</strong>. When it is done, change the destination and see.</p>
+</section>
+
+<section id="why">
+  <h2>Why it is never wrong</h2>
+  <p>Is it not too hasty to call the nearest one final at once? No. Say B is the nearest of the rest, at distance 5. To reach B by any other way you must first reach someone who is already 5 or more away. Going on from there can only add distance, never take it away.</p>
+  <p>This is a <a href="greedy.html">greedy</a> algorithm: it takes the best one now and never looks back. The argument stands on one condition: <strong>no road has a negative weight.</strong> With negative ones, going on could make the distance smaller, and then Dijkstra goes wrong.</p>
+</section>
+
+<section id="grid">
+  <h2>Around the walls</h2>
+  <p>This is a small version of how an enemy in a game finds you. Go from S to G, one neighbouring box at a time. Press any box to put up or take away a wall.</p>
+  <figure class="mem">
+    <div class="picks words" id="ways" role="group" aria-label="Choose a method">
+      <button type="button" data-v="dijkstra">Dijkstra</button>
+      <button type="button" data-v="astar">A*</button>
+    </div>
+    <div class="picks words" id="walls" role="group" aria-label="Choose the walls">
+      <button type="button" data-v="0">One wall</button>
+      <button type="button" data-v="1">A trap</button>
+      <button type="button" data-v="2">Open field</button>
+    </div>
+    <div class="maze" id="maze" aria-hidden="true"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>The bluish boxes have been looked at, the yellow ones are the path. Dijkstra spreads evenly in all directions, because it does not know where the destination is. <strong>A*</strong> (A-star) adds a small guess: distance so far + straight distance to the destination. So it moves toward the destination first. As long as the guess is never more than the real distance, A* gives the shortest path too.</p>
+  <p>This guess is called a <strong>heuristic</strong>. BFS and Dijkstra have nothing like it, so they are called <strong>blind</strong> (uninformed) search, and A* is <strong>informed</strong>. With a good heuristic A* looks at far fewer boxes. If the guess is 0 everywhere, A* is exactly Dijkstra.</p>
+</section>
+
+<section id="cost">
+  <h2>Which one when</h2>
+  <p>V is the number of nodes, E is the number of edges.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Algorithm</th><th scope="col">Cost</th><th scope="col">Weight</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">BFS</th><td data-in="Cost">O(V + E)</td><td data-in="Weight">All equal</td><td>When the number of roads is the distance.</td></tr>
+      <tr><th scope="row">Dijkstra</th><td data-in="Cost">O((V + E) log V)</td><td data-in="Weight">0 or more</td><td>The distance from one place to all the others.</td></tr>
+      <tr><th scope="row">A*</th><td data-in="Cost">Like Dijkstra</td><td data-in="Weight">0 or more</td><td>One single destination, and the distance can be guessed. In practice it looks at far fewer boxes.</td></tr>
+      <tr><th scope="row">Bellman-Ford</th><td data-in="Cost">O(V × E)</td><td data-in="Weight">Negative ones too</td><td>Slow, but it can handle negative weights.</td></tr>
+      <tr><th scope="row">Floyd-Warshall</th><td data-in="Cost">O(V³)</td><td data-in="Weight">Negative ones too</td><td>The distances of all pairs together, when there are few nodes. It is dynamic programming.</td></tr>
+    </tbody>
+  </table>
+  <p>The <code>log V</code> in Dijkstra comes from the <strong>heap</strong>. Looking at everyone each time to find “the nearest” would take O(V), a heap gives it in O(log V).</p>
+  <h3>Where it is used</h3>
+  <ul>
+    <li><strong>Maps:</strong> built on this idea, but for a whole country some work is done in advance.</li>
+    <li><strong>Internet:</strong> a router using OSPF finds the paths of its own network with Dijkstra.</li>
+    <li><strong>Games:</strong> the way a character walks, usually with A*.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Dijkstra</h3>
+  <p>This is the map above, in a dictionary. <code>heapq</code> always gives the smallest one first:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def dijkstra(roads, start):
+    dist = {start: 0}
+    before = {}                             # where we came from
+    heap = [(0, start)]
+    while heap:
+        d, node = heapq.heappop(heap)       # the nearest one
+        if d > dist[node]:                  # an old, larger value
+            continue
+        for near, cost in roads[node].items():
+            if near not in dist or d + cost &lt; dist[near]:
+                dist[near] = d + cost
+                before[near] = node
+                heapq.heappush(heap, (dist[near], near))
+    return dist, before
+
+roads = {
+    "A": {"B": 7, "C": 2},
+    "B": {"A": 7, "C": 3, "D": 2, "E": 6},
+    "C": {"A": 2, "B": 3, "D": 8, "F": 10},
+    "D": {"B": 2, "C": 8, "E": 3, "F": 4},
+    "E": {"B": 6, "D": 3, "G": 5},
+    "F": {"C": 10, "D": 4, "G": 2},
+    "G": {"E": 5, "F": 2},
+}
+
+dist, before = dijkstra(roads, "A")
+print(dist)</code></pre><pre class="out" aria-label="Output">{'A': 0, 'B': 5, 'C': 2, 'D': 7, 'F': 11, 'E': 10, 'G': 13}</pre></div>
+  <h3>Getting the path</h3>
+  <p><code>before</code> holds who came from where. Walk backwards from the destination to the start:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>before = {"B": "C", "C": "A", "D": "B", "F": "D", "E": "D", "G": "F"}
+
+def path_to(goal, before):
+    path = [goal]
+    while path[-1] in before:
+        path.append(before[path[-1]])
+    return path[::-1]                       # reversed, it runs from start to end
+
+print(path_to("G", before))
+print(path_to("E", before))</code></pre><pre class="out" aria-label="Output">['A', 'C', 'B', 'D', 'F', 'G']
+['A', 'C', 'B', 'D', 'E']</pre></div>
+  <h3>A*, just one guess more</h3>
+  <p>When something goes into the heap, the guess is added to the distance. The path is the same, the boxes looked at are fewer:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import heapq
+
+def search(size, start, goal, use_guess):
+    def guess(r, c):                        # how many boxes in a straight line
+        return abs(r - goal[0]) + abs(c - goal[1]) if use_guess else 0
+
+    dist = {start: 0}
+    heap = [(guess(*start), 0, start)]
+    looked = 0
+    while heap:
+        _, minus_d, (r, c) = heapq.heappop(heap)
+        if -minus_d > dist[r, c]:               # an old value
+            continue
+        looked += 1
+        if (r, c) == goal:
+            return dist[goal], looked
+        for near in [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]:
+            inside = 0 &lt;= near[0] &lt; size and 0 &lt;= near[1] &lt; size
+            steps = dist[r, c] + 1
+            if inside and steps &lt; dist.get(near, float("inf")):
+                dist[near] = steps
+                heapq.heappush(heap, (dist[near] + guess(*near), -dist[near], near))
+
+print(search(21, (10, 10), (10, 18), False))    # (distance, boxes looked at)
+print(search(21, (10, 10), (10, 18), True))</code></pre><pre class="out" aria-label="Output">(8, 130)
+(8, 9)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Dijkstra with a negative weight</h3>
+  <p>From A through C to B is 5 − 4 = 1, but B has already been made final at distance 2. In such a case use Bellman-Ford: relax all the roads again and again, V − 1 times.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import heapq
+
+roads = {"A": {"B": 2, "C": 5}, "B": {"D": 1}, "C": {"B": -4}, "D": {}}
+
+dist, done, heap = {"A": 0}, set(), [(0, "A")]
+while heap:
+    d, node = heapq.heappop(heap)
+    if node in done:
+        continue
+    done.add(node)
+    for near, cost in roads[node].items():
+        if near not in done and d + cost &lt; dist.get(near, float("inf")):
+            dist[near] = d + cost
+            heapq.heappush(heap, (dist[near], near))
+print(dist["B"], dist["D"])</code></pre><pre class="out" aria-label="Output">2 3</pre></div><div class="code good"><pre class="py" tabindex="0"><code>roads = {"A": {"B": 2, "C": 5}, "B": {"D": 1}, "C": {"B": -4}, "D": {}}
+
+dist = {node: float("inf") for node in roads}
+dist["A"] = 0
+for _ in range(len(roads) - 1):
+    for node in roads:
+        for near, cost in roads[node].items():
+            dist[near] = min(dist[near], dist[node] + cost)
+print(dist["B"], dist["D"])</code></pre><pre class="out" aria-label="Output">1 2</pre></div>
+  <h3>BFS although there are weights</h3>
+  <p>BFS gives the path with the fewest roads. It never looks at how long they are.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+roads = {"A": {"B": 9, "C": 2}, "B": {}, "C": {"B": 3}}
+dist, queue = {"A": 0}, deque(["A"])
+while queue:
+    node = queue.popleft()
+    for near, cost in roads[node].items():
+        if near not in dist:                # final the first time
+            dist[near] = dist[node] + cost
+            queue.append(near)
+print(dist["B"])</code></pre><pre class="out" aria-label="Output">9</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import heapq
+
+roads = {"A": {"B": 9, "C": 2}, "B": {}, "C": {"B": 3}}
+dist, heap = {"A": 0}, [(0, "A")]
+while heap:
+    d, node = heapq.heappop(heap)
+    for near, cost in roads[node].items():
+        if near not in dist or d + cost &lt; dist[near]:
+            dist[near] = d + cost
+            heapq.heappush(heap, (dist[near], near))
+print(dist["B"])</code></pre><pre class="out" aria-label="Output">5</pre></div>
+  <h3>Not thinking that it may be unreachable</h3>
+  <p>A place with no path to it is not in <code>dist</code> at all.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>dist = {"A": 0, "B": 5, "C": 2}             # no road goes to island X
+print(dist["X"])</code></pre><pre class="out" aria-label="Output">KeyError: 'X'</pre></div><div class="code good"><pre class="py" tabindex="0"><code>dist = {"A": 0, "B": 5, "C": 2}
+print(dist.get("X", "no path"))</code></pre><pre class="out" aria-label="Output">no path</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>With weights, fewer roads do not mean less distance.</li>
+    <li>Dijkstra makes the nearest one final each time, then lowers the distance of its neighbours.</li>
+    <li>With a heap it costs O((V + E) log V).</li>
+    <li>If a weight is negative, not Dijkstra but Bellman-Ford.</li>
+    <li>A* is Dijkstra with a guess toward the destination.</li>
+  </ul>
+  <p><strong>Which one to use:</strong> BFS if all roads are equal. Dijkstra if there are weights. A* if there is one destination and you can guess.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Minimum Spanning Tree</strong>. Not one path, but joining everyone together at the lowest cost.</p>
+    <a href="minimum-spanning-tree.html">Read Minimum Spanning Tree</a>
+    <a class="also" href="sequence-dp.html">Read Sequence DP again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="shortest-path.js"></script>
+</body>
+</html>

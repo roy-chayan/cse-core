@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boot: চালু হওয়ার গল্প · CSE ভিত্তি</title>
+<meta name="description" content="Power button থেকে login পর্যন্ত: POST, BIOS ও UEFI, MBR ও GPT, bootloader, kernel load, driver, init, আর কোথায় আটকালে কী দেখবেন। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/operating-system/boot.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Boot: চালু হওয়ার গল্প</h1>
+    <p>চালু হতে হলে program লাগে, কিন্তু program চালাতে তো আগে চালু হতে হয়। এই ধাঁধার উত্তর boot।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#steps">ধাপে ধাপে</a>
+  <a href="#firmware">BIOS আর UEFI</a>
+  <a href="#kinds-of">Cold আর warm</a>
+  <a href="#repair">কোথায় আটকাল</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>ভোরে স্কুল খোলার কথা ভাবুন। প্রধান শিক্ষক নিজে তালা খোলেন না। প্রথমে <strong>দারোয়ান</strong> ওঠেন, তাঁর কাছে একটিই ছোট তালিকা: গেট দেখো, বাতি দেখো, আর <strong>কেরানিকে ডাকো</strong>। কেরানি অফিস খুলে <strong>প্রধান শিক্ষককে</strong> ডাকেন। তিনি এসে বাকি সবাইকে কাজে বসান।</p>
+  <p>Computer-ও এভাবেই জাগে। প্রতিটি ধাপ একটু বড়, একটু বেশি জানে, আর তার শেষ কাজ <strong>পরেরজনকে জাগানো</strong>। দারোয়ান হলো chip-এ লেখা firmware, কেরানি <strong>bootloader</strong>, প্রধান শিক্ষক <a href="kernel.html">kernel</a>।</p>
+</section>
+
+<section id="steps">
+  <h2>Power button থেকে login</h2>
+  <div class="play">
+    <div class="tabs" id="faults" role="group" aria-label="সব ঠিক, না কোথাও সমস্যা"></div>
+    <ol class="ladder-list" id="chain"></ol>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">নিয়ন্ত্রণ কার হাতে <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>ক্রমটি মনে রাখুন: <strong>POST → MBR বা GPT দেখা → kernel load → driver চালু → login</strong>।</p>
+  <p>POST মানে <strong>Power-On Self-Test</strong>। RAM বা graphics card না পেলে এখানেই থেমে যায়। তখন screen কিছু দেখাতে পারে না বলে অনেক computer <strong>beep</strong> করে বা বাতি জ্বালিয়ে জানায়।</p>
+</section>
+
+<section id="firmware">
+  <h2>BIOS আর UEFI, MBR আর GPT</h2>
+  <p>প্রথম program-টি থাকে motherboard-এর flash chip-এ, নাম <strong>firmware</strong>। পুরোনোটি <strong>BIOS</strong>, নতুনটি <strong>UEFI</strong>। আর disk-এর কোথায় কী আছে, তার সূচিপত্রও দুই রকম:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">পুরোনো: BIOS + MBR</th><th scope="col">নতুন: UEFI + GPT</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">সূচিপত্র কোথায়</th><td class="plain" data-in="পুরোনো: BIOS + MBR:">Disk-এর একদম প্রথম sector, 512 byte</td><td class="plain" data-in="নতুন: UEFI + GPT:">শুরুতে, আর শেষে একটি কপি</td></tr>
+      <tr><th scope="row">সবচেয়ে বড় disk</th><td class="plain" data-in="পুরোনো: BIOS + MBR:">2 TB</td><td class="plain" data-in="নতুন: UEFI + GPT:">কার্যত সীমা নেই</td></tr>
+      <tr><th scope="row">Partition</th><td class="plain" data-in="পুরোনো: BIOS + MBR:">৪টি primary</td><td class="plain" data-in="নতুন: UEFI + GPT:">সাধারণত ১২৮টি</td></tr>
+      <tr><th scope="row">Bootloader</th><td class="plain" data-in="পুরোনো: BIOS + MBR:">MBR-এর ভেতরে ৪৪৬ byte-এ ঠেসে</td><td class="plain" data-in="নতুন: UEFI + GPT:">আলাদা partition-এ সাধারণ file হিসেবে</td></tr>
+      <tr><th scope="row">নষ্ট হলে</th><td class="plain" data-in="পুরোনো: BIOS + MBR:">Disk আর boot হয় না</td><td class="plain" data-in="নতুন: UEFI + GPT:">কপি থেকে সারানো যায়</td></tr>
+      <tr><th scope="row">নিরাপত্তা</th><td class="plain" data-in="পুরোনো: BIOS + MBR:">যাচাই নেই</td><td class="plain" data-in="নতুন: UEFI + GPT:"><strong>Secure Boot</strong>: চেনা signature ছাড়া bootloader চলে না</td></tr>
+    </tbody>
+  </table>
+  <p>MBR-এ 2 TB-র সীমা কেন? ঠিকানা রাখে 32 bit-এ, আর একেক sector 512 byte: 2³² × 512 = 2 TB।</p>
+</section>
+
+<section id="kinds-of">
+  <h2>Cold boot আর warm boot</h2>
+  <ul>
+    <li><strong>Cold boot:</strong> একদম বন্ধ অবস্থা থেকে। POST-সহ সব ধাপ।</li>
+    <li><strong>Warm boot:</strong> Restart। বিদ্যুৎ যায় না, যাচাই কম।</li>
+    <li><strong>Sleep:</strong> RAM-এ বিদ্যুৎ থাকে, তাই এক পলকে ফেরে। Battery একটু খরচ হয়।</li>
+    <li><strong>Hibernate:</strong> RAM-এর সবকিছু disk-এ লিখে বন্ধ। বিদ্যুৎ লাগে না, ফিরতে একটু দেরি।</li>
+  </ul>
+</section>
+
+<section id="repair">
+  <h2>কোথায় আটকাল</h2>
+  <p>ধাপগুলো চিনলে সমস্যাও চেনা যায়। শেষ কোন ধাপটি পেরিয়েছে, দেখুন:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="কোন ধাপে সমস্যা"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+  <h3>Server-এর বেলায়</h3>
+  <p>Server উঠছে না, এমন সময় একটি নিয়ম মাথা ঠান্ডা রাখে:</p>
+  <ol>
+    <li><strong>কী বদলেছে?</strong> শেষ update, নতুন যন্ত্রাংশ, বিদ্যুৎ গেছে কি না।</li>
+    <li><strong>কতদূর ওঠে?</strong> ওপরের ধাপগুলোর কোনটি পর্যন্ত।</li>
+    <li><strong>Log কী বলে?</strong> Linux-এ <code>journalctl -b</code>, Windows-এ Event Viewer।</li>
+    <li><strong>একবারে একটি জিনিস</strong> বদলে দেখা, আর লিখে রাখা।</li>
+    <li>দেরি হলে আগে সেবা চালু করা: <strong>standby server</strong> বা <a href="../software-security/security-basics.html">backup</a>, কারণ খোঁজা পরে।</li>
+  </ol>
+</section>
+
+<section id="python">
+  <h2>Python-এ একটি ছোট boot</h2>
+  <p>প্রতিটি ধাপ পরেরটিকে memory-তে তোলে, আর একটি ধাপ আটকালে পরেরগুলো আর শুরুই হয় না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def post(m):
+    if not m["ram"]: raise RuntimeError("beep beep: RAM নেই")
+def table(m):
+    if m["disk"] is None: raise RuntimeError("No boot device")
+def loader(m):
+    if "kernel" not in m["disk"]: raise RuntimeError("Kernel file পাওয়া গেল না")
+def drivers(m): m["running"] = ["disk", "network"]
+def login(m): m["screen"] = "login:"
+
+STEPS = [("POST", post), ("MBR/GPT", table), ("kernel load", loader), ("drivers", drivers), ("login", login)]
+
+def boot(machine):
+    for name, step in STEPS:
+        try:
+            step(machine)
+        except RuntimeError as problem:
+            return f"থামল {name}-এ: {problem}"
+        print("  ok", name)
+    return machine["screen"]
+
+print(boot({"ram": 8, "disk": ["loader", "kernel"]}))
+print(boot({"ram": 8, "disk": ["loader"]}))</code></pre><pre class="out" aria-label="Output">  ok POST
+  ok MBR/GPT
+  ok kernel load
+  ok drivers
+  ok login
+login:
+  ok POST
+  ok MBR/GPT
+থামল kernel load-এ: Kernel file পাওয়া গেল না</pre></div>
+  <p>MBR আসলে মোটে 512 byte, আর শেষ দুই byte 55 AA না হলে BIOS তাকে মানে না:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>sector = bytearray(512)
+sector[446 + 4] = 0x83                                   # প্রথম partition-এর ধরন: Linux
+sector[446 + 12:446 + 16] = (2 ** 31).to_bytes(4, "little")   # কতটি sector
+sector[510:] = b"\x55\xAA"
+
+print("valid:", sector[510:].hex() == "55aa")
+print("type:", hex(sector[450]), " size:", int.from_bytes(sector[458:462], "little") * 512 // 2 ** 40, "TB")
+print("largest possible:", 2 ** 32 * 512 // 2 ** 40, "TB")</code></pre><pre class="out" aria-label="Output">valid: True
+type: 0x83  size: 1 TB
+largest possible: 2 TB</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">BIOS-ই operating system-এর অংশ</th><td class="plain" data-in="ঠিক:">Motherboard-এর chip-এ আলাদা থাকে</td><td class="plain" data-in="কেন:">Disk খুলে নিলেও BIOS চলে।</td></tr>
+      <tr><th scope="row">Bootstrap program RAM-এ থাকে</th><td class="plain" data-in="ঠিক:">ROM বা flash-এ</td><td class="plain" data-in="কেন:">চালুর মুহূর্তে RAM ফাঁকা থাকে।</td></tr>
+      <tr><th scope="row">MBR মানে bootloader</th><td class="plain" data-in="ঠিক:">প্রথম sector, যাতে bootloader-এর একটু আর partition table থাকে</td><td class="plain" data-in="কেন:">দুটি আলাদা জিনিস এক ঘরে।</td></tr>
+      <tr><th scope="row">“No boot device” মানে disk নষ্ট</th><td class="plain" data-in="ঠিক:">আগে boot order আর তার দেখুন</td><td class="plain" data-in="কেন:">Pen drive লাগানো থাকলেও এমন হয়।</td></tr>
+      <tr><th scope="row">Sleep আর hibernate এক</th><td class="plain" data-in="ঠিক:">Sleep-এ RAM জেগে থাকে</td><td class="plain" data-in="কেন:">Sleep-এ battery ফুরোলে খোলা কাজ হারাতে পারে।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>প্রতি ধাপ পরেরটিকে জাগায়: firmware, bootloader, kernel, init, login।</li>
+    <li>POST যন্ত্রাংশ যাচাই করে, RAM না পেলে এখানেই থামে।</li>
+    <li>MBR 2 TB আর ৪টি partition পর্যন্ত। GPT এর বাইরে যায়, আর কপিও রাখে।</li>
+    <li>Secure Boot অচেনা bootloader আটকায়।</li>
+    <li>সমস্যা হলে দেখুন শেষ কোন ধাপটি পেরিয়েছে।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নিজের computer চালু করার সময় ঘড়ি ধরে লিখুন কখন logo, কখন ঘুরন্ত চাকা, কখন login এল। প্রতিটি কোন ধাপ? তারপর code-এ <code>"ram": 0</code> দিয়ে দেখুন কোথায় থামে।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>User ও Permission</strong>। System চালু হলো, login এল। এবার প্রশ্ন, আপনি ঢুকে কী কী করতে পারবেন, আর তা ঠিক করে কে?</p>
+    <a href="permission.html">User ও Permission পড়ুন</a>
+    <a class="also" href="kernel.html">Kernel আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

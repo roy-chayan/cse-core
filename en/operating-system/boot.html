@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boot: How a Computer Starts · CSE Foundations</title>
+<meta name="description" content="From power button to login: POST, BIOS and UEFI, MBR and GPT, bootloader, kernel load, drivers, init, and what you see when it gets stuck. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/boot.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Boot: How a Computer Starts</h1>
+    <p>To start up you need a program, but to run a program you must already be started. The answer to this puzzle is boot.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">Step by step</a>
+  <a href="#firmware">BIOS and UEFI</a>
+  <a href="#kinds-of">Cold and warm</a>
+  <a href="#repair">Where it got stuck</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of a school opening at dawn. The head teacher does not unlock the gate. First the <strong>guard</strong> gets up, with one short list: check the gate, check the lights, and <strong>call the clerk</strong>. The clerk opens the office and calls the <strong>head teacher</strong>. The head teacher comes and puts everyone else to work.</p>
+  <p>A computer wakes the same way. Each step is a little bigger and knows a little more, and its last job is to <strong>wake the next one</strong>. The guard is the firmware written on a chip, the clerk is the <strong>bootloader</strong>, and the head teacher is the <a href="kernel.html">kernel</a>.</p>
+</section>
+
+<section id="steps">
+  <h2>From power button to login</h2>
+  <div class="play">
+    <div class="tabs" id="faults" role="group" aria-label="All correct, or a problem somewhere"></div>
+    <ol class="ladder-list" id="chain"></ol>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Who is in control <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Remember the order: <strong>POST → look at MBR or GPT → load the kernel → start the drivers → login</strong>.</p>
+  <p>POST means <strong>Power-On Self-Test</strong>. If it finds no RAM or no graphics card, it stops right here. The screen cannot show anything then, so many computers <strong>beep</strong> or light a lamp to tell you.</p>
+</section>
+
+<section id="firmware">
+  <h2>BIOS and UEFI, MBR and GPT</h2>
+  <p>The first program lives in a flash chip on the motherboard and is called <strong>firmware</strong>. The old kind is <strong>BIOS</strong>, the new kind is <strong>UEFI</strong>. The table of contents that says what is where on the disk also comes in two kinds:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Old: BIOS + MBR</th><th scope="col">New: UEFI + GPT</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Where the table is</th><td class="plain" data-in="Old: BIOS + MBR:">The very first sector of the disk, 512 bytes</td><td class="plain" data-in="New: UEFI + GPT:">At the start, with a copy at the end</td></tr>
+      <tr><th scope="row">Largest disk</th><td class="plain" data-in="Old: BIOS + MBR:">2 TB</td><td class="plain" data-in="New: UEFI + GPT:">No limit in practice</td></tr>
+      <tr><th scope="row">Partition</th><td class="plain" data-in="Old: BIOS + MBR:">4 primary</td><td class="plain" data-in="New: UEFI + GPT:">Usually 128</td></tr>
+      <tr><th scope="row">Bootloader</th><td class="plain" data-in="Old: BIOS + MBR:">Squeezed into 446 bytes inside the MBR</td><td class="plain" data-in="New: UEFI + GPT:">In its own partition, as an ordinary file</td></tr>
+      <tr><th scope="row">If it is damaged</th><td class="plain" data-in="Old: BIOS + MBR:">The disk no longer boots</td><td class="plain" data-in="New: UEFI + GPT:">It can be repaired from the copy</td></tr>
+      <tr><th scope="row">Security</th><td class="plain" data-in="Old: BIOS + MBR:">No check</td><td class="plain" data-in="New: UEFI + GPT:"><strong>Secure Boot</strong>: a bootloader does not run without a known signature</td></tr>
+    </tbody>
+  </table>
+  <p>Why does MBR stop at 2 TB? It keeps addresses in 32 bits, and each sector is 512 bytes: 2³² × 512 = 2 TB.</p>
+</section>
+
+<section id="kinds-of">
+  <h2>Cold boot and warm boot</h2>
+  <ul>
+    <li><strong>Cold boot:</strong> from fully off. Every step, POST included.</li>
+    <li><strong>Warm boot:</strong> a restart. The power stays on, and there is less checking.</li>
+    <li><strong>Sleep:</strong> RAM keeps its power, so it comes back in a moment. It uses a little battery.</li>
+    <li><strong>Hibernate:</strong> everything in RAM is written to disk and the computer goes off. No power is needed, but coming back takes a little longer.</li>
+  </ul>
+</section>
+
+<section id="repair">
+  <h2>Where it got stuck</h2>
+  <p>Once you know the steps, you can also recognise the problem. Look for the last step it got past:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Which step has the problem"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+  <h3>When it is a server</h3>
+  <p>When a server will not come up, one routine keeps your head cool:</p>
+  <ol>
+    <li><strong>What changed?</strong> The last update, a new part, a power cut.</li>
+    <li><strong>How far does it get?</strong> Which of the steps above.</li>
+    <li><strong>What does the log say?</strong> <code>journalctl -b</code> on Linux, Event Viewer on Windows.</li>
+    <li><strong>Change one thing at a time</strong>, and write it down.</li>
+    <li>If it is taking long, bring the service back first with a <strong>standby server</strong> or a <a href="../software-security/security-basics.html">backup</a>, and look for the cause later.</li>
+  </ol>
+</section>
+
+<section id="python">
+  <h2>A small boot in Python</h2>
+  <p>Each step loads the next into memory, and if one step gets stuck the later ones never begin:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def post(m):
+    if not m["ram"]: raise RuntimeError("beep beep: no RAM")
+def table(m):
+    if m["disk"] is None: raise RuntimeError("No boot device")
+def loader(m):
+    if "kernel" not in m["disk"]: raise RuntimeError("Kernel file not found")
+def drivers(m): m["running"] = ["disk", "network"]
+def login(m): m["screen"] = "login:"
+
+STEPS = [("POST", post), ("MBR/GPT", table), ("kernel load", loader), ("drivers", drivers), ("login", login)]
+
+def boot(machine):
+    for name, step in STEPS:
+        try:
+            step(machine)
+        except RuntimeError as problem:
+            return f"stopped at {name}: {problem}"
+        print("  ok", name)
+    return machine["screen"]
+
+print(boot({"ram": 8, "disk": ["loader", "kernel"]}))
+print(boot({"ram": 8, "disk": ["loader"]}))</code></pre><pre class="out" aria-label="Output">  ok POST
+  ok MBR/GPT
+  ok kernel load
+  ok drivers
+  ok login
+login:
+  ok POST
+  ok MBR/GPT
+stopped at kernel load: Kernel file not found</pre></div>
+  <p>An MBR is really only 512 bytes, and if the last two bytes are not 55 AA the BIOS does not accept it:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>sector = bytearray(512)
+sector[446 + 4] = 0x83                                   # type of the first partition: Linux
+sector[446 + 12:446 + 16] = (2 ** 31).to_bytes(4, "little")   # how many sectors
+sector[510:] = b"\x55\xAA"
+
+print("valid:", sector[510:].hex() == "55aa")
+print("type:", hex(sector[450]), " size:", int.from_bytes(sector[458:462], "little") * 512 // 2 ** 40, "TB")
+print("largest possible:", 2 ** 32 * 512 // 2 ** 40, "TB")</code></pre><pre class="out" aria-label="Output">valid: True
+type: 0x83  size: 1 TB
+largest possible: 2 TB</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">BIOS is part of the operating system</th><td class="plain" data-in="Right:">It is separate, in a chip on the motherboard</td><td class="plain" data-in="Why:">BIOS runs even with the disk taken out.</td></tr>
+      <tr><th scope="row">The bootstrap program is in RAM</th><td class="plain" data-in="Right:">In ROM or flash</td><td class="plain" data-in="Why:">RAM is empty at the moment of starting.</td></tr>
+      <tr><th scope="row">MBR means bootloader</th><td class="plain" data-in="Right:">The first sector, holding a bit of the bootloader and the partition table</td><td class="plain" data-in="Why:">Two separate things in one room.</td></tr>
+      <tr><th scope="row">“No boot device” means a dead disk</th><td class="plain" data-in="Right:">Check the boot order and the cable first</td><td class="plain" data-in="Why:">A USB stick left plugged in can also cause it.</td></tr>
+      <tr><th scope="row">Sleep and hibernate are the same</th><td class="plain" data-in="Right:">In sleep, RAM stays awake</td><td class="plain" data-in="Why:">If the battery runs out during sleep, you may lose open work.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Each step wakes the next: firmware, bootloader, kernel, init, login.</li>
+    <li>POST checks the parts. If there is no RAM, it stops here.</li>
+    <li>MBR goes up to 2 TB and 4 partitions. GPT goes beyond that, and keeps a copy too.</li>
+    <li>Secure Boot stops an unknown bootloader.</li>
+    <li>When there is a problem, look for the last step it got past.</li>
+  </ul>
+  <p><strong>Practise:</strong> next time you start your own computer, use a clock and note when the logo came, when the spinning wheel, when the login. Which step was each one? Then put <code>"ram": 0</code> in the code and see where it stops.</p>
+  <div class="after">
+    <p>Next lesson: <strong>User and Permission</strong>. The system is up and the login is here. Now, what may you do once you are in, and who decides?</p>
+    <a href="permission.html">Read Users and Permissions</a>
+    <a class="also" href="kernel.html">Read Kernel again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

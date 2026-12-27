@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CSE Foundations · Core concepts of CSE</title>
+<meta name="description" content="Data Structures, Algorithms, Operating System, Networking: the core subjects of CSE in simple English, with Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<!-- Runs before the page draws, so a saved light/dark choice doesn't flash. -->
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="#subjects-h">Subjects</a>
+      <a href="#lesson-h">Lesson</a>
+      <a href="questions/index.html">Questions</a>
+      <a class="lang" href="../index.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap hero">
+    <div class="pitch">
+      <h1><span>Same data,</span> <span>different shape,</span> <span>different speed</span></h1>
+      <p>Do not memorise the core ideas of CSE. See them work, and understand them. Simple explanations, the real technical terms, and Python code.</p>
+      <a class="cta" href="#subjects-h">See the subjects</a>
+      <a class="cta second" href="questions/index.html">Previous questions</a>
+    </div>
+
+    <section class="stage" aria-label="Try out data structures">
+      <div class="tabs" id="tabs" role="group" aria-label="Choose a structure"></div>
+      <svg id="viz" viewBox="0 0 520 430" role="group" aria-label="Seven numbers"></svg>
+      <div class="readout">
+        <p id="status" aria-live="polite"></p>
+        <p class="cost">Cost of a search <b id="cost"></b></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<section class="wrap block" aria-labelledby="subjects-h">
+  <div class="head">
+    <h2 id="subjects-h">Ten subjects, one foundation</h2>
+    <p>Each subject prepares you for the next one. All the lessons of all ten subjects are ready. If you have never written code before, start with Programming Basics.</p>
+  </div>
+  <ol class="wall" id="subjects"></ol>
+</section>
+
+<section class="wrap block" aria-labelledby="questions-h">
+  <div class="head">
+    <h2 id="questions-h">Previous Questions</h2>
+    <p>463 questions from bank IT exams, 2019 to 2026: 278 written and 185 MCQ. For the marks, the rules and what to read first, see <a href="questions/exam.html">How the exam works</a>.</p>
+    <a class="cta" href="questions/index.html">See the questions</a>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="lesson-h">
+  <div class="wrap lesson">
+    <div>
+      <h2 id="lesson-h">What every lesson has</h2>
+      <dl>
+        <div><dt>A simple explanation</dt><dd>First an example from real life, then the technical definition.</dd></div>
+        <div><dt>A visual you run yourself</dt><dd>Press, change things, and watch every step.</dd></div>
+        <div><dt>Python code</dt><dd>Short, clean, and ready for you to run.</dd></div>
+        <div><dt>Common mistakes</dt><dd>The places where most students get stuck.</dd></div>
+      </dl>
+    </div>
+    <figure>
+      <pre tabindex="0" aria-label="Python code"><code><i>def</i> <b>search</b>(node, target):
+    <i>while</i> node:
+        <i>if</i> target == node.value:
+            <i>return</i> node
+        <i>if</i> target &lt; node.value:
+            node = node.left
+        <i>else</i>:
+            node = node.right
+    <i>return</i> <i>None</i></code></pre>
+      <figcaption>This is the code that finds a number in the Search Tree above. Every step drops one whole side of the tree.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+
+<script src="../subjects.js"></script>
+<script src="../app.js"></script>
+<script src="../theme.js"></script>
+<script src="../hero.js"></script>
+</body>
+</html>

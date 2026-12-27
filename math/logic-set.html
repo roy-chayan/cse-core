@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Logic ও Set · CSE ভিত্তি</title>
+<meta name="description" content="AND, OR, NOT, implication, truth table, tautology ও contradiction, converse ও contrapositive, set-এর union, intersection ও difference, আর গোনার নিয়ম। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/math/logic-set.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Discrete Mathematics</a></p>
+    <h1>Logic ও Set</h1>
+    <p>“যদি বৃষ্টি হয়, রাস্তা ভিজবে।” রাস্তা ভেজা মানে কি বৃষ্টি হয়েছে? এই একটি প্রশ্নেই logic-এর অর্ধেক।</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#words">পাঁচটি শব্দ</a>
+  <a href="#truth">Truth table</a>
+  <a href="#sets">Set</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>মা বললেন, “<strong>যদি</strong> পরীক্ষায় পাশ করো, <strong>তবে</strong> সাইকেল কিনে দেব।” আপনি পাশ করলেন না, তবু মা সাইকেল দিলেন। তিনি কি মিথ্যা বলেছেন? না। তিনি বলেননি পাশ না করলে কী হবে। কথা ভাঙত শুধু একটি অবস্থায়: <strong>পাশ করলেন, অথচ সাইকেল পেলেন না</strong>।</p>
+  <p>এই ধরনের কথা থেকে নিশ্চিত সিদ্ধান্তে পৌঁছানোর নিয়মের নাম <strong>logic</strong>। আর একই ধরনের জিনিসের দলের নাম <strong>set</strong>। Program-এর প্রতিটি <code>if</code>, SQL-এর প্রতিটি <code>WHERE</code>, এ দুটির ওপরেই দাঁড়িয়ে।</p>
+</section>
+
+<section id="words">
+  <h2>কথা জোড়ার পাঁচটি শব্দ</h2>
+  <p>P আর Q দুটি কথা, প্রতিটি হয় সত্যি (T), নয় মিথ্যা (F):</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">P</th><th scope="col">Q</th><th scope="col">¬P</th><th scope="col">P ∧ Q</th><th scope="col">P ∨ Q</th><th scope="col">P → Q</th><th scope="col">P ↔ Q</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">T</th><td class="plain" data-in="Q:">T</td><td class="plain" data-in="¬P:">F</td><td class="plain" data-in="P ∧ Q:">T</td><td class="plain" data-in="P ∨ Q:">T</td><td class="plain" data-in="P → Q:">T</td><td class="plain" data-in="P ↔ Q:">T</td></tr>
+      <tr><th scope="row">T</th><td class="plain" data-in="Q:">F</td><td class="plain" data-in="¬P:">F</td><td class="plain" data-in="P ∧ Q:">F</td><td class="plain" data-in="P ∨ Q:">T</td><td class="plain" data-in="P → Q:"><strong>F</strong></td><td class="plain" data-in="P ↔ Q:">F</td></tr>
+      <tr><th scope="row">F</th><td class="plain" data-in="Q:">T</td><td class="plain" data-in="¬P:">T</td><td class="plain" data-in="P ∧ Q:">F</td><td class="plain" data-in="P ∨ Q:">T</td><td class="plain" data-in="P → Q:">T</td><td class="plain" data-in="P ↔ Q:">F</td></tr>
+      <tr><th scope="row">F</th><td class="plain" data-in="Q:">F</td><td class="plain" data-in="¬P:">T</td><td class="plain" data-in="P ∧ Q:">F</td><td class="plain" data-in="P ∨ Q:">F</td><td class="plain" data-in="P → Q:">T</td><td class="plain" data-in="P ↔ Q:">T</td></tr>
+    </tbody>
+  </table>
+  <p>¬ মানে না, ∧ মানে এবং, ∨ মানে অথবা (দুটি একসঙ্গেও চলে), → মানে যদি-তবে, ↔ মানে দুদিকেই যদি-তবে।</p>
+  <p><strong>P → Q মিথ্যা শুধু একটি সারিতে:</strong> P সত্যি, Q মিথ্যা। আর এটি ¬P ∨ Q-এর সমান।</p>
+  <h3>ঘুরিয়ে বললে</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">নাম</th><th scope="col">রূপ</th><th scope="col">বৃষ্টির উদাহরণ</th><th scope="col">মূলটির সমান?</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">মূল কথা</th><td class="plain" data-in="রূপ:">P → Q</td><td class="plain" data-in="বৃষ্টির উদাহরণ:">বৃষ্টি হলে রাস্তা ভেজে</td><td class="plain" data-in="মূলটির সমান?:">–</td></tr>
+      <tr><th scope="row">Contrapositive</th><td class="plain" data-in="রূপ:">¬Q → ¬P</td><td class="plain" data-in="বৃষ্টির উদাহরণ:">রাস্তা না ভিজলে বৃষ্টি হয়নি</td><td class="plain" data-in="মূলটির সমান?:"><strong>হ্যাঁ</strong></td></tr>
+      <tr><th scope="row">Converse</th><td class="plain" data-in="রূপ:">Q → P</td><td class="plain" data-in="বৃষ্টির উদাহরণ:">রাস্তা ভেজা, তাই বৃষ্টি হয়েছে</td><td class="plain" data-in="মূলটির সমান?:">না, কেউ পানিও ঢালতে পারে</td></tr>
+      <tr><th scope="row">Inverse</th><td class="plain" data-in="রূপ:">¬P → ¬Q</td><td class="plain" data-in="বৃষ্টির উদাহরণ:">বৃষ্টি না হলে রাস্তা শুকনো</td><td class="plain" data-in="মূলটির সমান?:">না</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="truth">
+  <h2>Truth table: সব অবস্থা দেখে ফেলা</h2>
+  <p>একটি বড় কথা সব সময় সত্যি কি না, জানার নিশ্চিত উপায় হলো সব অবস্থা দেখা। টুকরো করে, এক column এক column:</p>
+  <div class="play">
+    <div class="tabs" id="claims" role="group" aria-label="কোন কথা"></div>
+    <div class="sheets" id="truths"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">ফল <b id="opcost"></b></p>
+    </div>
+  </div>
+  <ul>
+    <li><strong>Tautology:</strong> সব সারিতে সত্যি।</li>
+    <li><strong>Contradiction:</strong> সব সারিতে মিথ্যা।</li>
+    <li><strong>Contingency:</strong> কোথাও সত্যি, কোথাও মিথ্যা। বেশির ভাগ কথা এমনই।</li>
+  </ul>
+  <p>n টি কথা থাকলে সারি 2ⁿ টি।</p>
+</section>
+
+<section id="sets">
+  <h2>Set: জিনিসের দল</h2>
+  <p>X = {1, 2, 3, 4, 5}, Y = {4, 5, 6, 7}। একটি কাজ বাছুন:</p>
+  <figure class="mem">
+    <div class="picks words" id="works" role="group" aria-label="Set-এর কাজ"></div>
+    <svg class="venn" id="venn" viewBox="0 0 440 220" aria-hidden="true"></svg>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Set-এ একই জিনিস দুবার থাকে না, আর ক্রমের কোনো দাম নেই। {1, 2} আর {2, 1, 1} একই set।</p>
+  <h3>উল্টো দিক থেকে</h3>
+  <p>X ∪ Y = {1, 2, 3, 5, 6, 8, 9, 10}, X ∩ Y = {1, 5}, আর Y − X = {2, 6, 9, 10}। X আর Y কী?</p>
+  <ol>
+    <li>Y = (Y − X) ∪ (X ∩ Y), মানে শুধু Y-র অংশ আর মাঝের অংশ: {1, 2, 5, 6, 9, 10}।</li>
+    <li>X = (X ∪ Y) − (Y − X), মানে সব থেকে শুধু Y-র অংশ বাদ: {1, 3, 5, 8}।</li>
+  </ol>
+  <h3>দুবার না গোনা</h3>
+  <p>৪০ জনের ক্লাসে ২৫ জন ক্রিকেট খেলে, ২০ জন ফুটবল, ১০ জন দুটিই। কমপক্ষে একটি খেলে কতজন? 25 + 20 করলে দুটিই খেলা ১০ জন <strong>দুবার</strong> গোনা হয়। তাই:</p>
+  <p><strong>|A ∪ B| = |A| + |B| − |A ∩ B|</strong> = 25 + 20 − 10 = 35। কোনোটিই খেলে না 40 − 35 = 5 জন।</p>
+</section>
+
+<section id="python">
+  <h2>Python-এ</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import product
+
+def implies(p, q): return not p or q
+
+def kind(claim, letters):
+    results = {claim(*row) for row in product([True, False], repeat=letters)}
+    return {frozenset([True]): "tautology", frozenset([False]): "contradiction"}.get(frozenset(results), "contingency")
+
+print("(P->Q) -> (~P->~Q):  ", kind(lambda p, q: implies(implies(p, q), implies(not p, not q)), 2))
+print("(P->Q) &lt;-> (~Q->~P): ", kind(lambda p, q: implies(p, q) == implies(not q, not p), 2))
+print("P and ~P:            ", kind(lambda p: p and not p, 1))</code></pre><pre class="out" aria-label="Output">(P->Q) -> (~P->~Q):   contingency
+(P->Q) &lt;-> (~Q->~P):  tautology
+P and ~P:             contradiction</pre></div>
+  <div class="code "><pre class="py" tabindex="0"><code>both, common, only_y = {1, 2, 3, 5, 6, 8, 9, 10}, {1, 5}, {2, 6, 9, 10}
+y = only_y | common
+x = both - only_y
+print("X =", sorted(x), " Y =", sorted(y))
+print(x | y == both, x &amp; y == common, y - x == only_y)</code></pre><pre class="out" aria-label="Output">X = [1, 3, 5, 8]  Y = [1, 2, 5, 6, 9, 10]
+True True True</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>না-কে ভেতরে ঢোকানো</h3>
+  <p>“Admin নয় বা editor নয়” আর “admin বা editor নয়” এক কথা নয়। De Morgan-এর নিয়মে ¬(A ∨ B) = ¬A <strong>∧</strong> ¬B:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>role = "admin"
+if role != "admin" or role != "editor":      # সব সময় সত্যি!
+    print("ঢুকতে পারবেন না")</code></pre><pre class="out" aria-label="Output">ঢুকতে পারবেন না</pre></div><div class="code good"><pre class="py" tabindex="0"><code>role = "admin"
+if role != "admin" and role != "editor":     # বা: if role not in {"admin", "editor"}
+    print("ঢুকতে পারবেন না")
+else:
+    print("আসুন")</code></pre><pre class="out" aria-label="Output">আসুন</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">P → Q জানলে Q → P-ও</th><td class="plain" data-in="ঠিক:">জানা যায় না</td><td class="plain" data-in="কেন:">Converse আলাদা কথা।</td></tr>
+      <tr><th scope="row">P মিথ্যা হলে P → Q মিথ্যা</th><td class="plain" data-in="ঠিক:">সত্যি</td><td class="plain" data-in="কেন:">কথাটি ভাঙার সুযোগই আসেনি।</td></tr>
+      <tr><th scope="row">“অথবা” মানে যেকোনো একটিই</th><td class="plain" data-in="ঠিক:">দুটিও চলে</td><td class="plain" data-in="কেন:">ঠিক একটি চাইলে তার নাম XOR।</td></tr>
+      <tr><th scope="row">{} আর {0} এক</th><td class="plain" data-in="ঠিক:">প্রথমটি ফাঁকা, দ্বিতীয়টিতে একটি জিনিস</td><td class="plain" data-in="কেন:">শূন্য একটি সংখ্যা, “কিছু নেই” নয়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>P → Q মিথ্যা শুধু যখন P সত্যি আর Q মিথ্যা।</li>
+    <li>Contrapositive মূল কথার সমান, converse আর inverse নয়।</li>
+    <li>সব সারিতে সত্যি tautology, সব সারিতে মিথ্যা contradiction, নইলে contingency।</li>
+    <li>Union সব, intersection মাঝেরটি, difference একটির নিজস্বটুকু।</li>
+    <li>|A ∪ B| = |A| + |B| − |A ∩ B|।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> (P ∧ (P → Q)) → Q-এর truth table হাতে বানান। এটি কী, tautology না contingency? তারপর <code>kind</code> দিয়ে মিলিয়ে নিন, আর একটি বাস্তব উদাহরণ ভাবুন।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Probability ও গোনা</strong>। Logic শুধু জানে হ্যাঁ আর না। কিন্তু বাস্তবে বেশির ভাগ উত্তর “হয়তো”। কতটা হয়তো, মাপা যায়?</p>
+    <a href="probability.html">Probability ও গোনা পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="logic-set.js"></script>
+</body>
+</html>

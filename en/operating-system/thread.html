@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thread · CSE Foundations</title>
+<meta name="description" content="What a thread is, how it differs from a process, the GIL, when threads help, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../operating-system/thread.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Operating System</a></p>
+    <h1>Thread</h1>
+    <p>One process, but several jobs inside it at once: one is loading a picture, another is handling your scrolling. All in the same memory.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">When threads help</a>
+  <a href="#gil">Python and the GIL</a>
+  <a href="#memory">What is shared, what is your own</a>
+  <a href="#cost">Process or thread</a>
+  <a href="#multi">Four words that sound alike</a>
+  <a href="#python">Threads in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>In the last lesson a process was one cooking job. Now there are three cooks in the same kitchen. The fridge, the spices and the stove belong to all. But which step each one is on, and what is in their hands, is their own.</p>
+  <p>These cooks are <strong>threads</strong>. A process always has at least one thread, the main thread. It can make more if it wants.</p>
+  <ul>
+    <li><strong>Shared by all:</strong> code, global variables, heap, open files</li>
+    <li><strong>Its own:</strong> the stack, that is its own local variables, and the CPU registers and program counter</li>
+  </ul>
+  <p>Two words are often mixed up. <strong>Concurrency</strong> means <em>handling</em> several jobs together: one cook puts the rice on and cuts the salad while it boils. <strong>Parallelism</strong> means several jobs really <em>running</em> at the same moment: two cooks, two stoves.</p>
+</section>
+
+<section id="run">
+  <h2>When threads help</h2>
+  <p>There are three jobs. Change the kind of job, then choose how to run them, and see how long it takes. A download spends most of its time waiting for the network. A calculation keeps the CPU working all the time.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Kind of job">
+      <button type="button" data-op="io">Download</button>
+      <button type="button" data-op="cpu">Calculation</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 186" aria-hidden="true"></svg>
+    <p class="legend"><span><i></i>On the CPU</span><span><i class="wait"></i>Waiting for the network</span><span><i class="birth"></i>Process starting</span></p>
+    <div class="presets" id="modes" role="group" aria-label="How to run them">
+      <button type="button" data-v="one">1 thread</button>
+      <button type="button" data-v="threads">3 threads</button>
+      <button type="button" data-v="processes">3 processes</button>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Time <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>For downloads threads are great: while one waits, another takes the CPU. But for calculation, three Python threads take as long as one. The next part tells you why.</p>
+  <p>This picture assumes the CPU has at least three cores, and leaves out the small cost of switching threads.</p>
+</section>
+
+<section id="gil">
+  <h2>Python and the GIL</h2>
+  <p>The Python most of us use (CPython) has a lock in it: the <strong>GIL</strong> (global interpreter lock). Only one thread can run Python code at any moment, however many cores there are.</p>
+  <ul>
+    <li><strong>While waiting</strong>, a thread lets go of the lock. So threads are useful for downloads, reading files and waiting for a database.</li>
+    <li><strong>In long calculations</strong> the lock only passes from hand to hand, and just one thread moves forward. There, use a <a href="process.html">process</a>. Each has its own lock.</li>
+    <li>Some libraries such as NumPy let go of the lock during heavy calculation, so threads can help there too.</li>
+  </ul>
+  <p>This is a feature of this kind of Python, not of threads. In Java, C++ or Go, threads use several cores at once for calculation too. Since Python 3.13 there is also a separate build without the GIL.</p>
+</section>
+
+<section id="memory">
+  <h2>What is shared, what is your own</h2>
+  <p>Three threads are running the same function. <code>x</code> is a local variable, and <code>items</code> is a list that all three can reach. Change both and see.</p>
+  <figure class="mem">
+    <div class="team">
+      <h4>One process</h4>
+      <div class="own" id="own"></div>
+      <div class="shared" id="shared"><span>Heap, shared by all</span> <b id="items"></b></div>
+    </div>
+    <div class="guess"><button class="plain" type="button" id="clear">Start again</button></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>No queue or pipe is needed as with processes, the data is shared directly. This is the good side of threads, and also the danger: if two change the same thing at once, the result can be spoiled.</p>
+</section>
+
+<section id="cost">
+  <h2>Process or thread</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">Subjects</th><th scope="col">Process</th><th scope="col">Thread</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Memory</th><td data-in="Process">Separate</td><td data-in="Thread">Shared</td><td>Threads live inside a process.</td></tr>
+      <tr><th scope="row">Creating</th><td data-in="Process">Slow</td><td data-in="Thread">Fast</td><td>A thread only needs a new stack and room for its registers.</td></tr>
+      <tr><th scope="row">Switching</th><td data-in="Process">Costs more</td><td data-in="Thread">Costs less</td><td>Between threads of one process, the memory records need not change.</td></tr>
+      <tr><th scope="row">Passing data</th><td data-in="Process">Through IPC</td><td data-in="Thread">Directly</td><td>But because it is direct, you must be careful.</td></tr>
+      <tr><th scope="row">On a crash</th><td data-in="Process">Dies alone</td><td data-in="Thread">All die</td><td>If one thread damages the memory, the whole process closes.</td></tr>
+    </tbody>
+  </table>
+  <p>A browser uses both. Its tabs are usually separate processes, so that when one dies the others live. And inside each process there are many threads, so you can scroll while the page is still loading.</p>
+</section>
+
+<section id="multi">
+  <h2>Four words that sound alike</h2>
+  <p>All four mean “many things together”. But what is many, and is it really together? Each letter below is a small piece of time:</p>
+  <figure class="mem">
+    <div class="picks words" id="multis" role="group" aria-label="Which word"></div>
+    <pre class="plain-code" id="multi-out" tabindex="0"></pre>
+    <p class="verdict" id="multi-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Word</th><th scope="col">What there are many of</th><th scope="col">What it is for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Multiprogramming</strong></th><td class="plain" data-in="What there are many of:">Programs in memory</td><td class="plain" data-in="What it is for:">The CPU must not sit idle</td></tr>
+      <tr><th scope="row"><strong>Multitasking</strong></th><td class="plain" data-in="What there are many of:">Programs taking short turns</td><td class="plain" data-in="What it is for:">The user must not wait</td></tr>
+      <tr><th scope="row"><strong>Multithreading</strong></th><td class="plain" data-in="What there are many of:">Threads in one program</td><td class="plain" data-in="What it is for:">One program does several things</td></tr>
+      <tr><th scope="row"><strong>Multiprocessing</strong></th><td class="plain" data-in="What there are many of:">CPUs or cores</td><td class="plain" data-in="What it is for:">More work really finished in the same time</td></tr>
+    </tbody>
+  </table>
+  <p>They do not shut each other out. Your phone does all four at this moment. The first two need only one CPU, and that is <strong>concurrency</strong>. Only the last one is <strong>parallel</strong>: two things at the very same instant.</p>
+</section>
+
+<section id="python">
+  <h2>Threads in Python</h2>
+  <h3>One by one, and together</h3>
+  <p>Here <code>sleep()</code> plays the part of waiting for the network:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading, time
+
+def download(name):
+    time.sleep(0.2)                 # waiting, needs no CPU
+
+files = ["a.jpg", "b.jpg", "c.jpg"]
+
+start = time.time()
+for name in files:
+    download(name)
+print("one by one:", round(time.time() - start, 1))
+
+start = time.time()
+threads = [threading.Thread(target=download, args=(name,)) for name in files]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()                        # wait for all to finish
+print("together:", round(time.time() - start, 1))</code></pre><pre class="out" aria-label="Output">one by one: 0.6
+together: 0.2</pre></div>
+  <h3>The easy way: ThreadPoolExecutor</h3>
+  <p>You do not have to count threads yourself. Say how many workers there should be, and the answers come in the order of the jobs:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from concurrent.futures import ThreadPoolExecutor
+import time
+
+def size_of(name):
+    time.sleep(0.1)
+    return name, len(name) * 100
+
+with ThreadPoolExecutor(max_workers=3) as pool:
+    for name, size in pool.map(size_of, ["a.jpg", "photo.jpg", "me.png"]):
+        print(name, size)</code></pre><pre class="out" aria-label="Output">a.jpg 500
+photo.jpg 900
+me.png 600</pre></div>
+  <h3>A line of jobs</h3>
+  <p><code>queue.Queue</code> is safe by itself, two threads never get the same job. <code>None</code> means there is no more work:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import threading
+from queue import Queue
+
+jobs, results = Queue(), Queue()
+
+def worker():
+    while (n := jobs.get()) is not None:
+        results.put(n * n)
+
+team = [threading.Thread(target=worker) for _ in range(3)]
+for t in team:
+    t.start()
+for n in range(1, 6):
+    jobs.put(n)
+for _ in team:
+    jobs.put(None)                  # one for each
+for t in team:
+    t.join()
+print(sorted(results.get() for _ in range(5)))</code></pre><pre class="out" aria-label="Output">[1, 4, 9, 16, 25]</pre></div>
+  <p>Why <code>sorted()</code> at the end? The OS decides who finishes first, so the order of the answers can be different each time.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>run() in place of start()</h3>
+  <p><code>run()</code> is an ordinary function call and makes no new thread. The work still gets done, so the only sign of the mistake is that it is slow.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+def work():
+    print("main thread:", threading.current_thread() is threading.main_thread())
+
+t = threading.Thread(target=work)
+t.run()</code></pre><pre class="out" aria-label="Output">main thread: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading
+
+def work():
+    print("main thread:", threading.current_thread() is threading.main_thread())
+
+t = threading.Thread(target=work)
+t.start()
+t.join()</code></pre><pre class="out" aria-label="Output">main thread: False</pre></div>
+  <h3>Not seeing an error inside a thread</h3>
+  <p>When a thread has an error its message appears on the screen, but the main thread does not stop and knows nothing about it. With <code>ThreadPoolExecutor</code>, <code>result()</code> hands the error to you.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading
+
+def divide(a, b):
+    return a / b
+
+t = threading.Thread(target=divide, args=(10, 0))
+t.start()
+t.join()
+print("all went well!")                  # not really</code></pre><pre class="out" aria-label="Output">all went well!</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from concurrent.futures import ThreadPoolExecutor
+
+def divide(a, b):
+    return a / b
+
+with ThreadPoolExecutor() as pool:
+    job = pool.submit(divide, 10, 0)
+    try:
+        print(job.result())
+    except ZeroDivisionError:
+        print("divided by zero!")</code></pre><pre class="out" aria-label="Output">divided by zero!</pre></div>
+  <h3>Everyone changing the same variable</h3>
+  <p>All five read 0, and a moment later all five wrote 1. Four additions were lost. The <code>sleep()</code> is only there to make the mistake certain. Without it, it still happens now and then.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+
+def add():
+    global count
+    old = count
+    time.sleep(0.05)                # right in this gap the others get in
+    count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(5)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">1</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import threading, time
+
+count = 0
+lock = threading.Lock()
+
+def add():
+    global count
+    with lock:                      # only one inside at a time
+        old = count
+        time.sleep(0.05)
+        count = old + 1
+
+team = [threading.Thread(target=add) for _ in range(5)]
+for t in team: t.start()
+for t in team: t.join()
+print(count)</code></pre><pre class="out" aria-label="Output">5</pre></div>
+  <p>This is called a <strong>race condition</strong>. It is what the <a href="synchronization.html">Synchronization</a> lesson is about.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A thread is one line of work inside a process. The heap and globals are shared, the stack is its own.</li>
+    <li>Creating and switching threads is cheaper than processes.</li>
+    <li>Threads save time when the work is waiting. In Python they do not save time on long calculation, because of the GIL.</li>
+    <li>When several threads change the same data, you need a lock.</li>
+  </ul>
+  <p><strong>Which to choose:</strong> threads if you are waiting for a network, file or database. Processes if it is heavy calculation in Python.</p>
+  <div class="after">
+    <p>Next lesson: <strong>CPU Scheduling</strong>. So many processes and threads, so few CPUs. Who gets it first, and for how long?</p>
+    <a href="cpu-scheduling.html">Read CPU Scheduling</a>
+    <a class="also" href="process.html">Read Process again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="thread.js"></script>
+</body>
+</html>

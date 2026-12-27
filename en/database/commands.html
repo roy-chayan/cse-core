@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SQL Commands and Data Types · CSE Foundations</title>
+<meta name="description" content="The difference between DDL, DML, DQL, DCL and TCL, DELETE, TRUNCATE and DROP, which data type for which column, and going from a program to a database (JDBC). With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/commands.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>SQL Commands and Data Types</h1>
+    <p>Some commands build the shelf, some put things on it, and some decide who holds the key.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">A day in a shop</a>
+  <a href="#remove">Three kinds of deleting</a>
+  <a href="#types">Which data type</a>
+  <a href="#connect">From a program</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of a new shop. First a carpenter comes and <strong>builds the shelves</strong>. Then the staff <strong>put goods up, move them, change them</strong>. The owner decides <strong>who holds the key</strong>. And at the end of the day the accounts are checked, and it is either “<strong>all right, final</strong>” or “<strong>cancel today’s accounts</strong>”.</p>
+  <p>SQL commands fall into groups in just this way. One question tells you the group: <strong>what is the command touching?</strong> The shelf, the goods, the key, or the last decision in the accounts?</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Group</th><th scope="col">What it touches</th><th scope="col">Command</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>DDL</strong> (Data Definition Language)</th><td class="plain" data-in="What it touches:">The structure of a table</td><td class="plain" data-in="Command:"><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>TRUNCATE</code></td></tr>
+      <tr><th scope="row"><strong>DML</strong> (Data Manipulation Language)</th><td class="plain" data-in="What it touches:">The rows inside</td><td class="plain" data-in="Command:"><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td></tr>
+      <tr><th scope="row"><strong>DQL</strong> (Data Query Language)</th><td class="plain" data-in="What it touches:">Changes nothing, only reads</td><td class="plain" data-in="Command:"><code>SELECT</code></td></tr>
+      <tr><th scope="row"><strong>DCL</strong> (Data Control Language)</th><td class="plain" data-in="What it touches:">Who is allowed to do what</td><td class="plain" data-in="Command:"><code>GRANT</code>, <code>REVOKE</code></td></tr>
+      <tr><th scope="row"><strong>TCL</strong> (Transaction Control Language)</th><td class="plain" data-in="What it touches:">Whether a change is final or cancelled</td><td class="plain" data-in="Command:"><code>COMMIT</code>, <code>ROLLBACK</code>, <code>SAVEPOINT</code></td></tr>
+    </tbody>
+  </table>
+  <p>Many books count <code>SELECT</code> as DML too, and do not keep DQL separate. Both are fine.</p>
+</section>
+
+<section id="run">
+  <h2>The first day of a shop</h2>
+  <p>Run ten commands one by one. See which group each command belongs to, and what it does to the table:</p>
+  <div class="play">
+    <div class="squares" id="groups"></div>
+    <div class="query"><p class="now" id="command"></p></div>
+    <div class="sheets" id="shop"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Final rows <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Notice that <code>ROLLBACK</code> brought back only the changes <strong>after the last <code>COMMIT</code></strong>. The ones before it are already final. This idea is explained in full in the <a href="transaction.html">Transaction</a> lesson.</p>
+</section>
+
+<section id="remove">
+  <h2>DELETE, TRUNCATE, DROP</h2>
+  <p>All three “delete”, but three different things:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">DELETE</th><th scope="col">TRUNCATE</th><th scope="col">DROP</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What goes</th><td class="plain" data-in="DELETE:">Chosen rows</td><td class="plain" data-in="TRUNCATE:">All rows</td><td class="plain" data-in="DROP:">Rows, structure, the whole table</td></tr>
+      <tr><th scope="row">Group</th><td class="plain" data-in="DELETE:">DML</td><td class="plain" data-in="TRUNCATE:">DDL</td><td class="plain" data-in="DROP:">DDL</td></tr>
+      <tr><th scope="row"><code>WHERE</code></th><td class="plain" data-in="DELETE:">Allowed</td><td class="plain" data-in="TRUNCATE:">Not allowed</td><td class="plain" data-in="DROP:">Not allowed</td></tr>
+      <tr><th scope="row">Speed</th><td class="plain" data-in="DELETE:">Deletes each row separately, slow on a big table</td><td class="plain" data-in="TRUNCATE:">Empties it all at once, fast</td><td class="plain" data-in="DROP:">Fast</td></tr>
+      <tr><th scope="row">The table after</th><td class="plain" data-in="DELETE:">Stays</td><td class="plain" data-in="TRUNCATE:">Stays, empty</td><td class="plain" data-in="DROP:">Gone</td></tr>
+    </tbody>
+  </table>
+  <p>In the shop’s words: <code>DELETE</code> takes away chosen goods, <code>TRUNCATE</code> empties the whole shelf, and <code>DROP</code> breaks the shelf itself.</p>
+  <h3>Which can be undone</h3>
+  <p>If <code>DELETE</code> is inside a transaction, <code>ROLLBACK</code> brings the rows back, in every database. With DDL it depends on the database. In MySQL and Oracle, running DDL does a <code>COMMIT</code> by itself and there is no way back. In PostgreSQL and SQL Server even a <code>DROP</code> inside a transaction can be undone.</p>
+</section>
+
+<section id="types">
+  <h2>Which data type for which column</h2>
+  <p>When you make a table you must say the <strong>data type</strong> of every column. Take a table of students:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Column</th><th scope="col">Data type</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">roll</th><td class="plain" data-in="Data type:"><code>INT</code>, primary key</td><td class="plain" data-in="Why:">A whole number, different for everyone, never empty</td></tr>
+      <tr><th scope="row">name</th><td class="plain" data-in="Data type:"><code>VARCHAR(100)</code></td><td class="plain" data-in="Why:">Everyone’s name has a different length</td></tr>
+      <tr><th scope="row">gender</th><td class="plain" data-in="Data type:"><code>CHAR(1)</code></td><td class="plain" data-in="Why:">Always exactly one letter</td></tr>
+      <tr><th scope="row">phone</th><td class="plain" data-in="Data type:"><code>VARCHAR(15)</code></td><td class="plain" data-in="Why:">You never add or subtract it, and it starts with 0 or +</td></tr>
+      <tr><th scope="row">fee</th><td class="plain" data-in="Data type:"><code>DECIMAL(10,2)</code></td><td class="plain" data-in="Why:">Money must be exact to the last coin</td></tr>
+      <tr><th scope="row">admitted_on</th><td class="plain" data-in="Data type:"><code>DATE</code></td><td class="plain" data-in="Why:">Can be compared and sorted as a date</td></tr>
+    </tbody>
+  </table>
+  <p>Three questions settle almost everything:</p>
+  <ol>
+    <li><strong>Will I add or subtract it?</strong> If not, it is text even if it looks like a number, for example a phone number.</li>
+    <li><strong>Is the length always the same?</strong> If yes <code>CHAR</code>, if not <code>VARCHAR</code>.</li>
+    <li><strong>Must it be perfectly exact?</strong> For money, <code>DECIMAL</code>. <code>FLOAT</code> <a href="../architecture/binary.html">gets fractions slightly wrong</a>.</li>
+  </ol>
+  <p>Now you choose:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks" id="kinds" role="group" aria-label="Choose the data type"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+</section>
+
+<section id="connect">
+  <h2>How a program reaches the database</h2>
+  <p>Your app and the database are two separate programs. Between them you need an interpreter, called a <strong>driver</strong>. In the Java world the rules of this conversation are called <strong>JDBC</strong> (Java Database Connectivity). The steps are nearly the same in every language:</p>
+  <ol>
+    <li>Bring in the <strong>driver</strong>. For MySQL, the MySQL driver.</li>
+    <li>Open a <strong>connection</strong>, with address, user and password.</li>
+    <li>Make a <strong>statement</strong>, with <code>?</code> in the empty places.</li>
+    <li><strong>Run it.</strong> <code>executeQuery()</code> for a <code>SELECT</code>, <code>executeUpdate()</code> for a change.</li>
+    <li>Read the <strong>ResultSet</strong> one row at a time.</li>
+    <li><strong>Close</strong> everything.</li>
+  </ol>
+<div class="code cpp"><pre class="py" tabindex="0"><code>String url = "jdbc:mysql://localhost:3306/school";
+String sql = "SELECT name FROM student WHERE dept = ?";
+
+try (Connection con = DriverManager.getConnection(url, user, password);
+     PreparedStatement st = con.prepareStatement(sql)) {
+    st.setString(1, "CSE");
+    ResultSet rows = st.executeQuery();
+    while (rows.next()) {
+        System.out.println(rows.getString("name"));
+    }
+}   // when the try ends, the connection closes by itself</code></pre></div>
+  <p>The value for <code>?</code> travels separately, so it can never turn into a command. This is how <a href="../software-security/web-security.html">SQL injection</a> is stopped.</p>
+</section>
+
+<section id="python">
+  <h2>The same six steps in Python</h2>
+  <p>A small database, SQLite, comes with Python. <code>?</code> and <code>commit</code> work in just the same way here:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+con = sqlite3.connect(":memory:")                                      # connection
+con.execute("CREATE TABLE student (roll INTEGER PRIMARY KEY, name TEXT NOT NULL, dept TEXT)")
+con.executemany("INSERT INTO student VALUES (?, ?, ?)",
+                [(1, "Rima", "CSE"), (2, "Karim", "EEE"), (3, "Tuli", "CSE")])
+con.commit()                                                           # final
+
+con.execute("DELETE FROM student")                                     # forgot the WHERE!
+print("after deleting:", con.execute("SELECT COUNT(*) FROM student").fetchone()[0])
+con.rollback()                                                         # cancelled
+print("after undoing:", con.execute("SELECT COUNT(*) FROM student").fetchone()[0])
+
+for (name,) in con.execute("SELECT name FROM student WHERE dept = ?", ("CSE",)):
+    print(name)
+con.close()</code></pre><pre class="out" aria-label="Output">after deleting: 0
+after undoing: 3
+Rima
+Tuli</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Not doing a commit</h3>
+  <p>You put in rows, the program ran, no error. The next day the table is empty:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+path = os.path.join(tempfile.mkdtemp(), "shop.db")
+
+con = sqlite3.connect(path)
+con.execute("CREATE TABLE item (name TEXT)")
+con.execute("INSERT INTO item VALUES ('rice')")
+con.close()                                          # did not commit
+
+print(sqlite3.connect(path).execute("SELECT * FROM item").fetchall())</code></pre><pre class="out" aria-label="Output">[]</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import os, sqlite3, tempfile
+path = os.path.join(tempfile.mkdtemp(), "shop.db")
+
+con = sqlite3.connect(path)
+con.execute("CREATE TABLE item (name TEXT)")
+con.execute("INSERT INTO item VALUES ('rice')")
+con.commit()
+con.close()
+
+print(sqlite3.connect(path).execute("SELECT * FROM item").fetchall())</code></pre><pre class="out" aria-label="Output">[('rice',)]</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>DELETE</code> deletes the table too</th><td class="plain" data-in="Right:">It deletes only the rows</td><td class="plain" data-in="Why:"><code>DROP</code> deletes the structure.</td></tr>
+      <tr><th scope="row">Phone number as <code>INT</code></th><td class="plain" data-in="Right:"><code>VARCHAR</code></td><td class="plain" data-in="Why:">As a number, it loses the 0 at the start.</td></tr>
+      <tr><th scope="row">Money as <code>FLOAT</code></th><td class="plain" data-in="Right:"><code>DECIMAL</code></td><td class="plain" data-in="Why:">0.1 + 0.2 is not exactly 0.3.</td></tr>
+      <tr><th scope="row"><code>UPDATE</code> changes the table’s structure</th><td class="plain" data-in="Right:">It changes the values in rows</td><td class="plain" data-in="Why:"><code>ALTER</code> changes the structure.</td></tr>
+      <tr><th scope="row">A date as <code>VARCHAR</code></th><td class="plain" data-in="Right:"><code>DATE</code></td><td class="plain" data-in="Why:">Text is sorted letter by letter, so "10-1-2025" comes before "9-1-2025".</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>DDL touches the structure, DML the rows, DCL the permissions, TCL the last decision. DQL only reads.</li>
+    <li><code>DELETE</code> for chosen rows, <code>TRUNCATE</code> for all rows, <code>DROP</code> for the whole table.</li>
+    <li>Until the <code>COMMIT</code>, changes to rows can be undone with <code>ROLLBACK</code>.</li>
+    <li>No adding or subtracting means text, equal length means <code>CHAR</code>, money means <code>DECIMAL</code>.</li>
+    <li>Between a program and a database there is a driver. In Java the rules are called JDBC.</li>
+  </ul>
+  <p><strong>Practise:</strong> make a table for the books of a library: number, name, price, date bought, ISBN. Write the data type of each and the reason. Then put in three books, change the price of one, and use <code>ROLLBACK</code> to see what came back and what did not.</p>
+  <div class="after">
+    <p>Next lesson: <strong>JOIN</strong>. So far we asked questions of one table. What if the names are in one table and the orders in another?</p>
+    <a href="join.html">Read JOIN</a>
+    <a class="also" href="sql.html">Read SQL again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="commands.js"></script>
+</body>
+</html>

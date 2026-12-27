@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NoSQL and Data Warehouse · CSE Foundations</title>
+<meta name="description" content="The difference between SQL and NoSQL, four kinds of NoSQL, OLTP and OLAP, data warehouse, ETL, star schema and data mining. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/warehouse.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>NoSQL and Data Warehouse</h1>
+    <p>Not all data suits a table. And the database where the buying and selling runs is not the place to work out ten years of accounts.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#shapes">Four kinds of structure</a>
+  <a href="#warehouse">Data warehouse</a>
+  <a href="#mining">Data mining</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A big shop has two rooms. In front is the <strong>cash counter</strong>: a new bill every minute, each one small, and no mistakes allowed. At the back is the <strong>accounts room</strong>: nobody makes bills there. Ten years of bills are neatly arranged, and somebody is thinking, “What sells more in the rainy season?”</p>
+  <p>Work out ten years of accounts at the counter, and the queue will stop. So there are two places for two jobs. The front one is the everyday <strong>database</strong>, the back one is the <strong>data warehouse</strong>. And sitting in the accounts room to find hidden habits is called <strong>data mining</strong>.</p>
+  <p>There is another question. Do all things fit on shelves of one size? When they do not, <strong>NoSQL</strong> comes in.</p>
+</section>
+
+<section id="shapes">
+  <h2>One student in five structures</h2>
+  <p>Rima takes two courses and has a friend, Karim. Change the way this small piece of information is kept:</p>
+  <figure class="mem">
+    <div class="picks words" id="forms" role="group" aria-label="Which structure"></div>
+    <div id="shape"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>NoSQL does not mean “no SQL” but <strong>not only SQL</strong>. All it says is that structures other than tables are fine too.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">SQL (relational)</th><th scope="col">NoSQL</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Structure</th><td class="plain" data-in="SQL (relational):">Fixed in advance, all rows alike</td><td class="plain" data-in="NoSQL:">Changes as needed, each one can be different</td></tr>
+      <tr><th scope="row">Relationships</th><td class="plain" data-in="SQL (relational):">Foreign keys and <a href="join.html">JOIN</a></td><td class="plain" data-in="NoSQL:">Often all the information is kept together</td></tr>
+      <tr><th scope="row">Growing</th><td class="plain" data-in="SQL (relational):">Usually a stronger machine</td><td class="plain" data-in="NoSQL:">Made from the start to be split over many machines</td></tr>
+      <tr><th scope="row">Trust</th><td class="plain" data-in="SQL (relational):">Strong <a href="transaction.html">ACID</a></td><td class="plain" data-in="NoSQL:">In many of them the copies agree a little later, called eventual consistency</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="SQL (relational):">MySQL, PostgreSQL, Oracle</td><td class="plain" data-in="NoSQL:">Redis, MongoDB, Cassandra, Neo4j</td></tr>
+      <tr><th scope="row">Suits</th><td class="plain" data-in="SQL (relational):">Banks, accounts, admissions</td><td class="plain" data-in="NoSQL:">Caches, product lists, sensor data, networks of friends</td></tr>
+    </tbody>
+  </table>
+  <p>The difference is no longer a wall. PostgreSQL can keep JSON, and MongoDB has transactions too.</p>
+</section>
+
+<section id="warehouse">
+  <h2>The counter and the accounts room</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">OLTP (everyday database)</th><th scope="col">OLAP (data warehouse)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Task</th><td class="plain" data-in="OLTP (everyday database):">Small transactions</td><td class="plain" data-in="OLAP (data warehouse):">Big questions</td></tr>
+      <tr><th scope="row">Question</th><td class="plain" data-in="OLTP (everyday database):">“How much money is in this account?”</td><td class="plain" data-in="OLAP (data warehouse):">“In which district did loans grow over five years?”</td></tr>
+      <tr><th scope="row">Data</th><td class="plain" data-in="OLTP (everyday database):">The state right now</td><td class="plain" data-in="OLAP (data warehouse):">The history of many years</td></tr>
+      <tr><th scope="row">Changes</th><td class="plain" data-in="OLTP (everyday database):">All the time</td><td class="plain" data-in="OLAP (data warehouse):">Added at fixed times, usually never deleted</td></tr>
+      <tr><th scope="row">Structure</th><td class="plain" data-in="OLTP (everyday database):"><a href="normalization.html">Normalized</a>, little repeated</td><td class="plain" data-in="OLAP (data warehouse):">Some things repeated on purpose, to make reading easy</td></tr>
+      <tr><th scope="row">Who uses it</th><td class="plain" data-in="OLTP (everyday database):">Staff, apps</td><td class="plain" data-in="OLAP (data warehouse):">Analysts, managers</td></tr>
+    </tbody>
+  </table>
+  <h3>ETL: from one room to the other</h3>
+  <p>Data does not come to a warehouse by itself. Usually at night, in three steps:</p>
+  <ol>
+    <li><strong>Extract:</strong> take it from many places: the branches’ databases, the app’s logs, Excel files.</li>
+    <li><strong>Transform:</strong> make it alike. If one place says “Dhaka”, another “Dacca” and another “DHK”, nothing will match.</li>
+    <li><strong>Load:</strong> put it into the warehouse.</li>
+  </ol>
+  <h3>Star schema</h3>
+  <p>In the middle is one big <strong>fact table</strong>: what happened, and how much. Around it are small <strong>dimension tables</strong>: who, where, when, what.</p>
+  <figure class="mem">
+    <svg class="sketch" id="star" viewBox="0 0 520 250" role="img" aria-label="sales in the middle, with date, product, branch and customer around it"></svg>
+  </figure>
+  <p>A small warehouse for one subject is called a <strong>data mart</strong>, for example only the loan department’s.</p>
+</section>
+
+<section id="mining">
+  <h2>Which two things sell together</h2>
+  <p><strong>Data mining</strong> means searching a lot of data for rules that nobody knew before. An old example is <strong>market basket analysis</strong>. Look at the baskets of five customers:</p>
+  <div class="play">
+    <div class="tabs" id="rules" role="group" aria-label="Which rule"></div>
+    <div class="baskets" id="baskets"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Confidence <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Two measures tell how strong a rule is:</p>
+  <ul>
+    <li><strong>Support:</strong> in what share of all baskets the things are together.</li>
+    <li><strong>Confidence:</strong> of those who took the first, what share also took the second.</li>
+  </ul>
+  <p>Notice that turning it round changes the confidence. “Those who take eggs take bread” and “those who take bread take eggs” are not the same.</p>
+  <p>More jobs for data mining: putting customers into groups (<strong>clustering</strong>), guessing whether a loan will be paid back (<strong>classification</strong>), and catching a sudden strange transaction (<strong>anomaly detection</strong>).</p>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Market basket</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import permutations
+
+BASKETS = [{"bread", "egg", "milk"}, {"bread", "egg"}, {"bread", "milk"}, {"bread", "egg", "tea"}, {"milk", "tea"}]
+
+def share(items):
+    return sum(items &lt;= b for b in BASKETS) / len(BASKETS)          # items &lt;= b: are they all in the basket
+
+for a, b in permutations(["bread", "egg", "milk"], 2):
+    both = share({a, b})
+    print(f"{a:5} -> {b:5} support {both:.0%}, confidence {both / share({a}):.0%}")</code></pre><pre class="out" aria-label="Output">bread -> egg   support 60%, confidence 75%
+bread -> milk  support 40%, confidence 50%
+egg   -> bread support 60%, confidence 100%
+egg   -> milk  support 20%, confidence 33%
+milk  -> bread support 40%, confidence 67%
+milk  -> egg   support 20%, confidence 33%</pre></div>
+  <h3>Fact and dimension</h3>
+  <p>A question to a warehouse almost always has one shape: join the fact with a dimension, group, and add up:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE branch (id INTEGER PRIMARY KEY, district TEXT);
+CREATE TABLE sales  (branch_id INT, year INT, amount INT);
+INSERT INTO branch VALUES (1, 'Dhaka'), (2, 'Dhaka'), (3, 'Khulna');
+INSERT INTO sales  VALUES (1, 2024, 50), (2, 2024, 30), (3, 2024, 20), (1, 2025, 60), (2, 2025, 45), (3, 2025, 40);
+""")
+for row in db.execute("""SELECT district, year, SUM(amount) FROM sales JOIN branch ON branch.id = branch_id
+                         GROUP BY district, year ORDER BY district, year"""):
+    print(row)</code></pre><pre class="out" aria-label="Output">('Dhaka', 2024, 80)
+('Dhaka', 2025, 105)
+('Khulna', 2024, 20)
+('Khulna', 2025, 40)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Together does not mean because</h3>
+  <p>Mining tells you what happens together, not <strong>why</strong>. And a high confidence does not always mean a useful rule either:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>buyers, tea, bag, both = 100, 10, 90, 9          # 90 of 100 people take a bag anyway
+print(f"Tea buyers take a bag: {both / tea:.0%}! A great rule!")</code></pre><pre class="out" aria-label="Output">Tea buyers take a bag: 90%! A great rule!</pre></div><div class="code good"><pre class="py" tabindex="0"><code>buyers, tea, bag, both = 100, 10, 90, 9
+confidence, usual = both / tea, bag / buyers
+print(f"With tea {confidence:.0%}, and anyway {usual:.0%}. Lift = {confidence / usual:.1f}, so there is no relation")</code></pre><pre class="out" aria-label="Output">With tea 90%, and anyway 90%. Lift = 1.0, so there is no relation</pre></div>
+  <p>If the <strong>lift</strong> is 1 there is no relation. If it is more than 1, having one makes the other more likely.</p>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">NoSQL is always faster</th><td class="plain" data-in="Right:">It depends on the kind of work</td><td class="plain" data-in="Why:">If many relationships must be joined, SQL is easier, and often faster too.</td></tr>
+      <tr><th scope="row">NoSQL has no structure</th><td class="plain" data-in="Right:">It has, but the program is responsible for it</td><td class="plain" data-in="Why:">If the database does not check, data of the wrong shape gets in quietly.</td></tr>
+      <tr><th scope="row">A warehouse is a backup</th><td class="plain" data-in="Right:">They are two different things</td><td class="plain" data-in="Why:">A backup is for getting back what you lost, a warehouse is for asking questions.</td></tr>
+      <tr><th scope="row">Data mining means taking out data</th><td class="plain" data-in="Right:">It means finding rules</td><td class="plain" data-in="Why:">Taking out is called extract. From a mine we want the gold, not the earth.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>There are four kinds of NoSQL: key-value, document, wide-column and graph.</li>
+    <li>If the structure is fixed and the sums must be exact, SQL. If the structure changes or it must spread over many machines, think of NoSQL.</li>
+    <li>OLTP is everyday transactions, OLAP is big questions over history.</li>
+    <li>ETL takes data into the warehouse. Inside, the fact is in the middle and the dimensions around it.</li>
+    <li>Data mining looks for hidden rules. Support and confidence measure their strength.</li>
+  </ul>
+  <p><strong>Practise:</strong> from the baskets, work out by hand the support and confidence of the rule “those who take tea take milk”. Then add <code>"tea"</code> in the code and check. Write in one line why the opposite rule has a different value.</p>
+  <div class="after">
+    <p>Database is finished. Starting from tables and keys, you came through SQL, JOIN, normalization, index and transaction all the way to many servers. Now you know where an app keeps its data, how it finds it, and why it does not lose it. The next subject: <strong>Software Engineering and Security</strong>. You know all the pieces now. How do you join them into one big piece of software, and how do you keep it safe?</p>
+    <a href="../software-security/index.html">Start Software Engineering and Security</a>
+    <a class="also" href="scaling.html">Read Scaling again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="warehouse.js"></script>
+</body>
+</html>

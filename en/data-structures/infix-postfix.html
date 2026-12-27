@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Infix and Postfix · CSE Foundations</title>
+<meta name="description" content="What infix, postfix and prefix are, turning infix into postfix with a stack, finding the value of a postfix, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/infix-postfix.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Infix and Postfix</h1>
+    <p>In 2 + 3 × 4 you know the multiplication comes first. How does a computer know? By moving the signs around, with a stack.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#rules">The four rules</a>
+  <a href="#run">Run it yourself</a>
+  <a href="#value">Finding the value</a>
+  <a href="#prefix">Prefix</a>
+  <a href="#cost">What it costs</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>We write a sign <strong>between</strong> two numbers: 7 - 3. This is called <strong>infix</strong>. It is easy to read, but there is a catch. In 2 + 3 * 4 the text itself does not show what comes first. You have to remember a separate rule, and to break the rule you need brackets.</p>
+  <p>Write the sign <strong>after</strong> the two numbers and you have <strong>postfix</strong>: 7 3 -. It needs no brackets, and no rule about what comes first. Read from left to right and calculate whenever you meet a sign. For a computer this is the easy way.</p>
+  <ul>
+    <li>(2 + 3) * 4 becomes <code>2 3 + 4 *</code>. The addition is first, so + comes first.</li>
+    <li>2 + 3 * 4 becomes <code>2 3 4 * +</code>. The multiplication is first, so * comes first.</li>
+  </ul>
+  <p>The numbers are in the same order in both, 2 3 4. <strong>Numbers never change places, only the signs do.</strong> When you do it by hand, check this first.</p>
+</section>
+
+<section id="rules">
+  <h2>The four rules</h2>
+  <p>Read one piece at a time from left to right. The signs wait on a <a href="stack.html">stack</a> until their turn comes.</p>
+  <ul>
+    <li><strong>Number or letter:</strong> write it straight into the answer.</li>
+    <li><strong>Open bracket:</strong> push it.</li>
+    <li><strong>Closing bracket:</strong> pop every sign down to the open bracket and write them in the answer. Throw both brackets away.</li>
+    <li><strong>Sign:</strong> if the sign on top is equally strong or stronger, pop it into the answer first. When there is none left, push yourself.</li>
+  </ul>
+  <p>When the text is over, take whatever is left on the stack, one by one, and write it in the answer.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Sign</th><th scope="col">Strength</th><th scope="col">If equal</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">^</th><td data-in="Strength">3</td><td data-in="First">The right one</td><td>2 ^ 3 ^ 2 means 2 ^ (3 ^ 2)</td></tr>
+      <tr><th scope="row">* and /</th><td data-in="Strength">2</td><td data-in="First">The left one</td><td>8 / 4 * 2 means (8 / 4) * 2</td></tr>
+      <tr><th scope="row">+ and -</th><td data-in="Strength">1</td><td data-in="First">The left one</td><td>8 - 3 - 2 means (8 - 3) - 2</td></tr>
+    </tbody>
+  </table>
+  <p>The strength is called <strong>precedence</strong>, and which side goes first among equals is <strong>associativity</strong>. The only exception is <code>^</code>: even when another equally strong <code>^</code> is on top, it does not pop it.</p>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <p>Choose one, or type your own sum. If you do it on paper first, you can compare.</p>
+  <div class="play">
+    <div class="typed">
+      <label>Infix <input id="infix" maxlength="22" value="12/(7-3)+2" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="Choose an example"></div>
+    <div class="lanes named expr" aria-hidden="true">
+      <div>Text<p id="tokens"></p></div>
+      <div>Stack<p id="signs"></p></div>
+      <div>Postfix<p id="answer"></p></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Read so far <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The right end of the stack is the top. Run <code>8-3-2</code> and <code>2^3^2</code> one after the other. They look alike, but in the first the first sign comes out early, and in the second it stays where it is.</p>
+  <h3>If you do it on paper</h3>
+  <p>Draw a table of three columns: what you read, what is on the stack, and the answer so far. For 12 / (7 - 3) + 2:</p>
+  <table class="versus trace steps">
+    <thead><tr><th scope="col">Read</th><th scope="col">Stack</th><th scope="col">Postfix</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">12</th><td data-in="Stack">empty</td><td data-in="Postfix">12</td></tr>
+      <tr><th scope="row">/</th><td data-in="Stack">/</td><td data-in="Postfix">12</td></tr>
+      <tr><th scope="row">(</th><td data-in="Stack">/ (</td><td data-in="Postfix">12</td></tr>
+      <tr><th scope="row">7</th><td data-in="Stack">/ (</td><td data-in="Postfix">12 7</td></tr>
+      <tr><th scope="row">-</th><td data-in="Stack">/ ( -</td><td data-in="Postfix">12 7</td></tr>
+      <tr><th scope="row">3</th><td data-in="Stack">/ ( -</td><td data-in="Postfix">12 7 3</td></tr>
+      <tr><th scope="row">)</th><td data-in="Stack">/</td><td data-in="Postfix">12 7 3 -</td></tr>
+      <tr><th scope="row">+</th><td data-in="Stack">+</td><td data-in="Postfix">12 7 3 - /</td></tr>
+      <tr><th scope="row">2</th><td data-in="Stack">+</td><td data-in="Postfix">12 7 3 - / 2</td></tr>
+      <tr><th scope="row">end</th><td data-in="Stack">empty</td><td data-in="Postfix">12 7 3 - / 2 +</td></tr>
+    </tbody>
+  </table>
+  <p>As soon as + comes, / goes out, because division is stronger. As soon as ) comes, the - inside the brackets goes out, but ( does not go into the answer.</p>
+</section>
+
+<section id="value">
+  <h2>Finding the value of a postfix</h2>
+  <p>Now the stack holds <strong>numbers</strong>, not signs. For a number, push. For a sign, pop two, calculate, and push the result. At the end one number is left on the stack, and that is the answer.</p>
+  <figure class="mem match">
+    <div class="picks" id="picks" role="group" aria-label="Choose a postfix"></div>
+    <div class="chars wide" id="chars"></div>
+    <div class="pile wide" id="pile"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="calc"></button>
+  </figure>
+  <p>Watch the order: <strong>the one that comes off first goes on the right.</strong> For 7 3 -, 3 comes off first and 7 after it, so the sum is 7 - 3. With add and multiply the order does not matter. With subtract and divide it does.</p>
+</section>
+
+<section id="prefix">
+  <h2>Prefix, and an easy way by hand</h2>
+  <p>Put the sign <strong>before</strong> everything and it is <strong>prefix</strong>: - 7 3. For a small sum you can find all three forms with brackets. Put every calculation in its own brackets. Move each sign to the end of its brackets for postfix, or to the front for prefix. Then rub the brackets out.</p>
+  <table class="versus trace">
+    <thead><tr><th scope="col">Form</th><th scope="col">First one</th><th scope="col">Second one</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Infix</th><td data-in="First one">a + (b - c) * d</td><td data-in="Second one">12 / (7 - 3) + 2</td></tr>
+      <tr><th scope="row">With all brackets</th><td data-in="First one">(a + ((b - c) * d))</td><td data-in="Second one">((12 / (7 - 3)) + 2)</td></tr>
+      <tr><th scope="row">Postfix</th><td data-in="First one">a b c - d * +</td><td data-in="Second one">12 7 3 - / 2 +</td></tr>
+      <tr><th scope="row">Prefix</th><td data-in="First one">+ a * - b c d</td><td data-in="Second one">+ / 12 - 7 3 2</td></tr>
+    </tbody>
+  </table>
+  <p>They are really one <a href="tree.html">tree</a> read in three ways. The signs sit where branches meet, the numbers are the leaves. Inorder gives infix, postorder gives postfix, preorder gives prefix.</p>
+</section>
+
+<section id="cost">
+  <h2>What it costs, where it is used</h2>
+  <p>n is the number of numbers and signs together.</p>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Infix to postfix</th><td>O(n)</td><td>Every sign goes in once and comes out once.</td></tr>
+      <tr><th scope="row">Value of a postfix</th><td>O(n)</td><td>One reading, one calculation per sign.</td></tr>
+      <tr><th scope="row">Space for the stack</th><td>O(n)</td><td>At worst almost everything piles up, as in ((((a.</td></tr>
+    </tbody>
+  </table>
+  <h3>Where it is used</h3>
+  <ul>
+    <li><strong>Python and Java:</strong> your sum is broken into steps inside that run on a stack, just like postfix.</li>
+    <li><strong>Calculators:</strong> on some calculators you type postfix directly. There it is called RPN, Reverse Polish Notation.</li>
+    <li><strong>Spreadsheets and databases:</strong> the same problem and the same kind of solution when they read a formula or a condition.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>Infix to postfix</h3>
+  <p>First cut the text into pieces, so that 12 stays one number. Then the four rules:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import re
+
+POWER = {"+": 1, "-": 1, "*": 2, "/": 2, "^": 3}
+
+def to_postfix(text):
+    answer, stack = [], []
+    for token in re.findall(r"\d+|[a-z]|[-+*/^()]", text):
+        if token == "(":
+            stack.append(token)
+        elif token == ")":
+            while stack[-1] != "(":
+                answer.append(stack.pop())
+            stack.pop()                     # ( itself is dropped
+        elif token in POWER:
+            while stack and stack[-1] != "(" and (
+                POWER[stack[-1]] > POWER[token]
+                or POWER[stack[-1]] == POWER[token] and token != "^"
+            ):
+                answer.append(stack.pop())
+            stack.append(token)
+        else:
+            answer.append(token)            # number or letter
+    while stack:
+        answer.append(stack.pop())
+    return " ".join(answer)
+
+for text in ["12/(7-3)+2", "a+(b-c)*d", "8-3-2", "2^3^2"]:
+    print(text, "should be", to_postfix(text))</code></pre><pre class="out" aria-label="Output">12/(7-3)+2 should be 12 7 3 - / 2 +
+a+(b-c)*d should be a b c - d * +
+8-3-2 should be 8 3 - 2 -
+2^3^2 should be 2 3 2 ^ ^</pre></div>
+  <h3>Finding the value</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>from operator import add, sub, mul, truediv, pow
+
+WORK = {"+": add, "-": sub, "*": mul, "/": truediv, "^": pow}
+
+def value(postfix):
+    stack = []
+    for token in postfix.split():
+        if token in WORK:
+            right = stack.pop()             # the right one comes off first
+            left = stack.pop()
+            stack.append(WORK[token](left, right))
+        else:
+            stack.append(int(token))
+    return stack.pop()
+
+print(value("12 7 3 - / 2 +"))
+print(value("8 3 - 2 -"), value("2 3 2 ^ ^"))
+print(12 / (7 - 3) + 2, 8 - 3 - 2, 2 ** 3 ** 2)    # what Python itself says</code></pre><pre class="out" aria-label="Output">5.0
+3 512
+5.0 3 512</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Putting the two numbers the wrong way round</h3>
+  <p>If the one that comes off first goes on the left, 7 - 3 becomes 3 - 7.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>stack = [7, 3]                              # 7 3 -
+left = stack.pop()
+right = stack.pop()
+print(left - right)</code></pre><pre class="out" aria-label="Output">-4</pre></div><div class="code good"><pre class="py" tabindex="0"><code>stack = [7, 3]
+right = stack.pop()
+left = stack.pop()
+print(left - right)</code></pre><pre class="out" aria-label="Output">4</pre></div>
+  <h3>Not popping a sign of equal strength</h3>
+  <p>If you pop only stronger signs, 8 - 3 - 2 becomes 8 - (3 - 2). The answer is 7 where it should be 3. Pop equals too, except for ^.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>POWER = {"+": 1, "-": 1, "*": 2, "/": 2}
+answer, stack = [], []
+for token in "8-3-2":
+    if token in POWER:
+        while stack and POWER[stack[-1]] > POWER[token]:
+            answer.append(stack.pop())
+        stack.append(token)
+    else:
+        answer.append(token)
+print(" ".join(answer + stack[::-1]))</code></pre><pre class="out" aria-label="Output">8 3 2 - -</pre></div><div class="code good"><pre class="py" tabindex="0"><code>POWER = {"+": 1, "-": 1, "*": 2, "/": 2}
+answer, stack = [], []
+for token in "8-3-2":
+    if token in POWER:
+        while stack and POWER[stack[-1]] >= POWER[token]:
+            answer.append(stack.pop())
+        stack.append(token)
+    else:
+        answer.append(token)
+print(" ".join(answer + stack[::-1]))</code></pre><pre class="out" aria-label="Output">8 3 - 2 -</pre></div>
+  <h3>Breaking a two-digit number</h3>
+  <p>If you read letter by letter, 12 becomes 1 and 2. Cut into pieces first, and on paper leave a space between numbers.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>print([token for token in "12/4"])</code></pre><pre class="out" aria-label="Output">['1', '2', '/', '4']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import re
+print(re.findall(r"\d+|[-+*/^()]", "12/4"))</code></pre><pre class="out" aria-label="Output">['12', '/', '4']</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>The sign is in the middle in infix, after in postfix, before in prefix.</li>
+    <li>Postfix needs no brackets and no rule about what comes first.</li>
+    <li>While converting, the stack holds signs. While finding the value, it holds numbers.</li>
+    <li>When a new sign comes, signs of equal or greater strength go out first. The exception is ^.</li>
+    <li>When finding the value, the one that comes off first belongs on the right.</li>
+  </ul>
+  <p><strong>How to check:</strong> are the numbers in the same order? Is there exactly one sign fewer than numbers? If both are yes, find the value and compare it with the original sum.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Queue</strong>. The exact opposite of the stack’s rule: whoever comes first goes first.</p>
+    <a href="queue.html">Read Queue</a>
+    <a class="also" href="stack.html">Read Stack again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="infix-postfix.js"></script>
+</body>
+</html>

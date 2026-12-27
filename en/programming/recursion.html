@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Recursion · CSE Foundations</title>
+<meta name="description" content="Python recursion: base case, recursive case, call stack, factorial, Tower of Hanoi, RecursionError, and loops compared with recursion. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../programming/recursion.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Programming Basics</a></p>
+    <h1>Recursion</h1>
+    <p>Inside a big problem hides a small one of the same kind. Solve the small one and the big one is solved.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">Room on top of room</a>
+  <a href="#trust">Trust the smaller one</a>
+  <a href="#compare">Loop or recursion</a>
+  <a href="#python">Where recursion fits</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>You are sitting in a dark cinema and do not know your row number. You ask the person in front. They do not know either, so they ask the person in front of them. The question travels to the very first row. The person there says, “I am 1”. Now the answer comes back, each person adding one before passing it on. When it reaches you, you know your row.</p>
+  <p>Everybody did the same job, only with a slightly smaller problem. When a function calls itself with a smaller problem, it is called <strong>recursion</strong>. It needs exactly two things:</p>
+  <ul>
+    <li><strong>Base case</strong>: a case so small that the answer is already known. The person in the first row.</li>
+    <li><strong>Recursive case</strong>: call yourself with a smaller problem, then build your own answer from that answer.</li>
+  </ul>
+  <div class="code "><pre class="py" tabindex="0"><code>def row(people_in_front):
+    if people_in_front == 0:
+        return 1
+    return row(people_in_front - 1) + 1
+
+print(row(6))</code></pre><pre class="out" aria-label="Output">7</pre></div>
+</section>
+
+<section id="steps">
+  <h2>Room on top of room</h2>
+  <p>Every call opens <a href="function.html#steps">a new room</a>, and the earlier ones wait. Rooms pile up on the way down and are wiped one by one on the way back:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which program"></div>
+    <div class="duo sides tight">
+      <div><h4>Code</h4><div class="lines" id="code"></div></div>
+      <div><h4>Open rooms</h4><div class="frames thin" id="frames"></div><h4>Output</h4><pre class="printed one" id="printed"></pre></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Open calls <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Take your time with the third one. A line before the call runs on the way down. A line after the call runs on the way up, in reverse order. The different ways to walk a <a href="../data-structures/tree.html">Tree</a> come from this one difference.</p>
+</section>
+
+<section id="trust">
+  <h2>Trust the smaller one</h2>
+  <p>When you write recursion, do not try to hold every room in your head. Assume someone will bring you the right answer to the smaller problem. Only think about how to build the big answer once you have it.</p>
+  <p>A famous example is the <strong>Tower of Hanoi</strong>. Move all the disks from A to C, one at a time, and never put a bigger disk on a smaller one. It sounds hard, but with trust it is only three steps:</p>
+  <figure class="mem">
+    <label class="range"><output id="diskout" for="disks"></output><input type="range" id="disks" min="2" max="5" value="3" aria-label="How many disks"></label>
+    <ol class="stages" id="stages"></ol>
+    <svg id="tower" viewBox="0 0 340 154" role="img" aria-label="Three pegs and the disks"></svg>
+    <div class="picks words"><button type="button" id="move">Next move</button><button type="button" id="undo">Previous move</button></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>Steps one and three are the same problem again, with one disk less. So the code is small too:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def hanoi(n, start, goal, spare):
+    if n == 0:
+        return 0
+    before = hanoi(n - 1, start, spare, goal)
+    after = hanoi(n - 1, spare, goal, start)
+    return before + 1 + after               # the 1 in the middle is the move of the big one
+
+for n in (3, 10, 20):
+    print(n, hanoi(n, "A", "C", "B"))</code></pre><pre class="out" aria-label="Output">3 7
+10 1023
+20 1048575</pre></div>
+
+  <p>One more disk means twice the moves plus one, 2<sup>n</sup> − 1 in total. That is not a weakness of the algorithm. Fewer is simply impossible.</p>
+</section>
+
+<section id="compare">
+  <h2>Loop or recursion</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Loop</th><th scope="col">Recursion</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Space</th><td class="plain">One room only</td><td>A new room for every call</td></tr>
+      <tr><th scope="row">Limit</th><td class="plain">No</td><td>About 1,000 deep in Python</td></tr>
+      <tr><th scope="row">Fits</th><td class="plain">Things in a row, one after another</td><td>The same shape inside itself</td></tr>
+      <tr><th scope="row">Example</th><td class="plain">Adding, counting, searching</td><td>Folders, trees, solving by splitting</td></tr>
+    </tbody>
+  </table>
+  <p>The factorial and the sum above are really better with a loop. They are here for learning. Recursion belongs where the problem hides inside itself.</p>
+</section>
+
+<section id="python">
+  <h2>Where recursion fits</h2>
+  <h3>Folders inside folders</h3>
+  <p>You do not know in advance how many levels to go down. How many loops would you write? With recursion you do not need to know:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>folder = {
+    "notes.txt": 12,
+    "photos": {"a.jpg": 300, "trip": {"b.jpg": 450, "c.jpg": 500}},
+    "cv.pdf": 90,
+}
+
+def size(item):
+    if isinstance(item, int):               # a file, its size is known
+        return item
+    return sum(size(inside) for inside in item.values())
+
+print(size(folder))
+print(size(folder["photos"]))</code></pre><pre class="out" aria-label="Output">1352
+1250</pre></div>
+
+  <h3>Moving by halves</h3>
+  <p>Going down by one, 2<sup>1000</sup> would take a thousand calls. Going by halves takes only eleven:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>calls = 0
+
+def power(base, n):
+    global calls
+    calls += 1
+    if n == 0:
+        return 1
+    half = power(base, n // 2)
+    return half * half * (base if n % 2 else 1)
+
+print(power(2, 1000) == 2 ** 1000, calls)</code></pre><pre class="out" aria-label="Output">True 11</pre></div>
+
+  <p>This trick of splitting a problem to solve it is at the heart of <a href="../algorithms/fast-sorting.html">Merge Sort and Quick Sort</a>. And when the same small problem keeps coming back, you write its answer down. That is <a href="../algorithms/dynamic-programming.html">Dynamic Programming</a>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>No condition to stop</h3>
+  <p>Rooms keep piling up. After about a thousand, Python stops it by itself, or the memory would run out. This is called a stack overflow.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def count(n):
+    return 1 + count(n - 1)
+
+try:
+    print(count(3))
+except RecursionError as error:
+    print("RecursionError:", error)</code></pre><pre class="out" aria-label="Output">RecursionError: maximum recursion depth exceeded</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def count(n):
+    if n == 0:
+        return 0
+    return 1 + count(n - 1)
+
+print(count(3))</code></pre><pre class="out" aria-label="Output">3</pre></div>
+
+  <h3>Jumping over the stopping condition</h3>
+  <p>5, 3, 1, −1. It never landed on zero. When in doubt, use <code>&lt;=</code> and not <code>==</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def jump(n):
+    if n == 0:
+        return 0
+    return 1 + jump(n - 2)
+
+try:
+    print(jump(5))
+except RecursionError:
+    print("It never stopped")</code></pre><pre class="out" aria-label="Output">It never stopped</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def jump(n):
+    if n &lt;= 0:
+        return 0
+    return 1 + jump(n - 2)
+
+print(jump(5))</code></pre><pre class="out" aria-label="Output">3</pre></div>
+
+  <h3>Not returning the inner answer</h3>
+  <p>The person in front answered, but you did not pass it back. <a href="function.html">Without return</a>, None comes back.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def first_digit(n):
+    if n &lt; 10:
+        return n
+    first_digit(n // 10)
+
+print(first_digit(4729))</code></pre><pre class="out" aria-label="Output">None</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def first_digit(n):
+    if n &lt; 10:
+        return n
+    return first_digit(n // 10)
+
+print(first_digit(4729))</code></pre><pre class="out" aria-label="Output">4</pre></div>
+
+  <h3>One name shared by all the calls</h3>
+  <p>A global name, or a <a href="function.html#static">static</a> one in C and Java, is not new on each call. We wanted 3 + 2 + 1 = 6. But <code>total(n - 1)</code> runs first, and when it comes back the innermost call has already made x 1. So it adds 1 three times.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>x = 0
+
+def total(n):
+    global x
+    if n == 0:
+        return 0
+    x = n
+    return total(n - 1) + x
+
+print(total(3))</code></pre><pre class="out" aria-label="Output">3</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def total(n):
+    if n == 0:
+        return 0
+    return total(n - 1) + n
+
+print(total(3))</code></pre><pre class="out" aria-label="Output">6</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Recursion means giving yourself the same problem, a little smaller.</li>
+    <li>Write the base case first, then the rest.</li>
+    <li>Every call must bring the problem closer to the base case.</li>
+    <li>The calls pile up on the call stack, and the last one returns first.</li>
+    <li>While writing, assume the smaller answer is right.</li>
+  </ul>
+  <p><strong>Practise:</strong> write <code>reverse(text)</code> without a loop. <code>reverse("abc")</code> should give <code>"cba"</code>. A hint: take off the first letter, ask for the rest reversed, and then where does the letter go?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Errors and Debugging</strong>. You have seen a RecursionError. Those red lines are not the enemy. They show the way.</p>
+    <a href="debugging.html">Read Errors and Debugging</a>
+    <a class="also" href="memory.html">Read Memory again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="recursion.js"></script>
+</body>
+</html>

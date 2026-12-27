@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backup ও Disaster Recovery · CSE ভিত্তি</title>
+<meta name="description" content="RPO ও RTO, full, differential ও incremental backup, 3-2-1 নিয়ম, hot, warm ও cold site, আর business continuity plan। Interactive visual ও Python code-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/software-security/recovery.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering ও Security</a></p>
+    <h1>Backup ও Disaster Recovery</h1>
+    <p>আগুন, বন্যা, ransomware, বা শুধু একটি ভুল command। প্রশ্ন একটাই: কত দ্রুত ফিরবেন, আর কতটুকু হারাবেন?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#kinds-of">তিন রকম backup</a>
+  <a href="#site">দ্বিতীয় ঘর</a>
+  <a href="#plan">পরিকল্পনা</a>
+  <a href="#python">Python-এ</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>আপনার phone আজ নদীতে পড়ে গেল। দুটি প্রশ্ন। <strong>কত দিনের ছবি হারাল?</strong> শেষ কপি রেখেছিলেন গত মাসে, তাহলে এক মাসের। <strong>কত দিনে আবার চালু হবেন?</strong> নতুন phone কিনে সব তুলতে দুদিন।</p>
+  <p>ব্যাংকের data center-এর জন্যও ঠিক এই দুটি প্রশ্ন, শুধু নাম আছে:</p>
+  <ul>
+    <li><strong>RPO</strong> (Recovery Point Objective): সর্বোচ্চ কতটুকু data হারানো মেনে নেওয়া যায়। এটি ঠিক করে <strong>কত ঘন ঘন</strong> backup।</li>
+    <li><strong>RTO</strong> (Recovery Time Objective): সর্বোচ্চ কত সময় বন্ধ থাকা মেনে নেওয়া যায়। এটি ঠিক করে <strong>কত তৈরি</strong> থাকতে হবে।</li>
+  </ul>
+</section>
+
+<section id="kinds-of">
+  <h2>এক সপ্তাহ, তিন রকম backup</h2>
+  <p>প্রতি রাতে backup হয়। শুক্রবার সকালে disk নষ্ট। কোন পদ্ধতিতে রোজ কতটুকু কপি হলো, আর ফেরাতে কয়টি লাগল, দেখুন:</p>
+  <div class="play">
+    <div class="tabs" id="methods" role="group" aria-label="কোন পদ্ধতি"></div>
+    <div class="tapes" id="tapes"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">মোট কপি <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Full</th><th scope="col">Differential</th><th scope="col">Incremental</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী কপি হয়</th><td class="plain" data-in="Full:">প্রতিবার সব</td><td class="plain" data-in="Differential:">শেষ <strong>full</strong>-এর পর যা বদলেছে</td><td class="plain" data-in="Incremental:">শেষ <strong>যেকোনো</strong> backup-এর পর যা বদলেছে</td></tr>
+      <tr><th scope="row">Backup-এর সময়</th><td class="plain" data-in="Full:">সবচেয়ে বেশি</td><td class="plain" data-in="Differential:">রোজ বাড়ে</td><td class="plain" data-in="Incremental:">সবচেয়ে কম</td></tr>
+      <tr><th scope="row">ফেরাতে লাগে</th><td class="plain" data-in="Full:">শেষেরটি</td><td class="plain" data-in="Differential:">Full + শেষ differential</td><td class="plain" data-in="Incremental:">Full + পরের <strong>সবগুলো</strong>, ক্রম ধরে</td></tr>
+      <tr><th scope="row">ঝুঁকি</th><td class="plain" data-in="Full:">জায়গা বেশি</td><td class="plain" data-in="Differential:">মাঝারি</td><td class="plain" data-in="Incremental:">মাঝের একটি নষ্ট হলে পরেরগুলো অকেজো</td></tr>
+    </tbody>
+  </table>
+  <h3>3-2-1 নিয়ম</h3>
+  <p><strong>৩টি</strong> কপি, <strong>২ রকম</strong> জায়গায়, <strong>১টি</strong> অন্য দালানে বা cloud-এ। আর আজকাল যোগ হয়েছে: অন্তত একটি <strong>offline</strong>, যেখানে ransomware পৌঁছায় না।</p>
+  <p><a href="../operating-system/raid.html">RAID</a> backup নয়। ভুলে file মুছলে RAID সেই মোছাটিও সব disk-এ যত্ন করে করে।</p>
+</section>
+
+<section id="site">
+  <h2>দ্বিতীয় data center</h2>
+  <p>পুরো দালানই অচল হলে? কতটা তৈরি একটি দ্বিতীয় জায়গা চাই:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Cold site</th><th scope="col">Warm site</th><th scope="col">Hot site</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">কী আছে</th><td class="plain" data-in="Cold site:">ঘর, বিদ্যুৎ, network</td><td class="plain" data-in="Warm site:">যন্ত্রও আছে, data একটু পুরোনো</td><td class="plain" data-in="Hot site:">সব চালু, data প্রায় একই মুহূর্তের</td></tr>
+      <tr><th scope="row">চালু হতে</th><td class="plain" data-in="Cold site:">কয়েক দিন থেকে সপ্তাহ</td><td class="plain" data-in="Warm site:">কয়েক ঘণ্টা থেকে এক দিন</td><td class="plain" data-in="Hot site:">কয়েক মিনিট</td></tr>
+      <tr><th scope="row">খরচ</th><td class="plain" data-in="Cold site:">কম</td><td class="plain" data-in="Warm site:">মাঝারি</td><td class="plain" data-in="Hot site:">অনেক</td></tr>
+      <tr><th scope="row">মানায়</th><td class="plain" data-in="Cold site:">ভেতরের পুরোনো হিসাব</td><td class="plain" data-in="Warm site:">Email, HR</td><td class="plain" data-in="Hot site:">ATM, card, লেনদেন</td></tr>
+    </tbody>
+  </table>
+  <p>জায়গাটি যথেষ্ট <strong>দূরে</strong> হওয়া চাই, যাতে একই বন্যা বা ভূমিকম্পে দুটিই না যায়।</p>
+  <p>কোন সেবায় কোনটি? RPO আর RTO দিয়ে বাছুন:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="কোন ব্যবস্থা"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">পরেরটি</button>
+  </figure>
+</section>
+
+<section id="plan">
+  <h2>DRP আর BCP</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Disaster Recovery Plan</th><th scope="col">Business Continuity Plan</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">প্রশ্ন</th><td class="plain" data-in="Disaster Recovery Plan:"><strong>IT</strong> কীভাবে ফিরবে</td><td class="plain" data-in="Business Continuity Plan:"><strong>পুরো ব্যবসা</strong> কীভাবে চলবে</td></tr>
+      <tr><th scope="row">উদাহরণ</th><td class="plain" data-in="Disaster Recovery Plan:">দ্বিতীয় site-এ database চালু</td><td class="plain" data-in="Business Continuity Plan:">শাখায় কাগজে জমা নেওয়া, গ্রাহককে জানানো</td></tr>
+      <tr><th scope="row">সম্পর্ক</th><td class="plain" data-in="Disaster Recovery Plan:">BCP-র একটি অংশ</td><td class="plain" data-in="Business Continuity Plan:">বড় ছবিটি</td></tr>
+    </tbody>
+  </table>
+  <p>একটি data center-এর জন্য ধাপগুলো:</p>
+  <ol>
+    <li><strong>কী কী আছে, কোনটি কত জরুরি</strong> (Business Impact Analysis)। প্রতিটির RPO আর RTO।</li>
+    <li><strong>কী কী হতে পারে:</strong> আগুন, বিদ্যুৎ, বন্যা, ransomware, মানুষের ভুল।</li>
+    <li><strong>ঠেকানো:</strong> UPS, generator, আগুন নেভানোর gas, দুই লাইনের internet।</li>
+    <li><strong>Backup আর দ্বিতীয় site</strong>, RPO আর RTO মেনে।</li>
+    <li><strong>কে কী করবে:</strong> নাম, phone নম্বর, আর কে “দুর্যোগ” ঘোষণা করবে। কাগজেও ছাপা, কারণ সেদিন server বন্ধ।</li>
+    <li><strong>মহড়া:</strong> বছরে অন্তত দুবার সত্যি সত্যি ফিরিয়ে দেখা, তারপর পরিকল্পনা শুধরানো।</li>
+  </ol>
+</section>
+
+<section id="python">
+  <h2>Python-এ হিসাব</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>changed = {"Sat": 100, "Sun": 5, "Mon": 8, "Tue": 4, "Wed": 6, "Thu": 7}     # GB, শনিবার প্রথম full
+
+def week(method):
+    copied, need, since_full, days = 0, [], 0, list(changed)
+    for day in days:
+        if method == "full" or day == "Sat":
+            size, need, since_full = 100, [day], 0
+        elif method == "differential":
+            since_full += changed[day]
+            size, need = since_full, ["Sat", day]
+        else:
+            size = changed[day]
+            need = need + [day]
+        copied += size
+    return copied, need
+
+for method in ("full", "differential", "incremental"):
+    copied, need = week(method)
+    print(f"{method:13} copied {copied:3} GB, restore from {need}")</code></pre><pre class="out" aria-label="Output">full          copied 600 GB, restore from ['Thu']
+differential  copied 188 GB, restore from ['Sat', 'Thu']
+incremental   copied 130 GB, restore from ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu']</pre></div>
+  <h3>RPO আর RTO মানছে তো?</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def check(name, rpo_h, rto_h, backup_every_h, size_gb, gb_per_h, setup_h):
+    lose, back = backup_every_h, setup_h + size_gb / gb_per_h
+    print(f"{name}: lose up to {lose} h {'ok' if lose &lt;= rpo_h else 'TOO MUCH'},"
+          f" back in {back:.1f} h {'ok' if back &lt;= rto_h else 'TOO SLOW'}")
+
+check("email", 24, 12, 24, 500, 100, 2)
+check("transactions", 0.1, 1, 24, 2000, 100, 2)</code></pre><pre class="out" aria-label="Output">email: lose up to 24 h ok, back in 7.0 h ok
+transactions: lose up to 24 h TOO MUCH, back in 22.0 h TOO SLOW</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Backup আছে, কিন্তু কখনো ফিরিয়ে দেখা হয়নি</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import zlib
+backup = bytearray(zlib.compress(b"accounts " * 1000))
+backup[20] ^= 0xFF                        # disk-এ একটি byte নষ্ট হয়ে আছে
+print("backup আছে,", len(backup), "byte। নিশ্চিন্ত!")</code></pre><pre class="out" aria-label="Output">backup আছে, 51 byte। নিশ্চিন্ত!</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import zlib
+backup = bytearray(zlib.compress(b"accounts " * 1000))
+backup[20] ^= 0xFF
+try:
+    print("ফেরানো গেল", len(zlib.decompress(bytes(backup))), "byte")
+except zlib.error:
+    print("ফেরানো গেল না! আজই জানা গেল, দুর্যোগের দিনে নয়।")</code></pre><pre class="out" aria-label="Output">ফেরানো গেল না! আজই জানা গেল, দুর্যোগের দিনে নয়।</pre></div>
+  <h3>আরও কয়েকটি</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">ভুল</th><th scope="col">ঠিক</th><th scope="col">কেন</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RPO আর RTO এক</th><td class="plain" data-in="ঠিক:">একটি data-র, একটি সময়ের</td><td class="plain" data-in="কেন:">১ মিনিটের data হারিয়ে ৩ দিন বন্ধ থাকাও সম্ভব।</td></tr>
+      <tr><th scope="row">Backup একই ঘরে</th><td class="plain" data-in="ঠিক:">অন্য দালানে</td><td class="plain" data-in="কেন:">আগুনে দুটিই যাবে।</td></tr>
+      <tr><th scope="row">Cloud-এ রাখলেই backup</th><td class="plain" data-in="ঠিক:">ওটি আসল কপি</td><td class="plain" data-in="কেন:">Cloud-এর file-ও ভুলে মোছা যায়, account-ও চুরি যায়।</td></tr>
+      <tr><th scope="row">সব সেবায় hot site</th><td class="plain" data-in="ঠিক:">জরুরি অনুযায়ী</td><td class="plain" data-in="কেন:">খরচ অনেক, আর সব সেবা সমান জরুরি নয়।</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>RPO: কতটুকু হারাতে রাজি। RTO: কতক্ষণ বন্ধ থাকতে রাজি।</li>
+    <li>Incremental-এ কপি সবচেয়ে কম, ফেরাতে সবগুলো লাগে। Differential-এ দুটি।</li>
+    <li>৩ কপি, ২ রকম জায়গা, ১টি দূরে, আর অন্তত একটি offline।</li>
+    <li>Hot site মিনিটে, warm ঘণ্টায়, cold দিনে চালু হয়।</li>
+    <li>যে backup ফিরিয়ে দেখা হয়নি, তা backup নয়।</li>
+  </ul>
+  <p><strong>অভ্যাস করুন:</strong> নিজের phone-এর জন্য RPO আর RTO লিখুন। এখনকার ব্যবস্থা কি তা মানছে? একটি ছবি মুছে backup থেকে ফিরিয়ে দেখুন, ঘড়ি ধরে।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>Blockchain ও ডিজিটাল ব্যাংকিং</strong>। Hash, signature, কপি: সব শিখলেন। এই তিনটি জুড়ে এমন একটি খাতা বানানো যায়, যার কোনো মালিক নেই।</p>
+    <a href="blockchain.html">Blockchain ও ডিজিটাল ব্যাংকিং পড়ুন</a>
+    <a class="also" href="hijack.html">মাঝখানের লোক ও Session চুরি আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="recovery.js"></script>
+</body>
+</html>

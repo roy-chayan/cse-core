@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stack · CSE Foundations</title>
+<meta name="description" content="What a stack is, the LIFO rule, push, pop and peek, matching brackets, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../data-structures/stack.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Data Structures</a></p>
+    <h1>Stack</h1>
+    <p>What you put in last, you take out first. That is the only rule, and yet Undo, the Back button of a browser and every function call run on it.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#try">Run it yourself</a>
+  <a href="#use">Matching brackets</a>
+  <a href="#cost">What each task costs</a>
+  <a href="#python">Stack in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of plates piled one on another. A new plate goes on top, and you also take from the top. Pull one from the middle and everything falls.</p>
+  <p>A stack works exactly like this. The end where the work happens is called the <strong>top</strong>. What goes in last comes out first. The rule is called <strong>LIFO</strong> (Last In, First Out).</p>
+  <p>There are three main actions:</p>
+  <ul>
+    <li><strong>push:</strong> put a new item on top</li>
+    <li><strong>pop:</strong> take the top item off</li>
+    <li><strong>peek:</strong> look at the top item without taking it</li>
+  </ul>
+  <p>A stack lets you do less than an array or a linked list, and that is its strength. Where the last thing must be handled first, a stack leaves no room for error.</p>
+</section>
+
+<section id="try">
+  <h2>Run it yourself</h2>
+  <p>Push a few numbers, then pop them all one by one. They come out in exactly the reverse of the order they went in.</p>
+  <div class="play">
+    <svg id="arr" viewBox="0 0 536 322" aria-hidden="true"></svg>
+    <form id="form" autocomplete="off">
+      <label>Value <input id="value" inputmode="numeric" maxlength="2" value="25"></label>
+      <button class="go" type="submit">Push</button>
+      <button class="go" type="button" id="pop">Pop</button>
+      <button class="go" type="button" id="peek">Peek</button>
+      <button class="reset" type="button" id="reset">Put it back</button>
+    </form>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Cost of this task <b id="opcost"></b></p>
+    </div>
+  </div>
+</section>
+
+<section id="use">
+  <h2>Matching brackets</h2>
+  <p>How does a code editor notice that you forgot to close a bracket? With a stack. There are two rules:</p>
+  <ul>
+    <li>Open bracket: push it.</li>
+    <li>Closing bracket: pop. What comes off must be its partner.</li>
+  </ul>
+  <p>Choose an example and go step by step:</p>
+  <figure class="mem match">
+    <div class="picks" id="picks" role="group" aria-label="Choose an example"></div>
+    <div class="chars" id="chars"></div>
+    <div class="pile" id="pile"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <button class="step" type="button" id="next"></button>
+  </figure>
+  <p>A stack fits here because the bracket opened last must be closed first. That is LIFO.</p>
+
+  <h3>Where else you find a stack</h3>
+  <ul>
+    <li><strong>Undo:</strong> every action is pushed. Ctrl+Z pops the last one and takes it back.</li>
+    <li><strong>Back in a browser:</strong> it returns first to the page you saw last.</li>
+    <li><strong>Calculation:</strong> a stack decides which sign comes first and which later. That is <a href="infix-postfix.html">the next lesson</a>.</li>
+    <li><strong>Function call:</strong> the function called last finishes first. The record is kept on the <strong>call stack</strong>.</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>What each task costs</h2>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Cost</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">push</th><td>O(1)</td><td>It only goes on top, nobody has to move.</td></tr>
+      <tr><th scope="row">pop</th><td>O(1)</td><td>It only comes off the top.</td></tr>
+      <tr><th scope="row">peek</th><td>O(1)</td><td>We always know where the top is.</td></tr>
+      <tr><th scope="row">Search for a value</th><td>O(n)</td><td>You must look one by one. A stack is not made for this.</td></tr>
+    </tbody>
+  </table>
+  <p>A stack is only a rule. Inside, you can keep the data in an array or a linked list:</p>
+  <ul>
+    <li><strong>With an array:</strong> keep the top at the <strong>end</strong> of the array. At the start, everybody would move each time, and O(1) would become O(n). With a dynamic array, push is amortized O(1), because now and then everything is copied to a bigger place.</li>
+    <li><strong>With a linked list:</strong> keep the top at <strong>head</strong>, because insert and delete there are O(1).</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Stack in Python</h2>
+  <p>You need nothing special, a <code>list</code> is enough. The end of the list is the top:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>stack = []
+stack.append(42)    # push
+stack.append(17)
+stack.append(68)
+
+print(stack[-1])    # peek, only look
+print(stack.pop())  # pop, take it off
+print(stack)</code></pre><pre class="out" aria-label="Output">68
+68
+[42, 17]</pre></div>
+  <h3>Code for matching brackets</h3>
+  <p>The visual above was doing exactly this:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in pairs.values():
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack
+
+print(balanced("{[(x)]}"))
+print(balanced("(a + b]"))
+print(balanced("((x)"))</code></pre><pre class="out" aria-label="Output">True
+False
+False</pre></div>
+  <h3>See the call stack yourself</h3>
+  <p><code>outer()</code> starts first but finishes last. Until <code>inner()</code> is done, it waits on the stack:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def outer():
+    print("outer starts")
+    inner()
+    print("outer ends")
+
+def inner():
+    print("inner starts")
+    print("inner ends")
+
+outer()</code></pre><pre class="out" aria-label="Output">outer starts
+inner starts
+inner ends
+outer ends</pre></div>
+  <p>If a function keeps calling itself and never stops, the call stack fills up. This is a <strong>stack overflow</strong>. Python stops it before that and shows a <code>RecursionError</code>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Popping from an empty stack</h3>
+  <p>Check that something is there before you take it. Taking from an empty stack is called <em>stack underflow</em>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>stack = []
+stack.pop()</code></pre><pre class="out" aria-label="Output">IndexError: pop from empty list</pre></div><div class="code good"><pre class="py" tabindex="0"><code>stack = []
+if stack:
+    print(stack.pop())
+else:
+    print("The stack is empty")</code></pre><pre class="out" aria-label="Output">The stack is empty</pre></div>
+  <h3>Taking from the wrong end</h3>
+  <p><code>pop(0)</code> takes the first one, not the last. Then it is no longer a stack. The rest must also move, so it costs O(n).</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>stack = [42, 17, 68]
+print(stack.pop(0))</code></pre><pre class="out" aria-label="Output">42</pre></div><div class="code good"><pre class="py" tabindex="0"><code>stack = [42, 17, 68]
+print(stack.pop())</code></pre><pre class="out" aria-label="Output">68</pre></div>
+  <h3>Not checking whether the stack is empty at the end</h3>
+  <p>While matching brackets everything may go well, and still something can be left on the stack at the end. It means a bracket was never closed.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def balanced(text):
+    stack = []
+    for ch in text:
+        if ch == "(":
+            stack.append(ch)
+        elif ch == ")":
+            if not stack:
+                return False
+            stack.pop()
+    return True
+
+print(balanced("((x)"))   # one ( was never closed</code></pre><pre class="out" aria-label="Output">True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>def balanced(text):
+    stack = []
+    for ch in text:
+        if ch == "(":
+            stack.append(ch)
+        elif ch == ")":
+            if not stack:
+                return False
+            stack.pop()
+    return not stack      # True only if it is empty
+
+print(balanced("((x)"))</code></pre><pre class="out" aria-label="Output">False</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A stack follows LIFO: last in, first out.</li>
+    <li>push, pop and peek are all O(1), because all the work is at the top.</li>
+    <li>In Python <code>append()</code> is push, <code>pop()</code> is pop, and <code>stack[-1]</code> is peek.</li>
+    <li>Before taking, check whether the stack is empty.</li>
+  </ul>
+  <p><strong>When to use a stack:</strong> when you need the last thing first, or have to go back the way you came.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Infix and Postfix</strong>. How a computer works out 12 / (7 - 3) + 2 with a stack.</p>
+    <a href="infix-postfix.html">Read Infix and Postfix</a>
+    <a class="also" href="linked-list.html">Read Linked List again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="stack.js"></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pipeline · CSE Foundations</title>
+<meta name="description" content="What a CPU pipeline is, IF, ID, EX, MEM, WB, data hazard, forwarding, load-use hazard, branch prediction, superscalar, out-of-order, Spectre, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../architecture/pipeline.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Computer Architecture</a></p>
+    <h1>Pipeline</h1>
+    <p>One instruction takes five cycles, yet the CPU finishes one every cycle. The secret is as simple as doing the laundry.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#stages5">Beat by beat</a>
+  <a href="#hazards">Three kinds of obstacles</a>
+  <a href="#guess-next">Guessing</a>
+  <a href="#more">Going further</a>
+  <a href="#python">Working it out in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Three buckets of clothes. Washing, drying and folding take one hour each. If you finish the first bucket completely before starting the second, it takes nine hours. But while the first is drying, the washing machine is empty. Put the second in then, and everything is done in five hours.</p>
+  <p>No bucket got any faster by itself, each still took three hours. What went down is the total time, because nobody was sitting idle. In a CPU this trick is called a <strong>pipeline</strong>.</p>
+  <p>An <a href="assembly.html">instruction</a> is usually shown in five stages:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Stage</th><th scope="col">Full name</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">IF</th><td class="plain">Instruction Fetch</td><td>Bring the instruction</td></tr>
+      <tr><th scope="row">ID</th><td class="plain">Instruction Decode</td><td>Understand it, and take values from the registers</td></tr>
+      <tr><th scope="row">EX</th><td class="plain">Execute</td><td>Calculate</td></tr>
+      <tr><th scope="row">MEM</th><td class="plain">Memory</td><td>Bring or store data, if needed</td></tr>
+      <tr><th scope="row">WB</th><td class="plain">Write Back</td><td>Write the result in a register</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="stages5">
+  <h2>Beat by beat</h2>
+  <p>Each row is an instruction, each box is one cycle. First look without obstacles, then at the other three:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which case"></div>
+    <div class="lanes5" id="lanes5"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+      <button type="button" id="forward"></button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Cycle <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The first one takes five cycles to come out, after that one every cycle. So n instructions take n + 4 cycles, not 5 × n. The larger n is, the closer the gain gets to five times.</p>
+</section>
+
+<section id="hazards">
+  <h2>Three kinds of obstacles</h2>
+  <p>Whatever breaks this rhythm is called a <strong>hazard</strong>:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Hazard</th><th scope="col">Why</th><th scope="col">Way out</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Data</th><td class="plain">It needs the result of an earlier instruction that is not finished yet</td><td><strong>Forwarding</strong>: instead of waiting for it to be written, pass it straight from EX to the next one</td></tr>
+      <tr><th scope="row">Control</th><td class="plain">The next one must be fetched before we know whether there is a jump</td><td><strong>Branch prediction</strong>: guess and go on, throw it away if wrong</td></tr>
+      <tr><th scope="row">Structural</th><td class="plain">Two of them want the same machine in the same cycle</td><td>Keep two of the machine, such as separate caches for instructions and data</td></tr>
+    </tbody>
+  </table>
+  <p>Look at “right after a load” above: even with forwarding on, it must wait one cycle. The result of a load comes at the end of MEM, one cycle later. This is a <strong>load-use hazard</strong>. Often the compiler puts some other job in between to fill the gap.</p>
+</section>
+
+<section id="guess-next">
+  <h2>Guessing</h2>
+  <p>On average there is a branch every five or six instructions. If it stopped every time, the pipeline would gain nothing. So the CPU guesses from what happened before. See which rule is good where:</p>
+  <figure class="mem">
+    <div class="picks words" id="patterns" role="group" aria-label="What the branch is like"></div>
+    <div class="picks words" id="ways" role="group" aria-label="How to guess"></div>
+    <div class="branches" id="branches"></div>
+    <p class="verdict" id="score" aria-live="polite"></p>
+    <figcaption>Taking the price of one mistake in a long pipeline as about 15 cycles.</figcaption>
+  </figure>
+  <p>The <strong>2-bit</strong> rule does not change its mind after one mistake, it takes two in a row. So the single “no” at the end of a loop does not shake it. Today’s CPUs remember an even longer history, catch patterns like every other one, and are usually right more than 95 percent of the time. Only before something truly random is everyone helpless.</p>
+</section>
+
+<section id="more">
+  <h2>Going further</h2>
+  <ul>
+    <li><strong>Superscalar</strong>: several pipelines side by side, several instructions finished in one cycle.</li>
+    <li><strong>Out-of-order</strong>: if one is stuck, one behind it that has everything ready goes ahead. The results are still written in the original order.</li>
+    <li><strong>Speculation</strong>: doing work early on the strength of a guess. In 2018 people found that even work thrown away leaves marks in the <a href="cache.html">cache</a>, and secrets can be read from them. That weakness is called <strong>Spectre</strong>.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Working it out in Python</h2>
+  <h3>How many times faster</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def speedup(count, stages=5):
+    return count * stages / (stages + count - 1)
+
+for count in (1, 5, 100, 1_000_000):
+    print(count, round(speedup(count), 2))</code></pre><pre class="out" aria-label="Output">1 1.0
+5 2.78
+100 4.81
+1000000 5.0</pre></div>
+
+  <h3>2-bit predictor</h3>
+  <p>One number, from 0 to 3. A yes raises it, a no lowers it:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import random
+
+def wrong_guesses(outcomes):
+    count, wrong = 3, 0                     # 0, 1 mean no. 2, 3 mean yes
+    for taken in outcomes:
+        if (count >= 2) != taken:
+            wrong += 1
+        count = min(3, count + 1) if taken else max(0, count - 1)
+    return wrong
+
+loop = ([True] * 9 + [False]) * 100         # loops ten times, called a hundred times
+print(wrong_guesses(loop), "mistakes out of", len(loop), "times")</code></pre><pre class="out" aria-label="Output">100 mistakes out of 1000 times</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Thinking five stages means five times faster</h3>
+  <p>It takes time to fill, and it gets stuck too. If a fifth of the instructions are branches, 5 percent of those are guessed wrong, and each mistake costs 15 cycles:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>instructions = 1_000_000
+print("cycles needed", instructions)</code></pre><pre class="out" aria-label="Output">cycles needed 1000000</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>instructions = 1_000_000
+wrong = instructions * 0.20 * 0.05
+print("cycles needed", round(instructions + 4 + wrong * 15))</code></pre><pre class="out" aria-label="Output">cycles needed 1150004</pre></div>
+
+  <h3>An if inside a loop on random data</h3>
+  <p>In C or Java the same loop is seen to run several times faster on sorted data. The work is the same, only the guessing differs. Python has so much extra work of its own that you do not notice, so here we count the mistakes directly:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import random
+
+def wrong_guesses(outcomes):
+    count, wrong = 3, 0                     # 0, 1 mean no. 2, 3 mean yes
+    for taken in outcomes:
+        if (count >= 2) != taken:
+            wrong += 1
+        count = min(3, count + 1) if taken else max(0, count - 1)
+    return wrong
+
+random.seed(1)
+data = [random.randrange(256) for _ in range(10_000)]
+print("wrong guesses", wrong_guesses(x >= 128 for x in data))</code></pre><pre class="out" aria-label="Output">wrong guesses 4973</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import random
+
+def wrong_guesses(outcomes):
+    count, wrong = 3, 0                     # 0, 1 mean no. 2, 3 mean yes
+    for taken in outcomes:
+        if (count >= 2) != taken:
+            wrong += 1
+        count = min(3, count + 1) if taken else max(0, count - 1)
+    return wrong
+
+random.seed(1)
+data = sorted(random.randrange(256) for _ in range(10_000))
+print("wrong guesses", wrong_guesses(x >= 128 for x in data))</code></pre><pre class="out" aria-label="Output">wrong guesses 4</pre></div>
+
+  <h3>Using a value right after loading it</h3>
+  <p>The same four jobs, only in a different order. The result is the same, with one cycle less. The compiler does this itself, so you rarely do it by hand, but it is good to know why.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def ticks(program):
+    last, before = 0, None                  # last: in which cycle the last one comes out
+    for name, target, *needs in program:
+        wait = 1 if before and before[0] == "load" and before[1] in needs else 0
+        last = last + 1 + wait if before else 5
+        before = (name, target)
+    return last
+
+print(ticks([("load", "x1", "x2"), ("add", "x3", "x1", "x4"),
+             ("sub", "x5", "x6", "x7"), ("or", "x8", "x6", "x9")]))</code></pre><pre class="out" aria-label="Output">9</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>def ticks(program):
+    last, before = 0, None                  # last: in which cycle the last one comes out
+    for name, target, *needs in program:
+        wait = 1 if before and before[0] == "load" and before[1] in needs else 0
+        last = last + 1 + wait if before else 5
+        before = (name, target)
+    return last
+
+print(ticks([("load", "x1", "x2"), ("sub", "x5", "x6", "x7"),
+             ("add", "x3", "x1", "x4"), ("or", "x8", "x6", "x9")]))</code></pre><pre class="out" aria-label="Output">8</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A pipeline does not make one instruction faster, it runs many together.</li>
+    <li>n instructions in five stages take n + 4 cycles at best.</li>
+    <li>Forwarding reduces data hazards, but after a load there is still a gap of one cycle.</li>
+    <li>At a branch the CPU guesses. If it is wrong, the work already fetched is thrown away.</li>
+    <li>A condition that can be guessed in advance is cheap.</li>
+  </ul>
+  <p><strong>Practise:</strong> turn forwarding off and run “Needs the last result”, then draw the chart on paper yourself. If it matches, you have understood the pipeline.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Cache</strong>. We counted the MEM stage as one cycle. But data takes hundreds of cycles to come from RAM. Then what?</p>
+    <a href="cache.html">Read Cache</a>
+    <a class="also" href="processor-types.html">Read Processor Types and Addressing Modes again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="pipeline.js"></script>
+</body>
+</html>

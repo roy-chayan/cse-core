@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Software Quality and Size · CSE Foundations</title>
+<meta name="description" content="The difference between QA, QC and testing, the qualities of good software, what to check before buying software, estimating effort with function points and COCOMO, and four ways of debugging. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/quality.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Software Quality and Size</h1>
+    <p>How can you measure “good software”? And can you say in advance how many people and how many months it will take?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#traits">What good means</a>
+  <a href="#measure">How big is the job</a>
+  <a href="#hunt">Ways to find a mistake</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A biscuit factory. One team opens packets one after another to see whether any are broken. That is <strong>checking</strong>. Another team asks, “Why do they break? The heat of the oven, or the speed of the belt?” They change the factory’s <strong>rules</strong>, so that broken biscuits are never made at all.</p>
+  <p>The first is <strong>QC</strong> (Quality Control), the second <strong>QA</strong> (Quality Assurance). In software too they are two separate jobs, and you need both.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">QA</th><th scope="col">QC</th><th scope="col">Testing</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it looks at</th><td class="plain" data-in="QA:">The <strong>rules</strong> of the work</td><td class="plain" data-in="QC:">The finished <strong>thing</strong></td><td class="plain" data-in="Testing:">Running it to see</td></tr>
+      <tr><th scope="row">Goal</th><td class="plain" data-in="QA:">That mistakes do not happen</td><td class="plain" data-in="QC:">To find mistakes</td><td class="plain" data-in="Testing:">A part of QC</td></tr>
+      <tr><th scope="row">When</th><td class="plain" data-in="QA:">From start to finish</td><td class="plain" data-in="QC:">When something is made</td><td class="plain" data-in="Testing:">When something runs</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="QA:">Rules for code review, coding standards, training</td><td class="plain" data-in="QC:">Reviewing, comparing</td><td class="plain" data-in="Testing:">Unit test, integration test</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="traits">
+  <h2>Eight qualities of good software</h2>
+  <p>You can measure “good” only when you break it into pieces. A standard called ISO 25010 speaks of these qualities. Match each complaint with its quality:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Which quality"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+  <p>The other two are <strong>compatibility</strong> (working with other software) and <strong>portability</strong> (moving to another computer).</p>
+  <h3>Before buying a system</h3>
+  <p>A bank is going to buy some software. Not just by watching a demo:</p>
+  <ol>
+    <li><strong>Does it meet the needs?</strong> Tick them off one by one from a written list.</li>
+    <li><strong>Test it with your own data</strong>, for a few weeks at least (a pilot).</li>
+    <li><strong>Load:</strong> what if everyone comes in together on the first of the month?</li>
+    <li><strong>Security:</strong> have somebody separate check it, and see whether logs are kept.</li>
+    <li><strong>With the old system:</strong> can it talk to it, and can the old data be moved in?</li>
+    <li><strong>Afterwards:</strong> who will repair it, within how many hours, what it costs, and whether you get the source code if the company closes.</li>
+  </ol>
+</section>
+
+<section id="measure">
+  <h2>Function points: how big is the job</h2>
+  <p>You cannot know in advance how many lines of code there will be, and the number changes with the language. So we count <strong>what the user will get</strong>. Let us measure the software of a small library:</p>
+  <div class="play">
+    <div class="points" id="points"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Total <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Then three steps:</p>
+  <ol>
+    <li><strong>UFP</strong> (Unadjusted Function Points): the sum above.</li>
+    <li><strong>VAF</strong> (Value Adjustment Factor): 14 questions, 0 to 5 marks each. VAF = 0.65 + 0.01 × the sum of the marks. It grows when conditions are hard, up to 1.35.</li>
+    <li><strong>FP = UFP × VAF</strong>, and <strong>effort = FP ÷ productivity</strong>.</li>
+  </ol>
+  <p>For example UFP 180, VAF 0.87, and one person can do 4 FP a month: FP = 180 × 0.87 = 156.6, effort 156.6 ÷ 4 ≈ <strong>39 person-months</strong>. That is about 10 months for 4 people.</p>
+  <p>Another well-known way is <strong>COCOMO</strong>, which counts lines: effort = 2.4 × KLOC^1.05 (for small, familiar work).</p>
+</section>
+
+<section id="hunt">
+  <h2>Four ways to find a mistake</h2>
+  <p>A test says that <strong>there is</strong> a mistake. Finding <strong>where</strong> is <a href="../programming/debugging.html">debugging</a>. Four ways:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Way</th><th scope="col">How</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><strong>Brute force</strong></th><td class="plain" data-in="How:">Putting print everywhere and looking</td><td class="plain" data-in="When:">A small program, and no idea at all</td></tr>
+      <tr><th scope="row"><strong>Backtracking</strong></th><td class="plain" data-in="How:">Walking backwards from the wrong result</td><td class="plain" data-in="When:">You can see the mistake, and the path is short</td></tr>
+      <tr><th scope="row"><strong>Cause elimination</strong></th><td class="plain" data-in="How:">Listing the causes and crossing them out one by one, or half the work at a time</td><td class="plain" data-in="When:">A big system</td></tr>
+      <tr><th scope="row"><strong>Program slicing</strong></th><td class="plain" data-in="How:">Looking only at the lines that touch that variable</td><td class="plain" data-in="When:">A long function</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="python">
+  <h2>Estimating in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>WEIGHT = {"input": 4, "output": 5, "inquiry": 4, "file": 10, "interface": 7}     # average complexity
+
+def function_points(counts, answers):
+    ufp = sum(counts[k] * w for k, w in WEIGHT.items())
+    vaf = 0.65 + 0.01 * sum(answers)
+    return ufp, round(vaf, 2), round(ufp * vaf, 1)
+
+library = {"input": 6, "output": 4, "inquiry": 5, "file": 4, "interface": 1}
+ufp, vaf, fp = function_points(library, [3, 2, 4, 1, 3, 5, 4, 3, 2, 1, 1, 2, 1, 3])
+print("UFP", ufp, " VAF", vaf, " FP", fp, " effort", round(fp / 8, 1), "person-months")
+
+print("180 points:", round(180 * 0.87 / 4, 1), "person-months")</code></pre><pre class="out" aria-label="Output">UFP 111  VAF 1.0  FP 111.0  effort 13.9 person-months
+180 points: 39.1 person-months</pre></div>
+  <h3>Cutting it in half</h3>
+  <p>In which of 1000 commits did the mistake come in? Not one by one, but with <a href="../algorithms/searching.html">binary search</a>. In Git it is called <code>git bisect</code>:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def first_bad(works, good, bad):
+    tests = 0
+    while bad - good > 1:
+        middle = (good + bad) // 2
+        tests += 1
+        good, bad = (middle, bad) if works(middle) else (good, middle)
+    return bad, tests
+
+print(first_bad(lambda commit: commit &lt; 617, 0, 1000))</code></pre><pre class="out" aria-label="Output">(617, 10)</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>More people, sooner done</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>work = 40                                  # person-month
+for people in (4, 10, 40):
+    print(people, "people:", work / people, "months")</code></pre><pre class="out" aria-label="Output">4 people: 10.0 months
+10 people: 4.0 months
+40 people: 1.0 months</pre></div><div class="code good"><pre class="py" tabindex="0"><code>work = 40
+for people in (4, 10, 40):
+    talks = people * (people - 1) / 2      # as many pairs of people, so much talking
+    print(people, "people:", round(work / people + 0.02 * talks, 1), "months")</code></pre><pre class="out" aria-label="Output">4 people: 10.1 months
+10 people: 4.9 months
+40 people: 16.6 months</pre></div>
+  <p>The cost of talking is a guess here, but the picture is true: past some limit, adding people makes the work <strong>later</strong>. This is called <strong>Brooks's law</strong>.</p>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">QA means testing at the end</th><td class="plain" data-in="Right:">Keeping the rules right from the start</td><td class="plain" data-in="Why:">Quality cannot be “put in” at the end.</td></tr>
+      <tr><th scope="row">No bugs means it is good</th><td class="plain" data-in="Right:">There are eight qualities</td><td class="plain" data-in="Why:">If the right answer comes a minute late, nobody will use it.</td></tr>
+      <tr><th scope="row">More lines mean more work done</th><td class="plain" data-in="Right:">The same work in fewer lines is better</td><td class="plain" data-in="Why:">That is why function points do not count lines.</td></tr>
+      <tr><th scope="row">An estimate is a promise</th><td class="plain" data-in="Right:">It is a range, for example 8 to 12 months</td><td class="plain" data-in="Why:">At the start many things are not known.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>QA keeps the rules right, QC checks the thing, testing is a part of QC.</li>
+    <li>The qualities of good software must be measured separately: right, fast, dependable, safe, easy to use, easy to change.</li>
+    <li>FP = UFP × VAF, effort = FP ÷ productivity.</li>
+    <li>Debugging: look everywhere, walk backwards, cross out causes, separate the lines that matter.</li>
+  </ul>
+  <p><strong>Practise:</strong> think of accounts software for a small shop. Count the inputs, outputs, inquiries and files and find the UFP. With VAF 1.0 and 10 FP a month, how many months will one person need?</p>
+  <div class="after">
+    <p>Next lesson: <strong>Security Basics</strong>. So far you dealt with your own mistakes. Now come people who want to break it on purpose.</p>
+    <a href="security-basics.html">Read Security Basics</a>
+    <a class="also" href="testing.html">Read Testing again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="quality.js"></script>
+</body>
+</html>

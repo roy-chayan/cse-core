@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backup and Disaster Recovery · CSE Foundations</title>
+<meta name="description" content="RPO and RTO, full, differential and incremental backup, the 3-2-1 rule, hot, warm and cold sites, and the business continuity plan. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/recovery.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Backup and Disaster Recovery</h1>
+    <p>A fire, a flood, ransomware, or just one wrong command. There is one question: how fast will you come back, and how much will you lose?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#kinds-of">Three kinds of backup</a>
+  <a href="#site">A second room</a>
+  <a href="#plan">The plan</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Today your phone fell in the river. Two questions. <strong>How many days of photos are lost?</strong> You made the last copy a month ago, so a month’s. <strong>In how many days will you be going again?</strong> Two, to buy a new phone and put everything back.</p>
+  <p>For a bank’s data center it is just these two questions, only they have names:</p>
+  <ul>
+    <li><strong>RPO</strong> (Recovery Point Objective): the most data you can accept losing. It decides <strong>how often</strong> to back up.</li>
+    <li><strong>RTO</strong> (Recovery Time Objective): the longest you can accept being down. It decides <strong>how ready</strong> you must be.</li>
+  </ul>
+</section>
+
+<section id="kinds-of">
+  <h2>One week, three kinds of backup</h2>
+  <p>There is a backup every night. On Friday morning the disk breaks. See how much each method copied every day, and how many copies it took to restore:</p>
+  <div class="play">
+    <div class="tabs" id="methods" role="group" aria-label="Which method"></div>
+    <div class="tapes" id="tapes"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Total copied <b id="opcost"></b></p>
+    </div>
+  </div>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Full</th><th scope="col">Differential</th><th scope="col">Incremental</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What is copied</th><td class="plain" data-in="Full:">Everything, every time</td><td class="plain" data-in="Differential:">What changed since the last <strong>full</strong> one</td><td class="plain" data-in="Incremental:">What changed since the last backup <strong>of any kind</strong></td></tr>
+      <tr><th scope="row">Time for the backup</th><td class="plain" data-in="Full:">The most</td><td class="plain" data-in="Differential:">Grows every day</td><td class="plain" data-in="Incremental:">The least</td></tr>
+      <tr><th scope="row">Needed to restore</th><td class="plain" data-in="Full:">The last one</td><td class="plain" data-in="Differential:">Full + the last differential</td><td class="plain" data-in="Incremental:">Full + <strong>all</strong> the later ones, in order</td></tr>
+      <tr><th scope="row">Risk</th><td class="plain" data-in="Full:">Takes more space</td><td class="plain" data-in="Differential:">Medium</td><td class="plain" data-in="Incremental:">If one in the middle is damaged, the later ones are useless</td></tr>
+    </tbody>
+  </table>
+  <h3>The 3-2-1 rule</h3>
+  <p><strong>3</strong> copies, in <strong>2 kinds</strong> of place, <strong>1</strong> of them in another building or in the cloud. And one more thing these days: at least one <strong>offline</strong>, where ransomware cannot reach.</p>
+  <p><a href="../operating-system/raid.html">RAID</a> is not a backup. If you delete a file by mistake, RAID carefully deletes it on every disk.</p>
+</section>
+
+<section id="site">
+  <h2>A second data center</h2>
+  <p>What if the whole building is out? How ready must a second place be:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Cold site</th><th scope="col">Warm site</th><th scope="col">Hot site</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">What it has</th><td class="plain" data-in="Cold site:">Room, electricity, network</td><td class="plain" data-in="Warm site:">Machines too, with slightly old data</td><td class="plain" data-in="Hot site:">All running, with data from almost this very moment</td></tr>
+      <tr><th scope="row">Time to start</th><td class="plain" data-in="Cold site:">A few days to weeks</td><td class="plain" data-in="Warm site:">A few hours to a day</td><td class="plain" data-in="Hot site:">A few minutes</td></tr>
+      <tr><th scope="row">Cost</th><td class="plain" data-in="Cold site:">Low</td><td class="plain" data-in="Warm site:">Medium</td><td class="plain" data-in="Hot site:">High</td></tr>
+      <tr><th scope="row">Suits</th><td class="plain" data-in="Cold site:">Old internal accounts</td><td class="plain" data-in="Warm site:">Email, HR</td><td class="plain" data-in="Hot site:">ATMs, cards, transactions</td></tr>
+    </tbody>
+  </table>
+  <p>The place must be <strong>far</strong> enough away that one flood or earthquake does not take both.</p>
+  <p>Which for which service? Choose by RPO and RTO:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks words" id="kinds" role="group" aria-label="Which arrangement"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+</section>
+
+<section id="plan">
+  <h2>DRP and BCP</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col"></th><th scope="col">Disaster Recovery Plan</th><th scope="col">Business Continuity Plan</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Question</th><td class="plain" data-in="Disaster Recovery Plan:">How <strong>IT</strong> will come back</td><td class="plain" data-in="Business Continuity Plan:">How the <strong>whole business</strong> will go on</td></tr>
+      <tr><th scope="row">Example</th><td class="plain" data-in="Disaster Recovery Plan:">Starting the database at the second site</td><td class="plain" data-in="Business Continuity Plan:">Taking deposits on paper at the branches, telling the customers</td></tr>
+      <tr><th scope="row">Relation</th><td class="plain" data-in="Disaster Recovery Plan:">A part of the BCP</td><td class="plain" data-in="Business Continuity Plan:">The big picture</td></tr>
+    </tbody>
+  </table>
+  <p>The steps for a data center:</p>
+  <ol>
+    <li><strong>What do we have, and how urgent is each</strong> (Business Impact Analysis). The RPO and RTO of each.</li>
+    <li><strong>What can happen:</strong> fire, power, flood, ransomware, human mistakes.</li>
+    <li><strong>Preventing it:</strong> UPS, generator, gas to put out fire, internet over two lines.</li>
+    <li><strong>Backup and a second site</strong>, to meet the RPO and RTO.</li>
+    <li><strong>Who does what:</strong> names, phone numbers, and who will declare a “disaster”. Printed on paper too, because that day the servers are down.</li>
+    <li><strong>Rehearsal:</strong> restore for real at least twice a year, then correct the plan.</li>
+  </ol>
+</section>
+
+<section id="python">
+  <h2>Working it out in Python</h2>
+  <div class="code "><pre class="py" tabindex="0"><code>changed = {"Sat": 100, "Sun": 5, "Mon": 8, "Tue": 4, "Wed": 6, "Thu": 7}     # GB, the first full one on Saturday
+
+def week(method):
+    copied, need, since_full, days = 0, [], 0, list(changed)
+    for day in days:
+        if method == "full" or day == "Sat":
+            size, need, since_full = 100, [day], 0
+        elif method == "differential":
+            since_full += changed[day]
+            size, need = since_full, ["Sat", day]
+        else:
+            size = changed[day]
+            need = need + [day]
+        copied += size
+    return copied, need
+
+for method in ("full", "differential", "incremental"):
+    copied, need = week(method)
+    print(f"{method:13} copied {copied:3} GB, restore from {need}")</code></pre><pre class="out" aria-label="Output">full          copied 600 GB, restore from ['Thu']
+differential  copied 188 GB, restore from ['Sat', 'Thu']
+incremental   copied 130 GB, restore from ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu']</pre></div>
+  <h3>Does it meet the RPO and RTO?</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def check(name, rpo_h, rto_h, backup_every_h, size_gb, gb_per_h, setup_h):
+    lose, back = backup_every_h, setup_h + size_gb / gb_per_h
+    print(f"{name}: lose up to {lose} h {'ok' if lose &lt;= rpo_h else 'TOO MUCH'},"
+          f" back in {back:.1f} h {'ok' if back &lt;= rto_h else 'TOO SLOW'}")
+
+check("email", 24, 12, 24, 500, 100, 2)
+check("transactions", 0.1, 1, 24, 2000, 100, 2)</code></pre><pre class="out" aria-label="Output">email: lose up to 24 h ok, back in 7.0 h ok
+transactions: lose up to 24 h TOO MUCH, back in 22.0 h TOO SLOW</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>There is a backup, but nobody has ever restored it</h3>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import zlib
+backup = bytearray(zlib.compress(b"accounts " * 1000))
+backup[20] ^= 0xFF                        # one byte on the disk has gone bad
+print("there is a backup,", len(backup), "bytes. No worries!")</code></pre><pre class="out" aria-label="Output">there is a backup, 51 bytes. No worries!</pre></div><div class="code good"><pre class="py" tabindex="0"><code>import zlib
+backup = bytearray(zlib.compress(b"accounts " * 1000))
+backup[20] ^= 0xFF
+try:
+    print("it was restored", len(zlib.decompress(bytes(backup))), "byte")
+except zlib.error:
+    print("It could not be restored! We learned it today, not on the day of the disaster.")</code></pre><pre class="out" aria-label="Output">It could not be restored! We learned it today, not on the day of the disaster.</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RPO and RTO are the same</th><td class="plain" data-in="Right:">One is about data, the other about time</td><td class="plain" data-in="Why:">You can lose 1 minute of data and still be down for 3 days.</td></tr>
+      <tr><th scope="row">The backup is in the same room</th><td class="plain" data-in="Right:">In another building</td><td class="plain" data-in="Why:">A fire takes both.</td></tr>
+      <tr><th scope="row">Being in the cloud is a backup</th><td class="plain" data-in="Right:">That is the original</td><td class="plain" data-in="Why:">Cloud files can be deleted by mistake too, and accounts get stolen.</td></tr>
+      <tr><th scope="row">A hot site for every service</th><td class="plain" data-in="Right:">According to urgency</td><td class="plain" data-in="Why:">It costs a lot, and not all services are equally urgent.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>RPO: how much you can bear to lose. RTO: how long you can bear to be down.</li>
+    <li>Incremental copies the least, but needs all of them to restore. Differential needs two.</li>
+    <li>3 copies, 2 kinds of place, 1 far away, and at least one offline.</li>
+    <li>A hot site starts in minutes, a warm one in hours, a cold one in days.</li>
+    <li>A backup nobody has restored is not a backup.</li>
+  </ul>
+  <p><strong>Practise:</strong> write the RPO and RTO for your own phone. Does your present arrangement meet them? Delete one photo and restore it from the backup, by the clock.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Blockchain and Digital Banking</strong>. Hash, signature, copies: you have learned them all. Join these three and you can make a book that has no owner.</p>
+    <a href="blockchain.html">Read Blockchain and Digital Banking</a>
+    <a class="also" href="hijack.html">Read Man in the Middle and Session Theft again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="recovery.js"></script>
+</body>
+</html>

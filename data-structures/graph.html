@@ -26,6 +26,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </a>
     <nav aria-label="প্রধান মেনু">
       <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/data-structures/graph.html" hreflang="en" lang="en">English</a>
       <button type="button" id="theme"></button>
     </nav>
   </header>
@@ -43,6 +44,7 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
   <a href="#draw">নিজে আঁকুন</a>
   <a href="#walk">BFS আর DFS</a>
   <a href="#cost">কোন কাজে কত খরচ</a>
+  <a href="#same-shape">একই graph?</a>
   <a href="#python">Python-এ graph</a>
   <a href="#mistakes">সাধারণ ভুল</a>
   <a href="#summary">সংক্ষেপে</a>
@@ -141,6 +143,38 @@ try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "
     </tbody>
   </table>
   <p>বাস্তবের বেশির ভাগ graph-এ সম্ভাব্য edge-এর অল্প অংশই থাকে। Facebook-এ কোটি কোটি মানুষ, কিন্তু একজনের বন্ধু বড়জোর কয়েক হাজার। এমন graph-কে বলে <strong>sparse</strong>, আর তাতে adjacency list-ই ভালো। প্রায় সবাই সবার সঙ্গে যুক্ত থাকলে, মানে <strong>dense</strong> হলে, matrix সুবিধার।</p>
+</section>
+
+<section id="same-shape">
+  <h2>দেখতে আলাদা, আসলে এক</h2>
+  <figure class="mem">
+    <svg class="sketch" viewBox="0 0 460 190" role="img" aria-label="বাঁয়ে একটি চারকোনা: A-B, B-C, C-D, D-A। ডানে 1-2, 2-3, 3-4, 4-1, দেখতে ক্রস।"><path class="tie" d="M50 40H170V150H50ZM290 40H410L290 150H410Z"/><circle cx="50" cy="40" r="20"/><circle cx="170" cy="40" r="20"/><circle cx="170" cy="150" r="20"/><circle cx="50" cy="150" r="20"/><circle cx="290" cy="40" r="20"/><circle cx="410" cy="40" r="20"/><circle cx="290" cy="150" r="20"/><circle cx="410" cy="150" r="20"/><text x="50" y="47">A</text><text x="170" y="47">B</text><text x="170" y="157">C</text><text x="50" y="157">D</text><text x="290" y="47">1</text><text x="410" y="47">2</text><text x="290" y="157">3</text><text x="410" y="157">4</text></svg>
+  </figure>
+  <p>ছবি দুটি আলাদা, graph একটিই। A→1, B→2, C→3, D→4 নাম বদলালে প্রতিটি edge মিলে যায়। এমন দুটি graph-কে বলে <strong>isomorphic</strong>। Graph মানে কে কার সঙ্গে জোড়া, কোথায় আঁকা তা নয়।</p>
+  <p><strong>এক নয়</strong> প্রমাণ করা সহজ, একটি অমিলই যথেষ্ট:</p>
+  <ol>
+    <li>Node-এর সংখ্যা আলাদা?</li>
+    <li>Edge-এর সংখ্যা আলাদা?</li>
+    <li>প্রতিটি node-এর degree সাজিয়ে লিখলে আলাদা?</li>
+    <li>কোনোটিতে ত্রিভুজ আছে, অন্যটিতে নেই?</li>
+  </ol>
+  <p>সব মিললেও এক না-ও হতে পারে। তখন নামগুলো সত্যিই মেলাতে হয়। ছোট graph-এ সব সাজানো চেষ্টা করলেই চলে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from itertools import permutations
+
+def same(g, h):
+    a, b = sorted({x for e in g for x in e}), sorted({x for e in h for x in e})
+    if len(a) != len(b) or len(g) != len(h):
+        return None
+    target = {frozenset(e) for e in h}
+    for order in permutations(b):
+        name = dict(zip(a, order))
+        if {frozenset((name[x], name[y])) for x, y in g} == target:
+            return name
+
+square = ["AB", "BC", "CD", "DA"]
+print(same(square, ["12", "23", "34", "41"]))
+print(same(square, ["12", "23", "31", "34"]))       # ত্রিভুজ আছে, তাই এক নয়</code></pre><pre class="out" aria-label="Output">{'A': '1', 'B': '2', 'C': '3', 'D': '4'}
+None</pre></div>
 </section>
 
 <section id="python">
@@ -284,7 +318,7 @@ print(graph["B"])</code></pre><pre class="out" aria-label="Output">['A']</pre></
 
 <section id="choose">
   <h2>কোনটি কখন</h2>
-  <p>সাতটি data structure-ই দেখা হলো। নতুন কোনো সমস্যা পেলে আগে নিজেকে জিজ্ঞেস করুন, কোন কাজটি সবচেয়ে বেশি করতে হবে?</p>
+  <p>আটটি data structure-ই দেখা হলো। নতুন কোনো সমস্যা পেলে আগে নিজেকে জিজ্ঞেস করুন, কোন কাজটি সবচেয়ে বেশি করতে হবে?</p>
   <ul>
     <li><strong>Index ধরে পড়া, শেষে যোগ করা:</strong> <a href="array.html">Array</a></li>
     <li><strong>শুরুতে বারবার যোগ বা বাদ:</strong> <a href="linked-list.html">Linked List</a></li>
@@ -292,12 +326,13 @@ print(graph["B"])</code></pre><pre class="out" aria-label="Output">['A']</pre></
     <li><strong>আগেরটি আগে দরকার:</strong> <a href="queue.html">Queue</a></li>
     <li><strong>নাম বা id ধরে খোঁজা:</strong> <a href="hash-table.html">Hash Table</a></li>
     <li><strong>খোঁজার সঙ্গে sorted ক্রমও দরকার:</strong> <a href="tree.html">Tree</a></li>
+    <li><strong>বারবার সবচেয়ে বড় বা ছোটটি দরকার:</strong> <a href="heap.html">Heap</a></li>
     <li><strong>কে কার সঙ্গে যুক্ত:</strong> Graph</li>
   </ul>
   <div class="after">
     <p>Data Structures শেষ। এর পরের বিষয়: <strong>Algorithms</strong>। সেখানে এই গঠনগুলোর ওপর searching, sorting আর Dijkstra চালানো হবে।</p>
     <a href="../algorithms/index.html">Algorithms শুরু করুন</a>
-    <a class="also" href="tree.html">Tree আবার পড়ুন</a>
+    <a class="also" href="heap.html">Heap ও Priority Queue আবার পড়ুন</a>
   </div>
 </section>
 </main>

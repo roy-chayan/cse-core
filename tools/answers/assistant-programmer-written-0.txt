@@ -1,0 +1,333 @@
+=== 1 = officer-written:1:1
+=== 2 operating-system/deadlock
+%e
+A **deadlock** is a state where two or more processes wait for each other for ever. Each holds something another one needs, so none can move. For example, P1 holds the printer and wants the scanner, and P2 holds the scanner and wants the printer.
+
+**Four necessary conditions, all together:**
+
+1. **Mutual exclusion:** only one process can use the resource at a time.
+2. **Hold and wait:** a process holds one resource and waits for another.
+3. **No preemption:** a resource cannot be taken away by force.
+4. **Circular wait:** P1 waits for P2, P2 for P3, and so on back to P1.
+
+**Methods of handling it:**
+
+| Method | How | Cost |
+| Prevention | Make one of the four conditions impossible, for example everyone asks for resources in the same fixed order | Resources are used less well |
+| Avoidance | Before giving a resource, check that the system stays in a safe state (Banker's algorithm) | The largest needs must be known in advance |
+| Detection and recovery | Let it happen, find the circle in the wait-for graph, then stop a process or take back a resource | Work is lost |
+| Ignoring | Do nothing and restart if it happens (ostrich algorithm) | Fine only when it is rare; most desktop systems do this |
+=== 3 = senior-officer-written:2:10
+=== 4 ai/agents ai/deep-learning
+%e
+**NLP (Natural Language Processing)** is the part of AI that lets a computer read, understand and write human language, such as Bangla or English.
+
+**Major techniques:**
+
+| Technique | What it does | Example |
+| Tokenization | Cuts text into words or pieces | "I am here" becomes I, am, here |
+| Stop word removal | Drops very common words | the, is, of |
+| Stemming, lemmatization | Brings a word to its base form | running, ran become run |
+| POS tagging | Marks the part of speech | book: noun or verb? |
+| Named entity recognition | Finds names, places, dates, amounts | "Dhaka" is a place |
+| Parsing | Finds how the words of a sentence are connected | Who did what |
+| Word embedding | Turns words into numbers, similar meanings close together | king is near queen |
+| Transformer models | Look at the whole sentence together with attention | BERT, GPT |
+
+**Applications:**
+
+- Machine translation, such as Google Translate.
+- Chatbots and voice assistants.
+- Sentiment analysis: are customers pleased or angry?
+- Spam filters, summaries and search.
+- In a bank: sorting complaints, answering customers, reading documents for KYC.
+
+**Why it is hard:** one word has many meanings, people write in mixed Bangla and English, and there is less training data for Bangla.
+=== 5 ai/deep-learning
+%e
+**Generative AI** makes new things: text, pictures, sound or code. It learns the patterns of a very large amount of data. Ordinary AI usually only sorts or predicts, such as "spam or not".
+
+**How an LLM works:** it does one job, which is to guess the next piece of text (token).
+
+1. **Tokens:** the text is cut into small pieces.
+2. **Embedding:** each token becomes a list of numbers, together with its position.
+3. **Transformer layers:** by **self-attention**, each token looks at the others to see which ones matter for its meaning.
+4. **Prediction:** the model gives a probability to every possible next token.
+5. **Repeat:** one is picked and added to the text, and it starts again.
+%c
+"The capital of Bangladesh is" -> Dhaka 0.95, a 0.01, ...
+%e
+**How it is trained:** first pre-training on a huge amount of text, then fine-tuning to follow instructions, then learning from people's preferences (RLHF).
+
+**Applications:** chatbots, writing and summarizing, translation, writing code, searching a bank's own rule papers.
+
+**Challenges:**
+
+- **Hallucination:** it may say something false with confidence.
+- **Privacy:** customer data must not be sent to an outside model.
+- **Bias:** it repeats the unfairness in its data.
+- **Cost:** training and running need many GPUs and much power.
+- **Old knowledge:** it does not know what happened after its training. RAG helps with this.
+- **Copyright and misuse:** such as false news and phishing letters.
+=== 6 programming/compiler architecture/assembly
+%e
+All three are translators that turn a program into a form the machine can run.
+
+| | Compiler | Interpreter | Assembler |
+| Input | High-level language | High-level language | Assembly language |
+| How it works | Translates the whole program first | Translates and runs piece by piece | Turns each instruction into machine code |
+| Output | Machine code, or bytecode | No separate file, only the result | Object file (machine code) |
+| Speed of running | Fast | Slower | Fast |
+| Errors | Many are listed before running | Shown on reaching the line | Listed while assembling |
+| Relation | One line may become many instructions | One line may become many actions | Usually one line, one machine instruction |
+| Example | GCC for C | The Python shell, Bash | NASM, MASM |
+
+They can work together: a C compiler makes assembly, the assembler makes the object file, and the linker makes the executable. Java mixes both: `javac` makes bytecode and the JVM runs it.
+=== 7 networking/http networking/https
+%e
+| | HTTP | HTTPS |
+| Safety | Plain text, anyone on the way can read it | Encrypted with TLS |
+| Port | 80 | 443 |
+| Who is the server? | Not proved | Proved by a certificate from a CA |
+| Changed on the way? | Cannot be noticed | It is noticed |
+| Used for | Almost nothing now | Everything, above all login and payment |
+
+**The request-response cycle:**
+
+1. The browser finds the IP address of the name by DNS.
+2. It opens a TCP connection. For HTTPS a TLS handshake follows.
+3. It sends a **request**: method, path, headers and perhaps a body.
+4. The server does the work and sends a **response**: status code, headers and body.
+5. The browser shows the page and asks for its pictures, CSS and scripts in the same way.
+%c
+GET /balance HTTP/1.1          HTTP/1.1 200 OK
+Host: bank.example             Content-Type: application/json
+
+                               {"balance": 500}
+%e
+HTTP is **stateless**: the server does not remember the last request, so cookies are used for login.
+
+**Common methods:**
+
+| Method | Job |
+| GET | Asks for something, changes nothing |
+| POST | Sends or makes something new |
+| PUT | Replaces the whole thing |
+| PATCH | Changes a part |
+| DELETE | Deletes |
+=== 8 software-security/web-security software-security/password
+%e
+The weakness is **SQL injection**. What the user types becomes a part of the SQL command itself.
+%c
+query = "SELECT * FROM users WHERE username = '" + u +
+        "' AND password = '" + p + "'"
+%e
+**How someone gets in:** type `admin' --` as the username and anything as the password. The query becomes:
+%c
+SELECT * FROM users
+WHERE username = 'admin' --' AND password = 'anything'
+%e
+The quote ends the name, and `--` makes the rest a comment. The password is never checked, so the attacker is logged in as admin. Typing `' OR '1'='1` as the password also works, because that condition is always true.
+
+**Prevention:**
+
+- **Parameterized query (prepared statement):** the most important. The values go separately and are never read as SQL.
+- Check the input, for example its length and allowed letters. This is an extra wall, not a replacement.
+- Give the application's database user only the rights it needs.
+- Do not show database errors to the user. Add a WAF, a limit on login attempts, and MFA.
+%c
+cur.execute("SELECT pass_hash FROM users WHERE username = ?",
+            (u,))
+%e
+**Storing passwords:** never as plain text, and not with plain MD5 or SHA-256, which are too fast. Use a slow password hash such as **Argon2id** or **bcrypt**, with a different random **salt** for each user. At login, hash the typed password in the same way and compare. Then a stolen table does not give the passwords directly.
+=== 9 ai/agents
+%e
+An **agentic AI system** is given a goal, not just a question. It plans the steps, uses tools, looks at the result, and goes on until the goal is reached. A chatbot only answers; an agent acts.
+
+**How it works with tools and data:**
+%c
+goal -> LLM decides the next step
+          |            ^
+          v            |
+     tool call      result
+          |            |
+          +-> API, database, files, search
+
+repeat until done, then give the answer
+%e
+The model does not run anything itself. It only writes which tool it wants and with what input. The program around it runs the tool and gives the result back to the model.
+
+**MCP (Model Context Protocol)** is an open standard for joining AI applications to tools and data. Without it, every application needs its own connection to every tool. With it, a tool is made once as an **MCP server**, and any application with an **MCP client** can use it. A server can offer tools, resources (data) and prompts. It is often called the USB-C of AI.
+
+**Agent harness** is the program around the model that makes it an agent. It:
+
+- runs the loop and carries out the tool calls,
+- gives the model the right context and keeps its memory,
+- checks permissions and asks a person when needed,
+- sets limits on steps, time and cost, handles errors and keeps logs.
+
+In short, the model thinks, MCP connects, and the harness runs and controls.
+
+**Two common risks:**
+
+| Risk | What happens | How to reduce it |
+| Prompt injection | A web page or email the agent reads has a hidden order, such as "send the customer list here", and the agent obeys | Treat outside text as data and not as orders, keep it away from secret data, allow only listed tools and addresses, filter what goes out |
+| Wrong or too powerful actions | It misunderstands or hallucinates, and deletes data or sends money | Least privilege, read-only by default, a person approves risky steps, a sandbox, limits and an audit log |
+
+No single step stops prompt injection fully, so several are used together.
+=== 10 ai/agents ai/deep-learning
+%e
+**RAG (Retrieval-Augmented Generation)** means first finding the right pieces in your own documents, then giving them to the LLM together with the question. The model answers from them, not only from memory.
+
+**Preparing, done in advance:**
+
+1. **Collect and clean** the documents, such as circulars and policies.
+2. **Chunk:** cut them into small pieces, with a little overlap.
+3. **Embed:** turn each piece into a vector, a list of numbers that carries its meaning.
+4. **Store** the vectors in a vector database, with the text, source and date.
+
+**Answering, for every question:**
+
+1. Embed the question with the same model.
+2. **Retrieve** the few nearest pieces, and rerank them if needed.
+3. **Augment:** put the pieces and the question into one prompt.
+4. **Generate** the answer, with its sources. If nothing is found, say so.
+%c
+documents -> chunks -> embedding -> [ vector database ]
+                                          ^       |
+question  -> embedding -------------------+       v
+                                            top pieces
+                                                  |
+          answer + sources <- LLM <- question + pieces
+%e
+**Role of the vector database:** it keeps the vectors and quickly finds the ones nearest in **meaning**, not only in words. "Lost my card" can find a page titled "Blocking a debit card". It uses closeness such as cosine similarity and an approximate index such as HNSW, so millions of pieces can be searched quickly. Examples: Pinecone, Milvus, and pgvector for PostgreSQL.
+
+**How RAG improves the answers:**
+
+- **Accuracy:** the answer rests on real text, so there is less hallucination.
+- **Fresh:** change the documents, and there is no need to train the model again.
+- **Relevance:** it uses the organization's own papers.
+- **Can be checked:** the source is shown.
+
+But if the wrong pieces are found, the answer will be wrong too. So the search must be tested as well.
+=== 11 database/scaling
+%c
+Active users     = 120,000 x 20%        = 24,000
+Requests         = 24,000 x 5           = 120,000 per minute
+                 = 120,000 / 60         = 2,000 per second
+
+App servers      = 2,000 / 800          = 2.5  -> 3
+
+Queries          = 2,000 x 2            = 4,000 per second
+Database servers = 4,000 / 1,000        = 4
+%e
+At least **3 application servers** and **4 database servers** are needed. Always round **up**, because 2 servers can handle only 1,600 requests a second.
+
+The usual mistake is to forget that the requests are per minute and the servers' capacity is per second.
+
+In real life one would add more. The 4 database servers would run at exactly 100%, and if any one stopped, the rest could not carry the load. This also assumes that the load is divided evenly, by a load balancer in front and replicas or shards for the database.
+=== 12 software-security/class-diagram software-security/oop
+%c
++--------------------+  1      +--------------------------+
+| Ride               |-------->| Vehicle  <<abstract>>    |
++--------------------+         +--------------------------+
+| - km: float        |         | # plate: String          |
+| - minutes: float   |         +--------------------------+
++--------------------+         | + fare(km, min): float   |
+| + total(): float   |         +--------------------------+
++--------------------+                     /_\
+                                            |
+              +-----------------+-----------+-----+
+              |                 |                 |
+       +-------------+   +-------------+   +-------------+
+       | Car         |   | Motorbike   |   | CNG         |
+       +-------------+   +-------------+   +-------------+
+       | + fare()    |   | + fare()    |   | + fare()    |
+       +-------------+   +-------------+   +-------------+
+%e
+The hollow triangle means inheritance: a Car **is a** Vehicle. The plain arrow is an association: a Ride **has a** Vehicle.
+
+**OOP principles used:**
+
+- **Abstraction:** Vehicle only says that every vehicle has a `fare()`. It does not say how.
+- **Inheritance:** all three get what is common, such as the plate number, from Vehicle.
+- **Polymorphism:** Ride calls `vehicle.fare()` and the right one runs. There is no if-else.
+- **Encapsulation:** the plate and the rates stay inside the class.
+%c
+class Vehicle(ABC):
+    def __init__(self, plate):
+        self._plate = plate
+
+    @abstractmethod
+    def fare(self, km, minutes): ...
+
+class Car(Vehicle):
+    def fare(self, km, minutes):
+        return 50 + 25 * km + 3 * minutes
+
+class Motorbike(Vehicle):
+    def fare(self, km, minutes):
+        return 25 + 12 * km + 1 * minutes
+
+class CNG(Vehicle):
+    def fare(self, km, minutes):
+        return max(40, 15 * km + 2 * minutes)
+
+class Ride:
+    def __init__(self, vehicle, km, minutes):
+        self.vehicle = vehicle
+        self.km, self.minutes = km, minutes
+
+    def total(self):
+        return self.vehicle.fare(self.km, self.minutes)
+%e
+The rates are made up. In Python, write `from abc import ABC, abstractmethod` at the top. For a new vehicle, just add a new class; nothing old changes (**Open/Closed principle**). If fares change often, for example at night, the fare rule can be a separate class (**Strategy pattern**).
+=== 13 software-security/recovery
+%e
+| | Full | Incremental | Differential |
+| What it copies | Everything | What changed since the **last backup of any kind** | What changed since the **last full** backup |
+| Time to make | Longest | Shortest | Grows every day |
+| Space | Most | Least | In between |
+| To restore you need | The last full one | The last full and **every** incremental after it | The last full and the **last** differential |
+| Restoring | Simplest | Slowest, and one bad copy breaks the chain | Quick |
+
+**Example:** full on Friday, failure on Wednesday before that night's backup. Incremental needs Friday's full plus four more (Saturday to Tuesday). Differential needs Friday's full plus only Tuesday's.
+
+**Recommendation for a bank:** losing little data means a small **RPO**, and recovering quickly means a small **RTO**.
+
+1. **Weekly full** backup, on a quiet day.
+2. **Daily differential**, so that a restore needs only two copies.
+3. **Transaction log backup every few minutes**, so only minutes of work can be lost.
+4. **Replication to a disaster recovery site**, so that work can move there quickly. Synchronous replication can bring the loss close to zero.
+5. **3-2-1 rule:** three copies, on two kinds of media, one in another place. Keep one offline or unchangeable against ransomware.
+6. Encrypt the copies, and **practise restoring** regularly.
+
+Replication does not replace backup: a wrong delete is copied to the other side at once.
+=== 14 data-structures/tree
+%e
+Smaller values go left and larger ones go right, starting from the root each time. The last one, 35: smaller than 50, larger than 30, smaller than 40, so it is the left child of 40.
+%c
+            50
+          /    \
+        30      70
+       /  \    /  \
+     20   40  60   80
+          /
+        35
+%e
+| Traversal | Order | Result |
+| Inorder | Left, root, right | 20, 30, 35, 40, 50, 60, 70, 80 |
+| Preorder | Root, left, right | 50, 30, 20, 40, 35, 70, 60, 80 |
+| Postorder | Left, right, root | 20, 35, 40, 30, 60, 80, 70, 50 |
+
+**Check:** the inorder of a BST always comes out sorted. If it does not, there is a mistake in the tree.
+=== 15 architecture/cache
+%c
+AMAT = hit time + miss rate x extra time on a miss
+     = 5 + (1 - 0.90) x 80
+     = 5 + 8
+     = 13 ns
+%e
+The average is **13 ns**. The cache is looked at every time, so the 5 ns is always there. Only 10% of the time are 80 ns more needed.
+
+Another way gives the same: 0.9 × 5 + 0.1 × (5 + 80) = 4.5 + 8.5 = 13 ns. If the cache and memory were looked at together, a miss would take only 80 ns, but this question says memory comes **after** the cache lookup.

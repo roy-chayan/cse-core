@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Greedy · CSE Foundations</title>
+<meta name="description" content="How a greedy algorithm works, when it gives the right answer, when it is cheated, and Python code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../algorithms/greedy.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Greedy</h1>
+    <p>At every step take what is best at this moment, and never look back. Sometimes this gives the best answer, sometimes you lose.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">One room, eight classes</a>
+  <a href="#why">Why it works</a>
+  <a href="#change">Giving change</a>
+  <a href="#cost">Where it works, where it does not</a>
+  <a href="#python">Greedy in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A shopkeeper has to give you back 87 taka. They do no calculation, they give the largest note that fits: 50. That leaves 37, so 20. Then 10, 5, 2. Done with five notes.</p>
+  <p>This is a <strong>greedy algorithm</strong>. It has two features:</p>
+  <ul>
+    <li>At each step it takes <strong>the best one at this moment</strong>, without thinking of the future.</li>
+    <li>Once taken, it is <strong>never changed</strong>.</li>
+  </ul>
+  <p>So greedy is usually short and fast. But one question always remains: what exactly do we call “best”? And will the final answer be the best too?</p>
+</section>
+
+<section id="run">
+  <h2>One room, eight classes</h2>
+  <p>One room, eight classes, and two cannot run at once. <strong>What is the largest number of classes</strong> you can take? There are three rules for which to look at first. All three sound sensible. Run them and see which is right.</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Choose a rule">
+      <button type="button" data-op="start">Starts first</button>
+      <button type="button" data-op="short">Shortest first</button>
+      <button type="button" data-op="end">Ends first</button>
+    </div>
+    <svg id="arr" viewBox="0 0 536 292" aria-hidden="true"></svg>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Taken / dropped <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The numbers below are the hours of the day, 8 to 18. The yellow one is being looked at, the dark blue ones are taken, and the faded ones are dropped.</p>
+</section>
+
+<section id="why">
+  <h2>Why it works</h2>
+  <p>The rule “ends first” wins, and that is not luck. If you take the class that ends first, the room is <strong>free again the soonest</strong>. The rest have the most time left.</p>
+  <p>Say someone made a different best list, with class X first. What happens if we put the class that ends first in place of X? It ends before X or at the same time, so it does not touch any later class. The number of classes stays the same too. So our choice never does any harm.</p>
+  <p>This argument, “swapping does no harm”, is called an <strong>exchange argument</strong>. It is the best known way to prove that a greedy is correct.</p>
+</section>
+
+<section id="change">
+  <h2>Giving change</h2>
+  <p>Now see where the same rule loses. “Largest note first” is always right with our notes. But think of a country where the only notes are 1, 10 and 25:</p>
+  <figure class="mem">
+    <div class="picks words" id="sets" role="group" aria-label="Which notes there are">
+      <button type="button" data-v="0">1, 2, 5, 10, 20, 50</button>
+      <button type="button" data-v="1">1, 10, 25</button>
+    </div>
+    <div class="keyin"><label for="amount">Taka</label> <input id="amount" inputmode="numeric" maxlength="2" value="30"></div>
+    <div class="pay">
+      <div><span>Greedy</span><p class="notes" id="greedy"></p></div>
+      <div><span>Fewest</span><p class="notes" id="best"></p></div>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <figcaption id="lost"></figcaption>
+  </figure>
+  <p>For 30 taka, greedy is tempted to take 25 and then has to give five 1s. Three 10s would have done, but it never gives back the 25 it took.</p>
+</section>
+
+<section id="cost">
+  <h2>Where it works, where it does not</h2>
+  <p>Here n is the number of things and k is how many kinds of notes there are.</p>
+  <table class="versus">
+    <thead><tr><th scope="col">Problem</th><th scope="col">Cost</th><th scope="col">Correct?</th><th scope="col">Greedy rule</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Most classes in one room</th><td data-in="Cost">O(n log n)</td><td data-in="Correct?">Yes</td><td>The one that ends first. Almost all the cost is in sorting.</td></tr>
+      <tr><th scope="row">Change, with our notes</th><td data-in="Cost">O(k)</td><td data-in="Correct?">Yes</td><td>The largest note first.</td></tr>
+      <tr><th scope="row">Change, with any notes</th><td data-in="Cost">O(k)</td><td data-in="Correct?">Not always</td><td>The same rule, but it loses with notes like 1, 10, 25.</td></tr>
+      <tr><th scope="row">Filling a bag, things can be split</th><td data-in="Cost">O(n log n)</td><td data-in="Correct?">Yes</td><td>The highest price per kilogram. Rice, lentils, oil.</td></tr>
+      <tr><th scope="row">Filling a bag, things stay whole</th><td data-in="Cost">O(n log n)</td><td data-in="Correct?">Not always</td><td>The same rule, but you cannot cut a laptop in half.</td></tr>
+    </tbody>
+  </table>
+  <p>The last two are called <strong>fractional knapsack</strong> and <strong>0/1 knapsack</strong>. Change one small condition and you can no longer trust greedy.</p>
+
+  <h3>Where you find it in real life</h3>
+  <ul>
+    <li><a href="shortest-path.html"><strong>Dijkstra</strong></a>: settles the nearest place first. The basis of finding a route on a map.</li>
+    <li><strong>Huffman coding:</strong> joins the two least used letters first. Used in ZIP and JPEG.</li>
+    <li><a href="minimum-spanning-tree.html"><strong>Minimum spanning tree</strong></a>: takes the cheapest link first. It connects every computer with little cable.</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Greedy in Python</h2>
+  <p>Almost all greedy code looks the same: first <strong>sort</strong>, then in one pass <strong>take it or leave it</strong>.</p>
+  <h3>The most classes</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def most_classes(classes):
+    chosen = []
+    free_at = 0                                         # when the room is free
+    for name, start, end in sorted(classes, key=lambda c: c[2]):
+        if start >= free_at:
+            chosen.append(name)
+            free_at = end
+    return chosen
+
+classes = [("A", 8, 14), ("B", 9, 10), ("C", 10, 13), ("D", 13, 16),
+           ("E", 16, 18), ("F", 14, 17), ("G", 12, 14), ("H", 11, 15)]
+
+print(most_classes(classes))</code></pre><pre class="out" aria-label="Output">['B', 'C', 'D', 'E']</pre></div>
+  <h3>Change</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>def greedy_change(amount, notes):
+    used = []
+    for note in sorted(notes, reverse=True):            # large notes first
+        while amount >= note:
+            used.append(note)
+            amount -= note
+    return used
+
+print(greedy_change(87, [1, 2, 5, 10, 20, 50]))
+print(greedy_change(30, [1, 10, 25]))</code></pre><pre class="out" aria-label="Output">[50, 20, 10, 5, 2]
+[25, 1, 1, 1, 1, 1]</pre></div>
+  <h3>Filling a bag, things can be split</h3>
+  <p>The bag holds 10 kg. The one with the highest price per kilogram goes first:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def fill_bag(limit, goods):
+    total = 0
+    for name, kg, price in sorted(goods, key=lambda g: g[2], reverse=True):
+        take = min(kg, limit)                           # as much as fits
+        total += take * price
+        limit -= take
+        print(name, take, "kg")
+    return total
+
+print(fill_bag(10, [("rice", 8, 60), ("nuts", 2, 500), ("dal", 4, 120)]))</code></pre><pre class="out" aria-label="Output">nuts 2 kg
+dal 4 kg
+rice 4 kg
+1720</pre></div>
+  <h3>Testing whether greedy is right</h3>
+  <p>Before proving it, compare it with all possibilities on small numbers. One counterexample is enough to know the rule is wrong:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def greedy_count(amount, notes):
+    count = 0
+    for note in sorted(notes, reverse=True):
+        count += amount // note
+        amount %= note
+    return count
+
+def best_counts(limit, notes):          # try every possibility
+    best = [0]
+    for amount in range(1, limit + 1):
+        best.append(1 + min(best[amount - n] for n in notes if n &lt;= amount))
+    return best
+
+for notes in [[1, 2, 5, 10, 20, 50], [1, 10, 25]]:
+    best = best_counts(99, notes)
+    lost = [a for a in range(1, 100) if greedy_count(a, notes) > best[a]]
+    print(notes, len(lost), lost[:3])</code></pre><pre class="out" aria-label="Output">[1, 2, 5, 10, 20, 50] 0 []
+[1, 10, 25] 30 [30, 31, 32]</pre></div>
+  <p>With the first set of notes it never lost once from 1 to 99. With the second it first lost at 30.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+
+  <h3>Sorting by the wrong thing</h3>
+  <p>The code is almost the same, and there is no error. Just <code>c[1]</code> in place of <code>c[2]</code>, and half the classes are gone.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>classes = [("A", 8, 14), ("B", 9, 10), ("C", 10, 13), ("D", 13, 16),
+           ("E", 16, 18), ("F", 14, 17), ("G", 12, 14), ("H", 11, 15)]
+
+chosen, free_at = [], 0
+for name, start, end in sorted(classes, key=lambda c: c[1]):    # starts first
+    if start >= free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['A', 'F']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>classes = [("A", 8, 14), ("B", 9, 10), ("C", 10, 13), ("D", 13, 16),
+           ("E", 16, 18), ("F", 14, 17), ("G", 12, 14), ("H", 11, 15)]
+
+chosen, free_at = [], 0
+for name, start, end in sorted(classes, key=lambda c: c[2]):    # ends first
+    if start >= free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['B', 'C', 'D', 'E']</pre></div>
+  <h3>Dropping a class that starts right on time</h3>
+  <p>One class ends at 10, the next starts at 10. That is no problem, so use <code>&gt;=</code>, not <code>&gt;</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>classes = [("A", 9, 10), ("B", 10, 11), ("C", 11, 12)]
+chosen, free_at = [], 0
+for name, start, end in classes:
+    if start > free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['A', 'C']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>classes = [("A", 9, 10), ("B", 10, 11), ("C", 11, 12)]
+chosen, free_at = [], 0
+for name, start, end in classes:
+    if start >= free_at:
+        chosen.append(name)
+        free_at = end
+print(chosen)</code></pre><pre class="out" aria-label="Output">['A', 'B', 'C']</pre></div>
+  <h3>Trusting greedy with whole things</h3>
+  <p>The bag holds 10 kg. The laptop has the highest price per kilogram, but if you take it nothing else fits in the remaining 4 kg.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>goods = [("laptop", 6, 900), ("books", 5, 600), ("camera", 5, 600)]
+limit, total = 10, 0
+for name, kg, value in sorted(goods, key=lambda g: g[2] / g[1], reverse=True):
+    if kg &lt;= limit:
+        limit -= kg
+        total += value
+print(total)</code></pre><pre class="out" aria-label="Output">900</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from itertools import combinations
+
+goods = [("laptop", 6, 900), ("books", 5, 600), ("camera", 5, 600)]
+best = 0
+for count in range(len(goods) + 1):
+    for group in combinations(goods, count):            # all possibilities
+        if sum(kg for _, kg, _ in group) &lt;= 10:
+            best = max(best, sum(value for _, _, value in group))
+print(best)</code></pre><pre class="out" aria-label="Output">1200</pre></div>
+  <p>Trying every possibility is O(2ⁿ), useless as soon as there are a few more things. The good solution is <strong>dynamic programming</strong>.</p>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>Greedy takes the best one at this moment at every step and never looks back.</li>
+    <li>It usually sorts and makes one pass, so O(n log n).</li>
+    <li>Everything depends on what you call “best”.</li>
+    <li>It does not work for every problem. One counterexample is enough proof that the rule is wrong.</li>
+  </ul>
+  <p><strong>When to use it:</strong> when you can show that the best choice now never does harm later. If you cannot, check it on small data, and if in doubt use dynamic programming.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Dynamic Programming</strong>. Getting the right answer where greedy loses, without doing the same calculation twice.</p>
+    <a href="dynamic-programming.html">Read Dynamic Programming</a>
+    <a class="also" href="more-sorting.html">Read More Sorting again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="greedy.js"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tables and Keys · CSE Foundations</title>
+<meta name="description" content="Relational database, table, row, column, primary key, foreign key, constraint, composite key, NULL, and Python sqlite3 code. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../database/table-and-key.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Database</a></p>
+    <h1>Tables and Keys</h1>
+    <p>A database is a notebook that refuses to take wrong entries. That power comes from two things: well-arranged tables, and a sure identity for every row.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#run">Try to break the rules</a>
+  <a href="#pick">Which one can be a key</a>
+  <a href="#relations">How tables are related</a>
+  <a href="#delete">If the department is deleted</a>
+  <a href="#python">Tables in Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>Think of a shop’s notebook of who owes what. One person turns the pages to find something, and two cannot write at once. Someone writes “last Friday” in the date column, someone spells the same person’s name in three ways. There is only one notebook, and still you cannot trust it.</p>
+  <p>A <strong>database</strong> is a notebook with rules of its own. It refuses wrong entries, stays in order even when a thousand people write at once, and finds things quickly among millions of lines.</p>
+  <p>The most common kind is the <strong>relational database</strong>. In it all data lives in <strong>tables</strong>:</p>
+  <ul>
+    <li><strong>Row:</strong> one thing. One student, one order.</li>
+    <li><strong>Column:</strong> one piece of information, with its type fixed in advance. Only numbers go in a number column.</li>
+    <li><strong>Key:</strong> what identifies exactly one row.</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>Try to break the rules</h2>
+  <p>Two tables. Each student belongs to a department, and <code>dept</code> holds the id of that department. Press the buttons to insert new rows, and see which ones the database takes and which it sends back:</p>
+  <div class="play">
+    <div class="presets" id="tries" role="group" aria-label="What to do"></div>
+    <p class="try" id="command"></p>
+    <div class="sheets" id="tables"></div>
+    <div class="controls"><button class="reset" type="button" id="reset">Restart</button></div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Students <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>These rules are called <strong>constraints</strong>:</p>
+  <ul>
+    <li><strong>PRIMARY KEY:</strong> the identity of each row. No two are alike, and it is never empty.</li>
+    <li><strong>NOT NULL:</strong> this place may not be left empty.</li>
+    <li><strong>UNIQUE:</strong> not the identity, yet no two may have the same, for example an email.</li>
+    <li><strong>FOREIGN KEY:</strong> whatever you write here must exist in the other table. So there can be no student in “a department that does not exist”.</li>
+  </ul>
+  <p>A program could check this too. But there is not only one program: a website, a phone app, a script somebody runs by hand. With the rules in the database, nobody can slip past.</p>
+</section>
+
+<section id="pick">
+  <h2>Which one can be a key</h2>
+  <p>A list of students in a college. In each batch the roll numbers start again from 1. Which column can surely identify one student?</p>
+  <figure class="mem">
+    <div class="picks" id="keys" role="group" aria-label="Which column"></div>
+    <div class="sheets" id="people"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>A key made of two columns together is called a <strong>composite key</strong>. It is fine, but when you refer to it from another table you must write both every time. So people often give a separate <code>id</code> that means nothing except identity. It is called a <strong>surrogate key</strong>.</p>
+  <p>If no two are the same in today’s data, that does not mean it will be so tomorrow. Choose a key by the rules of real life. Phone numbers change, names repeat, an id does not change.</p>
+</section>
+
+<section id="relations">
+  <h2>How tables are related</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Relationship</th><th scope="col">Example</th><th scope="col">How to keep it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">One to many</th><td>department → students</td><td>A foreign key in the table on the “many” side. The department’s id goes in the student’s row</td></tr>
+      <tr><th scope="row">Many to many</th><td>students ↔ courses</td><td>One more table in between. Each row holds one student and one course</td></tr>
+      <tr><th scope="row">One to one</th><td>student → identity card</td><td>A foreign key, with UNIQUE</td></tr>
+    </tbody>
+  </table>
+  <p>The table in between often becomes useful itself. Between students and courses there is <code>enrollment</code>, and that is just where marks and the joining date belong.</p>
+
+  <h3>NULL means not known</h3>
+  <p>A database calls an empty place <strong>NULL</strong>. It is not 0, and not empty text either. If someone’s phone is NULL, we do not know whether they have a phone. Calculating with it is a little strange, as we will see in <a href="sql.html">SQL</a>.</p>
+</section>
+
+<section id="delete">
+  <h2>If the department is deleted</h2>
+  <p>The student’s row says “department 1”. Someone deletes department 1. What happens to the students? You decide, when you make the foreign key:</p>
+  <figure class="mem">
+    <div class="picks words" id="ondelete" role="group" aria-label="Which rule"></div>
+    <pre class="plain-code" id="ondelete-out" tabindex="0"></pre>
+    <p class="verdict" id="ondelete-say" aria-live="polite"></p>
+  </figure>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Rule</th><th scope="col">What it does</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">RESTRICT, NO ACTION</th><td class="plain" data-in="What it does:">Does not let you delete while anyone still points to it. NO ACTION is the default</td><td class="plain" data-in="When:">A customer and their transactions. History must not disappear</td></tr>
+      <tr><th scope="row">CASCADE</th><td class="plain" data-in="What it does:">Deletes the rows that point to it as well</td><td class="plain" data-in="When:">An order and the lines inside it. The lines mean nothing alone</td></tr>
+      <tr><th scope="row">SET NULL</th><td class="plain" data-in="What it does:">Keeps the rows, empties the foreign key</td><td class="plain" data-in="When:">A manager leaves, the staff remain. The column must allow NULL</td></tr>
+      <tr><th scope="row">SET DEFAULT</th><td class="plain" data-in="What it does:">Puts the column’s default value there</td><td class="plain" data-in="When:">Everything goes to a “general” department. MySQL’s InnoDB does not take it</td></tr>
+    </tbody>
+  </table>
+  <p>There is also <code>ON UPDATE CASCADE</code>: if the parent’s key changes, the new value goes into the children too. Be careful with CASCADE on delete. One wrong line can empty five tables, and the database will not ask twice.</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+def try_it(rule):
+    db = sqlite3.connect(":memory:")
+    db.execute("PRAGMA foreign_keys = ON")
+    db.executescript(f"""
+        CREATE TABLE department (id INTEGER PRIMARY KEY, name TEXT);
+        CREATE TABLE student (
+            id INTEGER PRIMARY KEY, name TEXT,
+            dept_id INTEGER REFERENCES department(id) ON DELETE {rule});
+        INSERT INTO department VALUES (1, 'CSE'), (2, 'EEE');
+        INSERT INTO student VALUES (1, 'Rina', 1), (2, 'Karim', 1), (3, 'Mita', 2);
+    """)
+    try:
+        db.execute("DELETE FROM department WHERE id = 1")
+    except sqlite3.IntegrityError as error:
+        print(rule, "->", error)
+    return db.execute("SELECT name, dept_id FROM student").fetchall()
+
+for rule in ("RESTRICT", "CASCADE", "SET NULL"):
+    print(rule, try_it(rule))</code></pre><pre class="out" aria-label="Output">RESTRICT -> FOREIGN KEY constraint failed
+RESTRICT [('Rina', 1), ('Karim', 1), ('Mita', 2)]
+CASCADE [('Mita', 2)]
+SET NULL [('Rina', None), ('Karim', None), ('Mita', 2)]</pre></div>
+</section>
+
+<section id="python">
+  <h2>Tables in Python</h2>
+  <p>Python comes with <strong>SQLite</strong>, a whole database that needs no separate server. The apps on your phone use it too.</p>
+  <h3>Making tables</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # only in RAM, for learning
+db.execute("PRAGMA foreign_keys = ON")
+db.execute("CREATE TABLE dept (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+db.execute("""
+    CREATE TABLE student (
+        id    INTEGER PRIMARY KEY,
+        name  TEXT NOT NULL,
+        email TEXT UNIQUE,
+        dept  INTEGER REFERENCES dept(id)
+    )
+""")
+db.execute("INSERT INTO dept VALUES (1, 'CSE'), (2, 'EEE')")
+db.execute("INSERT INTO student VALUES (1, 'Rina', 'rina@example.com', 1)")
+
+def attempt(*row):
+    try:
+        db.execute("INSERT INTO student VALUES (?, ?, ?, ?)", row)
+        print("went in")
+    except sqlite3.IntegrityError as error:
+        print(error)
+
+attempt(2, "Karim", "karim@example.com", 2)
+attempt(2, "Mita", "mita@example.com", 1)
+attempt(3, None, "x@example.com", 1)
+attempt(3, "Mita", "rina@example.com", 1)
+attempt(3, "Mita", "mita@example.com", 9)</code></pre><pre class="out" aria-label="Output">went in
+UNIQUE constraint failed: student.id
+NOT NULL constraint failed: student.name
+UNIQUE constraint failed: student.email
+FOREIGN KEY constraint failed</pre></div>
+
+  <h3>An id by itself</h3>
+  <p>In SQLite, if you give nothing for an <code>INTEGER PRIMARY KEY</code>, it puts in the next number by itself:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # only in RAM, for learning
+db.execute("CREATE TABLE note (id INTEGER PRIMARY KEY, text TEXT)")
+
+for text in ["milk", "book"]:
+    new = db.execute("INSERT INTO note (text) VALUES (?)", (text,))
+    print(new.lastrowid, text)</code></pre><pre class="out" aria-label="Output">1 milk
+2 book</pre></div>
+
+  <h3>Many to many</h3>
+  <p>The key of the table in between is made of both, so the same student cannot take the same course twice:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # only in RAM, for learning
+db.execute("""
+    CREATE TABLE enrollment (
+        student INTEGER, course TEXT, mark INTEGER,
+        PRIMARY KEY (student, course)
+    )
+""")
+db.execute("INSERT INTO enrollment VALUES (1, 'DB', 80), (1, 'OS', 75), (2, 'DB', 90)")
+print(db.execute("SELECT student FROM enrollment WHERE course = 'DB'").fetchall())
+try:
+    db.execute("INSERT INTO enrollment VALUES (1, 'DB', 95)")
+except sqlite3.IntegrityError:
+    print("already taken")</code></pre><pre class="out" aria-label="Output">[(1,), (2,)]
+already taken</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Not turning on foreign keys in SQLite</h3>
+  <p>So that old programs do not break, this check is off at first in SQLite. You must turn it on for each connection. In PostgreSQL, or in MySQL’s InnoDB, it is always on.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # only in RAM, for learning
+db.execute("CREATE TABLE dept (id INTEGER PRIMARY KEY)")
+db.execute("CREATE TABLE student (name TEXT, dept INTEGER REFERENCES dept(id))")
+
+db.execute("INSERT INTO student VALUES ('Mita', 9)")     # there is no 9, yet it was taken
+print(db.execute("SELECT * FROM student").fetchall())</code></pre><pre class="out" aria-label="Output">[('Mita', 9)]</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # only in RAM, for learning
+db.execute("PRAGMA foreign_keys = ON")
+db.execute("CREATE TABLE dept (id INTEGER PRIMARY KEY)")
+db.execute("CREATE TABLE student (name TEXT, dept INTEGER REFERENCES dept(id))")
+
+try:
+    db.execute("INSERT INTO student VALUES ('Mita', 9)")
+except sqlite3.IntegrityError as error:
+    print(error)</code></pre><pre class="out" aria-label="Output">FOREIGN KEY constraint failed</pre></div>
+
+  <h3>Making a key of something that can change</h3>
+  <p>If the phone number is the key, then on the day it changes the threads to all the other tables snap.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>people = {"01711": "Rina"}
+orders = [("01711", "book")]
+
+people["01899"] = people.pop("01711")       # new number
+print([people.get(phone, "who is it?") for phone, _ in orders])</code></pre><pre class="out" aria-label="Output">['who is it?']</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>people = {1: {"name": "Rina", "phone": "01711"}}
+orders = [(1, "book")]
+
+people[1]["phone"] = "01899"
+print([people[who]["name"] for who, _ in orders])</code></pre><pre class="out" aria-label="Output">['Rina']</pre></div>
+
+  <h3>Keeping money in fractions</h3>
+  <p><code>REAL</code> or float cannot hold 0.10 exactly, and tiny errors pile up. Keep money in the smallest coin as a whole number, or in the database’s <code>DECIMAL</code>.</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # only in RAM, for learning
+db.execute("CREATE TABLE pay (taka REAL)")
+db.execute("INSERT INTO pay VALUES (0.1), (0.2)")
+print(db.execute("SELECT taka FROM pay").fetchall())
+print(0.1 + 0.2 == 0.3)</code></pre><pre class="out" aria-label="Output">[(0.1,), (0.2,)]
+False</pre></div>
+<div class="code good"><pre class="py" tabindex="0"><code>import sqlite3
+
+db = sqlite3.connect(":memory:")            # only in RAM, for learning
+db.execute("CREATE TABLE pay (paisa INTEGER)")
+db.execute("INSERT INTO pay VALUES (10), (20)")
+print(db.execute("SELECT SUM(paisa) = 30 FROM pay").fetchone()[0] == 1)</code></pre><pre class="out" aria-label="Output">True</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>In a relational database data lives in tables: a row is one thing, a column one piece of information.</li>
+    <li>A primary key identifies each row, and is never empty or repeated.</li>
+    <li>A foreign key ties one table to another and lets no wrong relationship in.</li>
+    <li>A many-to-many relationship needs one more table in between.</li>
+    <li>NULL means not known, not 0 and not empty text.</li>
+  </ul>
+  <p><strong>Make it a habit:</strong> before making a new table, ask about every column. Can it be empty? Can two be the same? Can it change tomorrow?</p>
+  <div class="after">
+    <p>Next lesson: <strong>SQL</strong>. The data is in order. Now it is time to ask: which city sells the most?</p>
+    <a href="sql.html">Read SQL</a>
+    <a class="also" href="../data-structures/hash-table.html">Read Hash Table again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="table-and-key.js"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cookies and Web Cache · CSE Foundations</title>
+<meta name="description" content="Why HTTP remembers nobody, how cookies and sessions work, web caching, Cache-Control, ETag and 304, CDN. With interactive visuals and Python code.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../networking/cookie-cache.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Networking</a></p>
+    <h1>Cookies and Web Cache</h1>
+    <p>A server remembers nobody, so it puts a token in your hand. And to save fetching the same thing again and again, the browser keeps a copy for itself.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#cookie">Cookie</a>
+  <a href="#cache">Web cache</a>
+  <a href="#all">Can everything be kept?</a>
+  <a href="#python">In Python</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>At the counter of a bank sits someone who <strong>cannot remember anybody</strong>. The first time you showed who you are, and they gave you a <strong>token</strong>: 71. Next time it is enough to show the token. They look up 71 in the book and learn who you are.</p>
+  <p>The token is a <strong>cookie</strong>, the page in the book is a <strong>session</strong>. <a href="http.html">HTTP</a> is just like this forgetful person. Every request is new to it.</p>
+  <p>And the bank’s forms? Instead of going to fetch one each time, you can <strong>keep a few at home</strong>. That is a <strong>cache</strong>.</p>
+</section>
+
+<section id="cookie">
+  <h2>How your login is remembered</h2>
+  <div class="play">
+    <div class="tabs" id="stories" role="group" aria-label="Is there a cookie or not"></div>
+    <div class="two-sides" id="sides"></div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back" aria-label="Back">Back</button>
+      <button class="reset" type="button" id="next" aria-label="Next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">The server knows <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>The server sends <code>Set-Cookie</code> in a header, the browser keeps it, and <strong>adds it by itself to every request to that site</strong>. You do not have to do anything.</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Task</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Staying logged in</th><td class="plain" data-in="Example:">Session id</td></tr>
+      <tr><th scope="row">Remembering your choices</th><td class="plain" data-in="Example:">Language, dark mode</td></tr>
+      <tr><th scope="row">Shopping cart</th><td class="plain" data-in="Example:">Things put aside before buying</td></tr>
+      <tr><th scope="row">Following you</th><td class="plain" data-in="Example:">Third-party cookies of advertising companies</td></tr>
+    </tbody>
+  </table>
+  <p>A <strong>session cookie</strong> goes when the browser is closed, a <strong>persistent cookie</strong> stays until a fixed date.</p>
+  <h3>If the cookie is stolen</h3>
+  <p>Whoever holds the session id is you, as far as the server knows. This is called <a href="../software-security/web-security.html">session hijacking</a>. So there are three locks:</p>
+  <ul>
+    <li><code>HttpOnly</code>: JavaScript cannot read it, so XSS cannot easily steal it.</li>
+    <li><code>Secure</code>: it travels only over <a href="https.html">HTTPS</a>.</li>
+    <li><code>SameSite</code>: it does not go with requests that come from another site.</li>
+  </ul>
+</section>
+
+<section id="cache">
+  <h2>Why fetch the same picture twice</h2>
+  <p>A site’s logo is on every page. Fetching it each time wastes time and data, and gives the server extra work. <strong>Web caching</strong> means keeping a copy of the answer nearby and giving it from there next time. The copy can be in several places:</p>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Where</th><th scope="col">For whom</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Browser cache</th><td class="plain" data-in="For whom:">Only you</td></tr>
+      <tr><th scope="row"><a href="firewall-proxy.html">Proxy</a> cache</th><td class="plain" data-in="For whom:">Everyone in one office</td></tr>
+      <tr><th scope="row"><strong>CDN</strong></th><td class="plain" data-in="For whom:">All over the world, from the server closest to you</td></tr>
+      <tr><th scope="row">The server’s own cache</th><td class="plain" data-in="For whom:">To spare the database, for example Redis</td></tr>
+    </tbody>
+  </table>
+  <h3>How long it may be kept</h3>
+  <p>The server says so in the <code>Cache-Control</code> header. When the time is over the browser does not throw the copy away. It first asks, “has it changed?” Drag the time and see:</p>
+  <figure class="mem">
+    <div class="range"><label for="age">Seconds later</label><input type="range" id="age" min="0" max="200" step="10" value="0"></div>
+    <div class="picks words" id="changed" role="group" aria-label="Has the file changed or not"></div>
+    <div class="squares" id="trip"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>An <strong>ETag</strong> is the fingerprint of a file. The browser shows it when it asks, and if nothing changed the server only says <strong>304 Not Modified</strong> and does not send the whole file again.</p>
+</section>
+
+<section id="all">
+  <h2>Is every request cached</h2>
+  <p>No. The answer to a <code>GET</code> can usually be kept, the answer to a <code>POST</code> cannot, because a POST makes something happen. And if you keep a page that differs from person to person in a cache shared by all, one person will see another’s page. Choose what to write for each:</p>
+  <figure class="mem">
+    <p class="case" id="case"></p>
+    <div class="picks" id="kinds" role="group" aria-label="Choose the Cache-Control"></div>
+    <p class="verdict" id="answer" aria-live="polite"></p>
+    <button class="step" type="button" id="more">Next one</button>
+  </figure>
+</section>
+
+<section id="python">
+  <h2>In Python</h2>
+  <h3>A forgetful server, and a token</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import secrets
+
+sessions = {}                                            # the server's book
+
+def handle(path, cookie=None):
+    if path == "/login":
+        token = secrets.token_hex(16)                    # impossible to guess
+        sessions[token] = "Rima"
+        return "welcome", token
+    name = sessions.get(cookie)
+    return (f"{name}'s account" if name else "log in first"), None
+
+print(handle("/account")[0])
+text, cookie = handle("/login")
+print(text)
+print(handle("/account", cookie)[0])
+print(handle("/account", "71")[0])                       # a made-up token</code></pre><pre class="out" aria-label="Output">log in first
+welcome
+Rima's account
+log in first</pre></div>
+  <h3>A cache, and “has it changed?”</h3>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+page = {"body": "logo v1"}
+def tag(): return hashlib.sha256(page["body"].encode()).hexdigest()[:8]
+
+def server(if_none_match=None):
+    if if_none_match == tag(): return 304, None, tag()
+    return 200, page["body"], tag()
+
+copy = {}
+def browser(now, max_age=60):
+    if copy and now - copy["at"] &lt; max_age: return "from the cache, no request went out"
+    status, body, etag = server(copy.get("etag"))
+    copy.update(at=now, etag=etag, body=body or copy.get("body"))
+    return f"the server said {status}, now holding {copy['body']}"
+
+print(0, browser(0))
+print(30, browser(30))
+print(90, browser(90))
+page["body"] = "logo v2"
+print(120, browser(120))
+print(200, browser(200))</code></pre><pre class="out" aria-label="Output">0 the server said 200, now holding logo v1
+30 from the cache, no request went out
+90 the server said 304, now holding logo v1
+120 from the cache, no request went out
+200 the server said 200, now holding logo v2</pre></div>
+  <p>At 120 seconds the server has a new logo, yet the browser still shows the old one. This is the real trouble with caches: <strong>when to throw things away</strong>.</p>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>Writing everything in the cookie itself</h3>
+  <p>The cookie is in the user’s hands, and they can change it as they like:</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>def account(cookie):
+    return f"{cookie['user']}, see the balance, admin: {cookie['admin']}"
+
+print(account({"user": "Rima", "admin": True}))          # they wrote True themselves</code></pre><pre class="out" aria-label="Output">Rima, see the balance, admin: True</pre></div><div class="code good"><pre class="py" tabindex="0"><code>sessions = {"8f2c": {"user": "Rima", "admin": False}}    # the truth is on the server
+
+def account(cookie):
+    who = sessions[cookie["id"]]
+    return f"{who['user']}, see the balance, admin: {who['admin']}"
+
+print(account({"id": "8f2c", "admin": True}))</code></pre><pre class="out" aria-label="Output">Rima, see the balance, admin: False</pre></div>
+  <h3>A few more</h3>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Wrong</th><th scope="col">Right</th><th scope="col">Why</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A cookie is a virus</th><td class="plain" data-in="Right:">A small piece of text</td><td class="plain" data-in="Why:">It cannot run by itself. But it is used for following people.</td></tr>
+      <tr><th scope="row"><code>no-cache</code> means do not keep it</th><td class="plain" data-in="Right:">Keep it, but ask every time</td><td class="plain" data-in="Why:">To keep nothing at all, use <code>no-store</code>.</td></tr>
+      <tr><th scope="row">A cache is only for speed</th><td class="plain" data-in="Right:">It also spares the server and the line</td><td class="plain" data-in="Why:">The same picture for a thousand people is made only once.</td></tr>
+      <tr><th scope="row">Put up new CSS and everyone has it</th><td class="plain" data-in="Right:">The old copy goes on being used</td><td class="plain" data-in="Why:">Change the name: <code>style.v2.css</code>. A new name means a new file.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>HTTP remembers nobody. A cookie is the token, a session is the server’s book.</li>
+    <li>Give a session cookie <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code>.</li>
+    <li>A web cache keeps copies nearby: browser, proxy, CDN.</li>
+    <li>During <code>max-age</code> no request goes out at all. After that the browser asks, showing the ETag, and gets 304 if nothing changed.</li>
+    <li>Do not keep <code>POST</code> answers or personal pages in a shared cache.</li>
+  </ul>
+  <p><strong>Practise:</strong> press F12 in the browser and open Network. Load a page twice. The second time, which came from the “cache”, and which got 304? What does their <code>Cache-Control</code> say?</p>
+  <div class="after">
+    <p>Next lesson: <strong>HTTPS</strong>. All that you have seen so far is open text that anyone on the way can read. Then how do we send a password?</p>
+    <a href="https.html">Read HTTPS</a>
+    <a class="also" href="web-page.html">Read How a Web Page Is Built again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="cookie-cache.js"></script>
+</body>
+</html>

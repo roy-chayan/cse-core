@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Git · CSE Foundations</title>
+<meta name="description" content="What Git is, commit, branch, merge, fast-forward, staging area, merge conflict, revert, .gitignore, GitHub and pull requests. With interactive visuals.">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE Foundations
+    </a>
+    <nav aria-label="Main menu">
+      <a href="../index.html#subjects-h">Subjects</a>
+      <a class="lang" href="../../software-security/git.html" hreflang="bn" lang="bn">বাংলা</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Software Engineering and Security</a></p>
+    <h1>Git</h1>
+    <p>No more project_final_v2_really_final.zip. Every change, its reason and the way back, all in one place.</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="In this lesson">
+  <a href="#idea">The main idea</a>
+  <a href="#steps">How the history grows</a>
+  <a href="#places-of-a-file">Three places</a>
+  <a href="#commands">Everyday commands</a>
+  <a href="#conflict">When two people change the same line</a>
+  <a href="#python">Inside, it is really hashes</a>
+  <a href="#mistakes">Common mistakes</a>
+  <a href="#summary">In short</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>The main idea</h2>
+  <p>A familiar sight: <code>project_final.zip</code>, <code>project_final2.zip</code>, <code>project_really_final.zip</code>. Nobody knows what changed in which. And when two people work together, it is hopeless.</p>
+  <p><strong>Git</strong> solves this. Whenever you say so, it takes a picture of the whole project, with who, when and why. This picture is called a <strong>commit</strong>. Each commit knows the one before it, so together they make a <a href="../data-structures/linked-list.html">chain</a>. You can go back to the picture of any day, and join the work of two people.</p>
+  <p>Git runs on your own computer, without the internet. <strong>GitHub</strong> is a website for keeping and sharing that history. The two are not the same thing.</p>
+</section>
+
+<section id="steps">
+  <h2>How the history grows</h2>
+  <p>The round ones are commits, the long names are <strong>branches</strong>. You are now where the yellow name is, and that is called <strong>HEAD</strong>:</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="Which story"></div>
+    <div class="duo sides nine">
+      <div><h4>Terminal</h4><div class="lines" id="code"></div></div>
+      <div><h4>History</h4><svg id="graph" viewBox="0 0 340 200" role="img" aria-label="a picture of commits and branches"></svg></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">Play</button>
+      <button class="reset" type="button" id="back">Back</button>
+      <button class="reset" type="button" id="next">Next</button>
+      <button class="reset" type="button" id="reset">Restart</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">Commits <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>A branch is not a copy of a folder, only a name stuck on a commit. So making one takes a moment, and so the custom is to take a separate branch for every new piece of work.</p>
+</section>
+
+<section id="places-of-a-file">
+  <h2>Three places</h2>
+  <p>This is the most confusing part at first. Saving is not committing, and between them is <strong>staging</strong>. It is rather like deciding who will stand in the picture before you take it:</p>
+  <figure class="mem">
+    <div class="picks words" id="acts" role="group" aria-label="What to do"></div>
+    <div class="places" id="places"></div>
+    <p class="short-title">git status --short</p>
+    <pre class="short" id="short"></pre>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </figure>
+  <p>An M in the first column means there is something new in staging, an M in the second means there is something newer still in the folder. Why this extra step? So that even if you did two separate things together, you can make two separate commits.</p>
+</section>
+
+<section id="commands">
+  <h2>Everyday commands</h2>
+  <table class="versus tall">
+    <thead><tr><th scope="col">Command</th><th scope="col">Task</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">git status</th><td class="plain">How things stand now. Whenever in doubt, this one</td></tr>
+      <tr><th scope="row">git diff</th><td class="plain">Which lines have changed</td></tr>
+      <tr><th scope="row">git add file</th><td class="plain">This will be in the next commit</td></tr>
+      <tr><th scope="row">git commit -m "..."</th><td class="plain">Take the picture, with the reason</td></tr>
+      <tr><th scope="row">git switch -c name</th><td class="plain">Make a new branch and go there</td></tr>
+      <tr><th scope="row">git merge name</th><td class="plain">Bring that branch’s work here</td></tr>
+      <tr><th scope="row">git pull</th><td class="plain">Bring others’ work from the server</td></tr>
+      <tr><th scope="row">git push</th><td class="plain">Send your own commits to the server</td></tr>
+      <tr><th scope="row">git log --oneline</th><td class="plain">The history, one per line</td></tr>
+    </tbody>
+  </table>
+  <p>Working in a team goes like this: <code>pull</code>, a new branch, small commits, <code>push</code>, then a <strong>pull request</strong>. That means telling the others, “look at my work and take it into main”. Somebody reads it and gives an opinion, which is called code review.</p>
+</section>
+
+<section id="conflict">
+  <h2>When two people change the same line</h2>
+  <p>Git joins changes in different places by itself. But if two people change the same line in two ways, it does not guess, it asks you. This is a <strong>merge conflict</strong>. The inside of the file then looks like this:</p>
+  <div class="code "><pre class="py sh" tabindex="0"><code>git merge offer
+cat price.txt</code></pre><pre class="out" aria-label="Output">Auto-merging price.txt
+CONFLICT (content): Merge conflict in price.txt
+Automatic merge failed; fix conflicts and then commit the result.
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+Tea 12 taka
+=======
+Tea 8 taka
+>>>>>>> offer</pre></div>
+
+  <p>The upper one is yours, the lower one is from the incoming branch. Keep what should be there, delete the three marker lines, then <code>git add</code> and <code>git commit</code>. It is not an error, only a normal question. Small commits and frequent <code>pull</code>s make it rarer.</p>
+</section>
+
+<section id="python">
+  <h2>Inside, it is really hashes</h2>
+  <p>Git names each thing by calculating from what is written inside it, with a <a href="password.html">hash</a>. Do the same calculation in Python and you get exactly the same name:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def git_name(content):
+    data = content.encode()
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+print(git_name("hello\n"))</code></pre><pre class="out" aria-label="Output">ce013625030ba8dba906f756967f9e9ca394464a</pre></div>
+<div class="code "><pre class="py sh" tabindex="0"><code>echo hello | git hash-object --stdin</code></pre><pre class="out" aria-label="Output">ce013625030ba8dba906f756967f9e9ca394464a</pre></div>
+
+  <p>The name of a commit comes the same way, and the calculation includes the name of the commit before it. So if somebody quietly changes an old thing, all the names after it change, and it is bound to be noticed:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>import hashlib
+
+def history(works):
+    name = ""
+    for work in works:
+        name = hashlib.sha1((name + work).encode()).hexdigest()[:7]
+        print(name, work)
+
+history(["page", "style", "search"])
+print("---")
+history(["pagE", "style", "search"])</code></pre><pre class="out" aria-label="Output">767013c page
+a784725 style
+9fe6a90 search
+---
+042557f pagE
+df2559b style
+443fee1 search</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>Common mistakes</h2>
+  <h3>“update”, “fix”, “asdf”</h3>
+  <p>Git itself knows what changed. You write <strong>why</strong>. The reader six months from now is probably you.</p>
+  <div class="code bad"><pre class="py sh" tabindex="0"><code>git log --format=%s</code></pre><pre class="out" aria-label="Output">asdf
+fix again
+update</pre></div>
+<div class="code good"><pre class="py sh" tabindex="0"><code>git log --format=%s</code></pre><pre class="out" aria-label="Output">Stop double order on slow network
+Show total before delivery fee
+Add price list</pre></div>
+
+  <h3>Committing a password</h3>
+  <p>Even if you delete it in the next commit it stays in the history, and everyone can read the history. Once it is pushed there is only one way: change the password. <code>.gitignore</code> prevents it beforehand.</p>
+  <div class="code bad"><pre class="py sh" tabindex="0"><code>git rm -q secret.txt
+git commit -q -m "Remove password"
+git show HEAD~1:secret.txt                  # it can still be read</code></pre><pre class="out" aria-label="Output">DB_PASSWORD=mango77</pre></div>
+<div class="code good"><pre class="py sh" tabindex="0"><code>echo "secret.txt" > .gitignore
+echo "DB_PASSWORD=mango77" > secret.txt
+git status --short                          # secret.txt does not show at all</code></pre><pre class="out" aria-label="Output">?? .gitignore</pre></div>
+
+  <h3>reset --hard on work that is not committed</h3>
+  <p>What has once been committed, Git does not lose easily. But what was never committed has no picture. If you want to put it aside, use <code>stash</code>.</p>
+  <div class="code bad"><pre class="py sh" tabindex="0"><code>echo "the work of a whole day" >> notes.txt
+git reset -q --hard
+cat notes.txt</code></pre><pre class="out" aria-label="Output">start</pre></div>
+<div class="code good"><pre class="py sh" tabindex="0"><code>echo "the work of a whole day" >> notes.txt
+git stash -q                                # put it aside
+git stash pop -q                            # bring it back
+cat notes.txt</code></pre><pre class="out" aria-label="Output">start
+the work of a whole day</pre></div>
+</section>
+
+<section id="summary">
+  <h2>In short</h2>
+  <ul>
+    <li>A commit is a picture of the whole project, and it knows the one before it.</li>
+    <li>A branch is only a name, so it is cheap. New work, new branch.</li>
+    <li>Folder, staging, commit: three separate places.</li>
+    <li>To undo a mistake already pushed use <code>revert</code>, do not erase history.</li>
+    <li>Never commit anything secret.</li>
+  </ul>
+  <p><strong>Practise:</strong> run <code>git init</code> in an empty folder. Make a merge conflict yourself, then settle it. Do it once by hand and you will never fear it again.</p>
+  <div class="after">
+    <p>Next lesson: <strong>Testing</strong>. You can go back to the old state. But how do you know whether the new change broke something?</p>
+    <a href="testing.html">Read Testing</a>
+    <a class="also" href="design.html">Read Software Design again</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE Foundations · Learn by understanding</footer>
+<script src="../../theme.js"></script>
+<script src="../../lesson.js"></script>
+<script src="git.js"></script>
+</body>
+</html>

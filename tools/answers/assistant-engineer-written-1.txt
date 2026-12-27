@@ -1,0 +1,158 @@
+=== 1 operating-system/raid
+%e
+RAID 5 uses the space of **one** disk for parity, whatever the number of disks.
+%c
+usable = (number of disks - 1) x size of one disk
+       = (5 - 1) x 4 TB
+       = 16 TB
+%e
+It is not 20 TB because 4 TB holds **parity**. Parity is worked out from the data by XOR, and it is spread over all five disks. If one disk fails, what was on it is worked out again from the other four. So RAID 5 survives **one** failed disk. If a second one fails before the first is rebuilt, everything is lost.
+=== 2 math/probability software-security/recovery
+%e
+| | Preventive maintenance | Corrective maintenance |
+| When | Before anything breaks, by a timetable | After something has broken |
+| Aim | To stop the failure | To bring the service back |
+| Cost | Small and known in advance | Often large, and the service may be down |
+| Example | Cleaning the cooling filters every month, and changing UPS batteries before they are too old | A power supply has burnt out, so it is replaced |
+
+**Reliability.** The three parts are in series: the system works only if **all** of them work. So multiply.
+%c
+R = 0.95 x 0.95 x 0.95
+  = 0.857375
+  = about 85.74%
+%e
+The whole is weaker than any one part. That is why data centres keep a second power supply and a second disk in parallel.
+=== 3 networking/network-model networking/routing
+%e
+**(a)** A router works at **layer 3**, the network layer. The PDU there is called a **packet**. It chooses the way by the destination IP address.
+
+**(b)** Write the third part of each address in binary and see how many bits are the same.
+%c
+10.1.0.0    third part  000000 00
+10.1.1.0                000000 01
+10.1.2.0                000000 10
+10.1.3.0                000000 11
+                        ------
+                        the first 6 bits are the same
+
+8 + 8 + 6 = 22 bits   ->   10.1.0.0/22
+%e
+**10.1.0.0/22** runs from 10.1.0.0 to 10.1.3.255, which is exactly these four networks and nothing more. The router now keeps one line in its table and not four.
+=== 4 database/transaction database/table-and-key
+%e
+**(a)** **Consistency** means that a transaction takes the database from one correct state to another correct state. All the rules hold before it and after it. In a transfer of 500 taka, the total of the two accounts is the same before and after, and no balance breaks a rule. If a rule would be broken, the whole transaction is rolled back.
+
+**(b)** The clause is `CHECK (current_balance >= 0)`.
+%c
+CREATE TABLE Savings_Accounts (
+    account_id      INT PRIMARY KEY,
+    customer_name   VARCHAR(100) NOT NULL,
+    current_balance DECIMAL(12,2) NOT NULL
+        CHECK (current_balance >= 0)
+);
+
+-- if the table is already there
+ALTER TABLE Savings_Accounts
+ADD CONSTRAINT balance_not_negative CHECK (current_balance >= 0);
+%e
+Now an UPDATE that would make the balance negative gives an error. `NOT NULL` is there because a CHECK lets NULL pass.
+=== 5 operating-system/deadlock
+%e
+**(a) Circular wait:** some processes stand in a ring, and each one waits for a thing that the next one holds. P1 waits for P2, P2 waits for P3, and P3 waits for P1. Nobody can move. It is one of the four conditions of a deadlock; the others are mutual exclusion, hold and wait, and no preemption.
+
+**(b) No,** a cycle does not always mean a deadlock.
+
+- If every resource has **one** copy, a cycle means there is a deadlock.
+- If some resource has **several** copies, a cycle only means that a deadlock is possible.
+%c
+R1 has 1 copy, R2 has 2 copies
+
+P1 holds R1     and waits for R2
+P2 holds a copy of R2 and waits for R1
+P3 holds the other copy of R2 and waits for nothing
+
+Cycle:  P1 -> R2 -> P2 -> R1 -> P1
+%e
+Here is a cycle, yet no deadlock. P3 finishes and gives back its copy of R2, P1 takes it and finishes, and then P2 gets R1.
+=== 6 software-security/security-basics software-security/recovery
+%e
+**Possible causes**
+
+- The server is infected and has become part of a **botnet**: it sends spam or takes part in a DDoS attack.
+- Somebody has broken in and is **sending the data out**.
+- A worm is looking for other machines to infect.
+- A stolen password or key is being used.
+- It may be no attack: a wrong setting, a backup or an update sent to the wrong place.
+
+**What to do at once**
+
+1. **Cut it off from the network,** but do not switch it off: the memory holds evidence.
+2. Tell the security team, and write down the time and what was seen.
+3. Block the outside addresses at the firewall.
+4. Look at the connections, the running programs and the logs: which program sends, to whom, and since when?
+5. Keep a copy of the logs and the disk.
+6. Change the passwords and keys that were on that server, and check the neighbouring servers.
+7. Build the server again from a clean image, install the patches, and restore the data from a backup made before the attack.
+8. Watch it closely, and close the hole through which they came.
+
+In a bank, money and customer data are at stake, so if data has gone out, the management and the regulator must also be told.
+=== 7 database/warehouse
+%e
+Two kinds of data come here: a stream that never stops, and old logs in great numbers.
+
+| Technology | Its role here |
+| **Kafka** | Takes in the stream of transactions and logs, and holds it until others read it |
+| **HDFS** | Keeps the old logs, cut into blocks, with three copies on different machines |
+| **Spark** | Works in memory, so it can check a stream for fraud within seconds, and work on old data as well |
+| **Hive** | Lets analysts ask the old data questions in a language like SQL |
+| **Mahout** or Spark MLlib | Trains the models that catch fraud and foretell which machine will fail |
+
+**How they work together:** Kafka → Spark (is this one a fraud?) → an alert. The same data also goes to HDFS → Hive for reports, and → MLlib to train the model again. **YARN** shares the CPU and memory of the machines among them.
+
+Kafka and Spark are separate Apache projects, but they are commonly used with Hadoop.
+=== 8 networking/http
+%e
+| Scenario | Code | Why |
+| A: broken JSON in a POST | **400 Bad Request** | The mistake is in what the client sent, and the server cannot read it |
+| B: an ordinary user asks for /admin/settings | **403 Forbidden** | The server knows who it is, but this user has no permission |
+| C: DELETE worked, with nothing to send back | **204 No Content** | It succeeded, and there is no body |
+
+The other two do not fit: **301** means the page has moved for ever, and **503** means the server cannot serve just now. If the user in B had not logged in, the code would have been 401.
+=== 9 database/warehouse
+%e
+| Chosen | Its role |
+| **Flume** | Collects the logs from the web servers as they are made, and brings them in |
+| **HDFS** | Holds petabytes, spread over many machines, with copies |
+| **YARN** | Shares CPU and memory among the jobs |
+| **MapReduce** | Works through the old data in batches, for example the sales of each product |
+| **HBase** | Reads and writes one row fast, so the page can get a user's recommendations at once |
+%c
+web servers -> Flume -> HDFS -> MapReduce -> HBase -> the shop's page
+                          |                   ^
+                          +-> train a model --+
+
+              YARN shares the machines among all the jobs
+%e
+**Mahout** would train the recommendation model on the data in HDFS, so it can take the place of one of these if the exam stresses machine learning. **Hive** is for reports in SQL, **Sqoop** brings tables from an ordinary database, and **Oozie** starts the jobs in order.
+
+One weakness is worth saying: nothing in this list processes a stream by itself, and MapReduce is slow. Today Kafka with Spark or Flink would do that part.
+=== 10 = senior-officer-written:0:8
+=== 11 software-security/encryption networking/https software-security/security-basics
+%e
+**(i) In transit and at rest**
+
+| | Data in transit | Data at rest |
+| Where it is | Moving on a network | Lying on a disk, in a database or in a backup |
+| The danger | Somebody listens or changes it on the way | Somebody steals the disk, the file or the backup |
+| What protects it | A **protocol** between two sides: TLS (HTTPS), IPsec, a VPN, SSH | **Encryption of what is stored**: AES on the whole disk, on the database or on single columns |
+| The key | Made fresh for each connection, thrown away afterwards | Must be kept for years, so it needs a safe place such as an HSM |
+
+The main difference: in transit two sides must agree on a key and prove who they are. At rest there is only one side, and the hard part is to keep the key safe, away from the data.
+
+**(ii) Zero-day** is a hole that attackers know while the maker does not, or has no patch for yet. The maker has had **zero days** to mend it.
+
+A signature-based antivirus compares files with a list of **known** malware. For a new attack there is no signature yet, so it finds nothing. What helps:
+
+- tools that watch **behaviour**, such as EDR and IDS: why does the database program suddenly start a shell?
+- few permissions, and a network cut into separate parts, so one broken server does not open the rest
+- installing patches quickly once they come, and backups

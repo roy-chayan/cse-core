@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Topological Sort · CSE ভিত্তি</title>
+<meta name="description" content="Topological sort কী, in-degree দিয়ে ক্রম বের করা, cycle ধরা, আর Python code। Interactive visual-সহ।">
+<meta name="theme-color" content="#2142C7">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lesson.css">
+<script>
+try { var t = localStorage.getItem("csecore-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">মূল অংশে যান</a>
+<div class="top">
+  <header class="wrap bar">
+    <a class="brand" href="../index.html">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M0 15h10v7H0zM12 15h10v7H12zM6 7.500h10v6H6z"/><path class="cap" d="M6 0h10v6H6z"/></svg>
+      CSE ভিত্তি
+    </a>
+    <nav aria-label="প্রধান মেনু">
+      <a href="../index.html#subjects-h">বিষয়</a>
+      <a class="lang" href="../en/algorithms/topological-sort.html" hreflang="en" lang="en">English</a>
+      <button type="button" id="theme"></button>
+    </nav>
+  </header>
+
+  <div class="wrap title">
+    <p class="crumb"><a href="index.html">Algorithms</a></p>
+    <h1>Topological Sort</h1>
+    <p>Data Structures না পড়ে Algorithms নেওয়া যায় না। এমন অনেক শর্ত থাকলে কোনটির পর কোনটি পড়বেন?</p>
+  </div>
+</div>
+
+<div class="wrap page">
+<nav class="toc" aria-label="এই lesson-এ">
+  <a href="#idea">মূল ধারণা</a>
+  <a href="#run">নিজে চালান</a>
+  <a href="#tea">নিজে সাজান</a>
+  <a href="#cost">কত খরচ</a>
+  <a href="#python">Python-এ লেখা</a>
+  <a href="#mistakes">সাধারণ ভুল</a>
+  <a href="#summary">সংক্ষেপে</a>
+</nav>
+<main id="main" class="prose">
+
+<section id="idea">
+  <h2>মূল ধারণা</h2>
+  <p>আগে মোজা, পরে জুতা। আগে ভিত, পরে দেয়াল। অনেক কাজেই এমন শর্ত থাকে: <strong>এটি শেষ না হলে ওটি শুরু হবে না।</strong> প্রতিটি কাজকে node আর প্রতিটি শর্তকে তির ধরলে একটি directed <a href="../data-structures/graph.html">graph</a> হয়। Python → DS মানে Python আগে, DS পরে।</p>
+  <p><strong>Topological sort</strong> সব কাজকে এক সারিতে সাজায়, যাতে প্রতিটি তির সামনের দিকেই যায়। কেউ তার শর্তের আগে আসে না।</p>
+  <p>উপায়টি আপনি নিজেও ব্যবহার করেন: <strong>যার কোনো শর্ত বাকি নেই, সেটি আগে করুন।</strong> করলে অন্যদের শর্ত কমে, আর নতুন কেউ তৈরি হয়। একটি node-এ কয়টি তির ঢোকে, তাকে বলে <strong>in-degree</strong>। এই পদ্ধতির নাম Kahn's algorithm:</p>
+  <ul>
+    <li>প্রতিটি node-এর in-degree গুনুন।</li>
+    <li>যাদের 0, তাদের <a href="../data-structures/queue.html">queue</a>-তে রাখুন।</li>
+    <li>একজনকে বের করে ক্রমে লিখুন, আর তার থেকে বেরোনো তিরগুলো মুছে দিন।</li>
+    <li>তাতে কারও in-degree 0 হলে সেও queue-তে।</li>
+  </ul>
+</section>
+
+<section id="run">
+  <h2>নিজে চালান</h2>
+  <p>সাতটি course। ওপরের সংখ্যাটি বলে আর কয়টি শর্ত বাকি। দ্বিতীয় map-এ একটি মাত্র বাড়তি তির আছে, OS থেকে Python। সেটিও চালিয়ে দেখুন।</p>
+  <div class="play">
+    <div class="tabs" id="ops" role="group" aria-label="কোন map">
+      <button type="button" data-op="fine">ঠিক map</button>
+      <button type="button" data-op="loop">Cycle আছে</button>
+    </div>
+    <svg id="arr" class="courses" viewBox="0 0 536 276" aria-hidden="true"></svg>
+    <div class="lanes named" aria-hidden="true">
+      <div>তৈরি<p id="ready"></p></div>
+      <div>ক্রম<p id="order"></p></div>
+    </div>
+    <div class="controls">
+      <button class="go" type="button" id="go">চালান</button>
+      <button class="reset" type="button" id="back" aria-label="আগের ধাপ">আগের</button>
+      <button class="reset" type="button" id="next" aria-label="পরের ধাপ">পরের</button>
+      <button class="reset" type="button" id="reset">শুরু থেকে</button>
+    </div>
+    <div class="readout">
+      <p id="status" aria-live="polite"></p>
+      <p class="cost">সাজানো <b id="opcost"></b></p>
+    </div>
+  </div>
+  <p>Cycle থাকলে ওই চক্রের সবাই একে অন্যের অপেক্ষায় বসে থাকে, <a href="../operating-system/deadlock.html">deadlock</a>-এর মতোই। যারা চক্রের পরে, আটকে যায় তারাও। Queue খালি, অথচ কাজ বাকি। তাই এই algorithm থেকেই <strong>cycle ধরার উপায়ও</strong> পাওয়া যায়: শেষে কেউ বাদ পড়লে cycle আছে। যে directed graph-এ cycle নেই, তার নাম <strong>DAG</strong> (directed acyclic graph)। Topological sort শুধু DAG-এই হয়।</p>
+</section>
+
+<section id="tea">
+  <h2>ঠিক ক্রম একটি নয়</h2>
+  <p>চা বানানো যাক। যেটি আগে করতে চান, তাতে চাপ দিন। শর্ত না মিললে জানিয়ে দেওয়া হবে।</p>
+  <figure class="mem">
+    <div class="picks words" id="jobs" role="group" aria-label="কাজ বেছে নিন"></div>
+    <div class="jobs line" id="line" aria-label="আপনার ক্রম"></div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="guess"><button class="plain" type="button" id="clear">আবার শুরু</button></div>
+  </figure>
+  <p>কাপ কখন ধোবেন, তাতে কিছু যায় আসে না, শুধু ঢালার আগে হলেই হলো। যাদের মধ্যে শর্ত নেই, তাদের ক্রম খোলা। এমন কাজ <strong>একসঙ্গেও</strong> করা যায়: একজন পানি ফোটায়, আরেকজন কাপ ধোয়।</p>
+</section>
+
+<section id="cost">
+  <h2>কত খরচ, কোথায় লাগে</h2>
+  <p>V মানে node-এর সংখ্যা, E মানে তিরের সংখ্যা। প্রতিটি node একবার queue-তে ঢোকে, প্রতিটি তির একবার মোছা হয়।</p>
+  <table class="versus">
+    <thead><tr><th scope="col">পদ্ধতি</th><th scope="col">খরচ</th><th scope="col">বৈশিষ্ট্য</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Kahn, in-degree দিয়ে</th><td data-in="খরচ">O(V + E)</td><td>Cycle আপনা থেকেই ধরা পড়ে। কোনগুলো একসঙ্গে করা যায়, তাও বোঝা যায়।</td></tr>
+      <tr><th scope="row">DFS দিয়ে</th><td data-in="খরচ">O(V + E)</td><td>যার কাজ শেষ, তাকে লিখে রাখা, শেষে পুরোটা উল্টে দেওয়া। Cycle ধরতে আলাদা চিহ্ন লাগে।</td></tr>
+    </tbody>
+  </table>
+  <h3>কোথায় আছে</h3>
+  <ul>
+    <li><strong>Package install:</strong> <code>pip</code> বা <code>apt</code> আগে বসায় সেগুলো, যেগুলো অন্যদের লাগবে।</li>
+    <li><strong>Build tool:</strong> কোন file আগে compile হবে। <code>make</code> চলে এভাবেই।</li>
+    <li><strong>Spreadsheet:</strong> একটি ঘর বদলালে কোন ঘরগুলো কোন ক্রমে আবার হিসাব হবে। Cycle হলে দেখায় circular reference।</li>
+  </ul>
+</section>
+
+<section id="python">
+  <h2>Python-এ লেখা</h2>
+  <h3>Kahn's algorithm</h3>
+  <p>ওপরের map-টিই। প্রতিটি course-এর পাশে লেখা, সেটি শেষ হলে কোনগুলোর পথ খোলে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from collections import deque
+
+def topological_sort(graph):
+    need = {node: 0 for node in graph}      # কয়টি শর্ত বাকি
+    for node in graph:
+        for later in graph[node]:
+            need[later] += 1
+
+    ready = deque(node for node in graph if need[node] == 0)
+    order = []
+    while ready:
+        node = ready.popleft()
+        order.append(node)
+        for later in graph[node]:
+            need[later] -= 1
+            if need[later] == 0:            # শেষ শর্তটিও মিটল
+                ready.append(later)
+    if len(order) &lt; len(graph):
+        return None                         # কেউ আটকে আছে, cycle
+    return order
+
+courses = {
+    "Python": ["DS"], "Math": ["Algo"], "DS": ["DB", "OS", "Algo"],
+    "DB": ["AI"], "OS": [], "Algo": ["AI"], "AI": [],
+}
+print(topological_sort(courses))
+
+courses["OS"] = ["Python"]                  # ভুল করে একটি বাড়তি শর্ত
+print(topological_sort(courses))</code></pre><pre class="out" aria-label="Output">['Python', 'Math', 'DS', 'DB', 'OS', 'Algo', 'AI']
+None</pre></div>
+  <h3>কোন semester-এ কোনটি</h3>
+  <p>একজন একজন না নিয়ে তৈরি <strong>সবাইকে একসঙ্গে</strong> নিলে পাওয়া যায় ধাপ। সবচেয়ে কম কয় semester লাগবে, তাও জানা যায়:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def semesters(graph):
+    need = {node: 0 for node in graph}
+    for node in graph:
+        for later in graph[node]:
+            need[later] += 1
+    now = [node for node in graph if need[node] == 0]
+    while now:
+        yield now
+        after = []
+        for node in now:
+            for later in graph[node]:
+                need[later] -= 1
+                if need[later] == 0:
+                    after.append(later)
+        now = after
+
+courses = {
+    "Python": ["DS"], "Math": ["Algo"], "DS": ["DB", "OS", "Algo"],
+    "DB": ["AI"], "OS": [], "Algo": ["AI"], "AI": [],
+}
+for number, group in enumerate(semesters(courses), 1):
+    print(number, group)</code></pre><pre class="out" aria-label="Output">1 ['Python', 'Math']
+2 ['DS']
+3 ['DB', 'OS', 'Algo']
+4 ['AI']</pre></div>
+  <h3>DFS দিয়ে</h3>
+  <p>যার সামনে যাওয়ার সব পথ শেষ, সে লেখা হয় আগে। উল্টে দিলে সে চলে যায় সবার পরে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>def by_dfs(graph):
+    seen, finished = set(), []
+
+    def visit(node):
+        seen.add(node)
+        for later in graph[node]:
+            if later not in seen:
+                visit(later)
+        finished.append(node)               # সামনে আর কেউ বাকি নেই
+
+    for node in graph:
+        if node not in seen:
+            visit(node)
+    return finished[::-1]
+
+print(by_dfs({"মোজা": ["জুতা"], "প্যান্ট": ["জুতা", "বেল্ট"], "জুতা": [], "বেল্ট": []}))</code></pre><pre class="out" aria-label="Output">['প্যান্ট', 'বেল্ট', 'মোজা', 'জুতা']</pre></div>
+  <h3>Python-এ তৈরিই আছে</h3>
+  <p><code>graphlib</code> cycle পেলে error দেয়। এখানে লিখতে হয় উল্টো দিক থেকে: কার <strong>আগে</strong> কী লাগে:</p>
+  <div class="code "><pre class="py" tabindex="0"><code>from graphlib import TopologicalSorter, CycleError
+
+print(list(TopologicalSorter({"DS": ["Python"], "Algo": ["DS", "Math"]}).static_order()))
+try:
+    list(TopologicalSorter({"DS": ["Algo"], "Algo": ["DS"]}).static_order())
+except CycleError as error:
+    print("cycle:", error.args[1])</code></pre><pre class="out" aria-label="Output">['Python', 'Math', 'DS', 'Algo']
+cycle: ['DS', 'Algo', 'DS']</pre></div>
+</section>
+
+<section id="mistakes">
+  <h2>সাধারণ ভুল</h2>
+  <h3>Cycle হলে চুপচাপ থাকা</h3>
+  <p>B আর C একে অন্যের অপেক্ষায়। Code থামে ঠিকই, কিন্তু অর্ধেক উত্তর দিয়ে। শেষে সংখ্যা মিলিয়ে নিন।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["C"], "C": ["B"]}
+need = {"A": 0, "B": 2, "C": 1}
+ready, order = ["A"], []
+while ready:
+    node = ready.pop()
+    order.append(node)
+    for later in graph[node]:
+        need[later] -= 1
+        if need[later] == 0:
+            ready.append(later)
+print(order)</code></pre><pre class="out" aria-label="Output">['A']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>graph = {"A": ["B"], "B": ["C"], "C": ["B"]}
+need = {"A": 0, "B": 2, "C": 1}
+ready, order = ["A"], []
+while ready:
+    node = ready.pop()
+    order.append(node)
+    for later in graph[node]:
+        need[later] -= 1
+        if need[later] == 0:
+            ready.append(later)
+stuck = [node for node in graph if need[node] > 0]
+print("আটকে আছে:", stuck if stuck else "কেউ না")</code></pre><pre class="out" aria-label="Output">আটকে আছে: ['B', 'C']</pre></div>
+  <h3>সাধারণ BFS-এর ক্রমকেই ঠিক ভাবা</h3>
+  <p>BFS প্রথমবার দেখামাত্র কাউকে নিয়ে নেয়, সব শর্ত মিটল কি না দেখে না। এখানে AI চলে এসেছে Algo-র আগে।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"DS": ["AI", "Algo"], "Algo": ["AI"], "AI": []}
+order, queue = ["DS"], deque(["DS"])
+while queue:
+    for later in graph[queue.popleft()]:
+        if later not in order:
+            order.append(later)
+            queue.append(later)
+print(order)</code></pre><pre class="out" aria-label="Output">['DS', 'AI', 'Algo']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from collections import deque
+
+graph = {"DS": ["AI", "Algo"], "Algo": ["AI"], "AI": []}
+need = {"DS": 0, "Algo": 1, "AI": 2}
+order, queue = [], deque(["DS"])
+while queue:
+    node = queue.popleft()
+    order.append(node)
+    for later in graph[node]:
+        need[later] -= 1
+        if need[later] == 0:
+            queue.append(later)
+print(order)</code></pre><pre class="out" aria-label="Output">['DS', 'Algo', 'AI']</pre></div>
+  <h3>তিরের দিক উল্টে ফেলা</h3>
+  <p><code>graphlib</code> চায় “কার আগে কী”। “কার পরে কী” দিলে কোনো error নেই, শুধু পুরো ক্রমটি উল্টো।</p>
+  <div class="code bad"><pre class="py" tabindex="0"><code>from graphlib import TopologicalSorter
+
+after = {"মোজা": ["জুতা"]}                  # মোজার পরে জুতা
+print(list(TopologicalSorter(after).static_order()))</code></pre><pre class="out" aria-label="Output">['জুতা', 'মোজা']</pre></div><div class="code good"><pre class="py" tabindex="0"><code>from graphlib import TopologicalSorter
+
+before = {"জুতা": ["মোজা"]}                 # জুতার আগে মোজা
+print(list(TopologicalSorter(before).static_order()))</code></pre><pre class="out" aria-label="Output">['মোজা', 'জুতা']</pre></div>
+</section>
+
+<section id="summary">
+  <h2>সংক্ষেপে</h2>
+  <ul>
+    <li>Topological sort সব কাজ এমনভাবে সাজায়, যাতে শর্ত সবসময় আগে থাকে।</li>
+    <li>যার in-degree 0, তাকে নিন, তার তিরগুলো মুছুন, আবার দেখুন।</li>
+    <li>শেষে কেউ বাদ পড়লে graph-এ cycle আছে, আর কোনো ক্রমই সম্ভব নয়।</li>
+    <li>ঠিক ক্রম একাধিক হতে পারে।</li>
+    <li>খরচ O(V + E), graph একবার পড়ার সমান।</li>
+  </ul>
+  <p><strong>কখন নেবেন:</strong> যখনই শুনবেন “এটির আগে ওটি লাগবে”। নিজের project-এ <code>graphlib</code>, আর কোনগুলো একসঙ্গে চলতে পারে জানতে হলে ধাপে ধাপে Kahn।</p>
+  <div class="after">
+    <p>এর পরের lesson: <strong>String Matching</strong>। লম্বা লেখার ভেতরে একটি শব্দ খোঁজা, একবারও পেছনে না ফিরে।</p>
+    <a href="string-matching.html">String Matching পড়ুন</a>
+    <a class="also" href="minimum-spanning-tree.html">Minimum Spanning Tree আবার পড়ুন</a>
+  </div>
+</section>
+</main>
+</div>
+
+<footer class="wrap">CSE ভিত্তি · বোঝার জন্য পড়া</footer>
+<script src="../theme.js"></script>
+<script src="../lesson.js"></script>
+<script src="topological-sort.js"></script>
+</body>
+</html>
